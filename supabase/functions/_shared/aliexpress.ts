@@ -1,0 +1,177 @@
+import { HttpError } from "./http.ts";
+
+const sourceHosts = new Set([
+  "aliexpress.com",
+  "www.aliexpress.com",
+  "m.aliexpress.com",
+  "s.click.aliexpress.com",
+  "a.aliexpress.com",
+]);
+
+const apiHosts = new Set([
+  "api-sg.aliexpress.com",
+  "api.aliexpress.com",
+]);
+
+function approvedSourceUrl(value: string): URL {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new HttpError(400, "invalid_url", "The AliExpress URL is invalid.");
+  }
+
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.port ||
+    !sourceHosts.has(url.hostname.toLowerCase())
+  ) {
+    throw new HttpError(
+      400,
+      "unsafe_url",
+      "Only approved AliExpress HTTPS links are supported.",
+    );
+  }
+  url.hash = "";
+  return url;
+}
+
+export function approvedDestination(value: string): URL {
+  return approvedSourceUrl(value);
+}
+
+export async function resolveAliExpressUrl(value: string): Promise<URL> {
+  let current = approvedSourceUrl(value);
+
+  for (let redirect = 0; redirect < 4; redirect += 1) {
+    if (
+      !["s.click.aliexpress.com", "a.aliexpress.com"].includes(current.hostname)
+    ) {
+      return current;
+    }
+
+    const response = await fetch(current, {
+      method: "GET",
+      redirect: "manual",
+      headers: { range: "bytes=0-0", "user-agent": "Lookta/1.0" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    const location = response.headers.get("location");
+    if (!location) {
+      throw new HttpError(
+        422,
+        "unresolved_share_link",
+        "The shared AliExpress link could not be resolved.",
+      );
+    }
+    current = approvedSourceUrl(new URL(location, current).toString());
+  }
+
+  throw new HttpError(
+    422,
+    "redirect_limit",
+    "The AliExpress link redirected too many times.",
+  );
+}
+
+export function productIdFromUrl(url: URL): string {
+  const match = url.pathname.match(/\/item\/(?:[^/]+\/)?(\d+)\.html/i);
+  if (!match) {
+    throw new HttpError(
+      422,
+      "product_id_missing",
+      "No supported AliExpress product identifier was found.",
+    );
+  }
+  return match[1];
+}
+
+async function hmacSha256Hex(secret: string, message: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(message),
+  );
+  return Array.from(new Uint8Array(signature))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+}
+
+export async function signedAliExpressRequest(
+  method: string,
+  parameters: Record<string, string>,
+): Promise<Record<string, unknown>> {
+  const endpointValue = Deno.env.get("ALIEXPRESS_API_ENDPOINT");
+  const appKey = Deno.env.get("ALIEXPRESS_APP_KEY");
+  const appSecret = Deno.env.get("ALIEXPRESS_APP_SECRET");
+  if (!endpointValue || !appKey || !appSecret) {
+    throw new HttpError(
+      503,
+      "provider_not_configured",
+      "AliExpress provider credentials are not configured.",
+    );
+  }
+
+  const endpoint = new URL(endpointValue);
+  if (
+    endpoint.protocol !== "https:" ||
+    endpoint.username ||
+    endpoint.password ||
+    endpoint.port ||
+    !apiHosts.has(endpoint.hostname.toLowerCase())
+  ) {
+    throw new HttpError(
+      500,
+      "provider_misconfigured",
+      "The configured AliExpress API endpoint is not approved.",
+    );
+  }
+
+  const requestParameters: Record<string, string> = {
+    ...parameters,
+    app_key: appKey,
+    method,
+    sign_method: "sha256",
+    timestamp: Date.now().toString(),
+  };
+  const signatureBase = Object.keys(requestParameters)
+    .sort((left, right) => left.localeCompare(right, "en"))
+    .map((key) => `${key}${requestParameters[key]}`)
+    .join("");
+  requestParameters.sign = await hmacSha256Hex(appSecret, signatureBase);
+
+  const body = new URLSearchParams(requestParameters);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) {
+    throw new HttpError(
+      502,
+      "provider_error",
+      "AliExpress rejected the request.",
+    );
+  }
+
+  const value: unknown = await response.json();
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new HttpError(
+      502,
+      "provider_error",
+      "AliExpress returned invalid data.",
+    );
+  }
+  return value as Record<string, unknown>;
+}

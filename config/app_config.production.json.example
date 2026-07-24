@@ -1,0 +1,7 @@
+{
+  "LOOKTA_ENVIRONMENT": "production",
+  "LOOKTA_SITE_URL": "https://lookta.example.com",
+  "LOOKTA_SUPABASE_URL": "https://YOUR_PRODUCTION_PROJECT_REF.supabase.co",
+  "LOOKTA_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_REPLACE_ME",
+  "LOOKTA_ENABLE_FIREBASE": false
+}

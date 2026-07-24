@@ -1,13 +1,31 @@
+# AI Related files
+AGENTS.md
+.skills/
+.agents/
+.claude/
+skills-lock.json
+
 # Miscellaneous
 *.class
 *.lock
+!pubspec.lock
+!supabase/functions/*/deno.lock
+*.bak
 *.log
 *.pyc
 *.swp
 .buildlog/
 .history
+config/app_config.json
+config/app_config.*.json
+!config/app_config.*.json.example
 
 
+
+
+# IntelliJ / Android Studio
+.idea/
+*.iml
 
 # Flutter repo-specific
 /bin/cache/
@@ -106,6 +124,11 @@ unlinked_spec.ds
 
 # Coverage
 coverage/
+
+# Next.js dependencies and build artifacts
+web/node_modules/
+web/.next/
+*.tsbuildinfo
 
 # Symbols
 app.*.symbols

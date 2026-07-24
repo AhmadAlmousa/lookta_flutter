@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/affiliate_link_request.schema.json",
+  "title": "Affiliate link request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_id",
+    "idempotency_key",
+    "placement",
+    "country_code",
+    "currency_code"
+  ],
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "anonymous_session_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "campaign_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "placement": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "country_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "currency_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    }
+  }
+}

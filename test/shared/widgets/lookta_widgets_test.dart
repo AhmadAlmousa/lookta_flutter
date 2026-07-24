@@ -1,0 +1,152 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lookta/app/theme/lookta_theme.dart';
+import 'package:lookta/core/domain/money.dart';
+import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:lookta/shared/widgets/lookta_content_widgets.dart';
+import 'package:lookta/shared/widgets/lookta_image.dart';
+import 'package:lookta/shared/widgets/lookta_state_widgets.dart';
+
+void main() {
+  testWidgets('trust, price, and save controls expose descriptive semantics', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _LocalizedHarness(
+        child: Column(
+          children: [
+            const LooktaTrustSignal(
+              kind: LooktaTrustSignalKind.positiveFeedback,
+              label: '96% positive feedback',
+            ),
+            const LooktaCurrencyText(
+              money: Money(minorUnits: 18900, currency: 'SAR'),
+            ),
+            LooktaSaveButton(isSaved: false, onPressed: () {}),
+          ],
+        ),
+      ),
+    );
+
+    expect(
+      tester
+          .getSemantics(find.byType(LooktaTrustSignal))
+          .attributedLabel
+          .string,
+      '96% positive feedback',
+    );
+    expect(
+      tester.getSemantics(find.byType(LooktaCurrencyText)).label,
+      contains('Price:'),
+    );
+    expect(
+      tester.getSize(find.byType(FilledButton).last).height,
+      greaterThanOrEqualTo(44),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('empty and inline-error states explain recovery without color', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _LocalizedHarness(
+        child: Column(
+          children: [
+            const LooktaEmptyState(
+              icon: Icons.bookmark_border,
+              title: 'Nothing saved',
+              body: 'Save a product to find it here.',
+            ),
+            LooktaInlineError(
+              message: 'Refresh failed.',
+              contentRemainsAvailable: true,
+              onRetry: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Nothing saved'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+    expect(
+      find.text('The rest of this page is still available.'),
+      findsOneWidget,
+    );
+    expect(find.byType(LooktaRetryButton), findsOneWidget);
+  });
+
+  testWidgets('missing images have a visible and spoken fallback', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      const _LocalizedHarness(
+        child: SizedBox(
+          width: 200,
+          height: 200,
+          child: LooktaImage.asset(
+            'assets/images/not-present.png',
+            semanticLabel: 'Product photograph',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byType(LooktaImage)).label,
+      'Product photograph',
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('skeleton stops animating when reduced motion is requested', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const _LocalizedHarness(
+        disableAnimations: true,
+        child: SizedBox(
+          width: 200,
+          height: 80,
+          child: LooktaSkeleton(expand: true),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.byType(LooktaSkeleton), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _LocalizedHarness extends StatelessWidget {
+  const _LocalizedHarness({
+    required this.child,
+    this.disableAnimations = false,
+  });
+
+  final Widget child;
+  final bool disableAnimations;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: LooktaTheme.light,
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, appChild) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(disableAnimations: disableAnimations),
+        child: appChild!,
+      ),
+      home: Scaffold(body: Center(child: child)),
+    );
+  }
+}

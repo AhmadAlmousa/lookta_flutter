@@ -1,0 +1,421 @@
+# 获取线上发货标签
+
+- Category: AE-logistics-crossborder (20892)
+- Path: `aliexpress.logistics.redefining.getprintinfo`
+- Method: `GET/POST`
+- Doc ID: `651`
+- Latest update: 2022-04-07 16:10:17
+- View count at download: 3941
+- SDK download: https://ae-open-platform-public.oss-ap-southeast-1.aliyuncs.com/online/oss_1782795618809_0_x204.zip
+- API test tool: https://openservice.aliexpress.com/app/index.htm#/api/test
+- Source: https://openservice.aliexpress.com/doc/api.htm#/api?cid=20892&path=aliexpress.logistics.redefining.getprintinfo&methodType=GET%2FPOST
+
+## Description
+
+获取线上发货标签(线上物流发货专用接口)
+
+
+## Endpoint Parameters
+
+_None documented._
+
+
+## Common Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| app_key | String | Yes | Unique app ID issued by AE Open Platform console when you apply for an app category |
+| timestamp | String | Yes | The time stamp of the request e.g. 2022-04-28 10:46:37 (TOP Protocol) or 1651113997000 (GOP Protocol), with less than 7200s difference from UTC time |
+| access_token | String | Yes | API interface call credentials |
+| sign_method | String | Yes | The HMAC hash algorithm you are using to calculate your signature |
+| sign | String | Yes | Part of the authentication process that is used for identifying and verifying who is sending a request (click here (https://developers.aliexpress.com/doc.htm?docId=107468&docType=1) for details) |
+
+
+## Request Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| international_logistics_id | String | Yes | internationalLogisticsId is international logistics waybill ID (Required) |
+
+
+## Response Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| result | String | No | 通过国际订单号获取的body内容用base64转码后生成运单标签的pdf字节流。 |
+
+
+## Error Codes
+
+_None documented._
+
+
+## Examples
+
+### Example 1
+- complexResponseCode: {
+ "aliexpress_logistics_redefining_getprintinfo_response": {},
+ "code": "0",
+ "request_id": "0ba2887315178178017221014"
+}
+- title: default demo example
+- responseCode: {
+ "code": "0",
+ "request_id": "0ba2887315178178017221014"
+}
+```json
+{
+  "output": [
+    {
+      "serviceParamHttpType": "",
+      "serviceParamType": "2",
+      "hitLog": null,
+      "defaultValue": "",
+      "previewDemo": "",
+      "maxSize": "",
+      "paramName": "result",
+      "demo": "",
+      "required": false,
+      "paramType": "1",
+      "mappingValue": "result",
+      "minValue": null,
+      "dataMaskUrl": "",
+      "enumValue": "",
+      "children": [],
+      "maxListSize": "",
+      "id": 1436531,
+      "apiId": "166517",
+      "docVisible": null,
+      "paramOrder": "100",
+      "moreLimit": "",
+      "maxValue": null,
+      "paramFrom": "2",
+      "sensitiveDataTag": "",
+      "maskField": "",
+      "serviceParamName": "",
+      "parentId": 0,
+      "dataSecurityLevel": "s2",
+      "serviceParamPath": "java.util.Map<java.lang.String, java.lang.Object>",
+      "mappingType": "1",
+      "regexExpression": "",
+      "constantValue": "",
+      "desc": "[{\"zh_CN\":\"通过国际订单号获取的body内容用base64转码后生成运单标签的pdf字节流。\"}]"
+    }
+  ],
+  "input": [
+    {
+      "serviceParamHttpType": "3",
+      "serviceParamType": "1",
+      "hitLog": false,
+      "defaultValue": "",
+      "previewDemo": "",
+      "maxSize": "",
+      "paramName": "international_logistics_id",
+      "demo": "RE700150389CN",
+      "required": true,
+      "paramType": "String",
+      "mappingValue": "",
+      "minValue": null,
+      "dataMaskUrl": "",
+      "enumValue": "",
+      "children": [],
+      "maxListSize": "",
+      "id": 1436530,
+      "apiId": "166517",
+      "docVisible": false,
+      "paramOrder": "1",
+      "moreLimit": "",
+      "maxValue": null,
+      "paramFrom": "1",
+      "sensitiveDataTag": "",
+      "maskField": "",
+      "serviceParamName": "",
+      "parentId": 0,
+      "dataSecurityLevel": "",
+      "serviceParamPath": "java.lang.String",
+      "mappingType": "1",
+      "regexExpression": "",
+      "constantValue": "",
+      "desc": "[{\"zh_CN\":\"internationalLogisticsId is international logistics waybill ID (Required)\"}]"
+    }
+  ],
+  "data": [],
+  "requestCodes": [
+    {
+      "code": "IopClient client = new IopClient(url, appkey, appSecret);\nIopRequest request = new IopRequest();\nrequest.setApiName(\"aliexpress.logistics.redefining.getprintinfo\");\nrequest.addApiParameter(\"international_logistics_id\", \"RE700150389CN\");\nIopResponse response = client.execute(request, accessToken, Protocol.TOP);\nSystem.out.println(response.getBody());\nThread.sleep(10);\n",
+      "lang": "JAVA"
+    },
+    {
+      "code": "$c = new IopClient(url,appkey,appSecret);\n$request = new IopRequest('aliexpress.logistics.redefining.getprintinfo');\n$request->addApiParam('international_logistics_id','RE700150389CN');\nvar_dump($c->execute($request, $accessToken));\n",
+      "lang": "PHP"
+    },
+    {
+      "code": "IIopClient client = new IopClient(url, appkey, appSecret);\nIopRequest request = new IopRequest();\nrequest.SetApiName(\"aliexpress.logistics.redefining.getprintinfo\");\nrequest.AddApiParameter(\"international_logistics_id\", \"RE700150389CN\");\nIopResponse response = client.Execute(request, accessToken);\nConsole.WriteLine(response.IsError());\nConsole.WriteLine(response.Body);\n",
+      "lang": ".NET"
+    },
+    {
+      "code": "client = IopApiClient::Client.new(url, appkey, appSecret)\nrequest = IopApiClient::Request.new('aliexpress.logistics.redefining.getprintinfo')\nrequest.add_api_parameter(\"international_logistics_id\", \"RE700150389CN\")\nresponse = client.execute(request, accessToken)\nputs response.success?\nputs response.body\n",
+      "lang": "RUBY"
+    },
+    {
+      "code": "client = iop.IopClient(url, appkey ,appSecret)\nrequest = iop.IopRequest('aliexpress.logistics.redefining.getprintinfo')\nrequest.add_api_param('international_logistics_id', 'RE700150389CN')\nresponse = client.execute(request, access_token)\nprint(response.type)\nprint(response.body)\n",
+      "lang": "PYTHON"
+    },
+    {
+      "code": "curl -X POST url + 'aliexpress.logistics.redefining.getprintinfo' \\\n-H 'Content-Type:application/x-www-form-urlencoded;charset=utf-8' \\\n-d 'app_key=12345678' \\\n-d 'timestamp=1782814449552' \\\n-d 'access_token=37c66819338b4562e17675b8c5c4dbd0' \\\n-d 'sign_method=sha256' \\\n-d 'sign=D13F2A03BE94D9AAE9F933FFA7B13E0A5AD84A3DAEBC62A458A3C382EC2E91EC' \\\n-d 'international_logistics_id=RE700150389CN' \\\n",
+      "lang": "CURL"
+    }
+  ],
+  "id": 286,
+  "complexResponseCode": "{\n  \"aliexpress_logistics_redefining_getprintinfo_response\": {},\n  \"code\": \"0\",\n  \"request_id\": \"0ba2887315178178017221014\"\n}",
+  "title": "default demo example",
+  "content": "",
+  "responseCode": "{\n  \"code\": \"0\",\n  \"request_id\": \"0ba2887315178178017221014\"\n}"
+}
+```
+
+
+## Raw API Detail JSON
+
+```json
+{
+  "metadata": {},
+  "data": {
+    "score": "",
+    "sdkDownloadsLink": "https://ae-open-platform-public.oss-ap-southeast-1.aliyuncs.com/online/oss_1782795618809_0_x204.zip",
+    "suggestionList": [],
+    "id": 651,
+    "lastModified": "2022-04-07 16:10:17",
+    "testToolLink": "https://openservice.aliexpress.com/app/index.htm#/api/test",
+    "viewCount": 3941,
+    "authType": 1,
+    "apiList": [
+      {
+        "chargeable": false,
+        "method": "GET/POST",
+        "docId": 651,
+        "errorCodes": {
+          "data": [],
+          "id": null
+        },
+        "commonParameters": {
+          "data": [
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "app_key",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "Unique app ID issued by AE Open Platform console when you apply for an app category"
+            },
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "timestamp",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "The time stamp of the request e.g. 2022-04-28 10:46:37 (TOP Protocol) or 1651113997000 (GOP Protocol), with less than 7200s difference from UTC time"
+            },
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "access_token",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "API interface call credentials"
+            },
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "sign_method",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "The HMAC hash algorithm you are using to calculate your signature"
+            },
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "sign",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "Part of the authentication process that is used for identifying and verifying who is sending a request (click <a target='_blank' href='https://developers.aliexpress.com/doc.htm?docId=107468&docType=1'>here</a> for details)"
+            }
+          ],
+          "id": 287
+        },
+        "title": "获取线上发货标签",
+        "path": "aliexpress.logistics.redefining.getprintinfo",
+        "examples": {
+          "data": [
+            {
+              "output": [
+                {
+                  "serviceParamHttpType": "",
+                  "serviceParamType": "2",
+                  "hitLog": null,
+                  "defaultValue": "",
+                  "previewDemo": "",
+                  "maxSize": "",
+                  "paramName": "result",
+                  "demo": "",
+                  "required": false,
+                  "paramType": "1",
+                  "mappingValue": "result",
+                  "minValue": null,
+                  "dataMaskUrl": "",
+                  "enumValue": "",
+                  "children": [],
+                  "maxListSize": "",
+                  "id": 1436531,
+                  "apiId": "166517",
+                  "docVisible": null,
+                  "paramOrder": "100",
+                  "moreLimit": "",
+                  "maxValue": null,
+                  "paramFrom": "2",
+                  "sensitiveDataTag": "",
+                  "maskField": "",
+                  "serviceParamName": "",
+                  "parentId": 0,
+                  "dataSecurityLevel": "s2",
+                  "serviceParamPath": "java.util.Map<java.lang.String, java.lang.Object>",
+                  "mappingType": "1",
+                  "regexExpression": "",
+                  "constantValue": "",
+                  "desc": "[{\"zh_CN\":\"通过国际订单号获取的body内容用base64转码后生成运单标签的pdf字节流。\"}]"
+                }
+              ],
+              "input": [
+                {
+                  "serviceParamHttpType": "3",
+                  "serviceParamType": "1",
+                  "hitLog": false,
+                  "defaultValue": "",
+                  "previewDemo": "",
+                  "maxSize": "",
+                  "paramName": "international_logistics_id",
+                  "demo": "RE700150389CN",
+                  "required": true,
+                  "paramType": "String",
+                  "mappingValue": "",
+                  "minValue": null,
+                  "dataMaskUrl": "",
+                  "enumValue": "",
+                  "children": [],
+                  "maxListSize": "",
+                  "id": 1436530,
+                  "apiId": "166517",
+                  "docVisible": false,
+                  "paramOrder": "1",
+                  "moreLimit": "",
+                  "maxValue": null,
+                  "paramFrom": "1",
+                  "sensitiveDataTag": "",
+                  "maskField": "",
+                  "serviceParamName": "",
+                  "parentId": 0,
+                  "dataSecurityLevel": "",
+                  "serviceParamPath": "java.lang.String",
+                  "mappingType": "1",
+                  "regexExpression": "",
+                  "constantValue": "",
+                  "desc": "[{\"zh_CN\":\"internationalLogisticsId is international logistics waybill ID (Required)\"}]"
+                }
+              ],
+              "data": [],
+              "requestCodes": [
+                {
+                  "code": "IopClient client = new IopClient(url, appkey, appSecret);\nIopRequest request = new IopRequest();\nrequest.setApiName(\"aliexpress.logistics.redefining.getprintinfo\");\nrequest.addApiParameter(\"international_logistics_id\", \"RE700150389CN\");\nIopResponse response = client.execute(request, accessToken, Protocol.TOP);\nSystem.out.println(response.getBody());\nThread.sleep(10);\n",
+                  "lang": "JAVA"
+                },
+                {
+                  "code": "$c = new IopClient(url,appkey,appSecret);\n$request = new IopRequest('aliexpress.logistics.redefining.getprintinfo');\n$request->addApiParam('international_logistics_id','RE700150389CN');\nvar_dump($c->execute($request, $accessToken));\n",
+                  "lang": "PHP"
+                },
+                {
+                  "code": "IIopClient client = new IopClient(url, appkey, appSecret);\nIopRequest request = new IopRequest();\nrequest.SetApiName(\"aliexpress.logistics.redefining.getprintinfo\");\nrequest.AddApiParameter(\"international_logistics_id\", \"RE700150389CN\");\nIopResponse response = client.Execute(request, accessToken);\nConsole.WriteLine(response.IsError());\nConsole.WriteLine(response.Body);\n",
+                  "lang": ".NET"
+                },
+                {
+                  "code": "client = IopApiClient::Client.new(url, appkey, appSecret)\nrequest = IopApiClient::Request.new('aliexpress.logistics.redefining.getprintinfo')\nrequest.add_api_parameter(\"international_logistics_id\", \"RE700150389CN\")\nresponse = client.execute(request, accessToken)\nputs response.success?\nputs response.body\n",
+                  "lang": "RUBY"
+                },
+                {
+                  "code": "client = iop.IopClient(url, appkey ,appSecret)\nrequest = iop.IopRequest('aliexpress.logistics.redefining.getprintinfo')\nrequest.add_api_param('international_logistics_id', 'RE700150389CN')\nresponse = client.execute(request, access_token)\nprint(response.type)\nprint(response.body)\n",
+                  "lang": "PYTHON"
+                },
+                {
+                  "code": "curl -X POST url + 'aliexpress.logistics.redefining.getprintinfo' \\\n-H 'Content-Type:application/x-www-form-urlencoded;charset=utf-8' \\\n-d 'app_key=12345678' \\\n-d 'timestamp=1782814449552' \\\n-d 'access_token=37c66819338b4562e17675b8c5c4dbd0' \\\n-d 'sign_method=sha256' \\\n-d 'sign=D13F2A03BE94D9AAE9F933FFA7B13E0A5AD84A3DAEBC62A458A3C382EC2E91EC' \\\n-d 'international_logistics_id=RE700150389CN' \\\n",
+                  "lang": "CURL"
+                }
+              ],
+              "id": 286,
+              "complexResponseCode": "{\n  \"aliexpress_logistics_redefining_getprintinfo_response\": {},\n  \"code\": \"0\",\n  \"request_id\": \"0ba2887315178178017221014\"\n}",
+              "title": "default demo example",
+              "content": "",
+              "responseCode": "{\n  \"code\": \"0\",\n  \"request_id\": \"0ba2887315178178017221014\"\n}"
+            }
+          ],
+          "id": 286
+        },
+        "endpointParams": {
+          "data": [],
+          "id": 287
+        },
+        "lastModified": "2022-04-07 16:10:17",
+        "parameters": {
+          "data": [
+            {
+              "treeId": 1436530,
+              "data": [],
+              "children": [],
+              "name": "international_logistics_id",
+              "id": 287,
+              "type": "String",
+              "required": true,
+              "desc": "internationalLogisticsId is international logistics waybill ID (Required)"
+            }
+          ],
+          "id": 287
+        },
+        "introduction": {
+          "data": [],
+          "id": null
+        },
+        "views": 3941,
+        "desc": "获取线上发货标签(线上物流发货专用接口)",
+        "outputParameters": {
+          "data": [
+            {
+              "treeId": 1436531,
+              "data": [],
+              "children": [],
+              "name": "result",
+              "id": 743,
+              "type": "String",
+              "required": false,
+              "desc": "通过国际订单号获取的body内容用base64转码后生成运单标签的pdf字节流。"
+            }
+          ],
+          "id": 743
+        }
+      }
+    ]
+  },
+  "success": true,
+  "httpStatus": "200",
+  "errorMessage": "",
+  "errorCode": "",
+  "errorLevel": ""
+}
+```

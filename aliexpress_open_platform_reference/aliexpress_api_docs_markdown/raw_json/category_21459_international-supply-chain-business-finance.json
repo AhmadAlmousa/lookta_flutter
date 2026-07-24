@@ -1,0 +1,44 @@
+{
+  "metadata": {},
+  "data": {
+    "name": "International Supply Chain-Business Finance",
+    "description": "International Supply Chain-Business Finance",
+    "id": 21459,
+    "apiList": [
+      {
+        "responseDemo": "",
+        "description": "业财收入结算流水查询,每次最多返回50条数据，限流为100qps",
+        "requestDemos": [],
+        "commonRspParams": [],
+        "title": "业财收入物流结算流水查询",
+        "errorJson": "",
+        "apiErrorExplans": [],
+        "openScope": null,
+        "path": "com.alibaba.aidc.settlement.facada.fcbill.query.order",
+        "methodType": "GET/POST",
+        "readWhiteType": null,
+        "apiTags": "",
+        "authType": null,
+        "apiId": null,
+        "apiTagList": [],
+        "requestUrls": [],
+        "pathInput": [],
+        "apiInput": [],
+        "docVisible": null,
+        "headerInput": [],
+        "inputParams": [],
+        "version": null,
+        "dataSecurityLevel": "",
+        "commonParams": [],
+        "apiCategoryId": 21459,
+        "outputParams": [],
+        "status": null
+      }
+    ]
+  },
+  "success": true,
+  "httpStatus": "200",
+  "errorMessage": "",
+  "errorCode": "",
+  "errorLevel": ""
+}

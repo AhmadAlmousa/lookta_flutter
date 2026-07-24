@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/public_product.schema.json",
+  "title": "Localized public product",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "id",
+    "slug",
+    "title",
+    "description",
+    "positive_feedback_percent",
+    "orders_30d"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "price_amount": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "price_currency": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Z]{3}$"
+    },
+    "positive_feedback_percent": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "orders_30d": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "curator_rating": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 5,
+      "multipleOf": 0.1
+    }
+  }
+}

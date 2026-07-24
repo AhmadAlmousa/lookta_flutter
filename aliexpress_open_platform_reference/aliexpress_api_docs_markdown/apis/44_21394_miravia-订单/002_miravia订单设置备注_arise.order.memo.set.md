@@ -1,0 +1,1088 @@
+# Miravia订单设置备注
+
+- Category: MIRAVIA-订单 (21394)
+- Path: `arise.order.memo.set`
+- Method: `GET/POST`
+- Doc ID: `1098`
+- Latest update: 2022-10-11 17:58:54
+- View count at download: 1580
+- SDK download: https://ae-open-platform-public.oss-ap-southeast-1.aliyuncs.com/online/oss_1782795618809_0_x204.zip
+- API test tool: https://openservice.aliexpress.com/app/index.htm#/api/test
+- Source: https://openservice.aliexpress.com/doc/api.htm#/api?cid=21394&path=arise.order.memo.set&methodType=GET%2FPOST
+
+## Description
+
+卖家设置Miravia订单备注
+
+
+## Endpoint Parameters
+
+_None documented._
+
+
+## Common Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| app_key | String | Yes | Unique app ID issued by AE Open Platform console when you apply for an app category |
+| timestamp | String | Yes | The time stamp of the request e.g. 2022-04-28 10:46:37 (TOP Protocol) or 1651113997000 (GOP Protocol), with less than 7200s difference from UTC time |
+| access_token | String | Yes | API interface call credentials |
+| sign_method | String | Yes | The HMAC hash algorithm you are using to calculate your signature |
+| sign | String | Yes | Part of the authentication process that is used for identifying and verifying who is sending a request (click here (https://developers.aliexpress.com/doc.htm?docId=107468&docType=1) for details) |
+
+
+## Request Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| param0 | Object | Yes | 请求参数结构 |
+| &nbsp;&nbsp;&nbsp;channel_seller_id | Number | Yes | 渠道seller id （可以在这个API中查询：global.seller.relation.query） |
+| &nbsp;&nbsp;&nbsp;trade_order_id | Number | Yes | 订单id |
+| &nbsp;&nbsp;&nbsp;open_channel | String | Yes | 渠道（可以在这个API中查询：global.seller.relation.query） |
+| &nbsp;&nbsp;&nbsp;memo | String | No | 要设置的订单备注，留空表示清除 |
+
+
+## Response Parameters
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| result | Object | Yes | 返回结果 |
+| &nbsp;&nbsp;&nbsp;data | String | Yes | 附带结果，此接口为空 |
+| &nbsp;&nbsp;&nbsp;success | Boolean | Yes | 成功或失败 |
+| &nbsp;&nbsp;&nbsp;error_code | String | Yes | 错误码 |
+| &nbsp;&nbsp;&nbsp;error_msg | String | Yes | 错误详细信息 |
+
+
+## Error Codes
+
+_None documented._
+
+
+## Examples
+
+### Example 1
+- complexResponseCode: {
+ "code": "0",
+ "arise_order_memo_set_response": {
+ "result": {
+ "error_msg": "invalid channel site",
+ "data": "null",
+ "success": "true",
+ "error_code": "INVALID_PARAM"
+ }
+ },
+ "request_id": "0ba2887315178178017221014"
+}
+- title: default demo example
+- responseCode: {
+ "result": {
+ "error_msg": "invalid channel site",
+ "data": "null",
+ "success": "true",
+ "error_code": "INVALID_PARAM"
+ },
+ "code": "0",
+ "request_id": "0ba2887315178178017221014"
+}
+```json
+{
+  "output": [
+    {
+      "serviceParamHttpType": "",
+      "serviceParamType": "2",
+      "hitLog": null,
+      "defaultValue": "",
+      "previewDemo": "",
+      "maxSize": "",
+      "paramName": "result",
+      "demo": "{}",
+      "required": true,
+      "paramType": "4",
+      "mappingValue": "",
+      "minValue": null,
+      "dataMaskUrl": "",
+      "enumValue": "",
+      "children": [
+        {
+          "serviceParamHttpType": "",
+          "serviceParamType": "1",
+          "hitLog": null,
+          "defaultValue": "",
+          "previewDemo": "",
+          "maxSize": "",
+          "paramName": "data",
+          "demo": "null",
+          "required": true,
+          "paramType": "1",
+          "mappingValue": "",
+          "minValue": null,
+          "dataMaskUrl": "",
+          "enumValue": "",
+          "children": [],
+          "maxListSize": "",
+          "id": 4017596,
+          "apiId": "300306",
+          "docVisible": true,
+          "paramOrder": "",
+          "moreLimit": "",
+          "maxValue": null,
+          "paramFrom": "2",
+          "sensitiveDataTag": "",
+          "maskField": "",
+          "serviceParamName": "data",
+          "parentId": 4017595,
+          "dataSecurityLevel": "C2",
+          "serviceParamPath": "java.lang.String",
+          "mappingType": "1",
+          "regexExpression": "",
+          "constantValue": "",
+          "desc": "[{\"zh_CN\":\"附带结果，此接口为空\"}]"
+        },
+        {
+          "serviceParamHttpType": "",
+          "serviceParamType": "1",
+          "hitLog": null,
+          "defaultValue": "",
+          "previewDemo": "",
+          "maxSize": "",
+          "paramName": "success",
+          "demo": "true",
+          "required": true,
+          "paramType": "3",
+          "mappingValue": "",
+          "minValue": null,
+          "dataMaskUrl": "",
+          "enumValue": "",
+          "children": [],
+          "maxListSize": "",
+          "id": 4017597,
+          "apiId": "300306",
+          "docVisible": true,
+          "paramOrder": "",
+          "moreLimit": "",
+          "maxValue": null,
+          "paramFrom": "2",
+          "sensitiveDataTag": "",
+          "maskField": "",
+          "serviceParamName": "success",
+          "parentId": 4017595,
+          "dataSecurityLevel": "C2",
+          "serviceParamPath": "java.lang.Boolean",
+          "mappingType": "1",
+          "regexExpression": "",
+          "constantValue": "",
+          "desc": "[{\"zh_CN\":\"成功或失败\"}]"
+        },
+        {
+          "serviceParamHttpType": "",
+          "serviceParamType": "1",
+          "hitLog": null,
+          "defaultValue": "",
+          "previewDemo": "",
+          "maxSize": "",
+          "paramName": "error_code",
+          "demo": "INVALID_PARAM",
+          "required": true,
+          "paramType": "1",
+          "mappingValue": "",
+          "minValue": null,
+          "dataMaskUrl": "",
+          "enumValue": "",
+          "children": [],
+          "maxListSize": "",
+          "id": 4017598,
+          "apiId": "300306",
+          "docVisible": true,
+          "paramOrder": "",
+          "moreLimit": "",
+          "maxValue": null,
+          "paramFrom": "2",
+          "sensitiveDataTag": "",
+          "maskField": "",
+          "serviceParamName": "errorCode",
+          "parentId": 4017595,
+          "dataSecurityLevel": "C2",
+          "serviceParamPath": "java.lang.String",
+          "mappingType": "1",
+          "regexExpression": "",
+          "constantValue": "",
+          "desc": "[{\"zh_CN\":\"错误码\"}]"
+        },
+        {
+          "serviceParamHttpType": "",
+          "serviceParamType": "1",
+          "hitLog": null,
+          "defaultValue": "",
+          "previewDemo": "",
+          "maxSize": "",
+          "paramName": "error_msg",
+          "demo": "invalid channel site",
+          "required": true,
+          "paramType": "1",
+          "mappingValue": "",
+          "minValue": null,
+          "dataMaskUrl": "",
+          "enumValue": "",
+          "children": [],
+          "maxListSize": "",
+          "id": 4017599,
+          "apiId": "300306",
+          "docVisible": true,
+          "paramOrder": "",
+          "moreLimit": "",
+          "maxValue": null,
+          "paramFrom": "2",
+          "sensitiveDataTag": "",
+          "maskField": "",
+          "serviceParamName": "errorMsg",
+          "parentId": 4017595,
+          "dataSecurityLevel": "C2",
+          "serviceParamPath": "java.lang.String",
+          "mappingType": "1",
+          "regexExpression": "",
+          "constantValue": "",
+          "desc": "[{\"zh_CN\":\"错误详细信息\"}]"
+        }
+      ],
+      "maxListSize": "",
+      "id": 4017595,
+      "apiId": "300306",
+      "docVisible": true,
+      "paramOrder": "",
+      "moreLimit": "",
+      "maxValue": null,
+      "paramFrom": "2",
+      "sensitiveDataTag": "",
+      "maskField": "",
+      "serviceParamName": "",
+      "parentId": 0,
+      "dataSecurityLevel": "C2",
+      "serviceParamPath": "com.alibaba.global.trade.csp.api.response.BaseResponse",
+      "mappingType": "1",
+      "regexExpression": "",
+      "constantValue": "",
+      "desc": "[{\"zh_CN\":\"返回结果\"}]"
+    }
+  ],
+  "input": [
+    {
+      "serviceParamHttpType": "",
+      "serviceParamType": "2",
+      "hitLog": false,
+      "defaultValue": "",
+      "previewDemo": "",
+      "maxSize": "",
+      "paramName": "param0",
+      "demo": "{}",
+      "required": true,
+      "paramType": "Object",
+      "mappingValue": "",
+      "minValue": null,
+      "dataMaskUrl": "",
+      "enumValue": "",
+      "children": [
+        {
+          "serviceParamHttpType": "",
+          "serviceParamType": "1",
+          "hitLog": false,
+          "defaultValue": "",
+          "previewDemo": "",
+          "maxSize": "",
+          "paramName": "channel_seller_id",
+          "demo": "4000000176001",
+          "required": true,
+          "paramType": "Number",
+          "mappingValue": "",
+          "minValue": null,
+          "dataMaskUrl": "",
+          "enumValue": "",
+          "children": [],
+          "maxListSize": "",
+          "id": 4017590,
+          "apiId": "300306",
+          "docVisible": true,
+          "paramOrder": "",
+          "moreLimit": "",
+          "maxValue": null,
+          "paramFrom": "1",
+          "sensitiveDataTag": "",
+          "maskField": "",
+          "serviceParamName": "channelSellerId",
+          "parentId": 4017589,
+          "dataSecurityLevel": "C2",
+          "serviceParamPath": "java.lang.Long",
+          "mappingType": "1",
+          "regexExpression": "",
+          "constantValue": "",
+          "desc": "[{\"zh_CN\":\"渠道seller id （可以在这个API中查询：global.seller.relation.query）\"}]"
+        },
+        {
+          "serviceParamHttpType": "",
+          "serviceParamType": "1",
+          "hitLog": false,
+          "defaultValue": "",
+          "previewDemo": "",
+          "maxSize": "",
+          "paramName": "trade_order_id",
+          "demo": "42902176006",
+          "required": true,
+          "paramType": "Number",
+          "mappingValue": "",
+          "minValue": null,
+          "dataMaskUrl": "",
+          "enumValue": "",
+          "children": [],
+          "maxListSize": "",
+          "id": 4017591,
+          "apiId": "300306",
+          "docVisible": true,
+          "paramOrder": "",
+          "moreLimit": "",
+          "maxValue": null,
+          "paramFrom": "1",
+          "sensitiveDataTag": "",
+          "maskField": "",
+          "serviceParamName": "tradeOrderId",
+          "parentId": 4017589,
+          "dataSecurityLevel": "C2",
+          "serviceParamPath": "java.lang.Long",
+          "mappingType": "1",
+          "regexExpression": "",
+          "constantValue": "",
+          "desc": "[{\"zh_CN\":\"订单id\"}]"
+        },
+        {
+          "serviceParamHttpType": "",
+          "serviceParamType": "1",
+          "hitLog": false,
+          "defaultValue": "",
+          "previewDemo": "",
+          "maxSize": "",
+          "paramName": "open_channel",
+          "demo": "ARISE_ES",
+          "required": true,
+          "paramType": "String",
+          "mappingValue": "",
+          "minValue": null,
+          "dataMaskUrl": "",
+          "enumValue": "",
+          "children": [],
+          "maxListSize": "",
+          "id": 4017592,
+          "apiId": "300306",
+          "docVisible": true,
+          "paramOrder": "",
+          "moreLimit": "",
+          "maxValue": null,
+          "paramFrom": "1",
+          "sensitiveDataTag": "",
+          "maskField": "",
+          "serviceParamName": "openChannel",
+          "parentId": 4017589,
+          "dataSecurityLevel": "C2",
+          "serviceParamPath": "java.lang.String",
+          "mappingType": "1",
+          "regexExpression": "",
+          "constantValue": "",
+          "desc": "[{\"zh_CN\":\"渠道（可以在这个API中查询：global.seller.relation.query）\"}]"
+        },
+        {
+          "serviceParamHttpType": "",
+          "serviceParamType": "1",
+          "hitLog": false,
+          "defaultValue": "",
+          "previewDemo": "",
+          "maxSize": "",
+          "paramName": "memo",
+          "demo": "this is memo",
+          "required": false,
+          "paramType": "String",
+          "mappingValue": "",
+          "minValue": null,
+          "dataMaskUrl": "",
+          "enumValue": "",
+          "children": [],
+          "maxListSize": "",
+          "id": 4017593,
+          "apiId": "300306",
+          "docVisible": true,
+          "paramOrder": "",
+          "moreLimit": "",
+          "maxValue": null,
+          "paramFrom": "1",
+          "sensitiveDataTag": "",
+          "maskField": "",
+          "serviceParamName": "memo",
+          "parentId": 4017589,
+          "dataSecurityLevel": "C2",
+          "serviceParamPath": "java.lang.String",
+          "mappingType": "1",
+          "regexExpression": "",
+          "constantValue": "",
+          "desc": "[{\"zh_CN\":\"要设置的订单备注，留空表示清除\"}]"
+        }
+      ],
+      "maxListSize": "",
+      "id": 4017589,
+      "apiId": "300306",
+      "docVisible": true,
+      "paramOrder": "",
+      "moreLimit": "",
+      "maxValue": null,
+      "paramFrom": "1",
+      "sensitiveDataTag": "",
+      "maskField": "",
+      "serviceParamName": "",
+      "parentId": 0,
+      "dataSecurityLevel": "C2",
+      "serviceParamPath": "com.alibaba.global.trade.csp.api.request.MemoSetOpenRequest",
+      "mappingType": "1",
+      "regexExpression": "",
+      "constantValue": "",
+      "desc": "[{\"zh_CN\":\"请求参数结构\"}]"
+    }
+  ],
+  "data": [],
+  "requestCodes": [
+    {
+      "code": "IopClient client = new IopClient(url, appkey, appSecret);\nIopRequest request = new IopRequest();\nrequest.setApiName(\"arise.order.memo.set\");\nrequest.addApiParameter(\"param0\", \"{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}\");\nIopResponse response = client.execute(request, accessToken, Protocol.TOP);\nSystem.out.println(response.getBody());\nThread.sleep(10);\n",
+      "lang": "JAVA"
+    },
+    {
+      "code": "$c = new IopClient(url,appkey,appSecret);\n$request = new IopRequest('arise.order.memo.set');\n$request->addApiParam('param0','{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}');\nvar_dump($c->execute($request, $accessToken));\n",
+      "lang": "PHP"
+    },
+    {
+      "code": "IIopClient client = new IopClient(url, appkey, appSecret);\nIopRequest request = new IopRequest();\nrequest.SetApiName(\"arise.order.memo.set\");\nrequest.AddApiParameter(\"param0\", \"{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}\");\nIopResponse response = client.Execute(request, accessToken);\nConsole.WriteLine(response.IsError());\nConsole.WriteLine(response.Body);\n",
+      "lang": ".NET"
+    },
+    {
+      "code": "client = IopApiClient::Client.new(url, appkey, appSecret)\nrequest = IopApiClient::Request.new('arise.order.memo.set')\nrequest.add_api_parameter(\"param0\", \"{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}\")\nresponse = client.execute(request, accessToken)\nputs response.success?\nputs response.body\n",
+      "lang": "RUBY"
+    },
+    {
+      "code": "client = iop.IopClient(url, appkey ,appSecret)\nrequest = iop.IopRequest('arise.order.memo.set')\nrequest.add_api_param('param0', '{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}')\nresponse = client.execute(request, access_token)\nprint(response.type)\nprint(response.body)\n",
+      "lang": "PYTHON"
+    },
+    {
+      "code": "curl -X POST url + 'arise.order.memo.set' \\\n-H 'Content-Type:application/x-www-form-urlencoded;charset=utf-8' \\\n-d 'app_key=12345678' \\\n-d 'timestamp=1782814767372' \\\n-d 'access_token=37c66819338b4562e17675b8c5c4dbd0' \\\n-d 'sign_method=sha256' \\\n-d 'sign=D13F2A03BE94D9AAE9F933FFA7B13E0A5AD84A3DAEBC62A458A3C382EC2E91EC' \\\n-d 'param0=%7B%22channel_seller_id%22%3A%224000000176001%22%2C%22trade_order_id%22%3A%2242902176006%22%2C%22memo%22%3A%22this+is+memo%22%2C%22open_channel%22%3A%22ARISE_ES%22%7D' \\\n",
+      "lang": "CURL"
+    }
+  ],
+  "id": 1367,
+  "complexResponseCode": "{\n  \"code\": \"0\",\n  \"arise_order_memo_set_response\": {\n    \"result\": {\n      \"error_msg\": \"invalid channel site\",\n      \"data\": \"null\",\n      \"success\": \"true\",\n      \"error_code\": \"INVALID_PARAM\"\n    }\n  },\n  \"request_id\": \"0ba2887315178178017221014\"\n}",
+  "title": "default demo example",
+  "content": "",
+  "responseCode": "{\n  \"result\": {\n    \"error_msg\": \"invalid channel site\",\n    \"data\": \"null\",\n    \"success\": \"true\",\n    \"error_code\": \"INVALID_PARAM\"\n  },\n  \"code\": \"0\",\n  \"request_id\": \"0ba2887315178178017221014\"\n}"
+}
+```
+
+
+## Raw API Detail JSON
+
+```json
+{
+  "metadata": {},
+  "data": {
+    "score": "",
+    "sdkDownloadsLink": "https://ae-open-platform-public.oss-ap-southeast-1.aliyuncs.com/online/oss_1782795618809_0_x204.zip",
+    "suggestionList": [],
+    "id": 1098,
+    "lastModified": "2022-10-11 17:58:54",
+    "testToolLink": "https://openservice.aliexpress.com/app/index.htm#/api/test",
+    "viewCount": 1580,
+    "authType": 1,
+    "apiList": [
+      {
+        "chargeable": false,
+        "method": "GET/POST",
+        "docId": 1098,
+        "errorCodes": {
+          "data": [],
+          "id": null
+        },
+        "commonParameters": {
+          "data": [
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "app_key",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "Unique app ID issued by AE Open Platform console when you apply for an app category"
+            },
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "timestamp",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "The time stamp of the request e.g. 2022-04-28 10:46:37 (TOP Protocol) or 1651113997000 (GOP Protocol), with less than 7200s difference from UTC time"
+            },
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "access_token",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "API interface call credentials"
+            },
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "sign_method",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "The HMAC hash algorithm you are using to calculate your signature"
+            },
+            {
+              "treeId": null,
+              "data": [],
+              "children": [],
+              "name": "sign",
+              "id": null,
+              "type": "String",
+              "required": true,
+              "desc": "Part of the authentication process that is used for identifying and verifying who is sending a request (click <a target='_blank' href='https://developers.aliexpress.com/doc.htm?docId=107468&docType=1'>here</a> for details)"
+            }
+          ],
+          "id": 1368
+        },
+        "title": "Miravia订单设置备注",
+        "path": "arise.order.memo.set",
+        "examples": {
+          "data": [
+            {
+              "output": [
+                {
+                  "serviceParamHttpType": "",
+                  "serviceParamType": "2",
+                  "hitLog": null,
+                  "defaultValue": "",
+                  "previewDemo": "",
+                  "maxSize": "",
+                  "paramName": "result",
+                  "demo": "{}",
+                  "required": true,
+                  "paramType": "4",
+                  "mappingValue": "",
+                  "minValue": null,
+                  "dataMaskUrl": "",
+                  "enumValue": "",
+                  "children": [
+                    {
+                      "serviceParamHttpType": "",
+                      "serviceParamType": "1",
+                      "hitLog": null,
+                      "defaultValue": "",
+                      "previewDemo": "",
+                      "maxSize": "",
+                      "paramName": "data",
+                      "demo": "null",
+                      "required": true,
+                      "paramType": "1",
+                      "mappingValue": "",
+                      "minValue": null,
+                      "dataMaskUrl": "",
+                      "enumValue": "",
+                      "children": [],
+                      "maxListSize": "",
+                      "id": 4017596,
+                      "apiId": "300306",
+                      "docVisible": true,
+                      "paramOrder": "",
+                      "moreLimit": "",
+                      "maxValue": null,
+                      "paramFrom": "2",
+                      "sensitiveDataTag": "",
+                      "maskField": "",
+                      "serviceParamName": "data",
+                      "parentId": 4017595,
+                      "dataSecurityLevel": "C2",
+                      "serviceParamPath": "java.lang.String",
+                      "mappingType": "1",
+                      "regexExpression": "",
+                      "constantValue": "",
+                      "desc": "[{\"zh_CN\":\"附带结果，此接口为空\"}]"
+                    },
+                    {
+                      "serviceParamHttpType": "",
+                      "serviceParamType": "1",
+                      "hitLog": null,
+                      "defaultValue": "",
+                      "previewDemo": "",
+                      "maxSize": "",
+                      "paramName": "success",
+                      "demo": "true",
+                      "required": true,
+                      "paramType": "3",
+                      "mappingValue": "",
+                      "minValue": null,
+                      "dataMaskUrl": "",
+                      "enumValue": "",
+                      "children": [],
+                      "maxListSize": "",
+                      "id": 4017597,
+                      "apiId": "300306",
+                      "docVisible": true,
+                      "paramOrder": "",
+                      "moreLimit": "",
+                      "maxValue": null,
+                      "paramFrom": "2",
+                      "sensitiveDataTag": "",
+                      "maskField": "",
+                      "serviceParamName": "success",
+                      "parentId": 4017595,
+                      "dataSecurityLevel": "C2",
+                      "serviceParamPath": "java.lang.Boolean",
+                      "mappingType": "1",
+                      "regexExpression": "",
+                      "constantValue": "",
+                      "desc": "[{\"zh_CN\":\"成功或失败\"}]"
+                    },
+                    {
+                      "serviceParamHttpType": "",
+                      "serviceParamType": "1",
+                      "hitLog": null,
+                      "defaultValue": "",
+                      "previewDemo": "",
+                      "maxSize": "",
+                      "paramName": "error_code",
+                      "demo": "INVALID_PARAM",
+                      "required": true,
+                      "paramType": "1",
+                      "mappingValue": "",
+                      "minValue": null,
+                      "dataMaskUrl": "",
+                      "enumValue": "",
+                      "children": [],
+                      "maxListSize": "",
+                      "id": 4017598,
+                      "apiId": "300306",
+                      "docVisible": true,
+                      "paramOrder": "",
+                      "moreLimit": "",
+                      "maxValue": null,
+                      "paramFrom": "2",
+                      "sensitiveDataTag": "",
+                      "maskField": "",
+                      "serviceParamName": "errorCode",
+                      "parentId": 4017595,
+                      "dataSecurityLevel": "C2",
+                      "serviceParamPath": "java.lang.String",
+                      "mappingType": "1",
+                      "regexExpression": "",
+                      "constantValue": "",
+                      "desc": "[{\"zh_CN\":\"错误码\"}]"
+                    },
+                    {
+                      "serviceParamHttpType": "",
+                      "serviceParamType": "1",
+                      "hitLog": null,
+                      "defaultValue": "",
+                      "previewDemo": "",
+                      "maxSize": "",
+                      "paramName": "error_msg",
+                      "demo": "invalid channel site",
+                      "required": true,
+                      "paramType": "1",
+                      "mappingValue": "",
+                      "minValue": null,
+                      "dataMaskUrl": "",
+                      "enumValue": "",
+                      "children": [],
+                      "maxListSize": "",
+                      "id": 4017599,
+                      "apiId": "300306",
+                      "docVisible": true,
+                      "paramOrder": "",
+                      "moreLimit": "",
+                      "maxValue": null,
+                      "paramFrom": "2",
+                      "sensitiveDataTag": "",
+                      "maskField": "",
+                      "serviceParamName": "errorMsg",
+                      "parentId": 4017595,
+                      "dataSecurityLevel": "C2",
+                      "serviceParamPath": "java.lang.String",
+                      "mappingType": "1",
+                      "regexExpression": "",
+                      "constantValue": "",
+                      "desc": "[{\"zh_CN\":\"错误详细信息\"}]"
+                    }
+                  ],
+                  "maxListSize": "",
+                  "id": 4017595,
+                  "apiId": "300306",
+                  "docVisible": true,
+                  "paramOrder": "",
+                  "moreLimit": "",
+                  "maxValue": null,
+                  "paramFrom": "2",
+                  "sensitiveDataTag": "",
+                  "maskField": "",
+                  "serviceParamName": "",
+                  "parentId": 0,
+                  "dataSecurityLevel": "C2",
+                  "serviceParamPath": "com.alibaba.global.trade.csp.api.response.BaseResponse",
+                  "mappingType": "1",
+                  "regexExpression": "",
+                  "constantValue": "",
+                  "desc": "[{\"zh_CN\":\"返回结果\"}]"
+                }
+              ],
+              "input": [
+                {
+                  "serviceParamHttpType": "",
+                  "serviceParamType": "2",
+                  "hitLog": false,
+                  "defaultValue": "",
+                  "previewDemo": "",
+                  "maxSize": "",
+                  "paramName": "param0",
+                  "demo": "{}",
+                  "required": true,
+                  "paramType": "Object",
+                  "mappingValue": "",
+                  "minValue": null,
+                  "dataMaskUrl": "",
+                  "enumValue": "",
+                  "children": [
+                    {
+                      "serviceParamHttpType": "",
+                      "serviceParamType": "1",
+                      "hitLog": false,
+                      "defaultValue": "",
+                      "previewDemo": "",
+                      "maxSize": "",
+                      "paramName": "channel_seller_id",
+                      "demo": "4000000176001",
+                      "required": true,
+                      "paramType": "Number",
+                      "mappingValue": "",
+                      "minValue": null,
+                      "dataMaskUrl": "",
+                      "enumValue": "",
+                      "children": [],
+                      "maxListSize": "",
+                      "id": 4017590,
+                      "apiId": "300306",
+                      "docVisible": true,
+                      "paramOrder": "",
+                      "moreLimit": "",
+                      "maxValue": null,
+                      "paramFrom": "1",
+                      "sensitiveDataTag": "",
+                      "maskField": "",
+                      "serviceParamName": "channelSellerId",
+                      "parentId": 4017589,
+                      "dataSecurityLevel": "C2",
+                      "serviceParamPath": "java.lang.Long",
+                      "mappingType": "1",
+                      "regexExpression": "",
+                      "constantValue": "",
+                      "desc": "[{\"zh_CN\":\"渠道seller id （可以在这个API中查询：global.seller.relation.query）\"}]"
+                    },
+                    {
+                      "serviceParamHttpType": "",
+                      "serviceParamType": "1",
+                      "hitLog": false,
+                      "defaultValue": "",
+                      "previewDemo": "",
+                      "maxSize": "",
+                      "paramName": "trade_order_id",
+                      "demo": "42902176006",
+                      "required": true,
+                      "paramType": "Number",
+                      "mappingValue": "",
+                      "minValue": null,
+                      "dataMaskUrl": "",
+                      "enumValue": "",
+                      "children": [],
+                      "maxListSize": "",
+                      "id": 4017591,
+                      "apiId": "300306",
+                      "docVisible": true,
+                      "paramOrder": "",
+                      "moreLimit": "",
+                      "maxValue": null,
+                      "paramFrom": "1",
+                      "sensitiveDataTag": "",
+                      "maskField": "",
+                      "serviceParamName": "tradeOrderId",
+                      "parentId": 4017589,
+                      "dataSecurityLevel": "C2",
+                      "serviceParamPath": "java.lang.Long",
+                      "mappingType": "1",
+                      "regexExpression": "",
+                      "constantValue": "",
+                      "desc": "[{\"zh_CN\":\"订单id\"}]"
+                    },
+                    {
+                      "serviceParamHttpType": "",
+                      "serviceParamType": "1",
+                      "hitLog": false,
+                      "defaultValue": "",
+                      "previewDemo": "",
+                      "maxSize": "",
+                      "paramName": "open_channel",
+                      "demo": "ARISE_ES",
+                      "required": true,
+                      "paramType": "String",
+                      "mappingValue": "",
+                      "minValue": null,
+                      "dataMaskUrl": "",
+                      "enumValue": "",
+                      "children": [],
+                      "maxListSize": "",
+                      "id": 4017592,
+                      "apiId": "300306",
+                      "docVisible": true,
+                      "paramOrder": "",
+                      "moreLimit": "",
+                      "maxValue": null,
+                      "paramFrom": "1",
+                      "sensitiveDataTag": "",
+                      "maskField": "",
+                      "serviceParamName": "openChannel",
+                      "parentId": 4017589,
+                      "dataSecurityLevel": "C2",
+                      "serviceParamPath": "java.lang.String",
+                      "mappingType": "1",
+                      "regexExpression": "",
+                      "constantValue": "",
+                      "desc": "[{\"zh_CN\":\"渠道（可以在这个API中查询：global.seller.relation.query）\"}]"
+                    },
+                    {
+                      "serviceParamHttpType": "",
+                      "serviceParamType": "1",
+                      "hitLog": false,
+                      "defaultValue": "",
+                      "previewDemo": "",
+                      "maxSize": "",
+                      "paramName": "memo",
+                      "demo": "this is memo",
+                      "required": false,
+                      "paramType": "String",
+                      "mappingValue": "",
+                      "minValue": null,
+                      "dataMaskUrl": "",
+                      "enumValue": "",
+                      "children": [],
+                      "maxListSize": "",
+                      "id": 4017593,
+                      "apiId": "300306",
+                      "docVisible": true,
+                      "paramOrder": "",
+                      "moreLimit": "",
+                      "maxValue": null,
+                      "paramFrom": "1",
+                      "sensitiveDataTag": "",
+                      "maskField": "",
+                      "serviceParamName": "memo",
+                      "parentId": 4017589,
+                      "dataSecurityLevel": "C2",
+                      "serviceParamPath": "java.lang.String",
+                      "mappingType": "1",
+                      "regexExpression": "",
+                      "constantValue": "",
+                      "desc": "[{\"zh_CN\":\"要设置的订单备注，留空表示清除\"}]"
+                    }
+                  ],
+                  "maxListSize": "",
+                  "id": 4017589,
+                  "apiId": "300306",
+                  "docVisible": true,
+                  "paramOrder": "",
+                  "moreLimit": "",
+                  "maxValue": null,
+                  "paramFrom": "1",
+                  "sensitiveDataTag": "",
+                  "maskField": "",
+                  "serviceParamName": "",
+                  "parentId": 0,
+                  "dataSecurityLevel": "C2",
+                  "serviceParamPath": "com.alibaba.global.trade.csp.api.request.MemoSetOpenRequest",
+                  "mappingType": "1",
+                  "regexExpression": "",
+                  "constantValue": "",
+                  "desc": "[{\"zh_CN\":\"请求参数结构\"}]"
+                }
+              ],
+              "data": [],
+              "requestCodes": [
+                {
+                  "code": "IopClient client = new IopClient(url, appkey, appSecret);\nIopRequest request = new IopRequest();\nrequest.setApiName(\"arise.order.memo.set\");\nrequest.addApiParameter(\"param0\", \"{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}\");\nIopResponse response = client.execute(request, accessToken, Protocol.TOP);\nSystem.out.println(response.getBody());\nThread.sleep(10);\n",
+                  "lang": "JAVA"
+                },
+                {
+                  "code": "$c = new IopClient(url,appkey,appSecret);\n$request = new IopRequest('arise.order.memo.set');\n$request->addApiParam('param0','{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}');\nvar_dump($c->execute($request, $accessToken));\n",
+                  "lang": "PHP"
+                },
+                {
+                  "code": "IIopClient client = new IopClient(url, appkey, appSecret);\nIopRequest request = new IopRequest();\nrequest.SetApiName(\"arise.order.memo.set\");\nrequest.AddApiParameter(\"param0\", \"{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}\");\nIopResponse response = client.Execute(request, accessToken);\nConsole.WriteLine(response.IsError());\nConsole.WriteLine(response.Body);\n",
+                  "lang": ".NET"
+                },
+                {
+                  "code": "client = IopApiClient::Client.new(url, appkey, appSecret)\nrequest = IopApiClient::Request.new('arise.order.memo.set')\nrequest.add_api_parameter(\"param0\", \"{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}\")\nresponse = client.execute(request, accessToken)\nputs response.success?\nputs response.body\n",
+                  "lang": "RUBY"
+                },
+                {
+                  "code": "client = iop.IopClient(url, appkey ,appSecret)\nrequest = iop.IopRequest('arise.order.memo.set')\nrequest.add_api_param('param0', '{\\\"channel_seller_id\\\":\\\"4000000176001\\\",\\\"trade_order_id\\\":\\\"42902176006\\\",\\\"memo\\\":\\\"this is memo\\\",\\\"open_channel\\\":\\\"ARISE_ES\\\"}')\nresponse = client.execute(request, access_token)\nprint(response.type)\nprint(response.body)\n",
+                  "lang": "PYTHON"
+                },
+                {
+                  "code": "curl -X POST url + 'arise.order.memo.set' \\\n-H 'Content-Type:application/x-www-form-urlencoded;charset=utf-8' \\\n-d 'app_key=12345678' \\\n-d 'timestamp=1782814767372' \\\n-d 'access_token=37c66819338b4562e17675b8c5c4dbd0' \\\n-d 'sign_method=sha256' \\\n-d 'sign=D13F2A03BE94D9AAE9F933FFA7B13E0A5AD84A3DAEBC62A458A3C382EC2E91EC' \\\n-d 'param0=%7B%22channel_seller_id%22%3A%224000000176001%22%2C%22trade_order_id%22%3A%2242902176006%22%2C%22memo%22%3A%22this+is+memo%22%2C%22open_channel%22%3A%22ARISE_ES%22%7D' \\\n",
+                  "lang": "CURL"
+                }
+              ],
+              "id": 1367,
+              "complexResponseCode": "{\n  \"code\": \"0\",\n  \"arise_order_memo_set_response\": {\n    \"result\": {\n      \"error_msg\": \"invalid channel site\",\n      \"data\": \"null\",\n      \"success\": \"true\",\n      \"error_code\": \"INVALID_PARAM\"\n    }\n  },\n  \"request_id\": \"0ba2887315178178017221014\"\n}",
+              "title": "default demo example",
+              "content": "",
+              "responseCode": "{\n  \"result\": {\n    \"error_msg\": \"invalid channel site\",\n    \"data\": \"null\",\n    \"success\": \"true\",\n    \"error_code\": \"INVALID_PARAM\"\n  },\n  \"code\": \"0\",\n  \"request_id\": \"0ba2887315178178017221014\"\n}"
+            }
+          ],
+          "id": 1367
+        },
+        "endpointParams": {
+          "data": [],
+          "id": 1368
+        },
+        "lastModified": "2022-10-11 17:58:54",
+        "parameters": {
+          "data": [
+            {
+              "treeId": 4017589,
+              "data": [],
+              "children": [
+                {
+                  "treeId": 4017590,
+                  "data": [],
+                  "children": [],
+                  "name": "channel_seller_id",
+                  "id": 1368,
+                  "type": "Number",
+                  "required": true,
+                  "desc": "渠道seller id （可以在这个API中查询：global.seller.relation.query）"
+                },
+                {
+                  "treeId": 4017591,
+                  "data": [],
+                  "children": [],
+                  "name": "trade_order_id",
+                  "id": 1368,
+                  "type": "Number",
+                  "required": true,
+                  "desc": "订单id"
+                },
+                {
+                  "treeId": 4017592,
+                  "data": [],
+                  "children": [],
+                  "name": "open_channel",
+                  "id": 1368,
+                  "type": "String",
+                  "required": true,
+                  "desc": "渠道（可以在这个API中查询：global.seller.relation.query）"
+                },
+                {
+                  "treeId": 4017593,
+                  "data": [],
+                  "children": [],
+                  "name": "memo",
+                  "id": 1368,
+                  "type": "String",
+                  "required": false,
+                  "desc": "要设置的订单备注，留空表示清除"
+                }
+              ],
+              "name": "param0",
+              "id": 1368,
+              "type": "Object",
+              "required": true,
+              "desc": "请求参数结构"
+            }
+          ],
+          "id": 1368
+        },
+        "introduction": {
+          "data": [],
+          "id": null
+        },
+        "views": 1580,
+        "desc": "卖家设置Miravia订单备注",
+        "outputParameters": {
+          "data": [
+            {
+              "treeId": 4017595,
+              "data": [],
+              "children": [
+                {
+                  "treeId": 4017596,
+                  "data": [],
+                  "children": [],
+                  "name": "data",
+                  "id": 1370,
+                  "type": "String",
+                  "required": true,
+                  "desc": "附带结果，此接口为空"
+                },
+                {
+                  "treeId": 4017597,
+                  "data": [],
+                  "children": [],
+                  "name": "success",
+                  "id": 1370,
+                  "type": "Boolean",
+                  "required": true,
+                  "desc": "成功或失败"
+                },
+                {
+                  "treeId": 4017598,
+                  "data": [],
+                  "children": [],
+                  "name": "error_code",
+                  "id": 1370,
+                  "type": "String",
+                  "required": true,
+                  "desc": "错误码"
+                },
+                {
+                  "treeId": 4017599,
+                  "data": [],
+                  "children": [],
+                  "name": "error_msg",
+                  "id": 1370,
+                  "type": "String",
+                  "required": true,
+                  "desc": "错误详细信息"
+                }
+              ],
+              "name": "result",
+              "id": 1370,
+              "type": "Object",
+              "required": true,
+              "desc": "返回结果"
+            }
+          ],
+          "id": 1370
+        }
+      }
+    ]
+  },
+  "success": true,
+  "httpStatus": "200",
+  "errorMessage": "",
+  "errorCode": "",
+  "errorLevel": ""
+}
+```

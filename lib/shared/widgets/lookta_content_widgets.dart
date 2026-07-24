@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../app/theme/lookta_tokens.dart';
+import '../../core/domain/money.dart';
+import '../../l10n/l10n.dart';
+
+/// The source concept represented by a trust signal.
+enum LooktaTrustSignalKind {
+  /// AliExpress positive-feedback percentage.
+  positiveFeedback,
+
+  /// AliExpress order volume over the last 30 days.
+  orderVolume,
+
+  /// Lookta's independent Curator rating.
+  curatorRating,
+}
+
+/// A descriptive trust signal that never relies on color alone.
+class LooktaTrustSignal extends StatelessWidget {
+  /// Creates a labeled trust signal.
+  const LooktaTrustSignal({
+    required this.kind,
+    required this.label,
+    this.compact = false,
+    super.key,
+  });
+
+  /// Concept represented by the signal.
+  final LooktaTrustSignalKind kind;
+
+  /// Complete visible and spoken description.
+  final String label;
+
+  /// Whether to use the smaller card treatment.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, icon) = switch (kind) {
+      LooktaTrustSignalKind.positiveFeedback => (
+        context.lookta.positiveSignal,
+        Icons.thumb_up_alt_outlined,
+      ),
+      LooktaTrustSignalKind.orderVolume => (
+        context.lookta.orderSignal,
+        Icons.shopping_bag_outlined,
+      ),
+      LooktaTrustSignalKind.curatorRating => (
+        context.lookta.curatorSignal,
+        Icons.auto_awesome_outlined,
+      ),
+    };
+    final background = Color.alphaBlend(
+      color.withValues(alpha: 0.12),
+      context.lookta.surface,
+    );
+    return Semantics(
+      label: label,
+      readOnly: true,
+      child: ExcludeSemantics(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 10 : 13,
+            vertical: compact ? 7 : 9,
+          ),
+          decoration: BoxDecoration(
+            color: background,
+            border: Border.all(color: color.withValues(alpha: 0.48)),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: compact ? 16 : 18, color: color),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: compact ? 1 : null,
+                  overflow: compact ? TextOverflow.ellipsis : null,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Localized price text with tabular figures and descriptive semantics.
+class LooktaCurrencyText extends StatelessWidget {
+  /// Creates localized currency text.
+  const LooktaCurrencyText({
+    required this.money,
+    this.style,
+    this.unavailable = '—',
+    super.key,
+  });
+
+  /// Amount to render, or `null` when no current price is available.
+  final Money? money;
+
+  /// Optional visible text style.
+  final TextStyle? style;
+
+  /// Honest placeholder used when [money] is unavailable.
+  final String unavailable;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = money;
+    final visible = value == null
+        ? unavailable
+        : context.l10n.currencyPrice(
+            value.format(Localizations.localeOf(context).languageCode),
+            value.currency,
+          );
+    final semanticLabel = value == null
+        ? context.l10n.priceUnavailable
+        : context.l10n.priceSemantics(visible);
+    return Semantics(
+      label: semanticLabel,
+      readOnly: true,
+      child: ExcludeSemantics(
+        child: Text(
+          visible,
+          style: style?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Accessible save control with immediate tactile feedback.
+class LooktaSaveButton extends StatelessWidget {
+  /// Creates a save or unsave button.
+  const LooktaSaveButton({
+    required this.isSaved,
+    required this.onPressed,
+    this.compact = false,
+    super.key,
+  });
+
+  /// Whether the represented item is currently saved.
+  final bool isSaved;
+
+  /// Called after light tactile feedback.
+  final VoidCallback? onPressed;
+
+  /// Whether to render as an icon-only control.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = isSaved ? context.l10n.saved : context.l10n.save;
+    final icon = isSaved ? Icons.bookmark : Icons.bookmark_border_rounded;
+    void activate() {
+      HapticFeedback.selectionClick();
+      onPressed?.call();
+    }
+
+    if (compact) {
+      return IconButton.filledTonal(
+        tooltip: label,
+        onPressed: onPressed == null ? null : activate,
+        icon: Icon(icon),
+      );
+    }
+    return FilledButton.tonalIcon(
+      onPressed: onPressed == null ? null : activate,
+      icon: Icon(icon),
+      label: Text(label),
+    );
+  }
+}
+
+/// Selectable presentation for codes, identifiers, URLs, and timestamps.
+class LooktaOperationalText extends StatelessWidget {
+  /// Creates selectable operational text.
+  const LooktaOperationalText(this.data, {super.key});
+
+  /// Operational value to render.
+  final String data;
+
+  @override
+  Widget build(BuildContext context) {
+    return SelectableText(data, style: context.lookta.operationalTextStyle);
+  }
+}

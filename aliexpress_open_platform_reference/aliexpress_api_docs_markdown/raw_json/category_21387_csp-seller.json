@@ -1,0 +1,44 @@
+{
+  "metadata": {},
+  "data": {
+    "name": "CSP-Seller",
+    "description": "Unified Cross-Border Merchant Workbench\n",
+    "id": 21387,
+    "apiList": [
+      {
+        "responseDemo": "",
+        "description": "Obtain seller account relationship list",
+        "requestDemos": [],
+        "commonRspParams": [],
+        "title": "Obtain seller account list",
+        "errorJson": "",
+        "apiErrorExplans": [],
+        "openScope": null,
+        "path": "global.seller.relation.query",
+        "methodType": "GET",
+        "readWhiteType": null,
+        "apiTags": "",
+        "authType": null,
+        "apiId": null,
+        "apiTagList": [],
+        "requestUrls": [],
+        "pathInput": [],
+        "apiInput": [],
+        "docVisible": null,
+        "headerInput": [],
+        "inputParams": [],
+        "version": null,
+        "dataSecurityLevel": "",
+        "commonParams": [],
+        "apiCategoryId": 21387,
+        "outputParams": [],
+        "status": null
+      }
+    ]
+  },
+  "success": true,
+  "httpStatus": "200",
+  "errorMessage": "",
+  "errorCode": "",
+  "errorLevel": ""
+}

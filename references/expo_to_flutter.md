@@ -66,12 +66,12 @@ These terms are not interchangeable:
 |---|---|---|
 | Positive feedback | Percentage of positive feedback reported by AliExpress | AliExpress evaluate-rate field |
 | Orders · 30 days | Recent source-platform order volume | AliExpress latest-volume field |
-| Curator score | Internal Lookta editorial rating from 0 to 5 | Lookta product record |
+| Curator rating | Internal Lookta editorial rating from 0 to 5 | Lookta product record |
 | Lookta-curated | Product has passed Lookta’s curation and moderation flow | Lookta approval status |
 | Buy tap / outbound click | A user chose to open a generated AliExpress destination | Lookta event data |
 | Attributed order | An affiliate order associated with a tracked click | Affiliate order feeds |
 
-Never label positive feedback as “reviews,” never draw it as stars, and never combine it with the curator score. Orders over 30 days are a demand signal, not a review count.
+Never label positive feedback as “reviews,” never draw it as stars, and never combine it with the curator rating. Orders over 30 days are a demand signal, not a review count.
 
 ---
 
@@ -95,7 +95,7 @@ Trust information must be separated into individual, clearly titled blocks:
 
 - Positive feedback percentage.
 - Orders during the last 30 days.
-- Curator score.
+- Curator rating.
 - Seller or shop name.
 
 Missing data should disappear or show an honest unavailable state. Do not substitute one signal for another.
@@ -106,7 +106,7 @@ Shopper surfaces are visually calm and task-light. Curator surfaces expose struc
 
 ### 2.4 Graceful degradation
 
-Editorial catalog data and live market data have different lifecycles. A product page should remain useful if a live shipping quote, promotion, smart match, or fresh affiliate link cannot be fetched. The application should clearly distinguish current, cached, unavailable, and editorially frozen values.
+Editorial catalog data and live market data have different lifecycles. A product page should remain useful if a live shipping quote, promotion, or fresh affiliate link cannot be fetched. The application should clearly distinguish current, cached, unavailable, and editorially frozen values.
 
 ### 2.5 Localization is structural
 
@@ -126,7 +126,7 @@ The design direction is a **Quiet Gallery**: warm, tactile, editorial, and inten
 - Acid-lime as a sparing highlight for selected moments.
 - Olive for positive-feedback signals.
 - Blue for order-volume signals.
-- Terracotta for the internal curator score.
+- Terracotta for the internal curator rating.
 - Muted neutral surfaces for secondary cards and controls.
 - Semantic success, warning, danger, and workflow-status colors.
 
@@ -176,7 +176,7 @@ Long Arabic titles require generous line height and should not be forced into ov
 - Medium widths: three columns.
 - Wide layouts: four columns and a centered content area capped near 1,100 logical pixels.
 - Product detail becomes a gallery-and-content split layout at wide widths.
-- Administrator navigation becomes a persistent sidebar on wide screens and a drawer on compact screens.
+- Use menu header for web version.
 - Right-to-left mode mirrors sidebar and drawer placement.
 
 ---
@@ -198,13 +198,15 @@ Avoid briefly showing the wrong language, theme, or signed-out shell while resto
 
 ### 4.2 Main shopper navigation
 
-Compact devices use five labeled destinations:
+Compact devices use four labeled destinations:
 
 1. Home
 2. Explore
-3. Shortlist
-4. You
-5. Search
+3. Likes
+4. Profile
+
+Search is an entry point within Home and Explore, not a fifth navigation
+destination. Its URL remains available for deep links and restored searches.
 
 The navigation bar may minimize during downward scrolling and return when the user changes direction or reaches a meaningful boundary. Product detail hides this bar because it has its own fixed outbound-action area.
 
@@ -246,7 +248,7 @@ Paths below describe user-facing destinations, not a required Flutter routing pa
 | Home | / | Everyone |
 | Explore | /browse | Everyone |
 | Search | /search | Everyone |
-| Shortlist | /shortlist | Everyone; local for guests |
+| Likes | /Likes | Everyone; local for guests |
 | Profile | /profile | Everyone |
 | Product detail | /product/:slug | Approved products |
 | Category | /category/:slug | Everyone |
@@ -275,7 +277,6 @@ Paths below describe user-facing destinations, not a required Flutter routing pa
 | My products | /curator/products |
 | Edit product | /curator/edit/:id |
 | Discover products | /curator/discover |
-| Compare products | /curator/compare |
 | Campaigns | /curator/campaigns |
 | Promotion calendar | /curator/promotion-calendar |
 
@@ -310,7 +311,7 @@ Introduce Lookta’s editorial voice, give immediate access to search and discov
 
 1. **Top utility row**
    - Lookta wordmark.
-   - Large search pill labeled “Search the edit.”
+   - Large search pill labeled “Search the edit.” Refer to the (#### Search behavior) section.
    - Filter affordance inside or adjacent to search.
    - Notification bell for signed-in users, with an unread dot when needed.
    - Account/profile affordance for guests or when space allows.
@@ -361,9 +362,8 @@ Introduce Lookta’s editorial voice, give immediate access to search and discov
 - Optional discount, price-drop, or coupon chip.
 - Save control.
 - Product title, normally limited to two readable lines.
-- “Lookta-curated” label.
 - Converted current price and, when meaningful, an original price.
-- One secondary signal: prefer curator score; otherwise show Orders · 30 days.
+- One secondary signal: prefer curator rating; otherwise show Orders · 30 days.
 - Fresh shipping or delivery badge only when there is current market data.
 
 The card must never show AliExpress positive feedback as a star score.
@@ -376,6 +376,40 @@ The card must never show AliExpress positive feedback as a star score.
 - Followed creator identity → Curator profile where shown.
 - Bell → Notifications.
 - Role shortcut → relevant protected dashboard.
+
+#### Search behavior
+
+- Begin querying after approximately 300 milliseconds without typing.
+- Keep up to eight recent searches on the device.
+- Show recent items as tappable chips with a Clear action.
+- Fetch results in pages and load more as the user approaches the end.
+- Reset pagination whenever the query, language, currency, or a filter changes.
+
+#### Filter groups
+
+- Category and subcategory.
+- Sort: Trending, Newest, Price low to high, Price high to low, Curator rating.
+- Display-currency price range with slider and optional minimum/maximum fields.
+- Minimum curator rating: 3, 4, or 4.5.
+- Dynamic template facets:
+  - Enumerated specification values with counts.
+  - Numeric ranges where the specification is filterable.
+- Tags.
+
+Price inputs are entered in the selected display currency and converted to the catalog’s stored currency for querying. Clear the entered price range when the display currency changes; silently reusing the same numerals would change the user’s intended budget.
+
+The word “Rating” on this screen always means Lookta’s internal curator rating.
+
+#### States
+
+- Skeleton grid while the first result page loads.
+- Inline pagination indicator when loading more.
+- Empty result state repeats the meaningful query/filter context and offers a filter reset.
+- Error state preserves entered search text and filters.
+
+#### Migration nuance
+
+Product tag chips currently target Explore with a tag parameter. The Flutter implementation should make that intent complete by reading the incoming tag parameter and applying it to the filter state.
 
 ---
 
@@ -410,56 +444,6 @@ Provide broad browsing and explain what is gaining attention within Lookta.
 
 ---
 
-### 6.3 Search
-
-#### Purpose
-
-Support quick keyword discovery and progressively reveal rich catalog filters.
-
-#### Screen structure
-
-1. Rounded search field with clear control.
-2. Filter toggle showing the number of active filters.
-3. Recent searches when the query is empty.
-4. Results count and active-filter summary.
-5. Responsive product grid.
-6. Filter panel, inline on wide screens and collapsible or modal on compact screens.
-
-#### Search behavior
-
-- Begin querying after approximately 300 milliseconds without typing.
-- Keep up to eight recent searches on the device.
-- Show recent items as tappable chips with a Clear action.
-- Fetch results in pages and load more as the user approaches the end.
-- Reset pagination whenever the query, language, currency, or a filter changes.
-
-#### Filter groups
-
-- Category and subcategory.
-- Sort: Trending, Newest, Price low to high, Price high to low, Curator rating.
-- Display-currency price range with slider and optional minimum/maximum fields.
-- Minimum curator score: 3, 4, or 4.5.
-- Dynamic template facets:
-  - Enumerated specification values with counts.
-  - Numeric ranges where the specification is filterable.
-- Tags.
-
-Price inputs are entered in the selected display currency and converted to the catalog’s stored currency for querying. Clear the entered price range when the display currency changes; silently reusing the same numerals would change the user’s intended budget.
-
-The word “Rating” on this screen always means Lookta’s internal curator score.
-
-#### States
-
-- Skeleton grid while the first result page loads.
-- Inline pagination indicator when loading more.
-- Empty result state repeats the meaningful query/filter context and offers a filter reset.
-- Error state preserves entered search text and filters.
-
-#### Migration nuance
-
-Product tag chips currently target Explore with a tag parameter. The Flutter implementation should make that intent complete by reading the incoming tag parameter and applying it to the filter state.
-
----
 
 ### 6.4 Category
 
@@ -561,7 +545,7 @@ Explain that the curator has no published finds yet.
 
 ---
 
-### 6.8 Shortlist
+### 6.8 Likes
 
 #### Purpose
 
@@ -598,6 +582,7 @@ Combine identity, role entry points, preferences, and the saved catalog.
 #### Guest sections
 
 1. Sign-in card explaining cross-device saves and account features.
+2. Shipping country destination
 2. Language preference.
 3. Theme preference: System, Light, Dark.
 4. Display currency.
@@ -639,7 +624,7 @@ Preference changes apply immediately. Language changes may rebuild navigation an
 
 #### Purpose
 
-Provide a durable in-app inbox for product, monitoring, campaign, report, and administrative messages.
+Provide a durable in-app and OS-level channel for product, monitoring, campaign, report, and administrative messages.
 
 #### Entry behavior
 
@@ -809,7 +794,7 @@ Display as separate cards:
 
 1. Positive feedback — percentage.
 2. Orders · 30 days — integer volume.
-3. Curator score — internal 0–5 evaluation.
+3. Curator rating — internal 0–5 evaluation.
 
 The shop name may appear as “Sold by [shop].”
 
@@ -818,7 +803,7 @@ Do not:
 - Turn positive feedback into stars.
 - Call order volume reviews.
 - average the three values.
-- imply that the curator score is an AliExpress rating.
+- imply that the curator rating is an AliExpress rating.
 
 #### E. Why it made the edit
 
@@ -834,11 +819,10 @@ Prefer up to three curator-authored use cases. If use cases are unavailable, sho
 
 #### H. Delivery
 
-- Horizontal country picker labeled clearly as the ship-to destination.
+- Show shipping details as per selected user country in their profile
 - Loading state while checking.
 - Estimated days or range.
-- Shipping amount or Free shipping.
-- Local market quote when available.
+- Shipping cost or Free shipping.
 - Honest unavailable state if the source cannot quote the destination.
 
 The ship-to country and display currency are independent settings. Country affects availability, delivery, promotions, and generated affiliate destinations. Currency controls display and quote denomination.
@@ -879,9 +863,6 @@ Two clearly separated groups. Absence of cons should not be reframed as “No do
 
 Horizontal rail of approved Lookta products. These open internal Product detail pages.
 
-#### O. Smart Match
-
-Comparable AliExpress candidates may appear from the selected market’s affiliate data. These are external alternatives, not Lookta-curated catalog records. Visually distinguish them and say that opening one leaves Lookta.
 
 ### 7.3 Sticky outbound action
 
@@ -903,7 +884,7 @@ The application never constructs an affiliate URL locally.
 
 ### 7.4 Sharing
 
-Share logs a share event and produces a shareable product or approved affiliate destination. The shared text must not claim a discount or shipping promise that is not in the returned market data.
+Sharing a product initiate share event to social media applications and produces a shareable product picture and text consisting of product name, price, and a deep link to product page in Lookta. The shared text must not claim a discount or shipping promise that is not in the returned market data.
 
 ### 7.5 Loading, refresh, and failure
 
@@ -922,6 +903,7 @@ Share logs a share event and produces a shareable product or approved affiliate 
 #### Screen structure
 
 - Welcome title and short benefit copy.
+- Language
 - Email.
 - Password.
 - Inline validation and authentication errors.
@@ -977,13 +959,13 @@ On success, the user is signed in when the backend session allows it.
 
 ## 9. Curator Studio
 
-Curator screens combine editorial authorship with source-platform facts. The interface must make it obvious which values the curator can edit and which are server-supplied evidence.
+Curator screens combine editorial authorship with source-platform facts. The interface must make it obvious which values the curator can edit and which are server-supplied evidence. Wide layouts use a persistent grouped sidebar.
 
 ### 9.1 Curator dashboard
 
 #### Purpose
 
-Give a curator a concise view of workload, catalog health, audience response, and affiliate performance.
+Give a curator a concise view of workload, catalog health, audience response, and affiliate performance for only products they created.
 
 #### Header
 
@@ -995,7 +977,6 @@ Give a curator a concise view of workload, catalog health, audience response, an
 
 - New product.
 - Discover.
-- Compare.
 - Campaigns.
 
 #### Catalog status cards
@@ -1089,7 +1070,7 @@ The last two retain their honest labels.
 - Selectable source images.
 - All valid images selected by default.
 - Original order preserved.
-- First selected image becomes the initial hero fallback.
+- First selected image becomes the initial hero fallback while enabling the curator to order the images.
 
 At least one image is required when the affiliate ingest returned a product payload.
 
@@ -1207,44 +1188,6 @@ If a source category is not mapped, the item is created as unassigned only when 
 
 Do not collapse the commission fields into one unexplained percentage.
 
----
-
-### 9.5 Compare products
-
-#### Purpose
-
-Give a curator a market-aware workspace for comparing up to four owned products before deciding what to promote.
-
-#### Empty state
-
-Explain the value of comparison and offer an Add products action.
-
-#### Workspace
-
-- Up to four comparison cards.
-- Add and remove controls.
-- Only eligible products owned by the curator, with administrator exceptions where authorized.
-
-Each card includes:
-
-- Current market price.
-- Orders · 30 days.
-- Effective commission.
-- Standard and hot commission where applicable.
-- Delivery and shipping.
-- Number of current promotions.
-
-#### AI-assisted comparison
-
-Requires at least two products. The result may include:
-
-- Short summary.
-- Best-value candidate.
-- Demand leader.
-- Monetization leader.
-- Trade-offs.
-
-This is decision support, not a verified commercial forecast. Keep a visible reminder to check current source data and avoid presenting generated conclusions as facts.
 
 ---
 
@@ -1368,10 +1311,10 @@ Enumerated labels and saved values must remain stable across languages. The inte
 - Price.
 - Remove action.
 
-#### E. Internal curator score
+#### E. Internal curator rating
 
 - Value from 0 to 5.
-- Clearly labeled “Curator score.”
+- Clearly labeled “Curator rating.”
 - Visually and semantically separated from Positive feedback.
 
 #### F. AliExpress source data
@@ -1402,6 +1345,7 @@ Each media card supports:
 - Drag reorder.
 - Remove.
 - Add by validated URL.
+- Upload local image
 
 ##### Crop editor
 
@@ -1414,13 +1358,13 @@ Each media card supports:
 - Remove crop.
 - Apply.
 
-Crop data is stored as normalized metadata. The original asset remains intact so another client can reproduce or revise the crop.
+Crop data is stored as normalized metadata and applied on the fly when the image is fetched from AliExpress. The original asset remains intact so another client can reproduce or revise the crop.
 
 ##### AI image editor
 
 - Original and generated preview side by side.
 - Prompt field.
-- Presets such as Studio, Better lighting, Remove clutter, and Extend.
+- Presets such as Remove text, remove background, Studio, Better lighting, Remove clutter, and Extend.
 - Generate or Regenerate.
 - Visible fidelity warning.
 - Replace original reference or Keep both.
@@ -1473,13 +1417,13 @@ Navigation groups:
 3. Intelligence.
 4. People.
 5. Money and moderation.
-6. Settings.
+6. App Global Settings.
 
 The current destination remains highlighted by shape, color, and label weight. Avoid icon-only administrator navigation; the number and similarity of destinations make labels essential.
 
 ---
 
-### 10.2 Administrator dashboard
+### 10.2 Administrator curation dashboard
 
 #### Status overview
 
@@ -1545,16 +1489,17 @@ Give an administrator enough evidence to approve, reject, or directly correct a 
 1. Curator, category, submission status, and timestamps.
 2. Hero and full gallery.
 3. Localized title and description.
+3. Affliation commision.
 4. Missing-content warnings.
 5. Price.
 6. Pros and cons.
 7. Use cases.
 8. Structured specifications.
 9. Positive feedback and Orders · 30 days.
-10. Curator score.
+10. Curator rating.
 11. Affiliate destination availability.
 
-#### Curator-score override
+#### Curator rating override
 
 Administrators may set a valid score from 0 to 5. If this differs from the curator’s submitted value, mark it as administrator-overridden in the review context.
 
@@ -1649,7 +1594,8 @@ Slugs are generated from the initial name but remain editable. Deletion must res
 
 ---
 
-### 10.7 Templates
+### 10.7 Templates (CRITICAL)
+The entire idea of the app revolves around providing a consistent expereince for the user of handful, selected, and curated list. Part of this premise, is to ensure displayed data is standarized across products. Therefore, each product is fetched into a template that is comprised of pre determined fileds types and value filled during the fetching and editing phases.
 
 #### Template list
 
@@ -1751,6 +1697,7 @@ A mapping can suggest a destination during import. It never retroactively change
 ---
 
 ### 10.11 Homepage sections
+Allow admin to control homepage section
 
 #### Section types
 
@@ -2100,7 +2047,6 @@ Used for:
 - Field and section rewrites.
 - Translation.
 - Template suggestions.
-- Product comparisons.
 - Review assistance.
 - Opportunity explanations.
 
@@ -2163,7 +2109,7 @@ There is no cart or checkout step inside Lookta.
 
 1. Home search pill → **Search**.
 2. Type query; results begin after the debounce.
-3. Open filters; choose category, price range, curator score, tags, or template facets.
+3. Open filters; choose category, price range, Curator rating, tags, or template facets.
 4. View results and load additional pages.
 5. Open **Product detail**.
 6. Change ship-to country to obtain relevant delivery and offers.
@@ -2323,7 +2269,7 @@ The backend consists of:
    - Backend authorization based on the current user and Lookta profile role.
 
 3. **Object storage**
-   - Product media and generated image outputs.
+   - Product generated image outputs.
    - Public read for approved media URLs where required.
    - Authenticated, path-scoped writes for permitted owners and administrators.
 
@@ -2335,7 +2281,7 @@ The backend consists of:
 
 5. **Backend functions**
    - AliExpress signing and ingestion.
-   - Live product, promotion, affiliate-link, and smart-match requests.
+   - Live product, promotion, and affiliate-link requests.
    - Synchronization and order ingestion.
    - AI and translation gateways.
    - Notification dispatch.
@@ -2359,8 +2305,6 @@ The Flutter application should use:
 - Backend functions for any operation that needs a secret, external service, service-level authority, network allowlisting, or privileged moderation.
 
 Do not move AliExpress signing, service credentials, AI credentials, translation credentials, unrestricted database access, or administrator job authority into Flutter.
-
-Some legacy HTTP catalog endpoints may remain for older web consumers. They are not the canonical dependency for the Flutter application when an equivalent database function or backend function exists.
 
 ---
 
@@ -2391,7 +2335,6 @@ In addition to public access, a shopper may manage only their own:
 - Device tokens.
 - Saved searches.
 - Watchlists.
-- Comparison state when exposed.
 
 #### Curator
 
@@ -2401,7 +2344,7 @@ In addition to shopper access, a curator may:
 - Edit owned Draft and Rejected products.
 - Submit owned drafts.
 - View owned workflow and performance data.
-- Use permitted discovery, comparison, campaign, AI, translation, and image tools.
+- Use permitted discovery, campaign, AI, translation, and image tools.
 
 A curator cannot modify an Approved product or another curator’s product.
 
@@ -2476,7 +2419,7 @@ The main editorial and workflow record:
 - AliExpress identifiers and validated affiliate destination.
 - Positive feedback percentage.
 - Orders · 30 days.
-- Internal curator score and optional administrator override context.
+- Internal curator rating and optional administrator override context.
 - Source shop and source category metadata.
 - Discovery score and optional administrator pin.
 - Snapshot/drift state.
@@ -2579,9 +2522,11 @@ Normalized promotion and coupon data with:
 
 Tracks repeated observations so a single transient source failure does not immediately mark an approved product unavailable.
 
-#### Smart-match cache
+#### Legacy smart-match cache
 
-Short-lived comparable external candidates by product and market.
+The retired comparison feature previously used short-lived comparable external
+candidates by product and market. Do not expose or extend this cache; retain it
+unchanged until a separately approved deprecation migration.
 
 ---
 
@@ -2663,7 +2608,7 @@ Current 0–100 score components:
 | Freshness | 20% | Time decay, currently around a 30-day half-life |
 | Engagement | 15% | Weighted Lookta views, saves, and clicks |
 | Click-through rate | 5% | Lookta outbound interest, with a minimum view threshold |
-| Curator score | 10% | Internal editorial evaluation |
+| Curator rating | 10% | Internal editorial evaluation |
 
 Engagement currently weights a view as 1, a save as 3, and an outbound click as 5. Click-through rate is considered only after approximately 20 views. An administrator score pin can override normal ranking.
 
@@ -2723,7 +2668,7 @@ Administrator schedule, timezone, delivery preferences, last run, and delivery h
 
 ---
 
-### 12.9 Campaign and comparison data
+### 12.9 Campaign data
 
 #### Product campaigns
 
@@ -2737,10 +2682,6 @@ Administrator schedule, timezone, delivery preferences, last run, and delivery h
 #### Campaign items
 
 Ordered approved-product membership.
-
-#### Comparison workspaces and items
-
-Curator-owned workspace state and up to four selected products, with market context supplied during reads rather than permanently treating one quote as universal.
 
 ---
 
@@ -2828,7 +2769,7 @@ This inventory is useful when mapping repositories and typed models in Flutter. 
 - smart_match_cache
 - opportunity_score_config
 
-#### Monitoring, comparison, and campaign tables
+#### Monitoring, legacy comparison, and campaign tables
 
 - saved_searches
 - saved_search_deliveries
@@ -2840,6 +2781,11 @@ This inventory is useful when mapping repositories and typed models in Flutter. 
 - product_campaigns
 - product_campaign_items
 - analytics_report_subscriptions
+
+Comparison tables are legacy backend artifacts. Product comparison is retired:
+do not expose these tables, their read model, or comparison controls in Flutter,
+the public web catalogue, or administrator tooling. Retain them unchanged until
+a separately approved deprecation migration.
 
 #### Configuration and translation tables
 
@@ -2882,7 +2828,6 @@ Curator and administrator read models:
 - curator_product_stats
 - curator_metrics
 - curator_performance
-- comparison_workspace_data
 - campaign_performance
 - admin_analytics_products
 - admin_analytics_countries
@@ -2911,7 +2856,6 @@ Scheduled database operations:
 - ali-discover — search, hot-product, and promotion discovery.
 - ali-live — fresh market product data.
 - ali-promotion — current market promotions.
-- ali-smartmatch — comparable external candidates.
 - affiliate-link — generated outbound destination and click context.
 - affiliate-event — bounded contextual affiliate events.
 - ali-sync — privileged catalog synchronization.
@@ -2995,10 +2939,6 @@ Returns current market price, shipping, delivery, tax when available, commission
 
 Fetches and normalizes market-applicable campaigns, coupons, start/end times, codes, and commission details. Expired offers must be excluded from current action messaging even if they remain in historical data.
 
-### 13.7 Smart matches
-
-Returns comparable external products for the current market. Cache is approximately six hours. Every returned external destination must pass the same safe-link validation as other outbound links.
-
 ### 13.8 Catalog synchronization
 
 Administrator-triggered or scheduled job:
@@ -3034,7 +2974,6 @@ Authenticated, role-checked backend gateway supporting permitted actions:
 - Improve a field.
 - Generate pros, cons, or use cases.
 - Suggest template fields.
-- Compare products.
 - Assist review.
 - Explain opportunity.
 
@@ -3125,7 +3064,6 @@ Prefer stable backend read models over rebuilding complex joins in many screens.
 - Trending products.
 - Public curator profile and following feed.
 - Fresh market badges.
-- Comparison workspace.
 - Curator performance.
 - Administrator analytics.
 
@@ -3421,7 +3359,7 @@ This section intentionally defines architecture responsibilities without referri
 - Explicit value types for:
   - PositiveFeedbackPercentage.
   - ThirtyDayOrderCount.
-  - CuratorScore.
+  - CuratorRating.
   - Money.
   - CountryCode.
   - CurrencyCode.
@@ -3475,7 +3413,7 @@ Release is blocked if any migrated surface:
 
 - Shows positive feedback as stars.
 - Calls Orders · 30 days reviews.
-- Blends source feedback with curator score.
+- Blends source feedback with curator rating.
 - Claims a buy tap is an order.
 - Shows estimated commission as settled.
 
@@ -3527,7 +3465,7 @@ Do not replace existing database functions with a set of uncoordinated client wr
 
 - [ ] Positive feedback is a percentage and never stars.
 - [ ] Orders · 30 days is never labeled reviews.
-- [ ] Curator score is separately labeled and styled.
+- [ ] Curator rating is separately labeled and styled.
 - [ ] Estimated and settled affiliate values are separate.
 
 ### Shopper

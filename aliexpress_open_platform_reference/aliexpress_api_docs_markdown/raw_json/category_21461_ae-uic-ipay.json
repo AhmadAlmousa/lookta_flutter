@@ -1,0 +1,14 @@
+{
+  "metadata": {},
+  "data": {
+    "name": "AE-UIC-IPAY",
+    "description": "AE会员提供给支付宝的专属接口",
+    "id": 21461,
+    "apiList": []
+  },
+  "success": true,
+  "httpStatus": "200",
+  "errorMessage": "",
+  "errorCode": "",
+  "errorLevel": ""
+}

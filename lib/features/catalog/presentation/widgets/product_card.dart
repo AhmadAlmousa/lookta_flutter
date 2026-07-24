@@ -1,0 +1,308 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/theme/lookta_tokens.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/lookta_content_widgets.dart';
+import '../../../../shared/widgets/lookta_image.dart';
+import '../../application/catalog_providers.dart';
+import '../../domain/catalog_item.dart';
+
+/// Tactile editorial card for an approved product.
+class ProductCard extends ConsumerStatefulWidget {
+  /// Creates a product card.
+  const ProductCard({required this.product, this.compact = false, super.key});
+
+  /// Product rendered by the card.
+  final CatalogItem product;
+
+  /// Whether the card should use its horizontal list layout.
+  final bool compact;
+
+  @override
+  ConsumerState<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends ConsumerState<ProductCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final likes = ref.watch(guestLikesProvider);
+    final isLiked = likes.asData?.value.contains(widget.product.id) ?? false;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final radius = BorderRadius.circular(context.lookta.cardRadius);
+
+    return Semantics(
+      container: true,
+      button: true,
+      label: widget.product.title(languageCode),
+      explicitChildNodes: true,
+      child: AnimatedScale(
+        scale: _pressed && !reduceMotion ? 0.985 : 1,
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 100),
+        child: AnimatedOpacity(
+          opacity: _pressed && !reduceMotion ? 0.94 : 1,
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 100),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: radius,
+              onHighlightChanged: (value) => setState(() => _pressed = value),
+              onTap: () => context.push('/product/${widget.product.slug}'),
+              child: Ink(
+                decoration: BoxDecoration(
+                  color: context.lookta.surface,
+                  borderRadius: radius,
+                  boxShadow: context.lookta.deepShadow,
+                  border: Border.all(color: context.lookta.border),
+                ),
+                child: widget.compact
+                    ? _HorizontalContent(
+                        product: widget.product,
+                        languageCode: languageCode,
+                        isLiked: isLiked,
+                        onLike: _toggleLike,
+                      )
+                    : _VerticalContent(
+                        product: widget.product,
+                        languageCode: languageCode,
+                        isLiked: isLiked,
+                        onLike: _toggleLike,
+                      ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _toggleLike() =>
+      ref.read(guestLikesProvider.notifier).toggle(widget.product.id);
+}
+
+class _VerticalContent extends StatelessWidget {
+  const _VerticalContent({
+    required this.product,
+    required this.languageCode,
+    required this.isLiked,
+    required this.onLike,
+  });
+
+  final CatalogItem product;
+  final String languageCode;
+  final bool isLiked;
+  final VoidCallback onLike;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AspectRatio(
+          aspectRatio: 1,
+          child: _ProductImage(
+            product: product,
+            languageCode: languageCode,
+            isLiked: isLiked,
+            onLike: onLike,
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 15, 16, 17),
+            child: _ProductCopy(
+              product: product,
+              languageCode: languageCode,
+              isLiked: isLiked,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HorizontalContent extends StatelessWidget {
+  const _HorizontalContent({
+    required this.product,
+    required this.languageCode,
+    required this.isLiked,
+    required this.onLike,
+  });
+
+  final CatalogItem product;
+  final String languageCode;
+  final bool isLiked;
+  final VoidCallback onLike;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final imageExtent = 126 + (scale - 1) * 34;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: imageExtent,
+            child: _ProductImage(
+              product: product,
+              languageCode: languageCode,
+              isLiked: isLiked,
+              onLike: onLike,
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: _ProductCopy(
+                product: product,
+                languageCode: languageCode,
+                isLiked: isLiked,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProductImage extends StatelessWidget {
+  const _ProductImage({
+    required this.product,
+    required this.languageCode,
+    required this.isLiked,
+    required this.onLike,
+  });
+
+  final CatalogItem product;
+  final String languageCode;
+  final bool isLiked;
+  final VoidCallback onLike;
+
+  @override
+  Widget build(BuildContext context) {
+    final alignment = switch (product.id) {
+      '1' => Alignment.centerRight,
+      '2' => const Alignment(0.75, 0.45),
+      '3' => const Alignment(0.1, 0.2),
+      _ => const Alignment(0.25, 0.85),
+    };
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Hero(
+          tag: 'product-${product.id}',
+          child: LooktaImage.asset(
+            'assets/images/lookta_folio_hero.png',
+            semanticLabel: product.title(languageCode),
+            fit: BoxFit.cover,
+            alignment: alignment,
+            borderRadius: BorderRadius.circular(context.lookta.cardRadius - 1),
+          ),
+        ),
+        PositionedDirectional(
+          top: 8,
+          end: 8,
+          child: LooktaSaveButton(
+            isSaved: isLiked,
+            onPressed: onLike,
+            compact: true,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProductCopy extends StatelessWidget {
+  const _ProductCopy({
+    required this.product,
+    required this.languageCode,
+    required this.isLiked,
+  });
+
+  final CatalogItem product;
+  final String languageCode;
+  final bool isLiked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final signal = product.curatorRating != null
+        ? LooktaTrustSignal(
+            kind: LooktaTrustSignalKind.curatorRating,
+            label: l10n.curatorRating(product.curatorRating!.value.toString()),
+            compact: true,
+          )
+        : product.thirtyDayOrders != null
+        ? LooktaTrustSignal(
+            kind: LooktaTrustSignalKind.orderVolume,
+            label: l10n.ordersThirtyDays(product.thirtyDayOrders!),
+            compact: true,
+          )
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                product.category(languageCode),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: context.lookta.coral,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (isLiked)
+              Icon(
+                Icons.bookmark,
+                size: 18,
+                color: context.lookta.coral,
+                semanticLabel: l10n.saved,
+              ),
+          ],
+        ),
+        const SizedBox(height: 7),
+        Text(
+          product.title(languageCode),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            height: 1.32,
+          ),
+        ),
+        const SizedBox(height: 8),
+        LooktaCurrencyText(
+          money: product.price,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: context.lookta.ink,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        if (signal != null) ...[
+          const SizedBox(height: 9),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 220),
+            child: signal,
+          ),
+        ],
+      ],
+    );
+  }
+}

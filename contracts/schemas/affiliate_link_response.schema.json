@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/affiliate_link_response.schema.json",
+  "title": "Affiliate link response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "destination_url",
+    "click_id",
+    "generated_at"
+  ],
+  "properties": {
+    "destination_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "click_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "LOOKTA_ENVIRONMENT": "development",
+  "LOOKTA_SITE_URL": "http://localhost:3000",
+  "LOOKTA_SUPABASE_URL": "http://127.0.0.1:54321",
+  "LOOKTA_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_REPLACE_ME",
+  "LOOKTA_ENABLE_FIREBASE": false
+}

@@ -1,0 +1,1841 @@
+{
+  "source": "https://openservice.aliexpress.com/doc/doc.htm",
+  "endpoint": "/handler/share/doc/getCategories.json?typeId=9&lang=en_US&oeid=AE_DOC",
+  "downloaded_at_unix": 1782815427,
+  "category_count": 37,
+  "tree_doc_count": 66,
+  "detail_success_count": 84,
+  "detail_error_count": 0,
+  "linked_extra_doc_count": 18,
+  "categories": [
+    {
+      "id": 255,
+      "enTitle": "Open Platform",
+      "cnTitle": "海外开发者文档",
+      "parentId": -1,
+      "typeId": 9,
+      "path": [
+        "Open Platform"
+      ],
+      "doc_count": 0
+    },
+    {
+      "id": 264,
+      "enTitle": "Overseas Developers",
+      "cnTitle": "Overseas Developers",
+      "parentId": 255,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers"
+      ],
+      "doc_count": 0
+    },
+    {
+      "id": 273,
+      "enTitle": "AliexpressOP Overview",
+      "cnTitle": "AliexpressOP Overview",
+      "parentId": 264,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "AliexpressOP Overview"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 274,
+      "enTitle": "Quick Start Guide",
+      "cnTitle": "Quick Start Guide",
+      "parentId": 264,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Quick Start Guide"
+      ],
+      "doc_count": 4
+    },
+    {
+      "id": 275,
+      "enTitle": "Developer's Guide",
+      "cnTitle": "Developer's Guide",
+      "parentId": 264,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 283,
+      "enTitle": "Seller Authorization",
+      "cnTitle": "Seller Authorization",
+      "parentId": 275,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Seller Authorization"
+      ],
+      "doc_count": 2
+    },
+    {
+      "id": 284,
+      "enTitle": "Call API with HTTP request",
+      "cnTitle": "Call API with HTTP request",
+      "parentId": 275,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Call API with HTTP request"
+      ],
+      "doc_count": 5
+    },
+    {
+      "id": 285,
+      "enTitle": "Call API with official SDK",
+      "cnTitle": "Call API with official SDK",
+      "parentId": 275,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Call API with official SDK"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 286,
+      "enTitle": "Error messages",
+      "cnTitle": "Error messages",
+      "parentId": 275,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Error messages"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 299,
+      "enTitle": "Message Push service(webhook)",
+      "cnTitle": "Message Push service(webhook)",
+      "parentId": 264,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Message Push service(webhook)"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 276,
+      "enTitle": "Business API guide(Important)",
+      "cnTitle": "Business API guide(Important)",
+      "parentId": 264,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)"
+      ],
+      "doc_count": 0
+    },
+    {
+      "id": 287,
+      "enTitle": "Overall View",
+      "cnTitle": "Overall View",
+      "parentId": 276,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Overall View"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 288,
+      "enTitle": "Category",
+      "cnTitle": "Category",
+      "parentId": 276,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Category"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 289,
+      "enTitle": "Product Management",
+      "cnTitle": "Product Management",
+      "parentId": 276,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Product Management"
+      ],
+      "doc_count": 4
+    },
+    {
+      "id": 290,
+      "enTitle": "Order and Fulfill",
+      "cnTitle": "Order and Fulfill",
+      "parentId": 276,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Order and Fulfill"
+      ],
+      "doc_count": 2
+    },
+    {
+      "id": 310,
+      "enTitle": "Order Status Explanation",
+      "cnTitle": "订单报错信息",
+      "parentId": 290,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Order and Fulfill",
+        "Order Status Explanation"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 315,
+      "enTitle": "AliExpress Direct Guide",
+      "cnTitle": "AliExpress Direct Guide",
+      "parentId": 264,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "AliExpress Direct Guide"
+      ],
+      "doc_count": 3
+    },
+    {
+      "id": 277,
+      "enTitle": "FAQ",
+      "cnTitle": "FAQ",
+      "parentId": 264,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "FAQ"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 291,
+      "enTitle": "Product-related questions",
+      "cnTitle": "Product-related questions",
+      "parentId": 277,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "FAQ",
+        "Product-related questions"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 292,
+      "enTitle": "Logistic Services",
+      "cnTitle": "Logistic Services",
+      "parentId": 277,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Overseas Developers",
+        "FAQ",
+        "Logistic Services"
+      ],
+      "doc_count": 2
+    },
+    {
+      "id": 272,
+      "enTitle": "Affiliate Developers",
+      "cnTitle": "Affiliate Developers",
+      "parentId": 255,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Affiliate Developers"
+      ],
+      "doc_count": 0
+    },
+    {
+      "id": 295,
+      "enTitle": "Notice",
+      "cnTitle": "Notice",
+      "parentId": 272,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "Notice"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 296,
+      "enTitle": "Quick Start",
+      "cnTitle": "Quick Start",
+      "parentId": 272,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "Quick Start"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 280,
+      "enTitle": "How to Invoke API",
+      "cnTitle": "How to Invoke API",
+      "parentId": 272,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "How to Invoke API"
+      ],
+      "doc_count": 0
+    },
+    {
+      "id": 293,
+      "enTitle": "Call API with HTTP request",
+      "cnTitle": "Call API with HTTP request",
+      "parentId": 280,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "How to Invoke API",
+        "Call API with HTTP request"
+      ],
+      "doc_count": 5
+    },
+    {
+      "id": 294,
+      "enTitle": "Call API with official SDK",
+      "cnTitle": "Call API with official SDK",
+      "parentId": 280,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "How to Invoke API",
+        "Call API with official SDK"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 301,
+      "enTitle": "DropShippers API Developer",
+      "cnTitle": "DropShippers API Developer",
+      "parentId": 255,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 302,
+      "enTitle": "Quick Start",
+      "cnTitle": "Quick Start",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Quick Start"
+      ],
+      "doc_count": 4
+    },
+    {
+      "id": 304,
+      "enTitle": "Authentication",
+      "cnTitle": "Authentication",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Authentication"
+      ],
+      "doc_count": 3
+    },
+    {
+      "id": 305,
+      "enTitle": "Product API",
+      "cnTitle": "Product API",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Product API"
+      ],
+      "doc_count": 3
+    },
+    {
+      "id": 314,
+      "enTitle": "Payment",
+      "cnTitle": "Payment",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Payment"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 306,
+      "enTitle": "Freight API",
+      "cnTitle": "Freight API",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Freight API"
+      ],
+      "doc_count": 2
+    },
+    {
+      "id": 307,
+      "enTitle": "Order API",
+      "cnTitle": "Order API",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Order API"
+      ],
+      "doc_count": 3
+    },
+    {
+      "id": 309,
+      "enTitle": "Search API",
+      "cnTitle": "Search API",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Search API"
+      ],
+      "doc_count": 2
+    },
+    {
+      "id": 311,
+      "enTitle": "Webhook",
+      "cnTitle": "Webhook",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Webhook"
+      ],
+      "doc_count": 1
+    },
+    {
+      "id": 312,
+      "enTitle": "FAQ",
+      "cnTitle": "FAQ",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "FAQ"
+      ],
+      "doc_count": 2
+    },
+    {
+      "id": 308,
+      "enTitle": "Appendix",
+      "cnTitle": "Appendix",
+      "parentId": 301,
+      "typeId": 9,
+      "path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Appendix"
+      ],
+      "doc_count": 4
+    }
+  ],
+  "docs": [
+    {
+      "id": 1358,
+      "title": "AliexpressOP Overview",
+      "cnTitle": "AliexpressOP Overview",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "AliexpressOP Overview"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:19:18",
+      "views": 193929,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1358",
+      "file": "docs/001_1358_aliexpressop-overview.md",
+      "raw_json": "raw_json/doc_1358_aliexpressop-overview.json"
+    },
+    {
+      "id": 1362,
+      "title": "Become a developer",
+      "cnTitle": "Become a developer",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Quick Start Guide"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:35:58",
+      "views": 23623,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1362",
+      "file": "docs/002_1362_become-a-developer.md",
+      "raw_json": "raw_json/doc_1362_become-a-developer.json"
+    },
+    {
+      "id": 1361,
+      "title": "Register an application",
+      "cnTitle": "Register an application",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Quick Start Guide"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:22:32",
+      "views": 17781,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1361",
+      "file": "docs/003_1361_register-an-application.md",
+      "raw_json": "raw_json/doc_1361_register-an-application.json"
+    },
+    {
+      "id": 1360,
+      "title": "Retrieve App Key and App Secret",
+      "cnTitle": "Retrieve App Key and App Secret",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Quick Start Guide"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:21:31",
+      "views": 15721,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1360",
+      "file": "docs/004_1360_retrieve-app-key-and-app-secret.md",
+      "raw_json": "raw_json/doc_1360_retrieve-app-key-and-app-secret.json"
+    },
+    {
+      "id": 1359,
+      "title": "Request API Permission",
+      "cnTitle": "Request API Permission",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Quick Start Guide"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:21:00",
+      "views": 18144,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1359",
+      "file": "docs/005_1359_request-api-permission.md",
+      "raw_json": "raw_json/doc_1359_request-api-permission.json"
+    },
+    {
+      "id": 1829,
+      "title": "AliExpress Open Platform Borrowing Test Account & Mock Order Function Instructions",
+      "cnTitle": "AE海外开放平台借用测试账号&模拟订单功能说明书",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-05-09 17:46:56",
+      "views": 3849,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1829",
+      "file": "docs/006_1829_aliexpress-open-platform-borrowing-test-account-mock-order-function-in.md",
+      "raw_json": "raw_json/doc_1829_aliexpress-open-platform-borrowing-test-account-mock-order-f.json"
+    },
+    {
+      "id": 1365,
+      "title": "Configure seller authorization",
+      "cnTitle": "Configure seller authorization",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Seller Authorization"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:40:09",
+      "views": 18342,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1365",
+      "file": "docs/007_1365_configure-seller-authorization.md",
+      "raw_json": "raw_json/doc_1365_configure-seller-authorization.json"
+    },
+    {
+      "id": 1364,
+      "title": "Seller authorization introduction",
+      "cnTitle": "Seller authorization introduction",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Seller Authorization"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:39:35",
+      "views": 19019,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1364",
+      "file": "docs/008_1364_seller-authorization-introduction.md",
+      "raw_json": "raw_json/doc_1364_seller-authorization-introduction.json"
+    },
+    {
+      "id": 1370,
+      "title": "API calling process",
+      "cnTitle": "API calling process",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:52:34",
+      "views": 14875,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1370",
+      "file": "docs/009_1370_api-calling-process.md",
+      "raw_json": "raw_json/doc_1370_api-calling-process.json"
+    },
+    {
+      "id": 1369,
+      "title": "API endpoint URLs",
+      "cnTitle": "API endpoint URLs",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:51:37",
+      "views": 15620,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1369",
+      "file": "docs/010_1369_api-endpoint-urls.md",
+      "raw_json": "raw_json/doc_1369_api-endpoint-urls.json"
+    },
+    {
+      "id": 1368,
+      "title": "Calling parameters",
+      "cnTitle": "Calling parameters",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:50:36",
+      "views": 9386,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1368",
+      "file": "docs/011_1368_calling-parameters.md",
+      "raw_json": "raw_json/doc_1368_calling-parameters.json"
+    },
+    {
+      "id": 1367,
+      "title": "Signature algorithm",
+      "cnTitle": "Signature algorithm",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:49:38",
+      "views": 9837,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1367",
+      "file": "docs/012_1367_signature-algorithm.md",
+      "raw_json": "raw_json/doc_1367_signature-algorithm.json"
+    },
+    {
+      "id": 1366,
+      "title": "HTTP request sample",
+      "cnTitle": "HTTP request sample",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:48:48",
+      "views": 12906,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1366",
+      "file": "docs/013_1366_http-request-sample.md",
+      "raw_json": "raw_json/doc_1366_http-request-sample.json"
+    },
+    {
+      "id": 1371,
+      "title": "Call API with official SDK",
+      "cnTitle": "Call API with official SDK",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Call API with official SDK"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-03-29 15:53:07",
+      "views": 8103,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1371",
+      "file": "docs/014_1371_call-api-with-official-sdk.md",
+      "raw_json": "raw_json/doc_1371_call-api-with-official-sdk.json"
+    },
+    {
+      "id": 1372,
+      "title": "Error messages",
+      "cnTitle": "Error messages",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Developer's Guide",
+        "Error messages"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2023-08-15 16:11:34",
+      "views": 3273,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1372",
+      "file": "docs/015_1372_error-messages.md",
+      "raw_json": "raw_json/doc_1372_error-messages.json"
+    },
+    {
+      "id": 1478,
+      "title": "Message Push service(webhook)",
+      "cnTitle": "Message Push service(webhook)",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Message Push service(webhook)"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-08-30 16:53:11",
+      "views": 4470,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1478",
+      "file": "docs/016_1478_message-push-service-webhook.md",
+      "raw_json": "raw_json/doc_1478_message-push-service-webhook.json"
+    },
+    {
+      "id": 1373,
+      "title": "API Overall View",
+      "cnTitle": "API Overall View",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Overall View"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-08-04 14:16:57",
+      "views": 6281,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1373",
+      "file": "docs/017_1373_api-overall-view.md",
+      "raw_json": "raw_json/doc_1373_api-overall-view.json"
+    },
+    {
+      "id": 1374,
+      "title": "Category Mappings",
+      "cnTitle": "Category Mappings",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Category"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-04-10 14:40:55",
+      "views": 3412,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1374",
+      "file": "docs/018_1374_category-mappings.md",
+      "raw_json": "raw_json/doc_1374_category-mappings.json"
+    },
+    {
+      "id": 1754,
+      "title": "Overview of Product Management",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Product Management"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-09-01 16:54:43",
+      "views": 2948,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1754",
+      "file": "docs/019_1754_overview-of-product-management.md",
+      "raw_json": "raw_json/doc_1754_overview-of-product-management.json"
+    },
+    {
+      "id": 1757,
+      "title": "Operate products in batch action",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Product Management"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-12-17 15:53:24",
+      "views": 1777,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1757",
+      "file": "docs/020_1757_operate-products-in-batch-action.md",
+      "raw_json": "raw_json/doc_1757_operate-products-in-batch-action.json"
+    },
+    {
+      "id": 1756,
+      "title": "Online / Offline Products",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Product Management"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-12-17 15:50:10",
+      "views": 1567,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1756",
+      "file": "docs/021_1756_online-offline-products.md",
+      "raw_json": "raw_json/doc_1756_online-offline-products.json"
+    },
+    {
+      "id": 1755,
+      "title": "Post/Edit Product",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Product Management"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-12-17 15:45:05",
+      "views": 1997,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1755",
+      "file": "docs/022_1755_post-edit-product.md",
+      "raw_json": "raw_json/doc_1755_post-edit-product.json"
+    },
+    {
+      "id": 1609,
+      "title": "Platform logistics OpenAPI Integration Guide",
+      "cnTitle": "Platform logistics OpenAPI Integration Guide",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Order and Fulfill"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2026-01-20 15:45:51",
+      "views": 3884,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1609",
+      "file": "docs/023_1609_platform-logistics-openapi-integration-guide.md",
+      "raw_json": "raw_json/doc_1609_platform-logistics-openapi-integration-guide.json"
+    },
+    {
+      "id": 1758,
+      "title": "Order Api Guide",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Order and Fulfill"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-12-17 16:38:32",
+      "views": 2169,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1758",
+      "file": "docs/024_1758_order-api-guide.md",
+      "raw_json": "raw_json/doc_1758_order-api-guide.json"
+    },
+    {
+      "id": 1691,
+      "title": "Order status explanation",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "Business API guide(Important)",
+        "Order and Fulfill",
+        "Order Status Explanation"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-08-26 20:42:23",
+      "views": 2376,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1691",
+      "file": "docs/025_1691_order-status-explanation.md",
+      "raw_json": "raw_json/doc_1691_order-status-explanation.json"
+    },
+    {
+      "id": 1803,
+      "title": "Logistic Api Guide",
+      "cnTitle": "Logistic Api Guide",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "AliExpress Direct Guide"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2026-01-13 17:07:04",
+      "views": 2397,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1803",
+      "file": "docs/026_1803_logistic-api-guide.md",
+      "raw_json": "raw_json/doc_1803_logistic-api-guide.json"
+    },
+    {
+      "id": 1801,
+      "title": "AliExpress Direct Local Open Platform Docking SOP",
+      "cnTitle": "AliExpress Direct Local Open Platform Docking SOP",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "AliExpress Direct Guide"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-04-03 15:33:05",
+      "views": 2065,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1801",
+      "file": "docs/027_1801_aliexpress-direct-local-open-platform-docking-sop.md",
+      "raw_json": "raw_json/doc_1801_aliexpress-direct-local-open-platform-docking-sop.json"
+    },
+    {
+      "id": 1806,
+      "title": "Product Api Guide",
+      "cnTitle": "Product Api Guide",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "AliExpress Direct Guide"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-04-03 15:31:10",
+      "views": 5168,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1806",
+      "file": "docs/028_1806_product-api-guide.md",
+      "raw_json": "raw_json/doc_1806_product-api-guide.json"
+    },
+    {
+      "id": 1868,
+      "title": "Developer account issues",
+      "cnTitle": "Developer account issues",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "FAQ"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-07-18 17:30:17",
+      "views": 1150,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1868",
+      "file": "docs/029_1868_developer-account-issues.md",
+      "raw_json": "raw_json/doc_1868_developer-account-issues.json"
+    },
+    {
+      "id": 1382,
+      "title": "Original data format of detail",
+      "cnTitle": "Original data format of detail",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "FAQ",
+        "Product-related questions"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2023-08-15 16:19:27",
+      "views": 2435,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1382",
+      "file": "docs/030_1382_original-data-format-of-detail.md",
+      "raw_json": "raw_json/doc_1382_original-data-format-of-detail.json"
+    },
+    {
+      "id": 1384,
+      "title": "Authorised Carriers",
+      "cnTitle": "Authorised Carriers",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "FAQ",
+        "Logistic Services"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2023-08-15 16:21:04",
+      "views": 1587,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1384",
+      "file": "docs/031_1384_authorised-carriers.md",
+      "raw_json": "raw_json/doc_1384_authorised-carriers.json"
+    },
+    {
+      "id": 1383,
+      "title": "Shipping Validation Error",
+      "cnTitle": "Shipping Validation Error",
+      "category_path": [
+        "Open Platform",
+        "Overseas Developers",
+        "FAQ",
+        "Logistic Services"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2023-08-15 16:20:00",
+      "views": 1449,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1383",
+      "file": "docs/032_1383_shipping-validation-error.md",
+      "raw_json": "raw_json/doc_1383_shipping-validation-error.json"
+    },
+    {
+      "id": 1392,
+      "title": "[Important] Aliexpress Open Platform Developers Notice",
+      "cnTitle": "[Important] Aliexpress Open Platform Developers Notice",
+      "category_path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "Notice"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-05-06 11:47:05",
+      "views": 9954,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1392",
+      "file": "docs/033_1392_important-aliexpress-open-platform-developers-notice.md",
+      "raw_json": "raw_json/doc_1392_important-aliexpress-open-platform-developers-notice.json"
+    },
+    {
+      "id": 1391,
+      "title": "Quick Start for new users",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "Quick Start"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-05-07 15:42:51",
+      "views": 12095,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1391",
+      "file": "docs/034_1391_quick-start-for-new-users.md",
+      "raw_json": "raw_json/doc_1391_quick-start-for-new-users.json"
+    },
+    {
+      "id": 1385,
+      "title": "HTTP request sample",
+      "cnTitle": "HTTP request sample",
+      "category_path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "How to Invoke API",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-05-07 15:47:18",
+      "views": 10294,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1385",
+      "file": "docs/035_1385_http-request-sample.md",
+      "raw_json": "raw_json/doc_1385_http-request-sample.json"
+    },
+    {
+      "id": 1388,
+      "title": "API endpoint URLs",
+      "cnTitle": "API endpoint URLs",
+      "category_path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "How to Invoke API",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-05-07 15:44:55",
+      "views": 7995,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1388",
+      "file": "docs/036_1388_api-endpoint-urls.md",
+      "raw_json": "raw_json/doc_1388_api-endpoint-urls.json"
+    },
+    {
+      "id": 1389,
+      "title": "API calling process",
+      "cnTitle": "API calling process",
+      "category_path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "How to Invoke API",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-05-07 15:44:17",
+      "views": 6254,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1389",
+      "file": "docs/037_1389_api-calling-process.md",
+      "raw_json": "raw_json/doc_1389_api-calling-process.json"
+    },
+    {
+      "id": 1387,
+      "title": "Calling parameters",
+      "cnTitle": "Calling parameters",
+      "category_path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "How to Invoke API",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2023-12-25 16:08:58",
+      "views": 4708,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1387",
+      "file": "docs/038_1387_calling-parameters.md",
+      "raw_json": "raw_json/doc_1387_calling-parameters.json"
+    },
+    {
+      "id": 1386,
+      "title": "Signature algorithm",
+      "cnTitle": "Signature algorithm",
+      "category_path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "How to Invoke API",
+        "Call API with HTTP request"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2023-12-25 16:05:28",
+      "views": 5779,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1386",
+      "file": "docs/039_1386_signature-algorithm.md",
+      "raw_json": "raw_json/doc_1386_signature-algorithm.json"
+    },
+    {
+      "id": 1390,
+      "title": "Call API with official SDK",
+      "cnTitle": "Call API with official SDK",
+      "category_path": [
+        "Open Platform",
+        "Affiliate Developers",
+        "How to Invoke API",
+        "Call API with official SDK"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2023-08-15 16:25:19",
+      "views": 5267,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1390",
+      "file": "docs/040_1390_call-api-with-official-sdk.md",
+      "raw_json": "raw_json/doc_1390_call-api-with-official-sdk.json"
+    },
+    {
+      "id": 1669,
+      "title": "Changelog For DropShip API",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2026-04-07 00:55:21",
+      "views": 5468,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1669",
+      "file": "docs/041_1669_changelog-for-dropship-api.md",
+      "raw_json": "raw_json/doc_1669_changelog-for-dropship-api.json"
+    },
+    {
+      "id": 1591,
+      "title": "How to get support",
+      "cnTitle": "How to get Tech Support",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Quick Start"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-01-16 10:33:10",
+      "views": 17383,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1591",
+      "file": "docs/042_1591_how-to-get-support.md",
+      "raw_json": "raw_json/doc_1591_how-to-get-support.json"
+    },
+    {
+      "id": 1646,
+      "title": "Beginner's Guide For Dropshipping",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Quick Start"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-01-13 16:41:22",
+      "views": 15369,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1646",
+      "file": "docs/043_1646_beginner-s-guide-for-dropshipping.md",
+      "raw_json": "raw_json/doc_1646_beginner-s-guide-for-dropshipping.json"
+    },
+    {
+      "id": 1589,
+      "title": "Create DropShipping APP",
+      "cnTitle": "Create DropShipping APP",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Quick Start"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-08-19 18:03:56",
+      "views": 14588,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1589",
+      "file": "docs/044_1589_create-dropshipping-app.md",
+      "raw_json": "raw_json/doc_1589_create-dropshipping-app.json"
+    },
+    {
+      "id": 1687,
+      "title": "API QPS",
+      "cnTitle": "API QPS",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Quick Start"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-08-19 18:03:47",
+      "views": 7427,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1687",
+      "file": "docs/045_1687_api-qps.md",
+      "raw_json": "raw_json/doc_1687_api-qps.json"
+    },
+    {
+      "id": 1590,
+      "title": "Authorize your APP",
+      "cnTitle": "Authorize your APP",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Authentication"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-04-17 11:56:36",
+      "views": 14789,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1590",
+      "file": "docs/046_1590_authorize-your-app.md",
+      "raw_json": "raw_json/doc_1590_authorize-your-app.json"
+    },
+    {
+      "id": 1592,
+      "title": "Create token /auth/token/create",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Authentication"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-04-11 18:20:41",
+      "views": 9400,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1592",
+      "file": "docs/047_1592_create-token-auth-token-create.md",
+      "raw_json": "raw_json/doc_1592_create-token-auth-token-create.json"
+    },
+    {
+      "id": 1593,
+      "title": "Refresh token /auth/token/refresh",
+      "cnTitle": "RefreshToken",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Authentication"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-04-11 18:20:09",
+      "views": 4862,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1593",
+      "file": "docs/048_1593_refresh-token-auth-token-refresh.md",
+      "raw_json": "raw_json/doc_1593_refresh-token-auth-token-refresh.json"
+    },
+    {
+      "id": 1790,
+      "title": "aliexpress.ds.product.get",
+      "cnTitle": "aliexpress.ds.product.get",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Product API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-04-28 10:59:35",
+      "views": 11813,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1790",
+      "file": "docs/049_1790_aliexpress.ds.product.get.md",
+      "raw_json": "raw_json/doc_1790_aliexpress.ds.product.get.json"
+    },
+    {
+      "id": 1652,
+      "title": "aliexpress.ds.feed.itemids.get",
+      "cnTitle": "aliexpress.ds.feed.itemids.get",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Product API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-04-16 15:32:32",
+      "views": 8128,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1652",
+      "file": "docs/050_1652_aliexpress.ds.feed.itemids.get.md",
+      "raw_json": "raw_json/doc_1652_aliexpress.ds.feed.itemids.get.json"
+    },
+    {
+      "id": 1602,
+      "title": "aliexpress.ds.feedname.get",
+      "cnTitle": "aliexpress.ds.feedname.get",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Product API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-03-03 10:02:58",
+      "views": 6556,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1602",
+      "file": "docs/051_1602_aliexpress.ds.feedname.get.md",
+      "raw_json": "raw_json/doc_1602_aliexpress.ds.feedname.get.json"
+    },
+    {
+      "id": 1716,
+      "title": "aliexpress.ds.member.benefit.get",
+      "cnTitle": "aliexpress.ds.member.benefit.get",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Payment"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-03-10 10:07:48",
+      "views": 3530,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1716",
+      "file": "docs/052_1716_aliexpress.ds.member.benefit.get.md",
+      "raw_json": "raw_json/doc_1716_aliexpress.ds.member.benefit.get.json"
+    },
+    {
+      "id": 1597,
+      "title": "aliexpress.ds.freight.query",
+      "cnTitle": "aliexpress.ds.freight.query",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Freight API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-03-24 17:42:55",
+      "views": 6479,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1597",
+      "file": "docs/053_1597_aliexpress.ds.freight.query.md",
+      "raw_json": "raw_json/doc_1597_aliexpress.ds.freight.query.json"
+    },
+    {
+      "id": 1599,
+      "title": "aliexpress.ds.address.get",
+      "cnTitle": "aliexpress.ds.address.get",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Freight API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-03-06 10:22:53",
+      "views": 3804,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1599",
+      "file": "docs/054_1599_aliexpress.ds.address.get.md",
+      "raw_json": "raw_json/doc_1599_aliexpress.ds.address.get.json"
+    },
+    {
+      "id": 1660,
+      "title": "aliexpress.ds.order.tracking.get",
+      "cnTitle": "aliexpress.ds.order.tracking.get",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Order API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-03-10 10:34:25",
+      "views": 4527,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1660",
+      "file": "docs/055_1660_aliexpress.ds.order.tracking.get.md",
+      "raw_json": "raw_json/doc_1660_aliexpress.ds.order.tracking.get.json"
+    },
+    {
+      "id": 1595,
+      "title": "aliexpress.trade.ds.order.get",
+      "cnTitle": "aliexpress.trade.ds.order.get",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Order API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-02-27 15:03:55",
+      "views": 6074,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1595",
+      "file": "docs/056_1595_aliexpress.trade.ds.order.get.md",
+      "raw_json": "raw_json/doc_1595_aliexpress.trade.ds.order.get.json"
+    },
+    {
+      "id": 1617,
+      "title": "aliexpress.ds.order.create",
+      "cnTitle": "aliexpress.ds.order.create",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Order API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-02-26 10:59:45",
+      "views": 9462,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1617",
+      "file": "docs/057_1617_aliexpress.ds.order.create.md",
+      "raw_json": "raw_json/doc_1617_aliexpress.ds.order.create.json"
+    },
+    {
+      "id": 1749,
+      "title": "aliexpress.ds.image.searchV2",
+      "cnTitle": "aliexpress.ds.image.searchV2",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Search API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-03-24 17:26:53",
+      "views": 3654,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1749",
+      "file": "docs/058_1749_aliexpress.ds.image.searchv2.md",
+      "raw_json": "raw_json/doc_1749_aliexpress.ds.image.searchv2.json"
+    },
+    {
+      "id": 1698,
+      "title": "aliexpress.ds.text.search",
+      "cnTitle": "aliexpress.ds.text.search",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Search API"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-03-24 17:01:22",
+      "views": 7268,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1698",
+      "file": "docs/059_1698_aliexpress.ds.text.search.md",
+      "raw_json": "raw_json/doc_1698_aliexpress.ds.text.search.json"
+    },
+    {
+      "id": 1679,
+      "title": "How to use Webhook",
+      "cnTitle": "",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Webhook"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-10-15 17:02:23",
+      "views": 4316,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1679",
+      "file": "docs/060_1679_how-to-use-webhook.md",
+      "raw_json": "raw_json/doc_1679_how-to-use-webhook.json"
+    },
+    {
+      "id": 1640,
+      "title": "How to use API Pay",
+      "cnTitle": "How to use API Pay",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "FAQ"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-02-12 10:34:44",
+      "views": 6907,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1640",
+      "file": "docs/061_1640_how-to-use-api-pay.md",
+      "raw_json": "raw_json/doc_1640_how-to-use-api-pay.json"
+    },
+    {
+      "id": 1775,
+      "title": "Place order error",
+      "cnTitle": "Place order error",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "FAQ"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-02-11 10:55:18",
+      "views": 1529,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1775",
+      "file": "docs/062_1775_place-order-error.md",
+      "raw_json": "raw_json/doc_1775_place-order-error.json"
+    },
+    {
+      "id": 1661,
+      "title": "Category ID / Name List",
+      "cnTitle": "Category ID / Name List",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Appendix"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2025-02-26 10:24:04",
+      "views": 2692,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1661",
+      "file": "docs/063_1661_category-id-name-list.md",
+      "raw_json": "raw_json/doc_1661_category-id-name-list.json"
+    },
+    {
+      "id": 1708,
+      "title": "Order.get Response Parameters",
+      "cnTitle": "Order.get Response Parameters",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Appendix"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-11-06 17:17:43",
+      "views": 2044,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1708",
+      "file": "docs/064_1708_order.get-response-parameters.md",
+      "raw_json": "raw_json/doc_1708_order.get-response-parameters.json"
+    },
+    {
+      "id": 1604,
+      "title": "Country and Region",
+      "cnTitle": "Country&Region List",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Appendix"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-04-11 14:38:13",
+      "views": 3259,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1604",
+      "file": "docs/065_1604_country-and-region.md",
+      "raw_json": "raw_json/doc_1604_country-and-region.json"
+    },
+    {
+      "id": 1606,
+      "title": "Language Code",
+      "cnTitle": "Language&Code",
+      "category_path": [
+        "Open Platform",
+        "DropShippers API Developer",
+        "Appendix"
+      ],
+      "discovered_from": "category_tree",
+      "lastModified": "2024-04-10 16:08:04",
+      "views": 2511,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1606",
+      "file": "docs/066_1606_language-code.md",
+      "raw_json": "raw_json/doc_1606_language-code.json"
+    },
+    {
+      "id": 1333,
+      "title": "Authorised Carriers",
+      "cnTitle": "Authorised Carriers",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1383",
+      "lastModified": "2024-03-21 15:10:28",
+      "views": 603,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1333",
+      "file": "docs/067_1333_authorised-carriers.md",
+      "raw_json": "raw_json/doc_1333_linked-doc-1333.json"
+    },
+    {
+      "id": 727,
+      "title": "AliexpressOP Overview",
+      "cnTitle": "AliexpressOP Overview",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1392",
+      "lastModified": "2024-03-21 15:11:44",
+      "views": 5797,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=727",
+      "file": "docs/068_727_aliexpressop-overview.md",
+      "raw_json": "raw_json/doc_727_linked-doc-727.json"
+    },
+    {
+      "id": 730,
+      "title": "Seller authorization introduction",
+      "cnTitle": "Seller authorization introduction",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1392",
+      "lastModified": "2024-03-21 15:11:29",
+      "views": 4232,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=730",
+      "file": "docs/069_730_seller-authorization-introduction.md",
+      "raw_json": "raw_json/doc_730_linked-doc-730.json"
+    },
+    {
+      "id": 747,
+      "title": "API calling process",
+      "cnTitle": "API calling process",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1392",
+      "lastModified": "2024-03-21 15:11:18",
+      "views": 2759,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=747",
+      "file": "docs/070_747_api-calling-process.md",
+      "raw_json": "raw_json/doc_747_linked-doc-747.json"
+    },
+    {
+      "id": 846,
+      "title": "Call API with official SDK",
+      "cnTitle": "Call API with official SDK",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1392",
+      "lastModified": "2024-03-21 15:11:13",
+      "views": 2048,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=846",
+      "file": "docs/071_846_call-api-with-official-sdk.md",
+      "raw_json": "raw_json/doc_846_linked-doc-846.json"
+    },
+    {
+      "id": 742,
+      "title": "HTTP request sample",
+      "cnTitle": "HTTP request sample",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1388",
+      "lastModified": "2024-03-21 15:11:23",
+      "views": 2645,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=742",
+      "file": "docs/072_742_http-request-sample.md",
+      "raw_json": "raw_json/doc_742_linked-doc-742.json"
+    },
+    {
+      "id": 744,
+      "title": "Calling parameters",
+      "cnTitle": "Calling parameters",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1388",
+      "lastModified": "2024-03-21 15:11:20",
+      "views": 1544,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=744",
+      "file": "docs/073_744_calling-parameters.md",
+      "raw_json": "raw_json/doc_744_linked-doc-744.json"
+    },
+    {
+      "id": 1239,
+      "title": "HTTP request sample",
+      "cnTitle": "HTTP request sample",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1389",
+      "lastModified": "2024-03-21 15:08:05",
+      "views": 1454,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1239",
+      "file": "docs/074_1239_http-request-sample.md",
+      "raw_json": "raw_json/doc_1239_linked-doc-1239.json"
+    },
+    {
+      "id": 1240,
+      "title": "Signature algorithm",
+      "cnTitle": "Signature algorithm",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1389",
+      "lastModified": "2024-03-21 15:08:03",
+      "views": 1321,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1240",
+      "file": "docs/075_1240_signature-algorithm.md",
+      "raw_json": "raw_json/doc_1240_linked-doc-1240.json"
+    },
+    {
+      "id": 1241,
+      "title": "Calling parameters",
+      "cnTitle": "Calling parameters",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1389",
+      "lastModified": "2024-03-21 15:08:02",
+      "views": 1355,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1241",
+      "file": "docs/076_1241_calling-parameters.md",
+      "raw_json": "raw_json/doc_1241_linked-doc-1241.json"
+    },
+    {
+      "id": 1242,
+      "title": "API endpoint URLs",
+      "cnTitle": "API endpoint URLs",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_1389",
+      "lastModified": "2024-03-21 15:08:00",
+      "views": 1883,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=1242",
+      "file": "docs/077_1242_api-endpoint-urls.md",
+      "raw_json": "raw_json/doc_1242_linked-doc-1242.json"
+    },
+    {
+      "id": 729,
+      "title": "Configure seller authorization",
+      "cnTitle": "Configure seller authorization",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_727",
+      "lastModified": "2024-03-21 15:11:28",
+      "views": 1595,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=729",
+      "file": "docs/078_729_configure-seller-authorization.md",
+      "raw_json": "raw_json/doc_729_linked-doc-729.json"
+    },
+    {
+      "id": 731,
+      "title": "Request API Permission",
+      "cnTitle": "Request API Permission",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_727",
+      "lastModified": "2024-03-21 15:11:39",
+      "views": 2139,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=731",
+      "file": "docs/079_731_request-api-permission.md",
+      "raw_json": "raw_json/doc_731_linked-doc-731.json"
+    },
+    {
+      "id": 732,
+      "title": "Retrieve App Key and App Secret",
+      "cnTitle": "Retrieve App Key and App Secret",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_727",
+      "lastModified": "2024-03-21 15:11:38",
+      "views": 1818,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=732",
+      "file": "docs/080_732_retrieve-app-key-and-app-secret.md",
+      "raw_json": "raw_json/doc_732_linked-doc-732.json"
+    },
+    {
+      "id": 733,
+      "title": "Register an application",
+      "cnTitle": "Register an application",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_727",
+      "lastModified": "2024-03-21 15:11:36",
+      "views": 2057,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=733",
+      "file": "docs/081_733_register-an-application.md",
+      "raw_json": "raw_json/doc_733_linked-doc-733.json"
+    },
+    {
+      "id": 734,
+      "title": "Become a developer",
+      "cnTitle": "Become a developer",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_727",
+      "lastModified": "2024-03-21 15:11:35",
+      "views": 4264,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=734",
+      "file": "docs/082_734_become-a-developer.md",
+      "raw_json": "raw_json/doc_734_linked-doc-734.json"
+    },
+    {
+      "id": 743,
+      "title": "Signature algorithm",
+      "cnTitle": "Signature algorithm",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_747",
+      "lastModified": "2024-03-21 15:11:22",
+      "views": 1514,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=743",
+      "file": "docs/083_743_signature-algorithm.md",
+      "raw_json": "raw_json/doc_743_linked-doc-743.json"
+    },
+    {
+      "id": 746,
+      "title": "API endpoint URLs",
+      "cnTitle": "API endpoint URLs",
+      "category_path": [
+        "Linked documents"
+      ],
+      "discovered_from": "internal_link_from_747",
+      "lastModified": "2024-03-21 15:11:19",
+      "views": 2258,
+      "source_url": "https://openservice.aliexpress.com/doc/doc.htm#/?docId=746",
+      "file": "docs/084_746_api-endpoint-urls.md",
+      "raw_json": "raw_json/doc_746_linked-doc-746.json"
+    }
+  ],
+  "errors": [],
+  "total_doc_ids_attempted": 84
+}

@@ -1,0 +1,44 @@
+{
+  "metadata": {},
+  "data": {
+    "name": "AE-TAX",
+    "description": "AE-TAX",
+    "id": 20889,
+    "apiList": [
+      {
+        "responseDemo": "",
+        "description": "关务所需的申报清关字段",
+        "requestDemos": [],
+        "commonRspParams": [],
+        "title": "关务所需的申报清关字段",
+        "errorJson": "",
+        "apiErrorExplans": [],
+        "openScope": null,
+        "path": "aliexpress.taxation.calculate.open.query",
+        "methodType": "GET/POST",
+        "readWhiteType": null,
+        "apiTags": "",
+        "authType": null,
+        "apiId": null,
+        "apiTagList": [],
+        "requestUrls": [],
+        "pathInput": [],
+        "apiInput": [],
+        "docVisible": null,
+        "headerInput": [],
+        "inputParams": [],
+        "version": null,
+        "dataSecurityLevel": "",
+        "commonParams": [],
+        "apiCategoryId": 20889,
+        "outputParams": [],
+        "status": null
+      }
+    ]
+  },
+  "success": true,
+  "httpStatus": "200",
+  "errorMessage": "",
+  "errorCode": "",
+  "errorLevel": ""
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/ali_ingest_response.schema.json",
+  "title": "AliExpress ingest response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source",
+    "content",
+    "trust",
+    "media",
+    "variants",
+    "completeness"
+  ],
+  "properties": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_id", "canonical_url"],
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "canonical_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_title": {
+          "type": ["string", "null"]
+        },
+        "source_description": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "positive_feedback_percent": {},
+        "orders_30d": {}
+      }
+    },
+    "media": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://"
+      }
+    },
+    "variants": {
+      "type": "array",
+      "maxItems": 100
+    },
+    "completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "has_title",
+        "has_media",
+        "requires_editor_review"
+      ],
+      "properties": {
+        "has_title": {
+          "type": "boolean"
+        },
+        "has_media": {
+          "type": "boolean"
+        },
+        "requires_editor_review": {
+          "const": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "metadata": {},
+  "data": {
+    "name": "ae-finance-merchant",
+    "description": "AE-finance-merchant",
+    "id": 21446,
+    "apiList": [
+      {
+        "responseDemo": "",
+        "description": "查询AE金融商家隐私文件",
+        "requestDemos": [],
+        "commonRspParams": [],
+        "title": "查询AE金融商家隐私文件",
+        "errorJson": "",
+        "apiErrorExplans": [],
+        "openScope": null,
+        "path": "aepay.merchant.private.file.get",
+        "methodType": "GET/POST",
+        "readWhiteType": null,
+        "apiTags": "",
+        "authType": null,
+        "apiId": null,
+        "apiTagList": [],
+        "requestUrls": [],
+        "pathInput": [],
+        "apiInput": [],
+        "docVisible": null,
+        "headerInput": [],
+        "inputParams": [],
+        "version": null,
+        "dataSecurityLevel": "",
+        "commonParams": [],
+        "apiCategoryId": 21446,
+        "outputParams": [],
+        "status": null
+      }
+    ]
+  },
+  "success": true,
+  "httpStatus": "200",
+  "errorMessage": "",
+  "errorCode": "",
+  "errorLevel": ""
+}

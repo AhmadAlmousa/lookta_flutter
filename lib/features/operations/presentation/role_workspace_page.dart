@@ -1,0 +1,273 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/theme/lookta_tokens.dart';
+import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_page.dart';
+
+/// Role workspace shell used while secured operational modules are added.
+class RoleWorkspacePage extends StatelessWidget {
+  /// Creates a curator or administrator workspace.
+  const RoleWorkspacePage({
+    required this.role,
+    this.activeDestination,
+    super.key,
+  });
+
+  /// Workspace role.
+  final WorkspaceRole role;
+
+  /// Active nested module path.
+  final String? activeDestination;
+
+  @override
+  Widget build(BuildContext context) {
+    final destinations = role == WorkspaceRole.curator
+        ? _curatorDestinations
+        : _adminDestinations;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          role == WorkspaceRole.curator
+              ? context.l10n.curatorStudio
+              : context.l10n.adminConsole,
+        ),
+      ),
+      drawer: MediaQuery.sizeOf(context).width < 900
+          ? Drawer(
+              child: SafeArea(
+                child: _DestinationList(
+                  role: role,
+                  destinations: destinations,
+                  activeDestination: activeDestination,
+                ),
+              ),
+            )
+          : null,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 900;
+          final content = _WorkspaceContent(
+            role: role,
+            activeDestination: activeDestination,
+          );
+          if (!wide) {
+            return content;
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 286,
+                child: Material(
+                  color: Theme.of(context).cardTheme.color,
+                  child: SafeArea(
+                    top: false,
+                    child: _DestinationList(
+                      role: role,
+                      destinations: destinations,
+                      activeDestination: activeDestination,
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(child: content),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Available operational workspaces.
+enum WorkspaceRole { curator, administrator }
+
+class _WorkspaceContent extends StatelessWidget {
+  const _WorkspaceContent({
+    required this.role,
+    required this.activeDestination,
+  });
+
+  final WorkspaceRole role;
+  final String? activeDestination;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = activeDestination ?? 'dashboard';
+    return SingleChildScrollView(
+      child: LooktaPage(
+        maxWidth: 920,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label.replaceAll('-', ' '),
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              context.l10n.comingInPhase,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
+            ),
+            const SizedBox(height: 28),
+            Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                _MetricCard(
+                  label: role == WorkspaceRole.curator
+                      ? 'Editorial drafts'
+                      : 'Catalog health',
+                  value: '—',
+                  accent: context.lookta.coral,
+                ),
+                _MetricCard(
+                  label: role == WorkspaceRole.curator
+                      ? 'Awaiting review'
+                      : 'Operational alerts',
+                  value: '—',
+                  accent: context.lookta.lime,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MetricCard extends StatelessWidget {
+  const _MetricCard({
+    required this.label,
+    required this.value,
+    required this.accent,
+  });
+
+  final String label;
+  final String value;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 260,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: context.lookta.deepShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 32,
+            height: 5,
+            decoration: BoxDecoration(
+              color: accent,
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(value, style: Theme.of(context).textTheme.headlineLarge),
+          const SizedBox(height: 6),
+          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class _DestinationList extends StatelessWidget {
+  const _DestinationList({
+    required this.role,
+    required this.destinations,
+    required this.activeDestination,
+  });
+
+  final WorkspaceRole role;
+  final List<_WorkspaceDestination> destinations;
+  final String? activeDestination;
+
+  @override
+  Widget build(BuildContext context) {
+    final prefix = role == WorkspaceRole.curator ? '/curator' : '/admin';
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final destination in destinations)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 5),
+            child: ListTile(
+              selected: activeDestination == destination.path,
+              selectedTileColor: context.lookta.coral.withValues(alpha: 0.12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              leading: Icon(destination.icon),
+              title: Text(destination.label),
+              onTap: () {
+                final path = destination.path == 'dashboard'
+                    ? prefix
+                    : '$prefix/${destination.path}';
+                context.go(path);
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _WorkspaceDestination {
+  const _WorkspaceDestination(this.path, this.label, this.icon);
+
+  final String path;
+  final String label;
+  final IconData icon;
+}
+
+const _curatorDestinations = [
+  _WorkspaceDestination(
+    'dashboard',
+    'Dashboard',
+    Icons.space_dashboard_outlined,
+  ),
+  _WorkspaceDestination('new', 'New product', Icons.add_box_outlined),
+  _WorkspaceDestination('products', 'My products', Icons.inventory_2_outlined),
+  _WorkspaceDestination('discover', 'Discover', Icons.travel_explore_outlined),
+  _WorkspaceDestination('compare', 'Compare', Icons.compare_arrows_rounded),
+  _WorkspaceDestination('campaigns', 'Campaigns', Icons.campaign_outlined),
+  _WorkspaceDestination(
+    'promotion-calendar',
+    'Promotion calendar',
+    Icons.calendar_month_outlined,
+  ),
+];
+
+const _adminDestinations = [
+  _WorkspaceDestination(
+    'dashboard',
+    'Dashboard',
+    Icons.space_dashboard_outlined,
+  ),
+  _WorkspaceDestination('products', 'Products', Icons.inventory_2_outlined),
+  _WorkspaceDestination('review', 'Product review', Icons.fact_check_outlined),
+  _WorkspaceDestination('media-health', 'Media health', Icons.image_search),
+  _WorkspaceDestination('categories', 'Categories', Icons.category_outlined),
+  _WorkspaceDestination('templates', 'Templates', Icons.view_quilt_outlined),
+  _WorkspaceDestination(
+    'collections',
+    'Collections',
+    Icons.collections_outlined,
+  ),
+  _WorkspaceDestination('analytics', 'Analytics', Icons.insights_outlined),
+  _WorkspaceDestination('users', 'Users', Icons.group_outlined),
+  _WorkspaceDestination('earnings', 'Earnings', Icons.payments_outlined),
+  _WorkspaceDestination('broadcasts', 'Broadcasts', Icons.notifications_active),
+  _WorkspaceDestination('settings', 'Settings', Icons.tune_rounded),
+];

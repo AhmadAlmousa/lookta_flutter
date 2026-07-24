@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/database/app_database.dart';
+import '../core/foundation/app_logger.dart';
+import '../core/navigation/pending_destination_repository.dart';
+import '../features/auth/application/auth_controller.dart';
+import 'settings/app_settings_repository.dart';
+import 'startup_destination.dart';
+import 'theme/theme_controller.dart';
+
+/// Restores safe local state before the main application shell is built.
+final appStartupProvider = FutureProvider<void>((ref) async {
+  try {
+    final settingsFuture = ref.read(appSettingsRepositoryProvider).read();
+    final pendingDestinationFuture = ref
+        .read(pendingDestinationRepositoryProvider)
+        .read();
+    final settings = await settingsFuture;
+    final pendingDestination = await pendingDestinationFuture;
+    await ref.read(appDatabaseProvider).readLikedProductIds();
+    ref
+        .read(localeControllerProvider.notifier)
+        .restore(Locale(settings.languageCode));
+    ref.read(themeModeControllerProvider.notifier).restore(settings.themeMode);
+    ref
+        .read(displayCurrencyControllerProvider.notifier)
+        .restore(settings.displayCurrency);
+    ref
+        .read(shippingCountryControllerProvider.notifier)
+        .restore(settings.shippingCountry);
+    ref.read(initialAppLocationProvider.notifier).restore(pendingDestination);
+  } on Object catch (error, stackTrace) {
+    AppLogger.error(
+      name: 'lookta.startup',
+      message:
+          'Device settings could not be restored; safe defaults will be used.',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+
+  await ref.read(authControllerProvider.future);
+});

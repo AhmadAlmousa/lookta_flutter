@@ -1,0 +1,286 @@
+{
+  "metadata": {},
+  "data": [
+    {
+      "name": "System Tool",
+      "description": "System Tool",
+      "id": 3,
+      "apiList": []
+    },
+    {
+      "name": "AE-ServiceMarket",
+      "description": "AE-ServiceMarket",
+      "id": 21393,
+      "apiList": []
+    },
+    {
+      "name": "AE-Affiliate",
+      "description": "AE-Affiliate",
+      "id": 21407,
+      "apiList": []
+    },
+    {
+      "name": "AE-Financial-Risk-Control",
+      "description": "AE-Financial Risk Control",
+      "id": 21412,
+      "apiList": []
+    },
+    {
+      "name": "AE-payment",
+      "description": "AE-payment",
+      "id": 21414,
+      "apiList": []
+    },
+    {
+      "name": "AE-Logistics",
+      "description": "AE-Logistics",
+      "id": 21415,
+      "apiList": []
+    },
+    {
+      "name": "AI Suite",
+      "description": " Aidge AI 能力开放",
+      "id": 21444,
+      "apiList": []
+    },
+    {
+      "name": "ae-finance-merchant",
+      "description": "AE-finance-merchant",
+      "id": 21446,
+      "apiList": []
+    },
+    {
+      "name": "AE-Aliexpress-Direct-Product",
+      "description": "AE-Aliexpress-Direct-Product-API",
+      "id": 21449,
+      "apiList": []
+    },
+    {
+      "name": " AE-Settlement",
+      "description": " AE-Settlement",
+      "id": 21451,
+      "apiList": []
+    },
+    {
+      "name": "AE-Custmize",
+      "description": "AE-Custmize",
+      "id": 21455,
+      "apiList": []
+    },
+    {
+      "name": "AE-KoreanCrossborder-Product",
+      "description": "AE local crossborder product API (e.g. KR crossborder store)",
+      "id": 21456,
+      "apiList": []
+    },
+    {
+      "name": "Cainiao International",
+      "description": "Cainiao International",
+      "id": 21215,
+      "apiList": []
+    },
+    {
+      "name": "AE-SupplyChain",
+      "description": "AE-supply chain",
+      "id": 21022,
+      "apiList": []
+    },
+    {
+      "name": "AE-Dropshipper",
+      "description": "AE-Dropshipper",
+      "id": 21038,
+      "apiList": []
+    },
+    {
+      "name": "AE-TAX",
+      "description": "AE-TAX",
+      "id": 20889,
+      "apiList": []
+    },
+    {
+      "name": "AE-Marketing",
+      "description": "AE-Marketing",
+      "id": 20890,
+      "apiList": []
+    },
+    {
+      "name": "AE-logistics-crossborder",
+      "description": "AE-logistics",
+      "id": 20892,
+      "apiList": []
+    },
+    {
+      "name": "AE-Data",
+      "description": "AE-Data",
+      "id": 20893,
+      "apiList": []
+    },
+    {
+      "name": "AE-Image",
+      "description": "AE-Image",
+      "id": 20894,
+      "apiList": []
+    },
+    {
+      "name": "AE-Seller",
+      "description": "AE-Seller",
+      "id": 20895,
+      "apiList": []
+    },
+    {
+      "name": "AE-Evaluate",
+      "description": "AE-Evaluate",
+      "id": 20896,
+      "apiList": []
+    },
+    {
+      "name": "AE-Category&Attributes",
+      "description": "AE-Category&Attributes",
+      "id": 20897,
+      "apiList": []
+    },
+    {
+      "name": "AE-Refund&return",
+      "description": "AE-Refund return",
+      "id": 20898,
+      "apiList": []
+    },
+    {
+      "name": "AE-Freight (Shipment)",
+      "description": "AE-Freight (Shipment)",
+      "id": 20900,
+      "apiList": []
+    },
+    {
+      "name": "AE-Order & Transaction",
+      "description": "AE-Order & Transaction",
+      "id": 20905,
+      "apiList": []
+    },
+    {
+      "name": "AE-Member",
+      "description": "AE-Member",
+      "id": 20915,
+      "apiList": []
+    },
+    {
+      "name": "AliExpress Direct Logistic",
+      "description": "Overseas shipping OpenApi",
+      "id": 21458,
+      "apiList": []
+    },
+    {
+      "name": "AE-全托管-商品",
+      "description": "Aliexpress全托管店铺-商品管理",
+      "id": 21403,
+      "apiList": []
+    },
+    {
+      "name": "AE-Product Management",
+      "description": "AE-Product Management",
+      "id": 20904,
+      "apiList": []
+    },
+    {
+      "name": "AE-PopChoice-Product",
+      "description": "AE-PopChoice-Product API",
+      "id": 21439,
+      "apiList": []
+    },
+    {
+      "name": "International Supply Chain-Business Finance",
+      "description": "International Supply Chain-Business Finance",
+      "id": 21459,
+      "apiList": []
+    },
+    {
+      "name": "AE_DSA",
+      "description": "AE DSA Open API",
+      "id": 21460,
+      "apiList": []
+    },
+    {
+      "name": "AE-UIC-IPAY",
+      "description": "AE会员提供给支付宝的专属接口",
+      "id": 21461,
+      "apiList": []
+    },
+    {
+      "name": "quality-check",
+      "description": "quality-check",
+      "id": 21462,
+      "apiList": []
+    },
+    {
+      "name": "AE-Product task",
+      "description": "AE-Product task",
+      "id": 21463,
+      "apiList": []
+    },
+    {
+      "name": "CSP-Seller",
+      "description": "Unified Cross-Border Merchant Workbench\n",
+      "id": 21387,
+      "apiList": []
+    },
+    {
+      "name": "CSP-Category",
+      "description": "CSP-Category",
+      "id": 21388,
+      "apiList": []
+    },
+    {
+      "name": "CSP-Merchandise",
+      "description": "CSP-Merchandise",
+      "id": 21389,
+      "apiList": []
+    },
+    {
+      "name": "CSP-Media Center",
+      "description": "CSP-Media Center",
+      "id": 21402,
+      "apiList": []
+    },
+    {
+      "name": "MIRAVIA-Merchandise",
+      "description": "MIRAVIA-Merchandise",
+      "id": 21390,
+      "apiList": []
+    },
+    {
+      "name": "MIRAVIA-Seller",
+      "description": "MIRAVIA-Seller",
+      "id": 21391,
+      "apiList": []
+    },
+    {
+      "name": "MIRAVIA-Category",
+      "description": "MIRAVIA-Category",
+      "id": 21392,
+      "apiList": []
+    },
+    {
+      "name": "MIRAVIA-订单",
+      "description": "MIRAVIA-订单",
+      "id": 21394,
+      "apiList": []
+    },
+    {
+      "name": "MIRAVIA-Logistics",
+      "description": "MIRAVIA-Logistics",
+      "id": 21395,
+      "apiList": []
+    },
+    {
+      "name": "MIRAVIA-逆向订单",
+      "description": "MIRAVIA-逆向订单",
+      "id": 21401,
+      "apiList": []
+    }
+  ],
+  "success": true,
+  "httpStatus": "200",
+  "errorMessage": "",
+  "errorCode": "",
+  "errorLevel": ""
+}

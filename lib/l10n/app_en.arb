@@ -1,0 +1,147 @@
+{
+  "@@locale": "en",
+  "appName": "Lookta",
+  "@appName": {
+    "description": "The product name."
+  },
+  "home": "Home",
+  "explore": "Explore",
+  "likes": "Likes",
+  "profile": "Profile",
+  "search": "Search",
+  "navigationMenu": "Primary navigation",
+  "searchHint": "Search the edit, not the endless aisle",
+  "heroEyebrow": "THE LOOKTA EDIT",
+  "heroTitle": "Things worth noticing.",
+  "heroBody": "A smaller, calmer selection of useful objects—chosen with context.",
+  "exploreEdit": "Explore the edit",
+  "todayEdit": "Today’s edit",
+  "todayEditBody": "Four pieces for a softer corner at home.",
+  "viewAll": "View all",
+  "positiveFeedback": "{value}% positive feedback",
+  "@positiveFeedback": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersThirtyDays": "{value} orders · 30 days",
+  "@ordersThirtyDays": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "curatorRating": "Curator rating: {value} / 5",
+  "@curatorRating": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sarPrice": "{value} SAR",
+  "@sarPrice": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyPrice": "{value} {currency}",
+  "@currencyPrice": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "priceSemantics": "Price: {value}",
+  "@priceSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "priceUnavailable": "Current price unavailable",
+  "saved": "Saved",
+  "save": "Save",
+  "guestLikesTitle": "Your quiet shortlist",
+  "guestLikesBody": "Save freely. Sign in later only if you want your list on every device.",
+  "noLikesTitle": "Nothing tucked away yet",
+  "noLikesBody": "Tap the bookmark on anything you want to revisit.",
+  "profileGuestTitle": "Keep Lookta light",
+  "profileGuestBody": "Browse and save without an account. Sign in when cross-device features matter.",
+  "profileSignedInTitle": "You’re signed in",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "createAccount": "Create account",
+  "language": "Language",
+  "theme": "Appearance",
+  "arabic": "Arabic",
+  "english": "English",
+  "systemTheme": "System",
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
+  "buyOnAliExpress": "View on AliExpress",
+  "affiliateDisclosure": "Lookta may earn a commission if you buy. Your price is unchanged.",
+  "dealActionUnavailable": "Live AliExpress links are not available yet.",
+  "editorNote": "Editor’s note",
+  "whyItMadeTheEdit": "Why it made the edit",
+  "marketSnapshot": "Market snapshot",
+  "shippingCalculated": "Shipping is checked before you leave Lookta.",
+  "browseTitle": "Objects with a point of view",
+  "browseBody": "Useful filters, human context, and room to think.",
+  "searchTitle": "Find something specific",
+  "searchBody": "Search approved products, categories, collections, and creators.",
+  "searchEmpty": "Try “lamp”, “audio”, “scent”, or “travel”.",
+  "curatorStudio": "Curator Studio",
+  "adminConsole": "Administrator Console",
+  "comingInPhase": "This operational surface is wired into routing and arrives with its secured backend phase.",
+  "unavailableTitle": "This page is not available",
+  "unavailableBody": "The item may have moved or is no longer part of the public edit.",
+  "backHome": "Back home",
+  "newProduct": "New product",
+  "sourceInputTitle": "Start with the source",
+  "sourceInputBody": "Paste or share an AliExpress product link. Lookta resolves and validates it on the backend before showing source facts.",
+  "aliExpressUrl": "AliExpress URL",
+  "aliUrlInvalid": "Enter an approved AliExpress HTTPS product link.",
+  "fetchSource": "Fetch source",
+  "sourceFetchFailed": "The source preview could not be loaded.",
+  "sourcePreview": "Source preview",
+  "sourceTitleMissing": "The provider did not return a source title.",
+  "sourceProductId": "Source product ID: {value}",
+  "@sourceProductId": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceMediaCount": "{value} media candidates",
+  "@sourceMediaCount": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "humanReviewRequired": "Source data is a starting point. A curator must verify fidelity before submission.",
+  "retry": "Retry",
+  "contentLoading": "Content is loading",
+  "imageUnavailable": "Image unavailable",
+  "existingContentAvailable": "The rest of this page is still available.",
+  "catalogLoadFailed": "The edit could not be refreshed.",
+  "catalogEmptyTitle": "No pieces in this edit yet",
+  "catalogEmptyBody": "Try again later as the curators add new finds.",
+  "searchNoResultsTitle": "No approved matches",
+  "likesLoadFailed": "Your saved pieces could not be loaded.",
+  "productLoadFailed": "This product could not be loaded.",
+  "browseEditAction": "Browse the edit"
+}
