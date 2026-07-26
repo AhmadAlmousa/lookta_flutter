@@ -119,15 +119,4 @@ class _CatalogRepositoryStub implements CatalogRepository {
     }
     return products ?? const <CatalogItem>[];
   }
-
-  @override
-  Future<CatalogItem?> findBySlug(String slug) async {
-    final products = await fetchApprovedProducts();
-    for (final product in products) {
-      if (product.slug == slug) {
-        return product;
-      }
-    }
-    return null;
-  }
 }

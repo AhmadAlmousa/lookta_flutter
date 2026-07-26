@@ -22,6 +22,13 @@ _CatalogItem _$CatalogItemFromJson(Map<String, dynamic> json) => _CatalogItem(
     json['curatorRating'],
     const CuratorRatingJsonConverter().fromJson,
   ),
+  categoryId: json['categoryId'] as String? ?? '',
+  imageUrl: json['imageUrl'] as String?,
+  imageStoragePath: json['imageStoragePath'] as String?,
+  discoveryScore: (json['discoveryScore'] as num?)?.toDouble() ?? 0,
+  tags:
+      (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
   currency: json['currency'] as String? ?? 'SAR',
 );
 
@@ -42,6 +49,11 @@ Map<String, dynamic> _$CatalogItemToJson(_CatalogItem instance) =>
         instance.curatorRating,
         const CuratorRatingJsonConverter().toJson,
       ),
+      'categoryId': instance.categoryId,
+      'imageUrl': instance.imageUrl,
+      'imageStoragePath': instance.imageStoragePath,
+      'discoveryScore': instance.discoveryScore,
+      'tags': instance.tags,
       'currency': instance.currency,
     };
 

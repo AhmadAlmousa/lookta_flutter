@@ -43,7 +43,6 @@
   "darkTheme": "داكن",
   "buyOnAliExpress": "عرض في AliExpress",
   "affiliateDisclosure": "قد تحصل لُقطة على عمولة عند الشراء، من دون تغيير السعر عليك.",
-  "dealActionUnavailable": "روابط AliExpress المباشرة غير متاحة بعد.",
   "editorNote": "ملاحظة المحرر",
   "whyItMadeTheEdit": "لماذا اخترناه",
   "marketSnapshot": "لمحة السوق",
@@ -81,5 +80,319 @@
   "searchNoResultsTitle": "لا توجد نتائج معتمدة",
   "likesLoadFailed": "تعذّر تحميل القطع المحفوظة.",
   "productLoadFailed": "تعذّر تحميل هذا المنتج.",
-  "browseEditAction": "تصفّح المختارات"
+  "browseEditAction": "تصفّح المختارات",
+  "browseByMood": "تصفّح حسب المزاج",
+  "browseByMoodBody": "طريق سريع إلى المختارات؛ اختر الإحساس بدلاً من قسم لا ينتهي.",
+  "trendingNow": "الرائج في لُقطة",
+  "trendingExplanation": "الأكثر انتقالاً إلى الشراء الآن. يصف ذلك اهتمام النقرات الخارجية، لا إجمالي المبيعات ولا جودة المنتج.",
+  "trendingEmptyTitle": "الاهتمام يتكوّن الآن",
+  "trendingEmptyBody": "تمتلئ هذه المساحة عندما ينتقل المتسوّقون إلى الشراء.",
+  "promotionEyebrow": "حملة تحريرية حالية",
+  "promotionTitle": "صيف أكثر هدوءاً",
+  "promotionBody": "مجموعة مشرقة وخفيفة تعرض إشارات الثقة والسعر المعتادة في لُقطة.",
+  "viewCampaign": "عرض الحملة",
+  "categories": "الفئات",
+  "category": "فئة",
+  "collection": "مجموعة",
+  "campaign": "حملة",
+  "publicCurator": "منسّق",
+  "all": "الكل",
+  "categoriesEmptyTitle": "لا توجد فئات عامة بعد",
+  "categoriesEmptyBody": "تبقى المختارات متاحة بينما نجهّز دليل الفئات.",
+  "productCount": "{count, plural, =0{لا توجد منتجات منشورة} =1{منتج منشور واحد} =2{منتجان منشوران} few{{count} منتجات منشورة} many{{count} منتجاً منشوراً} other{{count} منتج منشور}}",
+  "@productCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagFilter": "الوسم: {tag}",
+  "@tagFilter": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "filters": "المرشحات",
+  "activeFilters": "{count, plural, =1{مرشح نشط واحد} =2{مرشحان نشطان} few{{count} مرشحات نشطة} other{{count} مرشحاً نشطاً}}",
+  "@activeFilters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editFilters": "تعديل المرشحات",
+  "clearFilters": "مسح المرشحات",
+  "applyFilters": "تطبيق المرشحات",
+  "filterNoResultsBody": "لا توجد قطع معتمدة تطابق هذا المرشح بعد. امسحه لعرض جميع المختارات.",
+  "recentSearches": "عمليات البحث الأخيرة",
+  "clear": "مسح",
+  "sort": "الترتيب",
+  "sortTrending": "الرائج",
+  "sortNewest": "الأحدث",
+  "sortPriceLow": "السعر: من الأقل إلى الأعلى",
+  "sortPriceHigh": "السعر: من الأعلى إلى الأقل",
+  "sortCuratorRating": "تقييم المنسّق",
+  "priceRange": "نطاق السعر",
+  "minimumPrice": "الحد الأدنى",
+  "maximumPrice": "الحد الأعلى",
+  "minimumCuratorRating": "الحد الأدنى لتقييم المنسّق",
+  "any": "الكل",
+  "tag": "وسم",
+  "queryContext": "البحث «{query}»",
+  "@queryContext": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "filterContext": "{count, plural, =1{مرشح واحد} =2{مرشحان} few{{count} مرشحات} other{{count} مرشحاً}}",
+  "@filterContext": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noResultsFor": "لا توجد قطع معتمدة تطابق {context}. احتفظنا بنص البحث والمرشحات.",
+  "@noResultsFor": {
+    "placeholders": {
+      "context": {
+        "type": "String"
+      }
+    }
+  },
+  "resultCount": "{count, plural, =0{لا توجد نتائج} =1{نتيجة واحدة} =2{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}",
+  "@resultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreResultsFailed": "تعذّر تحميل نتائج إضافية.",
+  "loadMore": "تحميل المزيد",
+  "categoryFilters": "مرشحات الفئة",
+  "follow": "متابعة",
+  "following": "تتابعه",
+  "followSyncFailed": "تعذّرت مزامنة المتابعة.",
+  "editorialEmptyTitle": "لا يوجد محتوى منشور هنا بعد",
+  "categoryEmptyBody": "هذه الفئة متاحة، لكن لا توجد فيها منتجات منشورة بعد.",
+  "collectionEmptyBody": "لا تضم هذه المجموعة منتجات منشورة حالياً.",
+  "campaignEmptyBody": "لا تضم هذه الحملة منتجات منشورة ونشطة.",
+  "curatorEmptyBody": "لا توجد اختيارات منشورة لهذا المنسّق بعد.",
+  "campaignUnavailableBody": "ربما لم تبدأ الحملة، أو انتهت، أو لم تعد عامة.",
+  "yourEdit": "مختاراتك",
+  "accountLikesBody": "تتم مزامنة المنتجات المحفوظة في حسابك بين الأجهزة.",
+  "likesSyncFailed": "تعذّرت مزامنة التغيير، فأعدنا حالة الحفظ السابقة.",
+  "preferences": "التفضيلات",
+  "shippingCountry": "الشحن إلى",
+  "displayCurrency": "عملة العرض",
+  "countrySA": "المملكة العربية السعودية",
+  "countryAE": "الإمارات العربية المتحدة",
+  "countryUS": "الولايات المتحدة",
+  "countryGB": "المملكة المتحدة",
+  "savedProducts": "المنتجات المحفوظة",
+  "savedProductsUnavailableTitle": "هذه المنتجات المحفوظة لم تعد متاحة",
+  "savedProductsUnavailableBody": "ربما أُلغي نشرها منذ حفظها. ستبقى قائمتك المحفوظة متزامنة بين أجهزتك عند تسجيل الدخول.",
+  "roleShopper": "متسوّق",
+  "roleCurator": "منسّق",
+  "roleAdministrator": "مسؤول",
+  "breadcrumbHome": "الرئيسية",
+  "galleryPosition": "صورة {index} من {total}",
+  "@galleryPosition": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryInspect": "عرض الصورة بملء الشاشة",
+  "galleryClose": "إغلاق الصورة",
+  "galleryPrevious": "الصورة السابقة",
+  "galleryNext": "الصورة التالية",
+  "externalVideo": "شاهد على AliExpress",
+  "externalVideoNote": "يعمل هذا الفيديو على AliExpress وليس داخل لوكتا.",
+  "soldBy": "يبيعه {shop}",
+  "@soldBy": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "priceDropTitle": "أقل من وقت اختيارنا له",
+  "priceDropDetail": "كان {previous}، والآن {current}.",
+  "@priceDropDetail": {
+    "placeholders": {
+      "previous": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "highlights": "أبرز الاستخدامات",
+  "prosTitle": "ما يميزه",
+  "consTitle": "ما يجدر معرفته",
+  "consAbsent": "لم يسجّل المنسّق أي ملاحظات سلبية.",
+  "optionsTitle": "الخيارات",
+  "optionsNote": "قد يتغير التوفر والسعر حسب وجهة الشحن.",
+  "optionUnavailable": "غير متوفر",
+  "specificationsTitle": "المواصفات",
+  "specificationYes": "نعم",
+  "specificationNo": "لا",
+  "relatedTitle": "المزيد من هذا الاختيار",
+  "relatedEmpty": "لا يوجد غيره في هذا التصنيف بعد.",
+  "deliveryTitle": "التوصيل",
+  "deliveryChecking": "جارٍ التحقق من التوصيل إلى {country}…",
+  "@deliveryChecking": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryEstimate": "{minimum}–{maximum} يومًا",
+  "@deliveryEstimate": {
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryEstimateSingle": "نحو {days} يومًا",
+  "@deliveryEstimateSingle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryFreeShipping": "شحن مجاني",
+  "deliveryUnavailable": "تعذّر التحقق من التوصيل إلى {country} الآن.",
+  "@deliveryUnavailable": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNotStocked": "لا يُشحن هذا المنتج إلى {country}.",
+  "@deliveryNotStocked": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "observedAt": "تم التحقق {time}",
+  "@observedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offersTitle": "العروض الحالية",
+  "offersNone": "لا توجد عروض حالية لـ {country}.",
+  "@offersNone": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "offersCountryUnsupported": "لا ينشر AliExpress عروضًا لـ {country}.",
+  "@offersCountryUnsupported": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "offerCode": "الرمز {code}",
+  "@offerCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "offerMinimumSpend": "حد أدنى للشراء {amount}",
+  "@offerMinimumSpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "offerEnds": "ينتهي {date}",
+  "@offerEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "outboundFailed": "تعذّر فتح AliExpress. حاول مرة أخرى.",
+  "outboundOpening": "جارٍ فتح AliExpress…",
+  "curatorSectionTitle": "من اختيار",
+  "viewCuratorProfile": "عرض الملف",
+  "marketUnavailableTitle": "التفاصيل الحية غير متاحة",
+  "shareProductFailed": "المشاركة غير متاحة الآن.",
+  "accessCheckingTitle": "جارٍ التحقق من صلاحيتك…",
+  "accessSignInRequiredTitle": "سجّل الدخول للمتابعة",
+  "accessSignInRequiredBody": "هذا القسم مخصص للمساهمين المسجّلين في لوكتا.",
+  "accessForbiddenTitle": "لا تملك صلاحية الوصول",
+  "accessForbiddenBody": "حسابك لا يملك صلاحية الوصول إلى هذا القسم.",
+  "accessDisabledTitle": "الحساب معطّل",
+  "accessDisabledBody": "تم تعطيل هذا الحساب. تواصل مع الدعم إذا كنت ترى أن هذا خطأ.",
+  "accessCheckFailed": "تعذّر التأكد من صلاحيتك.",
+  "displayNameLabel": "الاسم الظاهر",
+  "displayNameRequired": "أدخل اسمًا ظاهرًا.",
+  "emailLabel": "البريد الإلكتروني",
+  "emailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا.",
+  "passwordLabel": "كلمة المرور",
+  "passwordTooShort": "استخدم ٦ أحرف على الأقل.",
+  "signInBody": "عد إلى منتجاتك المحفوظة والمنسّقين والتنبيهات.",
+  "registerBody": "أنشئ حسابًا لحفظ المنتجات عبر أجهزتك ولتلقّي تحديثات هادئة.",
+  "forgotPasswordTitle": "إعادة تعيين كلمة المرور",
+  "forgotPasswordBody": "أدخل بريدك الإلكتروني. تبقى الاستجابة خاصة في الحالتين.",
+  "forgotPasswordAction": "أرسل رابط إعادة التعيين",
+  "forgotPasswordLink": "نسيت كلمة المرور؟",
+  "recoverySent": "إن كان الحساب موجودًا، فرابط الاستعادة في طريقه إليك.",
+  "checkYourEmailTitle": "تحقق من بريدك",
+  "checkYourEmailBody": "أكّد عنوانك عبر الرابط الذي أرسلناه، ثم سجّل الدخول.",
+  "authErrorUnauthorized": "البريد الإلكتروني وكلمة المرور لا يطابقان أي حساب.",
+  "authErrorValidation": "يرجى مراجعة البيانات التي أدخلتها.",
+  "authErrorNetwork": "تعذّر الوصول إلى لوكتا. تحقق من اتصالك.",
+  "authErrorUnknown": "حدث خطأ ما. حاول مرة أخرى.",
+  "setPasswordTitle": "تعيين كلمة مرور جديدة",
+  "setPasswordRestoring": "جارٍ استعادة جلسة الاسترداد…",
+  "setPasswordNew": "كلمة المرور الجديدة",
+  "setPasswordConfirm": "تأكيد كلمة المرور",
+  "setPasswordMismatch": "يجب أن تتطابق كلمتا المرور.",
+  "setPasswordAction": "تحديث كلمة المرور",
+  "setPasswordInvalidTitle": "هذا الرابط لم يعد صالحًا",
+  "setPasswordInvalidBody": "روابط الاسترداد تنتهي صلاحيتها. اطلب رابطًا جديدًا للمتابعة.",
+  "setPasswordRequestNew": "اطلب رابطًا جديدًا",
+  "setPasswordSuccessTitle": "تم تحديث كلمة المرور",
+  "setPasswordSuccessBody": "يمكنك متابعة استخدام لوكتا بكلمة المرور الجديدة.",
+  "continueAction": "متابعة",
+  "countryQA": "قطر",
+  "countryOM": "عُمان",
+  "countryBH": "البحرين",
+  "countryKW": "الكويت"
 }

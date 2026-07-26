@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/navigation/internal_destination.dart';
 import '../../features/account/presentation/profile_page.dart';
 import '../../features/auth/presentation/auth_page.dart';
+import '../../features/auth/presentation/role_gate.dart';
 import '../../features/auth/presentation/set_password_page.dart';
+import '../../features/catalog/domain/discovery_models.dart';
 import '../../features/catalog/presentation/pages/browse_page.dart';
 import '../../features/catalog/presentation/pages/editorial_page.dart';
 import '../../features/catalog/presentation/pages/home_page.dart';
@@ -17,12 +19,13 @@ import '../../features/operations/presentation/role_workspace_page.dart';
 import '../../features/shell/presentation/shopper_shell.dart';
 import '../../l10n/l10n.dart';
 import '../startup_destination.dart';
+import '../theme/theme_controller.dart';
 
 /// Provides the app-scoped declarative router.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: ref.watch(initialAppLocationProvider),
-    redirect: _canonicalRedirect,
+    redirect: (context, state) => _canonicalRedirect(ref, state),
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -42,7 +45,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/browse',
                 name: 'browse',
-                builder: (context, state) => const BrowsePage(),
+                builder: (context, state) =>
+                    BrowsePage(initialTag: state.uri.queryParameters['tag']),
               ),
             ],
           ),
@@ -69,39 +73,47 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/search',
         name: 'search',
-        builder: (context, state) => const SearchPage(),
+        builder: (context, state) => SearchPage(
+          initialQuery: state.uri.queryParameters['q'] ?? '',
+          initialFilters: CatalogFilters.fromQueryParameters(
+            state.uri.queryParameters,
+          ),
+          openFilters: state.uri.queryParameters['filters'] == 'open',
+        ),
       ),
       GoRoute(
         path: '/product/:slug',
         name: 'product',
-        builder: (context, state) =>
-            ProductDetailPage(slug: state.pathParameters['slug'] ?? ''),
+        builder: (context, state) => ProductDetailPage(
+          slug: state.pathParameters['slug'] ?? '',
+          placement: state.uri.queryParameters['placement'],
+        ),
       ),
       GoRoute(
         path: '/category/:slug',
         builder: (context, state) => EditorialPage(
-          kind: 'Category',
+          kind: EditorialKind.category,
           identifier: state.pathParameters['slug'] ?? '',
         ),
       ),
       GoRoute(
         path: '/collection/:slug',
         builder: (context, state) => EditorialPage(
-          kind: 'Collection',
+          kind: EditorialKind.collection,
           identifier: state.pathParameters['slug'] ?? '',
         ),
       ),
       GoRoute(
         path: '/campaign/:slug',
         builder: (context, state) => EditorialPage(
-          kind: 'Campaign',
+          kind: EditorialKind.campaign,
           identifier: state.pathParameters['slug'] ?? '',
         ),
       ),
       GoRoute(
         path: '/creator/:id',
         builder: (context, state) => EditorialPage(
-          kind: 'Creator',
+          kind: EditorialKind.curator,
           identifier: state.pathParameters['id'] ?? '',
         ),
       ),
@@ -130,40 +142,61 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/curator',
-        builder: (context, state) =>
-            const RoleWorkspacePage(role: WorkspaceRole.curator),
+        builder: (context, state) => _guarded(
+          state,
+          RoleRequirement.curator,
+          const RoleWorkspacePage(role: WorkspaceRole.curator),
+        ),
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) =>
-                NewProductPage(initialUrl: state.uri.queryParameters['url']),
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.curator,
+              NewProductPage(initialUrl: state.uri.queryParameters['url']),
+            ),
           ),
           GoRoute(
             path: ':section',
-            builder: (context, state) => RoleWorkspacePage(
-              role: WorkspaceRole.curator,
-              activeDestination: state.pathParameters['section'],
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.curator,
+              RoleWorkspacePage(
+                role: WorkspaceRole.curator,
+                activeDestination: state.pathParameters['section'],
+              ),
             ),
           ),
           GoRoute(
             path: 'edit/:id',
-            builder: (context, state) => const RoleWorkspacePage(
-              role: WorkspaceRole.curator,
-              activeDestination: 'edit',
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.curator,
+              const RoleWorkspacePage(
+                role: WorkspaceRole.curator,
+                activeDestination: 'edit',
+              ),
             ),
           ),
         ],
       ),
       GoRoute(
         path: '/admin',
-        builder: (context, state) =>
-            const RoleWorkspacePage(role: WorkspaceRole.administrator),
+        builder: (context, state) => _guarded(
+          state,
+          RoleRequirement.administrator,
+          const RoleWorkspacePage(role: WorkspaceRole.administrator),
+        ),
         routes: [
           GoRoute(
             path: ':section',
-            builder: (context, state) => RoleWorkspacePage(
-              role: WorkspaceRole.administrator,
-              activeDestination: state.pathParameters['section'],
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.administrator,
+              RoleWorkspacePage(
+                role: WorkspaceRole.administrator,
+                activeDestination: state.pathParameters['section'],
+              ),
             ),
           ),
         ],
@@ -176,7 +209,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-String? _canonicalRedirect(BuildContext context, GoRouterState state) {
+/// Wraps a protected destination so its role is checked before it renders.
+///
+/// The full requested location, query included, becomes the `returnTo`, so a
+/// shared curator link survives the sign-in round trip.
+Widget _guarded(
+  GoRouterState state,
+  RoleRequirement requirement,
+  Widget child,
+) {
+  return RoleGate(
+    requirement: requirement,
+    returnTo: state.uri.toString(),
+    child: child,
+  );
+}
+
+String? _canonicalRedirect(Ref ref, GoRouterState state) {
   final path = state.uri.path;
   if (path == '/auth/callback') {
     return validInternalDestination(state.uri.queryParameters['next']) ?? '/';
@@ -186,6 +235,14 @@ String? _canonicalRedirect(BuildContext context, GoRouterState state) {
   }
   final segments = state.uri.pathSegments;
   if (segments.isNotEmpty && {'ar', 'en'}.contains(segments.first)) {
+    final languageCode = segments.first;
+    if (ref.read(localeControllerProvider).languageCode != languageCode) {
+      Future<void>.microtask(
+        () => ref
+            .read(localeControllerProvider.notifier)
+            .select(Locale(languageCode)),
+      );
+    }
     final remainder = segments.skip(1).join('/');
     final canonical = remainder.isEmpty ? '/' : '/$remainder';
     return state.uri.hasQuery

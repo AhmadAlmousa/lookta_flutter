@@ -21,13 +21,4 @@ class FallbackCatalogRepository implements CatalogRepository {
       return _fallback.fetchApprovedProducts();
     }
   }
-
-  @override
-  Future<CatalogItem?> findBySlug(String slug) async {
-    try {
-      return await _primary.findBySlug(slug);
-    } on Object {
-      return _fallback.findBySlug(slug);
-    }
-  }
 }

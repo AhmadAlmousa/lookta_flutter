@@ -43,17 +43,6 @@ class SupabaseCatalogRepository implements CatalogRepository {
     }
   }
 
-  @override
-  Future<CatalogItem?> findBySlug(String slug) async {
-    final products = await fetchApprovedProducts();
-    for (final product in products) {
-      if (product.slug == slug) {
-        return product;
-      }
-    }
-    return null;
-  }
-
   AppFailure _failure(String message, Object cause) => AppFailure(
     code: AppFailureCode.unavailable,
     message: message,
@@ -74,12 +63,13 @@ class SupabaseCatalogItemMapper {
         if (value is! Map<Object?, Object?>) {
           throw const FormatException('Expected a product object.');
         }
-        return _fromJson(value);
+        return fromJson(value);
       }),
     );
   }
 
-  static CatalogItem _fromJson(Map<Object?, Object?> json) {
+  /// Converts one localized public-product payload.
+  static CatalogItem fromJson(Map<Object?, Object?> json) {
     final product = PublicProduct.fromJson(json);
     final rpcJson = ContractValidation.object(json, 'public catalog product');
     final category = ContractValidation.requiredNonEmptyString(
@@ -95,12 +85,37 @@ class SupabaseCatalogItemMapper {
       noteEn: product.description,
       categoryAr: category,
       categoryEn: category,
+      categoryId:
+          ContractValidation.nullableString(rpcJson, 'category_id') ?? '',
       priceMinorUnits: product.priceAmount?.multiplyBy(100).round(),
       positiveFeedback: product.positiveFeedbackPercent?.round(),
       thirtyDayOrders: product.thirtyDayOrders,
       curatorRating: product.curatorRating,
+      imageUrl: ContractValidation.nullableString(rpcJson, 'hero_image_url'),
+      imageStoragePath: ContractValidation.nullableString(
+        rpcJson,
+        'hero_storage_path',
+      ),
+      discoveryScore:
+          ContractValidation.nullableNumber(
+            rpcJson,
+            'discovery_score',
+            minimum: 0,
+          ) ??
+          0,
+      tags: _stringList(rpcJson['tags']),
       currency: product.priceCurrency ?? 'SAR',
     );
+  }
+
+  static List<String> _stringList(Object? value) {
+    if (value == null) {
+      return const <String>[];
+    }
+    if (value is! List<Object?> || value.any((item) => item is! String)) {
+      throw const FormatException('Expected tags to be a string array.');
+    }
+    return value.cast<String>();
   }
 }
 

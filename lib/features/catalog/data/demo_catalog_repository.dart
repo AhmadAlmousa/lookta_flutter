@@ -4,9 +4,10 @@ import 'catalog_repository.dart';
 
 /// Deterministic catalog used until a Supabase environment is configured.
 class DemoCatalogRepository implements CatalogRepository {
-  static final _products = [
+  /// Immutable fixtures shared by the complete demo discovery repository.
+  static final fixtureProducts = <CatalogItem>[
     CatalogItem(
-      id: '1',
+      id: '10000000-0000-4000-8000-000000000001',
       slug: 'mushroom-table-lamp',
       titleAr: 'مصباح الفطر الهادئ',
       titleEn: 'The quiet mushroom lamp',
@@ -18,9 +19,12 @@ class DemoCatalogRepository implements CatalogRepository {
       positiveFeedback: 96,
       thirtyDayOrders: 428,
       curatorRating: CuratorRating(4.5),
+      categoryId: 'demo-lighting',
+      discoveryScore: 95,
+      tags: const <String>['quiet', 'warm-light'],
     ),
     CatalogItem(
-      id: '2',
+      id: '10000000-0000-4000-8000-000000000002',
       slug: 'sand-studio-headphones',
       titleAr: 'سماعات بلون الرمل',
       titleEn: 'Sand studio headphones',
@@ -32,9 +36,12 @@ class DemoCatalogRepository implements CatalogRepository {
       positiveFeedback: 94,
       thirtyDayOrders: 731,
       curatorRating: CuratorRating(4.3),
+      categoryId: 'demo-audio',
+      discoveryScore: 92,
+      tags: const <String>['quiet', 'work'],
     ),
     CatalogItem(
-      id: '3',
+      id: '10000000-0000-4000-8000-000000000003',
       slug: 'amber-room-scent',
       titleAr: 'عطر الغرفة الكهرماني',
       titleEn: 'Amber room scent',
@@ -46,9 +53,12 @@ class DemoCatalogRepository implements CatalogRepository {
       positiveFeedback: 98,
       thirtyDayOrders: 215,
       curatorRating: CuratorRating(4.7),
+      categoryId: 'demo-home-ritual',
+      discoveryScore: 90,
+      tags: const <String>['evening', 'quiet'],
     ),
     CatalogItem(
-      id: '4',
+      id: '10000000-0000-4000-8000-000000000004',
       slug: 'coral-woven-pouch',
       titleAr: 'حقيبة مرجانية منسوجة',
       titleEn: 'Coral woven pouch',
@@ -60,20 +70,13 @@ class DemoCatalogRepository implements CatalogRepository {
       positiveFeedback: 95,
       thirtyDayOrders: 509,
       curatorRating: CuratorRating(4.4),
+      categoryId: 'demo-accessories',
+      discoveryScore: 88,
+      tags: const <String>['color', 'travel'],
     ),
   ];
 
   @override
   Future<List<CatalogItem>> fetchApprovedProducts() async =>
-      List.unmodifiable(_products);
-
-  @override
-  Future<CatalogItem?> findBySlug(String slug) async {
-    for (final product in _products) {
-      if (product.slug == slug) {
-        return product;
-      }
-    }
-    return null;
-  }
+      List.unmodifiable(fixtureProducts);
 }

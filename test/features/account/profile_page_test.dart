@@ -44,6 +44,13 @@ void main() {
 }
 
 class _SignedInAuthRepository implements AuthRepository {
+  @override
+  bool get hasRecoverySession => false;
+
+  @override
+  Future<Result<void>> updatePassword(String password) async =>
+      const Result.success(null);
+
   AppUser? _currentUser = const AppUser(
     id: 'a19d4655-e560-4dcd-bb09-1b7d8a777e7e',
     email: 'progware@gmail.com',

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/app_database.dart';
 import 'app_settings.dart';
+import 'market_preferences.dart';
 
 /// Persists non-sensitive device settings in the local database.
 class AppSettingsRepository {
@@ -17,7 +18,11 @@ class AppSettingsRepository {
   final AppDatabase _database;
 
   /// Loads settings, discarding malformed values in favour of safe defaults.
-  Future<AppSettings> read() async {
+  ///
+  /// On a first run there is nothing stored, so [deviceLocale] seeds the
+  /// market preferences from the shopper's own region instead of showing a
+  /// Saudi shopper prices in a currency they did not choose.
+  Future<AppSettings> read({Locale? deviceLocale}) async {
     final values = await Future.wait([
       _database.readPreference(_languageKey),
       _database.readPreference(_themeKey),
@@ -27,8 +32,12 @@ class AppSettingsRepository {
     return AppSettings(
       languageCode: _language(values[0]),
       themeMode: _theme(values[1]),
-      displayCurrency: _currency(values[2]),
-      shippingCountry: _country(values[3]),
+      displayCurrency:
+          _currency(values[2]) ??
+          MarketPreferences.currencyForLocale(deviceLocale),
+      shippingCountry:
+          _country(values[3]) ??
+          MarketPreferences.countryForLocale(deviceLocale),
     );
   }
 
@@ -42,11 +51,11 @@ class AppSettingsRepository {
       await _database.writePreference(_themeKey, settings.themeMode.name);
       await _database.writePreference(
         _currencyKey,
-        _currency(settings.displayCurrency),
+        _currency(settings.displayCurrency) ?? MarketPreferences.baseCurrency,
       );
       await _database.writePreference(
         _shippingCountryKey,
-        _country(settings.shippingCountry),
+        _country(settings.shippingCountry) ?? 'SA',
       );
     });
   }
@@ -61,14 +70,22 @@ class AppSettingsRepository {
     return _database.writePreference(_themeKey, themeMode.name);
   }
 
-  /// Stores a normalized display currency.
+  /// Stores a supported display currency.
   Future<void> saveCurrency(String currency) {
-    return _database.writePreference(_currencyKey, _currency(currency));
+    final supported = _currency(currency);
+    if (supported == null) {
+      return Future<void>.value();
+    }
+    return _database.writePreference(_currencyKey, supported);
   }
 
-  /// Stores a normalized shipping-country code.
+  /// Stores a supported shipping-country code.
   Future<void> saveShippingCountry(String country) {
-    return _database.writePreference(_shippingCountryKey, _country(country));
+    final supported = _country(country);
+    if (supported == null) {
+      return Future<void>.value();
+    }
+    return _database.writePreference(_shippingCountryKey, supported);
   }
 
   String _language(String? value) => switch (value) {
@@ -83,20 +100,24 @@ class AppSettingsRepository {
     _ => const AppSettings.defaults().themeMode,
   };
 
-  String _currency(String? value) {
+  /// Returns the value only when the app can actually honour it.
+  ///
+  /// An unsupported currency has no `fx_rates` row, so accepting one would
+  /// leave prices silently unconverted.
+  String? _currency(String? value) {
     final normalized = value?.toUpperCase();
-    if (normalized != null && RegExp(r'^[A-Z]{3}$').hasMatch(normalized)) {
-      return normalized;
-    }
-    return const AppSettings.defaults().displayCurrency;
+    return normalized != null &&
+            MarketPreferences.isSupportedCurrency(normalized)
+        ? normalized
+        : null;
   }
 
-  String _country(String? value) {
+  String? _country(String? value) {
     final normalized = value?.toUpperCase();
-    if (normalized != null && RegExp(r'^[A-Z]{2}$').hasMatch(normalized)) {
-      return normalized;
-    }
-    return const AppSettings.defaults().shippingCountry;
+    return normalized != null &&
+            MarketPreferences.isSupportedCountry(normalized)
+        ? normalized
+        : null;
   }
 }
 

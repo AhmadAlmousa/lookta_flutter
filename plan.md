@@ -50,10 +50,11 @@ not lost.
   authoritative empty live catalog, and validate typed public/Edge Function
   transport models. Startup restores safe local state before the main shell;
   authentication reacts to session changes and resumed lifecycle checks.
-- Category, collection, campaign, and curator pages use generic editorial
-  placeholders; role workspaces are not feature-complete surfaces.
-- Role gating, restoration routing, notifications, saved searches, watchlists,
-  follows, live market context, affiliate-link launch, Firebase runtime flows,
+- Category, collection, campaign, and curator routes now use localized,
+  paginated public read models with explicit absent-data states; role
+  workspaces are not feature-complete surfaces.
+- Protected role gating, notifications, saved searches, watchlists, following
+  feeds, live market context, affiliate-link launch, Firebase runtime flows,
   and operational dashboards are not yet wired end to end.
 - The public web catalogue is intentionally limited; it is not yet a complete
   route-for-route public experience.
@@ -74,16 +75,16 @@ Status meanings:
 | 0. Scope and environments | Verified | Product specification, README, public config example, four JSON contracts, typed Dart transport models, environment definitions, and test-user documentation exist. | Keep language-neutral schemas and typed consumers synchronized as contracts evolve. |
 | 1. Application foundation | Verified | Layered feature folders, injected repositories, result/failure/logging primitives, migrated Drift persistence (likes, searches, events, mutations, preferences, cached reads), retry/pagination/idempotency/rollback utilities, reactive auth, and lifecycle-safe startup/deep-link/share restoration are implemented and tested. | Keep the foundation contracts synchronized as later features consume them. |
 | 2. Design and accessibility | Verified | Complete light/dark Quiet Gallery roles, shared content/state/image controls, four-destination phone navigation, wide menu header, sticky product action, exact adaptive grids, RTL mirroring, reduced-motion behavior, and accessibility tests are implemented. | Keep shared tokens and components synchronized as later feature phases add data states. |
-| 3. Shopper discovery | In progress | Demo-backed Home, Explore, Search, Likes, Profile, product cards, canonical routes, and basic empty/loading states work. | Connect live data, server search/filter/pagination, real editorial pages, remote likes and guest merge, currency/country preferences, and complete restoration. |
-| 4. Product and outbound | In progress | A responsive demo product page, separate feedback/order signals, local save, and deep-link sharing exist. | Expand the product model and gallery, add Curator rating and structured content, live market/shipping, server affiliate link, event logging, and image/text sharing. |
-| 5. Authentication and roles | In progress | Config-aware Supabase auth, reactive session events, sign-in, registration, reset-email request, sign-out, validated `returnTo`, callback routing, and basic forms exist. | Add email verification, working password update, guest merge, role-aware routing, disabled-account handling, and shared-link resume. |
+| 3. Shopper discovery | Verified | Config-aware Home, Explore, retained server search/filter/pagination, real editorial destinations, local and remote saves with guest merge, role-aware Profile, locale/currency/country preferences, canonical routes, and full loading/empty/retry handling are implemented and tested. | Keep the public read models, localized copy, and route state synchronized as product-detail and engagement phases expand them. |
+| 4. Product and outbound | In progress | The complete product page (breadcrumb, gallery carousel with inspection/counter/dots/external-video pills, ambient backdrop, identity, separate trust cards, tag chips, price movement, highlights, pros/cons, variants, template specifications, curator card, internal related rail), currency-aware `product_detail_locale`, independent `ali-live`/`ali-promotion` market modules, the server affiliate action with duplicate-tap suppression and cached-destination fallback, queued event logging, and image sharing are implemented and tested. Placement, shipping country, display currency, and live observation time are carried through detail and the outbound action. | **Exit check not met:** the one-attributable-click assertion needs AliExpress secrets and seeded products. Also outstanding: campaign attribution threaded from entry points, owner/administrator product actions, and removing cached public content when a product becomes unpublished. |
+| 5. Authentication and roles | In progress | Config-aware Supabase auth, reactive session events, sign-in, registration with an explicit email-confirmation state, reset-email request, the five-state password-update screen, sign-out, validated `returnTo`, localized failure mapping, once-only guest merge, shared-URL resume through sign-in, and a `RoleGate` covering signed-out/loading/forbidden/disabled on every curator and administrator route are implemented. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit and widget level. The phase requires `integration_test` coverage of the role transitions and a live reset-callback round trip against a configured project. |
 | 6. Engagement | Not started | Database tables and RLS scaffolding exist. | Build Flutter follows, notifications, push tokens, saved searches, watchlists, event queues, delivery processors, and deep-link handling. |
 | 7. Curator Studio | In progress | Responsive workspace navigation, safe shared-URL intake, and live `ali-ingest` preview exist. | Implement dashboards, durable draft creation/editing, media/variants/templates, product lists, discovery, campaigns, submission/rejection/resubmission, and reviewed AI actions. |
 | 8. Administrator | Not started | Responsive workspace navigation and backend user/review primitives exist. | Build moderation, taxonomy/templates/media, merchandising, analytics, operations, broadcasts, user management, settings, and audit views. |
-| 9. Supabase and security | In progress | Declarative schemas, nine migrations, 57 tables, broad RLS/grants, core workflow/read RPCs, storage policies, and nine Edge Functions exist. Existing functions pass frozen type checking, formatting, and linting. | Add missing read/analytics/scheduled RPCs, reconcile generated types/contracts, run local reset and advisors, and add negative role/ownership tests against a running database. |
-| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. Campaign transitions run every five minutes. | Add discovery/live/promotion/event/sync/order functions, remaining schedules, provider production tests, durable job reporting, retry/backoff, and replay procedures. |
+| 9. Supabase and security | In progress | Declarative schemas, 14 migrations, 57 tables, broad RLS/grants, core workflow/read RPCs, storage policies, and eleven Edge Functions exist. All functions pass frozen type checking, formatting, and linting. Generated database types, the nine JSON contracts, and the Dart consumers are reconciled with the current schema. Security advisors report no new warnings. | Add missing analytics/scheduled RPCs, run a Docker-backed local reset, and add negative role/ownership tests against a running database. |
+| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | Add discovery/sync/order functions, remaining schedules, provider production tests, durable job reporting, retry/backoff, and replay procedures. |
 | 11. Public web | In progress | Localized public routes, Supabase reads with fixture fallback, SEO product metadata, trust signals, signed media, and server-generated affiliate actions exist. Type checking and production build pass. | Complete parity/accessibility review, market-context controls, richer product/editorial content, sharing, and configured end-to-end verification. |
-| 12. Quality and release | In progress | Dart analysis passes; all 24 Flutter tests pass; web type checking/build and Edge Function checks pass. | Add repository/guard/UI/integration/security tests, CI, Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
+| 12. Quality and release | In progress | Dart analysis and formatting pass; all 94 Flutter tests pass, now covering route guards, the event delivery queue, detail contract parsing, and market-preference rules; six Deno tests cover the FX peg arithmetic. The configured development Android build, web type checking/build, and Edge Function checks pass. | Add `integration_test` journeys, live negative RLS/ownership tests, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
 ### Current blockers and decisions
 
@@ -92,14 +93,20 @@ Status meanings:
    live models or analytics; user-facing text and accessibility semantics say
    “Curator rating.” Migration `20260724103007_migrate_curator_rating_scale`
    is applied and verified on the hosted `lookta` project.
-2. The configured catalog now uses `search_products_locale`; richer detail,
-   editorial, filtering, and paginated live read models remain to be wired.
-3. Flutter's outbound AliExpress action is disabled, so the core
-   discovery-to-affiliate journey is incomplete.
-4. Curator and administrator routes are not protected by reactive role guards,
-   and their navigation is currently visible without role filtering.
-5. The password-update screen is disabled and authentication state is not
-   driven by the Supabase auth event stream.
+2. **Resolved Phase 3 decision:** public discovery uses dedicated localized
+   Home, search/filter, trending, editorial, and saved-product read models.
+   Rich product detail and live market context remain Phase 4 work.
+3. **Resolved:** the outbound action is live. `OutboundController` invokes
+   `affiliate-link`, suppresses duplicate in-flight taps, logs the intent with
+   the same idempotency key used for the request, and opens only the validated
+   destination. On failure it falls back solely to a previously server-validated
+   cached destination.
+4. **Resolved:** `/curator` and `/admin` are wrapped in `RoleGate`, which
+   renders distinct signed-out, loading, forbidden, and disabled-account states
+   and never shows protected content before the server-authoritative role
+   resolves. Row-level security remains the authority.
+5. **Resolved:** the password-update screen implements all five specification
+   states. The auth event stream claim was stale; it was already wired.
 6. **Resolved scope decision:** retire product comparison. Do not create a
    Curator Compare route, comparison UI, comparison read/mutation contract, AI
    comparison action, or smart-match client feature. Existing legacy backend
@@ -107,16 +114,44 @@ Status meanings:
 7. **Resolved scope decision:** compact navigation has four destinations—Home,
    Explore, Likes, and Profile. Search remains available from Home/Explore and
    its supported route, not as a bottom-navigation destination.
+8. **Resolved scope decision:** display currencies are SAR, AED, QAR, OMR, BHD,
+   USD, EUR, and GBP, seeded from the device region on first run and changeable
+   in Profile. `fx-refresh` reads USD-base rates from frankfurter.dev (ECB,
+   no API key) and derives the GCC currencies from their published central-bank
+   pegs, so a provider outage never leaves the primary market unconverted.
+   **KWD is excluded**: Kuwait pegs the dinar to an undisclosed currency basket
+   rather than to the dollar, so its rate cannot be a constant. Adding it
+   requires a basket-rate source. Kuwait remains a supported *shipping
+   destination* — country and currency stay independent settings.
+9. **Known provider limitation:** `aliexpress.affiliate.promotion.info.get`
+   supports only AT, BE, CH, CZ, HU, SE, PT, DE, FR, NL, ES, IT, PL, UK, JP,
+   US, and CL. No GCC market is on that list, so `ali-promotion` returns
+   `is_supported_country: false` for the primary audience and the product page
+   says so plainly rather than implying the product has no offers.
+10. **Known provider limitation:** `sku.detail.get` cannot quote in SAR or AED.
+   `ali-live` therefore requests USD and converts through `fx_rates`, reporting
+   the provider's own currency when no live rate exists rather than a silently
+   wrong number.
+11. **Deferred to Phase 7 — Curator/Administrator discovery:** a Discover
+   surface listing candidate products across the catalogue sorted by affiliate
+   commission rate, with a filter excluding zero-commission items.
+   `aliexpress.affiliate.product.query` returns `commission_rate` and
+   `hot_product_commission_rate`; sort and filter server-side inside
+   `ali-discover`. Note `relevant_market_commission_rate` supersedes
+   `commission_rate` for RU, AM, AZ, BY, GE, KG, KZ, MD, TJ, TM, and UZ.
 
 ### Missing backend contracts
 
 The following specification contracts have no implementation yet:
 
-- Edge Functions: `ali-discover`, `ali-live`, `ali-promotion`,
-  `affiliate-event`, `ali-sync`, and `ali-orders`.
-- Public/read RPCs: `home_sections_locale`, `trending_products_locale`,
-  `category_facets_locale`, `curator_public`, `following_feed`, and
-  `market_badges`.
+- Edge Functions: `ali-discover`, `ali-sync`, and `ali-orders`.
+  `ali-live` and `ali-promotion` are implemented and deployed.
+  `affiliate-event` is **retired scope**: `log_product_event_context` is
+  already an anon-granted, idempotency-keyed RPC that does exactly this job,
+  and `affiliate-link` separately writes the authoritative `affiliate_clicks`
+  row. A third write path would create a second source of truth for one tap.
+- Public/read RPCs: `following_feed` and `market_badges`.
+  `related_products_locale` is implemented.
 - Curator/admin RPCs: curator statistics and performance, campaign performance,
   admin analytics/history/confidence, shop analytics,
   affiliate funnel/earnings, opportunity leaderboard, and promotion calendar.
@@ -128,14 +163,45 @@ The following specification contracts have no implementation yet:
 
 ### Latest verification
 
+**26 July 2026 — Phase 4 and Phase 5 security**
+
 - `dart analyze`: passed with no diagnostics.
-- `flutter test`: passed, 48 tests.
+- `dart format`: applied to `lib` and `test`.
+- `flutter test`: passed, 94 tests (was 63).
+- `deno fmt --check supabase/functions`: passed, 31 files.
+- `deno lint supabase/functions`: passed, 20 files.
+- Frozen `deno check` passed for all eleven Edge Functions.
+- `deno test` in `fx-refresh`: passed, 6 peg-arithmetic tests.
+- Migration `20260726090000_add_currency_aware_product_detail` applied to the
+  hosted `lookta` project; grants confirmed for `anon` and `authenticated`, and
+  security advisors report no new warnings.
+- `affiliate-link`, `ali-live`, `ali-promotion`, and `fx-refresh` deployed and
+  smoke-tested live: method rejection (405), field validation, the
+  anonymous-session requirement, unknown-product 404s, the ten-product
+  promotion cap, and the honest unsupported-country result all behave as
+  contracted.
+- Configured development Android build passed; the arm64 APK is at
+  `build/app/outputs/flutter-apk/app-arm64-v8a-dev-debug.apk`.
+- Contract JSON files parse successfully, including the five new schemas.
+- `supabase/functions/_shared/database.types.ts` regenerated against the hosted
+  project, so `product_detail_locale` carries its currency argument and
+  `related_products_locale` is present.
+- **Not yet verified:** the AliExpress provider hop itself. The project has no
+  secrets set and the database has zero products, so link generation, live
+  market reads, and the `affiliate_clicks` idempotency check remain outstanding.
+  See "Outstanding live verification" below.
+
+**Earlier (24 July 2026)**
+
+- `dart analyze`: passed with no diagnostics.
+- `flutter test`: passed, 63 tests.
 - Configured development Android build passed; the arm64 APK is at
   `build/app/outputs/flutter-apk/app-arm64-v8a-dev-debug.apk`.
 - `web/npm run check`: passed.
 - `web/npm run build`: passed, including localized public routes.
-- Hosted `search_products_locale` now includes localized category names and
-  Curator ratings; its definition was verified through Supabase MCP.
+- Hosted `catalog_search_locale`, `home_sections_locale`, trending, editorial,
+  and authenticated saved-product read models were migration-applied,
+  privilege-inspected, and smoke-tested through Supabase MCP.
 - Existing Edge Functions: frozen Deno type checks passed.
 - `deno fmt --check supabase/functions`: passed, 26 files.
 - `deno lint supabase/functions`: passed, 17 files.
@@ -143,8 +209,27 @@ The following specification contracts have no implementation yet:
 - Hosted Supabase migration `20260724103007_migrate_curator_rating_scale`
   is applied; its columns, affected RPCs, and generated TypeScript types were
   verified through Supabase MCP.
-- Not yet verified: local Supabase reset/migrations, database advisors, live
-  RLS/ownership tests, configured Flutter integration flows, and release builds.
+- Hosted migrations `20260724151709_add_public_shopper_discovery` and
+  `20260724152448_link_curator_home_stories` are applied. Post-change security
+  advisors report no new discovery warnings.
+- Not yet verified: Docker-backed local Supabase reset, live negative
+  RLS/ownership tests, configured Flutter integration flows with populated
+  acceptance data, and release builds.
+
+### Outstanding live verification
+
+These steps need credentials and seed data that are not in the repository:
+
+1. Populate `supabase/.env.local` from `supabase/.env.local.example` and run
+   `supabase secrets set --env-file supabase/.env.local --project-ref <ref>`.
+2. Seed the hosted project — `products` is currently empty, so no read model or
+   Edge Function can be exercised end to end.
+3. Generate one real affiliate link and assert exactly one `affiliate_clicks`
+   row, an `https://s.click.aliexpress.com` destination, and **no second row**
+   when the same idempotency key is retried.
+4. Fetch `ali-live` twice for one product and assert the second call is served
+   from `product_live_cache`.
+5. Invoke `fx-refresh` and assert `fx_rates` holds all seven quote currencies.
 
 ## Delivery order
 
@@ -216,21 +301,21 @@ wide breakpoints, in Arabic RTL, dark mode, and increased text scale.
 
 ### 3. Public shopper discovery
 
-- [ ] **Home:** utility/search row, hero, editorial sections, responsive
+- [x] **Home:** utility/search row, hero, editorial sections, responsive
   product rails, curator stories, promotion accents, loading/empty/retry, and
   honest trending language.
-- [ ] **Explore and Search:** categories, trending, 300ms debounced search,
+- [x] **Explore and Search:** categories, trending, 300ms debounced search,
   query cancellation, recent searches, filter summary, compact modal filters,
   wide inline filters, incoming tag filters, URL/deep-link state, and
   search-result/scroll restoration after a product-detail round trip.
-- [ ] **Editorial destinations:** category, collection, public campaign, and
+- [x] **Editorial destinations:** category, collection, public campaign, and
   public curator profile with real data, pagination, absent-data states, and
   correct navigation.
-- [ ] **Likes:** guest-local saves, signed-in remote saves, guest-to-account
+- [x] **Likes:** guest-local saves, signed-in remote saves, guest-to-account
   merge, optimistic save/unsave, and an explanation of cross-device syncing.
-- [ ] **Profile:** guest and signed-in states, language/theme/currency/shipping
+- [x] **Profile:** guest and signed-in states, language/theme/currency/shipping
   preferences, account actions, curator/admin entry points, and sign-out.
-- [ ] Ensure all public routes work with canonical paths, locale-prefixed web
+- [x] Ensure all public routes work with canonical paths, locale-prefixed web
   paths where applicable, and an accessible not-found experience.
 
 **Exit check:** a guest can discover, search, filter, save, share a product
@@ -238,23 +323,23 @@ page, and return to the same useful state after relaunch.
 
 ### 4. Product detail and outbound intent
 
-- [ ] Build the complete product page: breadcrumb; full-screen gallery with
+- [x] Build the complete product page: breadcrumb; full-screen gallery with
   explicit hero fallback, inspection, counter, and honest external-video
   treatment; editorial story; use cases; specifications; variants; source
   evidence; curator profile; related products; pros/cons; and graceful
   partial-data states.
-- [ ] Render price, promotion, delivery, seller, positive feedback, recent
+- [x] Render price, promotion, delivery, seller, positive feedback, recent
   order volume, and Curator rating as separate, descriptive blocks. Never show
   source feedback as Lookta reviews or stars.
-- [ ] Add shipping-country selection to profile/preferences and fetch live
+- [x] Add shipping-country selection to profile/preferences and fetch live
   availability, delivery, promotion, and display-currency context separately
   from editorial product data.
-- [ ] Invoke `affiliate-link` with an idempotency key, market context, user or
+- [x] Invoke `affiliate-link` with an idempotency key, market context, user or
   anonymous session, campaign attribution, and placement; launch only the
   validated destination returned by the server.
-- [ ] Log product view, save, share, and outbound-buy intent without blocking
+- [x] Log product view, save, share, and outbound-buy intent without blocking
   the UI; prevent duplicate in-flight outbound actions.
-- [ ] Share a product image, product name, price, and Lookta deep link; do not
+- [x] Share a product image, product name, price, and Lookta deep link; do not
   promise discount or shipping values that are not current.
 - [ ] Preserve product-entry placement, campaign, shipping country, and
   display currency through detail and the outbound action. Include observed
@@ -267,17 +352,17 @@ editorial page useful.
 
 ### 5. Authentication, account migration, and role access
 
-- [ ] Complete sign in, registration, email verification state, password
+- [x] Complete sign in, registration, email verification state, password
   reset, password update, sign out, session expiry, and authentication errors.
 - [x] Preserve a validated internal `returnTo` destination across every auth
   flow; reject external/open-redirect values.
-- [ ] Merge guest likes and other permitted local state exactly once after
+- [x] Merge guest likes and other permitted local state exactly once after
   sign-in, then resolve conflicts predictably.
-- [ ] Implement route redirects and live role checks for shopper-owned,
+- [x] Implement route redirects and live role checks for shopper-owned,
   curator, and administrator destinations; show a useful forbidden state.
-- [ ] Resume a shared AliExpress URL after successful curator sign-in,
+- [x] Resume a shared AliExpress URL after successful curator sign-in,
   process recreation, and locale/theme changes.
-- [ ] Keep account roles and active state server-authoritative; handle disabled
+- [x] Keep account roles and active state server-authoritative; handle disabled
   accounts by invalidating access and removing protected navigation.
 
 **Exit check:** authentication and role transitions are integration-tested,

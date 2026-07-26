@@ -123,6 +123,36 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  bool get hasRecoverySession => _client.auth.currentSession != null;
+
+  @override
+  Future<Result<void>> updatePassword(String password) async {
+    try {
+      await _client.auth.updateUser(UserAttributes(password: password));
+      return const Result.success(null);
+    } on AuthException catch (error) {
+      // A rejected update is either an expired recovery session or a policy
+      // failure; both are actionable by the person, not retryable by us.
+      return Result.failure(
+        AppFailure(
+          code: AppFailureCode.validation,
+          message: error.message,
+          cause: error,
+        ),
+      );
+    } on Object catch (error) {
+      return Result.failure(
+        AppFailure(
+          code: AppFailureCode.network,
+          message: 'Unable to update the password.',
+          retryable: true,
+          cause: error,
+        ),
+      );
+    }
+  }
+
+  @override
   Future<Result<void>> signOut() async {
     try {
       await _client.auth.signOut();

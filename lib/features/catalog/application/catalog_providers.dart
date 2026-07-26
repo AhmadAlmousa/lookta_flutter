@@ -4,10 +4,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../app/app_config.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../core/database/app_database.dart';
+import '../../auth/application/auth_controller.dart';
 import '../data/catalog_repository.dart';
 import '../data/demo_catalog_repository.dart';
 import '../data/fallback_catalog_repository.dart';
+import '../data/saved_products_repository.dart';
 import '../data/supabase_catalog_repository.dart';
+import '../data/supabase_saved_products_repository.dart';
 import '../domain/catalog_item.dart';
 
 /// Provides the currently configured catalog repository.
@@ -36,22 +39,70 @@ final approvedCatalogProvider = FutureProvider<List<CatalogItem>>(
   (ref) => ref.watch(catalogRepositoryProvider).fetchApprovedProducts(),
 );
 
-/// Loads an approved catalog item by canonical slug.
-final productBySlugProvider = FutureProvider.family<CatalogItem?, String>(
-  (ref, slug) => ref.watch(catalogRepositoryProvider).findBySlug(slug),
-);
+/// Provides authenticated save synchronization when remote services are ready.
+final savedProductsRepositoryProvider = Provider<SavedProductsRepository?>((
+  ref,
+) {
+  if (!ref.watch(appConfigProvider).hasSupabase) {
+    return null;
+  }
+  try {
+    return SupabaseSavedProductsRepository(
+      Supabase.instance.client,
+      languageCode: ref.watch(localeControllerProvider).languageCode,
+      displayCurrency: ref.watch(displayCurrencyControllerProvider),
+    );
+  } on StateError {
+    return null;
+  }
+});
 
-/// Provides guest likes stored in Drift.
+/// Provides local guest saves or synchronized account saves.
 final guestLikesProvider =
     AsyncNotifierProvider<GuestLikesController, Set<String>>(
       GuestLikesController.new,
     );
 
+/// Resolves saved product cards from local fixtures or the account backend.
+final savedCatalogProvider = FutureProvider<List<CatalogItem>>((ref) async {
+  final likedIds = await ref.watch(guestLikesProvider.future);
+  if (likedIds.isEmpty) {
+    return const <CatalogItem>[];
+  }
+  final user = ref.watch(authControllerProvider).asData?.value;
+  final remote = ref.watch(savedProductsRepositoryProvider);
+  if (user != null && remote != null) {
+    final products = await remote.fetchSavedProducts();
+    return products
+        .where((product) => likedIds.contains(product.id))
+        .toList(growable: false);
+  }
+  final products = await ref.watch(approvedCatalogProvider.future);
+  return products
+      .where((product) => likedIds.contains(product.id))
+      .toList(growable: false);
+});
+
 /// Coordinates guest likes with structured local persistence.
 class GuestLikesController extends AsyncNotifier<Set<String>> {
   @override
-  Future<Set<String>> build() =>
-      ref.watch(appDatabaseProvider).watchLikedProductIds().first;
+  Future<Set<String>> build() async {
+    final database = ref.watch(appDatabaseProvider);
+    final user = ref.watch(authControllerProvider).asData?.value;
+    final remote = ref.watch(savedProductsRepositoryProvider);
+    if (user == null || remote == null) {
+      return database.watchLikedProductIds().first;
+    }
+
+    // Clearing the local shortlist inside the same transaction is what makes
+    // the merge happen exactly once: a second build finds nothing to merge.
+    final localIds = await database.readLikedProductIds();
+    if (localIds.isNotEmpty) {
+      await remote.mergeGuestSavedProducts(localIds);
+      await database.clearLikedProductIds();
+    }
+    return remote.fetchSavedProductIds();
+  }
 
   /// Toggles a product in the guest shortlist.
   Future<void> toggle(String productId) async {
@@ -64,6 +115,17 @@ class GuestLikesController extends AsyncNotifier<Set<String>> {
       next.remove(productId);
     }
     state = AsyncData(next);
-    await ref.read(appDatabaseProvider).setLiked(productId, liked: liked);
+    final user = ref.read(authControllerProvider).asData?.value;
+    final remote = ref.read(savedProductsRepositoryProvider);
+    try {
+      if (user != null && remote != null) {
+        await remote.setSaved(productId, saved: liked);
+      } else {
+        await ref.read(appDatabaseProvider).setLiked(productId, liked: liked);
+      }
+    } on Object {
+      state = AsyncData(current);
+      rethrow;
+    }
   }
 }

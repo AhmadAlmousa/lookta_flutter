@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_wordmark.dart';
@@ -32,6 +33,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _recoverySent = false;
+  bool _confirmationRequired = false;
 
   @override
   void dispose() {
@@ -50,6 +52,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     });
     final authState = ref.watch(authControllerProvider);
     final isBusy = authState is AsyncLoading;
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(),
       body: SingleChildScrollView(
@@ -83,12 +86,12 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
                     autofillHints: const [AutofillHints.name],
-                    decoration: const InputDecoration(
-                      labelText: 'Display name',
-                      prefixIcon: Icon(Icons.person_outline_rounded),
+                    decoration: InputDecoration(
+                      labelText: l10n.displayNameLabel,
+                      prefixIcon: const Icon(Icons.person_outline_rounded),
                     ),
                     validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Enter a display name.'
+                        ? l10n.displayNameRequired
                         : null,
                   ),
                   const SizedBox(height: 14),
@@ -101,13 +104,13 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       ? TextInputAction.done
                       : TextInputAction.next,
                   autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.alternate_email_rounded),
+                  decoration: InputDecoration(
+                    labelText: l10n.emailLabel,
+                    prefixIcon: const Icon(Icons.alternate_email_rounded),
                   ),
                   validator: (value) {
                     final email = value?.trim() ?? '';
-                    return email.contains('@') ? null : 'Enter a valid email.';
+                    return email.contains('@') ? null : l10n.emailInvalid;
                   },
                 ),
                 if (widget.mode != AuthPageMode.forgotPassword) ...[
@@ -118,13 +121,12 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.password],
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock_outline_rounded),
+                    decoration: InputDecoration(
+                      labelText: l10n.passwordLabel,
+                      prefixIcon: const Icon(Icons.lock_outline_rounded),
                     ),
-                    validator: (value) => (value?.length ?? 0) < 6
-                        ? 'Use at least 6 characters.'
-                        : null,
+                    validator: (value) =>
+                        (value?.length ?? 0) < 6 ? l10n.passwordTooShort : null,
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -135,13 +137,16 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     child: switch (authState) {
                       AsyncError(:final error) => _StableMessage(
                         key: const ValueKey('auth-error'),
-                        message: error.toString(),
+                        message: _errorMessage(context, error),
                         isError: true,
                       ),
-                      _ when _recoverySent => const _StableMessage(
-                        key: ValueKey('auth-recovery-success'),
-                        message:
-                            'If the account exists, a recovery link is on its way.',
+                      _ when _confirmationRequired => _StableMessage(
+                        key: const ValueKey('auth-confirmation-required'),
+                        message: l10n.checkYourEmailBody,
+                      ),
+                      _ when _recoverySent => _StableMessage(
+                        key: const ValueKey('auth-recovery-success'),
+                        message: l10n.recoverySent,
                       ),
                       _ => const SizedBox(key: ValueKey('auth-message-empty')),
                     },
@@ -161,7 +166,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 if (widget.mode == AuthPageMode.signIn) ...[
                   TextButton(
                     onPressed: () => context.push('/forgot-password'),
-                    child: const Text('Forgot password?'),
+                    child: Text(l10n.forgotPasswordLink),
                   ),
                   TextButton(
                     onPressed: () => context.push('/register'),
@@ -183,22 +188,38 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   String _title(BuildContext context) => switch (widget.mode) {
     AuthPageMode.signIn => context.l10n.signIn,
     AuthPageMode.register => context.l10n.createAccount,
-    AuthPageMode.forgotPassword => 'Reset your password',
+    AuthPageMode.forgotPassword => context.l10n.forgotPasswordTitle,
   };
 
   String _body(BuildContext context) => switch (widget.mode) {
-    AuthPageMode.signIn =>
-      'Return to saved products, creators, and editorial alerts.',
-    AuthPageMode.register =>
-      'Create an account for cross-device saves and quiet updates.',
-    AuthPageMode.forgotPassword =>
-      'Enter your email. The response stays private either way.',
+    AuthPageMode.signIn => context.l10n.signInBody,
+    AuthPageMode.register => context.l10n.registerBody,
+    AuthPageMode.forgotPassword => context.l10n.forgotPasswordBody,
   };
+
+  /// Maps a typed failure onto safe, localized copy.
+  ///
+  /// The backend's own wording is never shown: it is English-only and can name
+  /// internals, and `AppFailure.toString()` would leak the failure code.
+  String _errorMessage(BuildContext context, Object error) {
+    final l10n = context.l10n;
+    if (error is! AppFailure) {
+      return l10n.authErrorUnknown;
+    }
+    return switch (error.code) {
+      AppFailureCode.unauthorized => l10n.authErrorUnauthorized,
+      AppFailureCode.validation ||
+      AppFailureCode.conflict => l10n.authErrorValidation,
+      AppFailureCode.network ||
+      AppFailureCode.unavailable => l10n.authErrorNetwork,
+      _ => l10n.authErrorUnknown,
+    };
+  }
 
   String _primaryLabel(BuildContext context) => switch (widget.mode) {
     AuthPageMode.signIn => context.l10n.signIn,
     AuthPageMode.register => context.l10n.createAccount,
-    AuthPageMode.forgotPassword => 'Send reset link',
+    AuthPageMode.forgotPassword => context.l10n.forgotPasswordAction,
   };
 
   Future<void> _submit() async {
@@ -214,13 +235,19 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       return;
     }
     if (widget.mode == AuthPageMode.register) {
-      await ref
+      final outcome = await ref
           .read(authControllerProvider.notifier)
           .register(
             displayName: _nameController.text.trim(),
             email: email,
             password: _passwordController.text,
           );
+      if (mounted) {
+        setState(
+          () => _confirmationRequired =
+              outcome == RegistrationOutcome.confirmationRequired,
+        );
+      }
       return;
     }
     await ref

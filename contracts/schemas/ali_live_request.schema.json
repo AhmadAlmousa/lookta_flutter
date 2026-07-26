@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/ali_live_request.schema.json",
+  "title": "Live market request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product_id", "country_code", "currency_code"],
+  "properties": {
+    "product_id": { "type": "string", "format": "uuid" },
+    "country_code": { "type": "string", "pattern": "^[A-Za-z]{2}$" },
+    "currency_code": { "type": "string", "pattern": "^[A-Za-z]{3}$" },
+    "language_code": { "type": "string", "maxLength": 5 }
+  }
+}

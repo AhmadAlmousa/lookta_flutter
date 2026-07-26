@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/ali_live_response.schema.json",
+  "title": "Live market response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_id",
+    "country_code",
+    "currency_code",
+    "is_available",
+    "observed_at"
+  ],
+  "properties": {
+    "product_id": { "type": "string", "format": "uuid" },
+    "country_code": { "type": "string", "pattern": "^[A-Z]{2}$" },
+    "currency_code": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "price_amount": { "type": ["number", "null"], "minimum": 0 },
+    "shipping_amount": { "type": ["number", "null"], "minimum": 0 },
+    "snapshot_price_amount": { "type": ["number", "null"], "minimum": 0 },
+    "tax_rate": { "type": ["number", "null"], "minimum": 0 },
+    "delivery_min_days": { "type": ["integer", "null"], "minimum": 0 },
+    "delivery_max_days": { "type": ["integer", "null"], "minimum": 0 },
+    "ship_from_country": { "type": ["string", "null"] },
+    "is_available": { "type": "boolean" },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "is_cached": { "type": "boolean" }
+  }
+}

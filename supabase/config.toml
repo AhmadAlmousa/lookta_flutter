@@ -406,6 +406,12 @@ verify_jwt = true
 [functions.affiliate-link]
 verify_jwt = false
 
+[functions.ali-live]
+verify_jwt = false
+
+[functions.ali-promotion]
+verify_jwt = false
+
 [functions.notify]
 verify_jwt = false
 

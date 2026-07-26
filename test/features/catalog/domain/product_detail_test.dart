@@ -1,0 +1,157 @@
+import 'package:checks/checks.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lookta/features/catalog/domain/market_context.dart';
+import 'package:lookta/features/catalog/domain/product_detail.dart';
+
+const _productId = '10000000-0000-4000-8000-000000000001';
+const _mediaOne = '11000000-0000-4000-8000-000000000001';
+const _mediaTwo = '11000000-0000-4000-8000-000000000002';
+
+Map<String, Object?> _payload({
+  List<Object?>? media,
+  List<Object?>? variants,
+  Object? price = 189.0,
+}) => <String, Object?>{
+  'id': _productId,
+  'slug': 'mushroom-table-lamp',
+  'title': 'The quiet mushroom lamp',
+  'description': 'Warm light for an uncluttered corner.',
+  'editorial_reason': 'It reads as furniture, not gadgetry.',
+  'price_amount': price,
+  'price_currency': 'SAR',
+  'positive_feedback_percent': 96,
+  'orders_30d': 428,
+  'curator_rating': 4.5,
+  'shop_name': 'Quiet Home Store',
+  'category': {
+    'id': '12000000-0000-4000-8000-000000000001',
+    'slug': 'lighting',
+    'name': 'Lighting',
+  },
+  'curator': {
+    'id': '13000000-0000-4000-8000-000000000001',
+    'display_name': 'Sara',
+    'avatar_url': null,
+  },
+  'media': media ?? const <Object?>[],
+  'variants': variants ?? const <Object?>[],
+  'specifications': const <Object?>[],
+  'tags': const <Object?>[],
+  'pros': const <Object?>['Warm colour temperature'],
+  'cons': const <Object?>[],
+  'use_cases': const <Object?>[],
+};
+
+void main() {
+  group('ProductDetail', () {
+    test('parses the localized detail payload', () {
+      final product = ProductDetail.fromJson(_payload());
+
+      check(product.slug).equals('mushroom-table-lamp');
+      check(product.price?.minorUnits).equals(18900);
+      check(product.price?.currency).equals('SAR');
+      check(product.curatorRating?.value).equals(4.5);
+      check(product.shopName).equals('Quiet Home Store');
+      check(product.cons).isEmpty();
+    });
+
+    test('rejects a payload missing a required field', () {
+      final payload = _payload()..remove('curator');
+
+      check(() => ProductDetail.fromJson(payload)).throws<FormatException>();
+    });
+
+    test('rejects a curator rating outside the zero-to-five scale', () {
+      final payload = _payload()..['curator_rating'] = 92;
+
+      check(() => ProductDetail.fromJson(payload)).throws<FormatException>();
+    });
+
+    test('puts the explicit hero first without dropping the others', () {
+      final product = ProductDetail.fromJson(
+        _payload(
+          media: [
+            {
+              'id': _mediaOne,
+              'type': 'image',
+              'url': 'https://example.test/second.jpg',
+              'is_hero': false,
+            },
+            {
+              'id': _mediaTwo,
+              'type': 'image',
+              'url': 'https://example.test/hero.jpg',
+              'is_hero': true,
+            },
+          ],
+        ),
+      );
+
+      check(
+        product.gallery.map((item) => item.id),
+      ).deepEquals([_mediaTwo, _mediaOne]);
+    });
+
+    test('omits media it cannot present rather than rendering a blank', () {
+      final product = ProductDetail.fromJson(
+        _payload(
+          media: [
+            {'id': _mediaOne, 'type': 'model3d', 'url': 'https://x.test/a'},
+            {'id': _mediaTwo, 'type': 'image', 'url': null},
+          ],
+        ),
+      );
+
+      check(product.gallery).isEmpty();
+      check(product.media).length.equals(2);
+    });
+  });
+
+  group('LiveMarket', () {
+    LiveMarket market({Object? price, Object? snapshot}) =>
+        LiveMarket.fromJson(<String, Object?>{
+          'country_code': 'SA',
+          'currency_code': 'SAR',
+          'is_available': true,
+          'observed_at': '2026-07-26T10:00:00.000Z',
+          'price_amount': price,
+          'snapshot_price_amount': snapshot,
+          'shipping_amount': 0,
+        });
+
+    test('treats a zero shipping quote as free shipping', () {
+      check(market().hasFreeShipping).isTrue();
+    });
+
+    test('reports a price drop only past the five percent threshold', () {
+      // A one percent movement is noise, not news.
+      check(
+        market(price: 99.0, snapshot: 100.0).hasMeaningfulPriceDrop,
+      ).isFalse();
+      check(
+        market(price: 94.0, snapshot: 100.0).hasMeaningfulPriceDrop,
+      ).isTrue();
+    });
+
+    test('claims no price drop when either side is unknown', () {
+      check(market(price: 94.0).hasMeaningfulPriceDrop).isFalse();
+      check(market(snapshot: 100.0).hasMeaningfulPriceDrop).isFalse();
+    });
+  });
+
+  group('PromotionResult', () {
+    test('separates an unsupported country from having no offers', () {
+      final unsupported = PromotionResult.fromJson(<String, Object?>{
+        'offers': const <Object?>[],
+        'is_supported_country': false,
+      });
+      final supported = PromotionResult.fromJson(<String, Object?>{
+        'offers': const <Object?>[],
+        'is_supported_country': true,
+      });
+
+      check(unsupported.isSupportedCountry).isFalse();
+      check(supported.isSupportedCountry).isTrue();
+    });
+  });
+}

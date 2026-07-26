@@ -154,10 +154,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lookta may earn a commission if you buy. Your price is unchanged.';
 
   @override
-  String get dealActionUnavailable =>
-      'Live AliExpress links are not available yet.';
-
-  @override
   String get editorNote => 'Editor’s note';
 
   @override
@@ -284,4 +280,575 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get browseEditAction => 'Browse the edit';
+
+  @override
+  String get browseByMood => 'Browse by mood';
+
+  @override
+  String get browseByMoodBody =>
+      'A quick way into the edit—choose the feeling, not an endless department.';
+
+  @override
+  String get trendingNow => 'Trending in Lookta';
+
+  @override
+  String get trendingExplanation =>
+      'Most tapped through to buy right now. This reflects outbound interest, not total sales or product quality.';
+
+  @override
+  String get trendingEmptyTitle => 'Attention is still gathering';
+
+  @override
+  String get trendingEmptyBody =>
+      'This view fills as shoppers tap through to buy.';
+
+  @override
+  String get promotionEyebrow => 'CURRENT EDITORIAL CAMPAIGN';
+
+  @override
+  String get promotionTitle => 'A calmer summer';
+
+  @override
+  String get promotionBody =>
+      'A bright, breathable group with normal Lookta trust and price semantics.';
+
+  @override
+  String get viewCampaign => 'View campaign';
+
+  @override
+  String get categories => 'Categories';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get collection => 'Collection';
+
+  @override
+  String get campaign => 'Campaign';
+
+  @override
+  String get publicCurator => 'Curator';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get categoriesEmptyTitle => 'No public categories yet';
+
+  @override
+  String get categoriesEmptyBody =>
+      'The edit remains available while its category guide is prepared.';
+
+  @override
+  String productCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count published products',
+      one: '1 published product',
+      zero: 'No published products',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagFilter(String tag) {
+    return 'Tagged: $tag';
+  }
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String activeFilters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active filters',
+      one: '1 active filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editFilters => 'Edit filters';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get applyFilters => 'Apply filters';
+
+  @override
+  String get filterNoResultsBody =>
+      'No approved pieces match this filter yet. Clear it to see the full edit.';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get sortTrending => 'Trending';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get sortPriceLow => 'Price: low to high';
+
+  @override
+  String get sortPriceHigh => 'Price: high to low';
+
+  @override
+  String get sortCuratorRating => 'Curator rating';
+
+  @override
+  String get priceRange => 'Price range';
+
+  @override
+  String get minimumPrice => 'Minimum';
+
+  @override
+  String get maximumPrice => 'Maximum';
+
+  @override
+  String get minimumCuratorRating => 'Minimum Curator rating';
+
+  @override
+  String get any => 'Any';
+
+  @override
+  String get tag => 'Tag';
+
+  @override
+  String queryContext(String query) {
+    return 'Query “$query”';
+  }
+
+  @override
+  String filterContext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filters',
+      one: '1 filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noResultsFor(String context) {
+    return 'No approved pieces match $context. Your text and filters are preserved.';
+  }
+
+  @override
+  String resultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreResultsFailed => 'More results could not be loaded.';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get categoryFilters => 'Category filters';
+
+  @override
+  String get follow => 'Follow';
+
+  @override
+  String get following => 'Following';
+
+  @override
+  String get followSyncFailed => 'The follow could not be synchronized.';
+
+  @override
+  String get editorialEmptyTitle => 'Nothing published here yet';
+
+  @override
+  String get categoryEmptyBody =>
+      'This valid category has no published products yet.';
+
+  @override
+  String get collectionEmptyBody =>
+      'This collection currently has no published products.';
+
+  @override
+  String get campaignEmptyBody =>
+      'This campaign has no active published products.';
+
+  @override
+  String get curatorEmptyBody => 'This curator has no published finds yet.';
+
+  @override
+  String get campaignUnavailableBody =>
+      'This campaign may not have started, may have ended, or is no longer public.';
+
+  @override
+  String get yourEdit => 'YOUR EDIT';
+
+  @override
+  String get accountLikesBody =>
+      'Saved products are synchronized with your account across devices.';
+
+  @override
+  String get likesSyncFailed =>
+      'Your saved change could not be synchronized and was rolled back.';
+
+  @override
+  String get preferences => 'Preferences';
+
+  @override
+  String get shippingCountry => 'Ship to';
+
+  @override
+  String get displayCurrency => 'Display currency';
+
+  @override
+  String get countrySA => 'Saudi Arabia';
+
+  @override
+  String get countryAE => 'United Arab Emirates';
+
+  @override
+  String get countryUS => 'United States';
+
+  @override
+  String get countryGB => 'United Kingdom';
+
+  @override
+  String get savedProducts => 'Saved products';
+
+  @override
+  String get savedProductsUnavailableTitle =>
+      'These saves are no longer available';
+
+  @override
+  String get savedProductsUnavailableBody =>
+      'They may have been unpublished since you saved them. Your saved list will stay in sync across signed-in devices.';
+
+  @override
+  String get roleShopper => 'Shopper';
+
+  @override
+  String get roleCurator => 'Curator';
+
+  @override
+  String get roleAdministrator => 'Administrator';
+
+  @override
+  String get breadcrumbHome => 'Home';
+
+  @override
+  String galleryPosition(int index, int total) {
+    return 'Image $index of $total';
+  }
+
+  @override
+  String get galleryInspect => 'View image full screen';
+
+  @override
+  String get galleryClose => 'Close image';
+
+  @override
+  String get galleryPrevious => 'Previous image';
+
+  @override
+  String get galleryNext => 'Next image';
+
+  @override
+  String get externalVideo => 'Watch on AliExpress';
+
+  @override
+  String get externalVideoNote =>
+      'This video plays on AliExpress, not in Lookta.';
+
+  @override
+  String soldBy(String shop) {
+    return 'Sold by $shop';
+  }
+
+  @override
+  String get priceDropTitle => 'Lower than when we saved it';
+
+  @override
+  String priceDropDetail(String previous, String current) {
+    return 'Was $previous, now $current.';
+  }
+
+  @override
+  String get highlights => 'Highlights';
+
+  @override
+  String get prosTitle => 'What works';
+
+  @override
+  String get consTitle => 'Worth knowing';
+
+  @override
+  String get consAbsent => 'The curator did not record any drawbacks.';
+
+  @override
+  String get optionsTitle => 'Options';
+
+  @override
+  String get optionsNote =>
+      'Exact availability and price can change by destination.';
+
+  @override
+  String get optionUnavailable => 'Not available';
+
+  @override
+  String get specificationsTitle => 'Specifications';
+
+  @override
+  String get specificationYes => 'Yes';
+
+  @override
+  String get specificationNo => 'No';
+
+  @override
+  String get relatedTitle => 'More from this edit';
+
+  @override
+  String get relatedEmpty => 'Nothing else in this category yet.';
+
+  @override
+  String get deliveryTitle => 'Delivery';
+
+  @override
+  String deliveryChecking(String country) {
+    return 'Checking delivery to $country…';
+  }
+
+  @override
+  String deliveryEstimate(int minimum, int maximum) {
+    return '$minimum–$maximum days';
+  }
+
+  @override
+  String deliveryEstimateSingle(int days) {
+    return 'About $days days';
+  }
+
+  @override
+  String get deliveryFreeShipping => 'Free shipping';
+
+  @override
+  String deliveryUnavailable(String country) {
+    return 'We could not check delivery to $country right now.';
+  }
+
+  @override
+  String deliveryNotStocked(String country) {
+    return 'This item does not ship to $country.';
+  }
+
+  @override
+  String observedAt(String time) {
+    return 'Checked $time';
+  }
+
+  @override
+  String get offersTitle => 'Current offers';
+
+  @override
+  String offersNone(String country) {
+    return 'No current offers for $country.';
+  }
+
+  @override
+  String offersCountryUnsupported(String country) {
+    return 'AliExpress does not publish offers for $country.';
+  }
+
+  @override
+  String offerCode(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String offerMinimumSpend(String amount) {
+    return 'Minimum spend $amount';
+  }
+
+  @override
+  String offerEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get outboundFailed =>
+      'We could not open AliExpress. Please try again.';
+
+  @override
+  String get outboundOpening => 'Opening AliExpress…';
+
+  @override
+  String get curatorSectionTitle => 'Curated by';
+
+  @override
+  String get viewCuratorProfile => 'View profile';
+
+  @override
+  String get marketUnavailableTitle => 'Live details unavailable';
+
+  @override
+  String get shareProductFailed => 'Sharing is unavailable right now.';
+
+  @override
+  String get accessCheckingTitle => 'Checking your access…';
+
+  @override
+  String get accessSignInRequiredTitle => 'Sign in to continue';
+
+  @override
+  String get accessSignInRequiredBody =>
+      'This area is for signed-in Lookta contributors.';
+
+  @override
+  String get accessForbiddenTitle => 'You do not have access';
+
+  @override
+  String get accessForbiddenBody =>
+      'Your account does not have permission for this area.';
+
+  @override
+  String get accessDisabledTitle => 'Account disabled';
+
+  @override
+  String get accessDisabledBody =>
+      'This account has been disabled. Contact support if you think this is a mistake.';
+
+  @override
+  String get accessCheckFailed => 'We could not confirm your access.';
+
+  @override
+  String get displayNameLabel => 'Display name';
+
+  @override
+  String get displayNameRequired => 'Enter a display name.';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get emailInvalid => 'Enter a valid email.';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordTooShort => 'Use at least 6 characters.';
+
+  @override
+  String get signInBody =>
+      'Return to saved products, creators, and editorial alerts.';
+
+  @override
+  String get registerBody =>
+      'Create an account for cross-device saves and quiet updates.';
+
+  @override
+  String get forgotPasswordTitle => 'Reset your password';
+
+  @override
+  String get forgotPasswordBody =>
+      'Enter your email. The response stays private either way.';
+
+  @override
+  String get forgotPasswordAction => 'Send reset link';
+
+  @override
+  String get forgotPasswordLink => 'Forgot password?';
+
+  @override
+  String get recoverySent =>
+      'If the account exists, a recovery link is on its way.';
+
+  @override
+  String get checkYourEmailTitle => 'Check your email';
+
+  @override
+  String get checkYourEmailBody =>
+      'Confirm your address using the link we sent, then sign in.';
+
+  @override
+  String get authErrorUnauthorized =>
+      'That email and password do not match an account.';
+
+  @override
+  String get authErrorValidation => 'Please check the details you entered.';
+
+  @override
+  String get authErrorNetwork =>
+      'We could not reach Lookta. Check your connection.';
+
+  @override
+  String get authErrorUnknown => 'Something went wrong. Please try again.';
+
+  @override
+  String get setPasswordTitle => 'Set a new password';
+
+  @override
+  String get setPasswordRestoring => 'Restoring your recovery session…';
+
+  @override
+  String get setPasswordNew => 'New password';
+
+  @override
+  String get setPasswordConfirm => 'Confirm password';
+
+  @override
+  String get setPasswordMismatch => 'Both passwords must match.';
+
+  @override
+  String get setPasswordAction => 'Update password';
+
+  @override
+  String get setPasswordInvalidTitle => 'This link is no longer valid';
+
+  @override
+  String get setPasswordInvalidBody =>
+      'Recovery links expire. Request a new one to continue.';
+
+  @override
+  String get setPasswordRequestNew => 'Request a new link';
+
+  @override
+  String get setPasswordSuccessTitle => 'Password updated';
+
+  @override
+  String get setPasswordSuccessBody =>
+      'You can continue using Lookta with your new password.';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get countryQA => 'Qatar';
+
+  @override
+  String get countryOM => 'Oman';
+
+  @override
+  String get countryBH => 'Bahrain';
+
+  @override
+  String get countryKW => 'Kuwait';
 }

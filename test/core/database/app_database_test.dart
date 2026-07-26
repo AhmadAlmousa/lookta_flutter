@@ -35,7 +35,7 @@ void main() {
 
     tearDown(() => database.close());
 
-    test('keeps twelve unique recent searches in newest-first order', () async {
+    test('keeps eight unique recent searches in newest-first order', () async {
       for (var index = 0; index < 14; index++) {
         await database.saveRecentSearch('search $index');
       }
@@ -43,7 +43,7 @@ void main() {
 
       final searches = await database.readRecentSearches();
 
-      check(searches).length.equals(12);
+      check(searches).length.equals(8);
       check(searches.first).equals('search 4');
       expect(searches, isNot(contains('search 0')));
       expect(searches, isNot(contains('search 1')));

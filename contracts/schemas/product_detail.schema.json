@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/product_detail.schema.json",
+  "title": "Localized product detail",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "slug", "title", "description", "category", "curator"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "editorial_reason": { "type": ["string", "null"] },
+    "price_amount": { "type": ["number", "null"], "minimum": 0 },
+    "price_currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" },
+    "positive_feedback_percent": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "orders_30d": { "type": ["integer", "null"], "minimum": 0 },
+    "curator_rating": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 5,
+      "multipleOf": 0.1
+    },
+    "shop_name": { "type": ["string", "null"] },
+    "pros": { "type": ["array", "null"], "items": { "type": "string" } },
+    "cons": { "type": ["array", "null"], "items": { "type": "string" } },
+    "use_cases": { "type": ["array", "null"], "items": { "type": "string" } },
+    "category": {
+      "type": "object",
+      "required": ["id", "slug", "name"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "slug": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    },
+    "curator": {
+      "type": "object",
+      "required": ["id", "display_name"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "display_name": { "type": "string", "minLength": 1 },
+        "avatar_url": { "type": ["string", "null"] }
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "type": { "type": ["string", "null"] },
+          "url": { "type": ["string", "null"] },
+          "storage_path": { "type": ["string", "null"] },
+          "is_hero": { "type": ["boolean", "null"] }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "label": { "type": "string", "minLength": 1 },
+          "image_url": { "type": ["string", "null"] },
+          "price_amount": { "type": ["number", "null"], "minimum": 0 },
+          "price_currency": {
+            "type": ["string", "null"],
+            "pattern": "^[A-Z]{3}$"
+          },
+          "is_available": { "type": ["boolean", "null"] }
+        }
+      }
+    },
+    "specifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "label"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "value": {},
+          "unit": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slug", "name"],
+        "properties": {
+          "slug": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

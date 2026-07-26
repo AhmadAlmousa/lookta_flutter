@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/ali_promotion_response.schema.json",
+  "title": "Promotion response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["offers", "is_supported_country"],
+  "properties": {
+    "is_supported_country": { "type": "boolean" },
+    "offers": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["product_id", "benefit"],
+        "properties": {
+          "product_id": { "type": "string", "format": "uuid" },
+          "benefit": { "type": "string", "minLength": 1 },
+          "code": { "type": ["string", "null"] },
+          "title": { "type": ["string", "null"] },
+          "minimum_purchase": { "type": ["string", "null"] },
+          "ends_at": { "type": ["string", "null"], "format": "date-time" }
+        }
+      }
+    }
+  }
+}

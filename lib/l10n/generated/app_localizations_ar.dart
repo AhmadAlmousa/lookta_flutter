@@ -153,10 +153,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'قد تحصل لُقطة على عمولة عند الشراء، من دون تغيير السعر عليك.';
 
   @override
-  String get dealActionUnavailable =>
-      'روابط AliExpress المباشرة غير متاحة بعد.';
-
-  @override
   String get editorNote => 'ملاحظة المحرر';
 
   @override
@@ -278,4 +274,579 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get browseEditAction => 'تصفّح المختارات';
+
+  @override
+  String get browseByMood => 'تصفّح حسب المزاج';
+
+  @override
+  String get browseByMoodBody =>
+      'طريق سريع إلى المختارات؛ اختر الإحساس بدلاً من قسم لا ينتهي.';
+
+  @override
+  String get trendingNow => 'الرائج في لُقطة';
+
+  @override
+  String get trendingExplanation =>
+      'الأكثر انتقالاً إلى الشراء الآن. يصف ذلك اهتمام النقرات الخارجية، لا إجمالي المبيعات ولا جودة المنتج.';
+
+  @override
+  String get trendingEmptyTitle => 'الاهتمام يتكوّن الآن';
+
+  @override
+  String get trendingEmptyBody =>
+      'تمتلئ هذه المساحة عندما ينتقل المتسوّقون إلى الشراء.';
+
+  @override
+  String get promotionEyebrow => 'حملة تحريرية حالية';
+
+  @override
+  String get promotionTitle => 'صيف أكثر هدوءاً';
+
+  @override
+  String get promotionBody =>
+      'مجموعة مشرقة وخفيفة تعرض إشارات الثقة والسعر المعتادة في لُقطة.';
+
+  @override
+  String get viewCampaign => 'عرض الحملة';
+
+  @override
+  String get categories => 'الفئات';
+
+  @override
+  String get category => 'فئة';
+
+  @override
+  String get collection => 'مجموعة';
+
+  @override
+  String get campaign => 'حملة';
+
+  @override
+  String get publicCurator => 'منسّق';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get categoriesEmptyTitle => 'لا توجد فئات عامة بعد';
+
+  @override
+  String get categoriesEmptyBody =>
+      'تبقى المختارات متاحة بينما نجهّز دليل الفئات.';
+
+  @override
+  String productCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج منشور',
+      many: '$count منتجاً منشوراً',
+      few: '$count منتجات منشورة',
+      two: 'منتجان منشوران',
+      one: 'منتج منشور واحد',
+      zero: 'لا توجد منتجات منشورة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagFilter(String tag) {
+    return 'الوسم: $tag';
+  }
+
+  @override
+  String get filters => 'المرشحات';
+
+  @override
+  String activeFilters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرشحاً نشطاً',
+      few: '$count مرشحات نشطة',
+      two: 'مرشحان نشطان',
+      one: 'مرشح نشط واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editFilters => 'تعديل المرشحات';
+
+  @override
+  String get clearFilters => 'مسح المرشحات';
+
+  @override
+  String get applyFilters => 'تطبيق المرشحات';
+
+  @override
+  String get filterNoResultsBody =>
+      'لا توجد قطع معتمدة تطابق هذا المرشح بعد. امسحه لعرض جميع المختارات.';
+
+  @override
+  String get recentSearches => 'عمليات البحث الأخيرة';
+
+  @override
+  String get clear => 'مسح';
+
+  @override
+  String get sort => 'الترتيب';
+
+  @override
+  String get sortTrending => 'الرائج';
+
+  @override
+  String get sortNewest => 'الأحدث';
+
+  @override
+  String get sortPriceLow => 'السعر: من الأقل إلى الأعلى';
+
+  @override
+  String get sortPriceHigh => 'السعر: من الأعلى إلى الأقل';
+
+  @override
+  String get sortCuratorRating => 'تقييم المنسّق';
+
+  @override
+  String get priceRange => 'نطاق السعر';
+
+  @override
+  String get minimumPrice => 'الحد الأدنى';
+
+  @override
+  String get maximumPrice => 'الحد الأعلى';
+
+  @override
+  String get minimumCuratorRating => 'الحد الأدنى لتقييم المنسّق';
+
+  @override
+  String get any => 'الكل';
+
+  @override
+  String get tag => 'وسم';
+
+  @override
+  String queryContext(String query) {
+    return 'البحث «$query»';
+  }
+
+  @override
+  String filterContext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرشحاً',
+      few: '$count مرشحات',
+      two: 'مرشحان',
+      one: 'مرشح واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noResultsFor(String context) {
+    return 'لا توجد قطع معتمدة تطابق $context. احتفظنا بنص البحث والمرشحات.';
+  }
+
+  @override
+  String resultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة',
+      many: '$count نتيجة',
+      few: '$count نتائج',
+      two: 'نتيجتان',
+      one: 'نتيجة واحدة',
+      zero: 'لا توجد نتائج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreResultsFailed => 'تعذّر تحميل نتائج إضافية.';
+
+  @override
+  String get loadMore => 'تحميل المزيد';
+
+  @override
+  String get categoryFilters => 'مرشحات الفئة';
+
+  @override
+  String get follow => 'متابعة';
+
+  @override
+  String get following => 'تتابعه';
+
+  @override
+  String get followSyncFailed => 'تعذّرت مزامنة المتابعة.';
+
+  @override
+  String get editorialEmptyTitle => 'لا يوجد محتوى منشور هنا بعد';
+
+  @override
+  String get categoryEmptyBody =>
+      'هذه الفئة متاحة، لكن لا توجد فيها منتجات منشورة بعد.';
+
+  @override
+  String get collectionEmptyBody => 'لا تضم هذه المجموعة منتجات منشورة حالياً.';
+
+  @override
+  String get campaignEmptyBody => 'لا تضم هذه الحملة منتجات منشورة ونشطة.';
+
+  @override
+  String get curatorEmptyBody => 'لا توجد اختيارات منشورة لهذا المنسّق بعد.';
+
+  @override
+  String get campaignUnavailableBody =>
+      'ربما لم تبدأ الحملة، أو انتهت، أو لم تعد عامة.';
+
+  @override
+  String get yourEdit => 'مختاراتك';
+
+  @override
+  String get accountLikesBody =>
+      'تتم مزامنة المنتجات المحفوظة في حسابك بين الأجهزة.';
+
+  @override
+  String get likesSyncFailed =>
+      'تعذّرت مزامنة التغيير، فأعدنا حالة الحفظ السابقة.';
+
+  @override
+  String get preferences => 'التفضيلات';
+
+  @override
+  String get shippingCountry => 'الشحن إلى';
+
+  @override
+  String get displayCurrency => 'عملة العرض';
+
+  @override
+  String get countrySA => 'المملكة العربية السعودية';
+
+  @override
+  String get countryAE => 'الإمارات العربية المتحدة';
+
+  @override
+  String get countryUS => 'الولايات المتحدة';
+
+  @override
+  String get countryGB => 'المملكة المتحدة';
+
+  @override
+  String get savedProducts => 'المنتجات المحفوظة';
+
+  @override
+  String get savedProductsUnavailableTitle =>
+      'هذه المنتجات المحفوظة لم تعد متاحة';
+
+  @override
+  String get savedProductsUnavailableBody =>
+      'ربما أُلغي نشرها منذ حفظها. ستبقى قائمتك المحفوظة متزامنة بين أجهزتك عند تسجيل الدخول.';
+
+  @override
+  String get roleShopper => 'متسوّق';
+
+  @override
+  String get roleCurator => 'منسّق';
+
+  @override
+  String get roleAdministrator => 'مسؤول';
+
+  @override
+  String get breadcrumbHome => 'الرئيسية';
+
+  @override
+  String galleryPosition(int index, int total) {
+    return 'صورة $index من $total';
+  }
+
+  @override
+  String get galleryInspect => 'عرض الصورة بملء الشاشة';
+
+  @override
+  String get galleryClose => 'إغلاق الصورة';
+
+  @override
+  String get galleryPrevious => 'الصورة السابقة';
+
+  @override
+  String get galleryNext => 'الصورة التالية';
+
+  @override
+  String get externalVideo => 'شاهد على AliExpress';
+
+  @override
+  String get externalVideoNote =>
+      'يعمل هذا الفيديو على AliExpress وليس داخل لوكتا.';
+
+  @override
+  String soldBy(String shop) {
+    return 'يبيعه $shop';
+  }
+
+  @override
+  String get priceDropTitle => 'أقل من وقت اختيارنا له';
+
+  @override
+  String priceDropDetail(String previous, String current) {
+    return 'كان $previous، والآن $current.';
+  }
+
+  @override
+  String get highlights => 'أبرز الاستخدامات';
+
+  @override
+  String get prosTitle => 'ما يميزه';
+
+  @override
+  String get consTitle => 'ما يجدر معرفته';
+
+  @override
+  String get consAbsent => 'لم يسجّل المنسّق أي ملاحظات سلبية.';
+
+  @override
+  String get optionsTitle => 'الخيارات';
+
+  @override
+  String get optionsNote => 'قد يتغير التوفر والسعر حسب وجهة الشحن.';
+
+  @override
+  String get optionUnavailable => 'غير متوفر';
+
+  @override
+  String get specificationsTitle => 'المواصفات';
+
+  @override
+  String get specificationYes => 'نعم';
+
+  @override
+  String get specificationNo => 'لا';
+
+  @override
+  String get relatedTitle => 'المزيد من هذا الاختيار';
+
+  @override
+  String get relatedEmpty => 'لا يوجد غيره في هذا التصنيف بعد.';
+
+  @override
+  String get deliveryTitle => 'التوصيل';
+
+  @override
+  String deliveryChecking(String country) {
+    return 'جارٍ التحقق من التوصيل إلى $country…';
+  }
+
+  @override
+  String deliveryEstimate(int minimum, int maximum) {
+    return '$minimum–$maximum يومًا';
+  }
+
+  @override
+  String deliveryEstimateSingle(int days) {
+    return 'نحو $days يومًا';
+  }
+
+  @override
+  String get deliveryFreeShipping => 'شحن مجاني';
+
+  @override
+  String deliveryUnavailable(String country) {
+    return 'تعذّر التحقق من التوصيل إلى $country الآن.';
+  }
+
+  @override
+  String deliveryNotStocked(String country) {
+    return 'لا يُشحن هذا المنتج إلى $country.';
+  }
+
+  @override
+  String observedAt(String time) {
+    return 'تم التحقق $time';
+  }
+
+  @override
+  String get offersTitle => 'العروض الحالية';
+
+  @override
+  String offersNone(String country) {
+    return 'لا توجد عروض حالية لـ $country.';
+  }
+
+  @override
+  String offersCountryUnsupported(String country) {
+    return 'لا ينشر AliExpress عروضًا لـ $country.';
+  }
+
+  @override
+  String offerCode(String code) {
+    return 'الرمز $code';
+  }
+
+  @override
+  String offerMinimumSpend(String amount) {
+    return 'حد أدنى للشراء $amount';
+  }
+
+  @override
+  String offerEnds(String date) {
+    return 'ينتهي $date';
+  }
+
+  @override
+  String get outboundFailed => 'تعذّر فتح AliExpress. حاول مرة أخرى.';
+
+  @override
+  String get outboundOpening => 'جارٍ فتح AliExpress…';
+
+  @override
+  String get curatorSectionTitle => 'من اختيار';
+
+  @override
+  String get viewCuratorProfile => 'عرض الملف';
+
+  @override
+  String get marketUnavailableTitle => 'التفاصيل الحية غير متاحة';
+
+  @override
+  String get shareProductFailed => 'المشاركة غير متاحة الآن.';
+
+  @override
+  String get accessCheckingTitle => 'جارٍ التحقق من صلاحيتك…';
+
+  @override
+  String get accessSignInRequiredTitle => 'سجّل الدخول للمتابعة';
+
+  @override
+  String get accessSignInRequiredBody =>
+      'هذا القسم مخصص للمساهمين المسجّلين في لوكتا.';
+
+  @override
+  String get accessForbiddenTitle => 'لا تملك صلاحية الوصول';
+
+  @override
+  String get accessForbiddenBody =>
+      'حسابك لا يملك صلاحية الوصول إلى هذا القسم.';
+
+  @override
+  String get accessDisabledTitle => 'الحساب معطّل';
+
+  @override
+  String get accessDisabledBody =>
+      'تم تعطيل هذا الحساب. تواصل مع الدعم إذا كنت ترى أن هذا خطأ.';
+
+  @override
+  String get accessCheckFailed => 'تعذّر التأكد من صلاحيتك.';
+
+  @override
+  String get displayNameLabel => 'الاسم الظاهر';
+
+  @override
+  String get displayNameRequired => 'أدخل اسمًا ظاهرًا.';
+
+  @override
+  String get emailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get emailInvalid => 'أدخل بريدًا إلكترونيًا صحيحًا.';
+
+  @override
+  String get passwordLabel => 'كلمة المرور';
+
+  @override
+  String get passwordTooShort => 'استخدم ٦ أحرف على الأقل.';
+
+  @override
+  String get signInBody => 'عد إلى منتجاتك المحفوظة والمنسّقين والتنبيهات.';
+
+  @override
+  String get registerBody =>
+      'أنشئ حسابًا لحفظ المنتجات عبر أجهزتك ولتلقّي تحديثات هادئة.';
+
+  @override
+  String get forgotPasswordTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get forgotPasswordBody =>
+      'أدخل بريدك الإلكتروني. تبقى الاستجابة خاصة في الحالتين.';
+
+  @override
+  String get forgotPasswordAction => 'أرسل رابط إعادة التعيين';
+
+  @override
+  String get forgotPasswordLink => 'نسيت كلمة المرور؟';
+
+  @override
+  String get recoverySent =>
+      'إن كان الحساب موجودًا، فرابط الاستعادة في طريقه إليك.';
+
+  @override
+  String get checkYourEmailTitle => 'تحقق من بريدك';
+
+  @override
+  String get checkYourEmailBody =>
+      'أكّد عنوانك عبر الرابط الذي أرسلناه، ثم سجّل الدخول.';
+
+  @override
+  String get authErrorUnauthorized =>
+      'البريد الإلكتروني وكلمة المرور لا يطابقان أي حساب.';
+
+  @override
+  String get authErrorValidation => 'يرجى مراجعة البيانات التي أدخلتها.';
+
+  @override
+  String get authErrorNetwork => 'تعذّر الوصول إلى لوكتا. تحقق من اتصالك.';
+
+  @override
+  String get authErrorUnknown => 'حدث خطأ ما. حاول مرة أخرى.';
+
+  @override
+  String get setPasswordTitle => 'تعيين كلمة مرور جديدة';
+
+  @override
+  String get setPasswordRestoring => 'جارٍ استعادة جلسة الاسترداد…';
+
+  @override
+  String get setPasswordNew => 'كلمة المرور الجديدة';
+
+  @override
+  String get setPasswordConfirm => 'تأكيد كلمة المرور';
+
+  @override
+  String get setPasswordMismatch => 'يجب أن تتطابق كلمتا المرور.';
+
+  @override
+  String get setPasswordAction => 'تحديث كلمة المرور';
+
+  @override
+  String get setPasswordInvalidTitle => 'هذا الرابط لم يعد صالحًا';
+
+  @override
+  String get setPasswordInvalidBody =>
+      'روابط الاسترداد تنتهي صلاحيتها. اطلب رابطًا جديدًا للمتابعة.';
+
+  @override
+  String get setPasswordRequestNew => 'اطلب رابطًا جديدًا';
+
+  @override
+  String get setPasswordSuccessTitle => 'تم تحديث كلمة المرور';
+
+  @override
+  String get setPasswordSuccessBody =>
+      'يمكنك متابعة استخدام لوكتا بكلمة المرور الجديدة.';
+
+  @override
+  String get continueAction => 'متابعة';
+
+  @override
+  String get countryQA => 'قطر';
+
+  @override
+  String get countryOM => 'عُمان';
+
+  @override
+  String get countryBH => 'البحرين';
+
+  @override
+  String get countryKW => 'الكويت';
 }

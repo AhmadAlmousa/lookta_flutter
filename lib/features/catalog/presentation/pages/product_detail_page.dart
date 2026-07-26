@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -7,21 +8,30 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../app/app_config.dart';
 import '../../../../app/theme/lookta_breakpoints.dart';
 import '../../../../app/theme/lookta_tokens.dart';
+import '../../../../app/theme/theme_controller.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_content_widgets.dart';
-import '../../../../shared/widgets/lookta_image.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../application/catalog_providers.dart';
-import '../../domain/catalog_item.dart';
+import '../../application/product_detail_providers.dart';
+import '../../domain/product_detail.dart';
+import '../../domain/product_event.dart';
+import '../widgets/product_content_blocks.dart';
+import '../widgets/product_gallery.dart';
+import '../widgets/product_grid.dart';
+import '../widgets/product_market_modules.dart';
 
 /// Approved-product detail route with a navigation-free editorial shell.
 class ProductDetailPage extends ConsumerStatefulWidget {
   /// Creates a product detail page for [slug].
-  const ProductDetailPage({required this.slug, super.key});
+  const ProductDetailPage({required this.slug, this.placement, super.key});
 
   /// Canonical approved product slug.
   final String slug;
+
+  /// Where the shopper entered the product from, retained for attribution.
+  final String? placement;
 
   @override
   ConsumerState<ProductDetailPage> createState() => _ProductDetailPageState();
@@ -30,6 +40,10 @@ class ProductDetailPage extends ConsumerStatefulWidget {
 class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   final _scrollController = ScrollController();
   bool _showCompactTitle = false;
+  String? _ambientImageUrl;
+  String? _loggedProductId;
+
+  String get _placement => widget.placement ?? 'product_detail';
 
   @override
   void initState() {
@@ -52,11 +66,36 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     super.dispose();
   }
 
+  /// Records the view once the product resolves, without blocking the build.
+  void _logView(ProductDetail product) {
+    if (_loggedProductId == product.id) {
+      return;
+    }
+    _loggedProductId = product.id;
+    unawaited(
+      ref
+          .read(productEventRecorderProvider)
+          .record(product.id, ProductEventType.view, placement: _placement),
+    );
+  }
+
+  Future<void> _refresh() async {
+    ref
+      ..invalidate(productDetailProvider(widget.slug))
+      ..invalidate(liveMarketProvider(_loggedProductId ?? ''))
+      ..invalidate(productPromotionsProvider(_loggedProductId ?? ''));
+    await ref.read(productDetailProvider(widget.slug).future);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final product = ref.watch(productBySlugProvider(widget.slug));
+    final product = ref.watch(productDetailProvider(widget.slug));
     final value = product.asData?.value;
+    if (value != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _logView(value));
+    }
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
     return Scaffold(
       extendBody: value != null,
       appBar: AppBar(
@@ -72,54 +111,126 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         actions: [
           IconButton(
             tooltip: MaterialLocalizations.of(context).shareButtonLabel,
-            onPressed: value == null ? null : () => _share(context, value),
+            onPressed: value == null ? null : () => unawaited(_share(value)),
             icon: const Icon(Icons.ios_share_rounded),
           ),
         ],
       ),
-      body: product.when(
-        data: (item) => item == null
-            ? _Unavailable(onBack: () => Navigator.of(context).maybePop())
-            : _ProductBody(product: item, scrollController: _scrollController),
-        error: (error, stackTrace) => _ProductFailure(
-          onRetry: () => ref.invalidate(productBySlugProvider(widget.slug)),
-        ),
-        loading: () => const _ProductLoading(),
+      body: Stack(
+        children: [
+          if (_ambientImageUrl case final image?)
+            _AmbientBackdrop(imageUrl: image),
+          product.when(
+            data: (item) => item == null
+                ? _Unavailable(onBack: () => Navigator.of(context).maybePop())
+                : RefreshIndicator(
+                    onRefresh: _refresh,
+                    child: _ProductBody(
+                      product: item,
+                      placement: _placement,
+                      scrollController: _scrollController,
+                      onActiveImageChanged: (url) =>
+                          setState(() => _ambientImageUrl = url),
+                    ),
+                  ),
+            error: (error, stackTrace) => _ProductFailure(
+              onRetry: () => ref.invalidate(productDetailProvider(widget.slug)),
+            ),
+            loading: () => const _ProductLoading(),
+          ),
+        ],
       ),
       bottomNavigationBar: value == null
           ? null
-          : _StickyProductAction(product: value),
+          : _StickyProductAction(product: value, placement: _placement),
     );
   }
 
-  Future<void> _share(BuildContext context, CatalogItem product) async {
+  /// Shares the product image, name, price, and Lookta deep link.
+  ///
+  /// Only values already on the editorial record are shared. Discount or
+  /// shipping claims are deliberately omitted because they come from live
+  /// market data that may have changed by the time the message is read.
+  Future<void> _share(ProductDetail product) async {
     final config = ref.read(appConfigProvider);
     final languageCode = Localizations.localeOf(context).languageCode;
     final link = '${config.siteUrl}/$languageCode/product/${widget.slug}';
     final price = product.price?.format(languageCode);
     final text = [
-      product.title(languageCode),
-      if (price != null) context.l10n.currencyPrice(price, product.currency),
+      product.title,
+      if (price != null)
+        context.l10n.currencyPrice(price, product.price!.currency),
       link,
     ].join('\n');
-    await SharePlus.instance.share(ShareParams(text: text));
+
+    unawaited(
+      ref
+          .read(productEventRecorderProvider)
+          .record(product.id, ProductEventType.share, placement: _placement),
+    );
+
+    final image = product.gallery
+        .where((item) => item.kind == ProductMediaKind.image)
+        .firstOrNull
+        ?.url;
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: text,
+          previewThumbnail: image == null ? null : XFile(image),
+        ),
+      );
+    } on Object {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.shareProductFailed)));
+    }
+  }
+}
+
+class _AmbientBackdrop extends StatelessWidget {
+  const _AmbientBackdrop({required this.imageUrl});
+
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: ExcludeSemantics(
+        child: ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
+          child: Opacity(
+            opacity: 0.22,
+            child: Image.network(
+              imageUrl,
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              errorBuilder: (context, error, stackTrace) =>
+                  const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
 class _CompactProductTitle extends StatelessWidget {
   const _CompactProductTitle({required this.product});
 
-  final CatalogItem product;
+  final ProductDetail product;
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = Localizations.localeOf(context).languageCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          product.title(languageCode),
+          product.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleSmall,
@@ -133,17 +244,24 @@ class _CompactProductTitle extends StatelessWidget {
   }
 }
 
-class _ProductBody extends StatelessWidget {
-  const _ProductBody({required this.product, required this.scrollController});
+class _ProductBody extends ConsumerWidget {
+  const _ProductBody({
+    required this.product,
+    required this.placement,
+    required this.scrollController,
+    required this.onActiveImageChanged,
+  });
 
-  final CatalogItem product;
+  final ProductDetail product;
+  final String placement;
   final ScrollController scrollController;
+  final ValueChanged<String?> onActiveImageChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final languageCode = Localizations.localeOf(context).languageCode;
+  Widget build(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
       controller: scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
       child: LooktaPage(
         maxWidth: 1120,
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 210),
@@ -152,26 +270,36 @@ class _ProductBody extends StatelessWidget {
             final wide =
                 constraints.maxWidth >= LooktaBreakpoints.expanded &&
                 MediaQuery.textScalerOf(context).scale(1) < 1.8;
-            final gallery = _ProductGallery(
-              product: product,
-              languageCode: languageCode,
+            final gallery = ProductGallery(
+              items: product.gallery,
+              semanticLabel: product.title,
+              heroTag: 'product-${product.id}',
+              onActiveChanged: onActiveImageChanged,
             );
-            final details = _ProductDetails(
-              product: product,
-              languageCode: languageCode,
-            );
-            if (wide) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(flex: 11, child: gallery),
-                  const SizedBox(width: 42),
-                  Expanded(flex: 9, child: details),
-                ],
-              );
-            }
+            final details = _ProductDetails(product: product);
+
             return Column(
-              children: [gallery, const SizedBox(height: 28), details],
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ProductBreadcrumb(product: product),
+                const SizedBox(height: 18),
+                if (wide)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 11, child: gallery),
+                      const SizedBox(width: 42),
+                      Expanded(flex: 9, child: details),
+                    ],
+                  )
+                else ...[
+                  gallery,
+                  const SizedBox(height: 28),
+                  details,
+                ],
+                const SizedBox(height: 30),
+                _ProductSupplementary(product: product, placement: placement),
+              ],
             );
           },
         ),
@@ -180,118 +308,107 @@ class _ProductBody extends StatelessWidget {
   }
 }
 
-class _ProductGallery extends StatelessWidget {
-  const _ProductGallery({required this.product, required this.languageCode});
+/// Identity, trust signals, editorial story, and live market modules.
+class _ProductDetails extends ConsumerWidget {
+  const _ProductDetails({required this.product});
 
-  final CatalogItem product;
-  final String languageCode;
-
-  @override
-  Widget build(BuildContext context) {
-    return Hero(
-      tag: 'product-${product.id}',
-      child: AspectRatio(
-        key: const ValueKey('product-gallery'),
-        aspectRatio: 0.92,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(36),
-            boxShadow: context.lookta.deepShadow,
-          ),
-          child: LooktaImage.asset(
-            'assets/images/lookta_folio_hero.png',
-            semanticLabel: product.title(languageCode),
-            fit: BoxFit.cover,
-            alignment: switch (product.id) {
-              '1' => Alignment.centerRight,
-              '2' => const Alignment(0.75, 0.45),
-              '3' => const Alignment(0.1, 0.2),
-              _ => const Alignment(0.25, 0.85),
-            },
-            borderRadius: BorderRadius.circular(36),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProductDetails extends StatelessWidget {
-  const _ProductDetails({required this.product, required this.languageCode});
-
-  final CatalogItem product;
-  final String languageCode;
+  final ProductDetail product;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final country = ref.watch(shippingCountryControllerProvider);
     return Column(
       key: const ValueKey('product-details'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          product.category(languageCode),
+          product.category.name,
           style: Theme.of(
             context,
           ).textTheme.labelLarge?.copyWith(color: context.lookta.coral),
         ),
         const SizedBox(height: 12),
-        Text(
-          product.title(languageCode),
-          style: Theme.of(context).textTheme.headlineLarge,
-        ),
+        Text(product.title, style: Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height: 14),
         LooktaCurrencyText(
           money: product.price,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
-        const SizedBox(height: 20),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (product.positiveFeedback case final feedback?)
-              LooktaTrustSignal(
-                kind: LooktaTrustSignalKind.positiveFeedback,
-                label: l10n.positiveFeedback(feedback),
-              ),
-            if (product.thirtyDayOrders case final orders?)
-              LooktaTrustSignal(
-                kind: LooktaTrustSignalKind.orderVolume,
-                label: l10n.ordersThirtyDays(orders),
-              ),
-            if (product.curatorRating case final rating?)
-              LooktaTrustSignal(
-                kind: LooktaTrustSignalKind.curatorRating,
-                label: l10n.curatorRating(rating.value.toString()),
-              ),
-          ],
-        ),
-        const SizedBox(height: 28),
-        _EditorialNote(product: product, languageCode: languageCode),
-        const SizedBox(height: 24),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(
-              context.lookta.warning.withValues(alpha: 0.12),
-              context.lookta.surface,
-            ),
-            border: Border.all(
-              color: context.lookta.warning.withValues(alpha: 0.38),
-            ),
-            borderRadius: BorderRadius.circular(20),
+        if (product.shopName case final shop?) ...[
+          const SizedBox(height: 6),
+          Text(
+            l10n.soldBy(shop),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.local_shipping_outlined,
-                color: context.lookta.warning,
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(l10n.shippingCalculated)),
-            ],
+        ],
+        const SizedBox(height: 14),
+        ProductPriceMovement(productId: product.id),
+        const SizedBox(height: 16),
+        ProductTrustSignals(product: product),
+        const SizedBox(height: 28),
+        _EditorialNote(product: product),
+        if (product.tags.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.whyItMadeTheEdit,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ProductTagChips(tags: product.tags),
+        ],
+        const SizedBox(height: 24),
+        ProductDeliveryModule(productId: product.id, countryCode: country),
+        const SizedBox(height: 12),
+        ProductOffersModule(productId: product.id, countryCode: country),
+      ],
+    );
+  }
+}
+
+/// Full-width blocks that follow the identity column on every breakpoint.
+class _ProductSupplementary extends ConsumerWidget {
+  const _ProductSupplementary({required this.product, required this.placement});
+
+  final ProductDetail product;
+  final String placement;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final related = ref.watch(relatedProductsProvider(product.id));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ProductHighlights(product: product),
+        const SizedBox(height: 26),
+        ProductProsAndCons(product: product),
+        const SizedBox(height: 26),
+        ProductVariants(variants: product.variants),
+        const SizedBox(height: 26),
+        ProductSpecifications(specifications: product.specifications),
+        const SizedBox(height: 26),
+        ProductCuratorCard(curator: product.curator),
+        const SizedBox(height: 30),
+        LooktaSection(
+          title: context.l10n.relatedTitle,
+          child: related.when(
+            // The card skeleton expands to fill its grid cell, so inside this
+            // shrink-wrapping column it needs an explicit height.
+            loading: () =>
+                const SizedBox(height: 280, child: LooktaProductCardSkeleton()),
+            error: (error, stackTrace) => LooktaInlineError(
+              message: context.l10n.productLoadFailed,
+              onRetry: () =>
+                  ref.invalidate(relatedProductsProvider(product.id)),
+            ),
+            data: (items) => items.isEmpty
+                ? Text(context.l10n.relatedEmpty)
+                : ProductGrid(products: items),
           ),
         ),
       ],
@@ -300,23 +417,26 @@ class _ProductDetails extends StatelessWidget {
 }
 
 class _EditorialNote extends StatelessWidget {
-  const _EditorialNote({required this.product, required this.languageCode});
+  const _EditorialNote({required this.product});
 
-  final CatalogItem product;
-  final String languageCode;
+  final ProductDetail product;
 
   @override
   Widget build(BuildContext context) {
+    final story = product.editorialReason ?? product.description;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          context.l10n.editorNote,
-          style: Theme.of(context).textTheme.titleLarge,
+        Semantics(
+          header: true,
+          child: Text(
+            context.l10n.editorNote,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
         ),
         const SizedBox(height: 9),
         Text(
-          product.note(languageCode),
+          story,
           style: Theme.of(
             context,
           ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
@@ -327,14 +447,17 @@ class _EditorialNote extends StatelessWidget {
 }
 
 class _StickyProductAction extends ConsumerWidget {
-  const _StickyProductAction({required this.product});
+  const _StickyProductAction({required this.product, required this.placement});
 
-  final CatalogItem product;
+  final ProductDetail product;
+  final String placement;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final likes = ref.watch(guestLikesProvider);
     final isLiked = likes.asData?.value.contains(product.id) ?? false;
+    final outbound = ref.watch(outboundActionProvider(product.id));
+
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
@@ -356,11 +479,12 @@ class _StickyProductAction extends ConsumerWidget {
                       final save = LooktaSaveButton(
                         isSaved: isLiked,
                         compact: !stack,
-                        onPressed: () => ref
-                            .read(guestLikesProvider.notifier)
-                            .toggle(product.id),
+                        onPressed: () => unawaited(_toggleSave(context, ref)),
                       );
-                      const deal = _DisabledDealButton();
+                      final deal = _DealButton(
+                        isResolving: outbound.isLoading,
+                        onPressed: () => unawaited(_openDeal(context, ref)),
+                      );
                       final disclosure = Text(
                         context.l10n.affiliateDisclosure,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -376,7 +500,7 @@ class _StickyProductAction extends ConsumerWidget {
                               children: [
                                 Expanded(child: save),
                                 const SizedBox(width: 10),
-                                const Expanded(child: deal),
+                                Expanded(child: deal),
                               ],
                             ),
                             const SizedBox(height: 8),
@@ -388,7 +512,7 @@ class _StickyProductAction extends ConsumerWidget {
                         children: [
                           save,
                           const SizedBox(width: 12),
-                          const SizedBox(width: 250, child: deal),
+                          SizedBox(width: 250, child: deal),
                           const SizedBox(width: 16),
                           Expanded(child: disclosure),
                         ],
@@ -403,24 +527,65 @@ class _StickyProductAction extends ConsumerWidget {
       ),
     );
   }
+
+  Future<void> _openDeal(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failureMessage = context.l10n.outboundFailed;
+    final opened = await ref
+        .read(outboundActionProvider(product.id).notifier)
+        .open(placement: placement);
+    if (!opened && ref.read(outboundActionProvider(product.id)).hasError) {
+      messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
+    }
+  }
+
+  Future<void> _toggleSave(BuildContext context, WidgetRef ref) async {
+    final wasLiked =
+        ref.read(guestLikesProvider).asData?.value.contains(product.id) ??
+        false;
+    try {
+      await ref.read(guestLikesProvider.notifier).toggle(product.id);
+      unawaited(
+        ref
+            .read(productEventRecorderProvider)
+            .record(
+              product.id,
+              wasLiked ? ProductEventType.unsave : ProductEventType.save,
+              placement: placement,
+            ),
+      );
+    } on Object {
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.likesSyncFailed)));
+    }
+  }
 }
 
-class _DisabledDealButton extends StatelessWidget {
-  const _DisabledDealButton();
+class _DealButton extends StatelessWidget {
+  const _DealButton({required this.isResolving, required this.onPressed});
+
+  final bool isResolving;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      enabled: false,
-      label: context.l10n.dealActionUnavailable,
-      child: Tooltip(
-        message: context.l10n.dealActionUnavailable,
-        child: FilledButton.icon(
-          onPressed: null,
-          icon: const Icon(Icons.open_in_new_rounded),
-          label: Text(context.l10n.buyOnAliExpress),
-        ),
-      ),
+    final l10n = context.l10n;
+    return FilledButton.icon(
+      // A null callback while resolving is what prevents a second tap from
+      // registering a second attributable click.
+      onPressed: isResolving ? null : onPressed,
+      icon: isResolving
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.open_in_new_rounded),
+      label: Text(isResolving ? l10n.outboundOpening : l10n.buyOnAliExpress),
     );
   }
 }

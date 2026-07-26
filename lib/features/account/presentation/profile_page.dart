@@ -2,30 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/settings/market_preferences.dart';
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_image.dart';
 import '../../../shared/widgets/lookta_page.dart';
+import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/domain/app_user.dart';
+import '../../catalog/application/catalog_providers.dart';
+import '../../catalog/presentation/widgets/product_grid.dart';
+import '../application/account_providers.dart';
+import '../domain/account_profile.dart';
 
-/// Guest profile and device preference surface.
+/// Identity, role destinations, device preferences, and saved products.
 class ProfilePage extends ConsumerWidget {
-  /// Creates the profile page.
+  /// Creates the shopper Profile destination.
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeControllerProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
+    final currency = ref.watch(displayCurrencyControllerProvider);
+    final country = ref.watch(shippingCountryControllerProvider);
     final authState = ref.watch(authControllerProvider);
     final user = authState.asData?.value;
+    final profileState = ref.watch(accountProfileProvider);
+    final profile = profileState.asData?.value;
+    // Role-bearing entry points wait for the server-authoritative profile.
+    // Falling back to a synthesized shopper would let a transient fetch
+    // failure silently hide an administrator's own console link.
+    final identity =
+        profile ?? (user == null ? null : AccountProfile.fromUser(user));
     final segmentDirection = MediaQuery.textScalerOf(context).scale(1) >= 1.35
         ? Axis.vertical
         : Axis.horizontal;
     return SingleChildScrollView(
+      key: const PageStorageKey<String>('profile-scroll'),
       child: LooktaPage(
-        maxWidth: 760,
+        maxWidth: 940,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -36,9 +53,30 @@ class ProfilePage extends ConsumerWidget {
                   )
                 : _AccountCard(
                     user: user,
+                    profile: identity!,
                     onSignOut: () =>
                         ref.read(authControllerProvider.notifier).signOut(),
                   ),
+            if (profile case final value? when value.canCurate) ...[
+              const SizedBox(height: 24),
+              _RoleDestinations(profile: value),
+            ],
+            const SizedBox(height: 34),
+            Text(
+              context.l10n.preferences,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 18),
+            _MarketPreferences(
+              currency: currency,
+              country: country,
+              onCurrency: (value) => ref
+                  .read(displayCurrencyControllerProvider.notifier)
+                  .select(value),
+              onCountry: (value) => ref
+                  .read(shippingCountryControllerProvider.notifier)
+                  .select(value),
+            ),
             const SizedBox(height: 30),
             Text(
               context.l10n.language,
@@ -98,20 +136,8 @@ class ProfilePage extends ConsumerWidget {
                     .select(selection.first);
               },
             ),
-            const SizedBox(height: 36),
-            const Divider(),
-            const SizedBox(height: 20),
-            _WorkspaceLink(
-              icon: Icons.auto_awesome_mosaic_outlined,
-              title: context.l10n.curatorStudio,
-              onTap: () => context.push('/curator'),
-            ),
-            const SizedBox(height: 12),
-            _WorkspaceLink(
-              icon: Icons.admin_panel_settings_outlined,
-              title: context.l10n.adminConsole,
-              onTap: () => context.push('/admin'),
-            ),
+            const SizedBox(height: 42),
+            _ProfileSavedProducts(signedIn: user != null),
           ],
         ),
       ),
@@ -119,10 +145,91 @@ class ProfilePage extends ConsumerWidget {
   }
 }
 
+class _MarketPreferences extends StatelessWidget {
+  const _MarketPreferences({
+    required this.currency,
+    required this.country,
+    required this.onCurrency,
+    required this.onCountry,
+  });
+
+  final String currency;
+  final String country;
+  final ValueChanged<String> onCurrency;
+  final ValueChanged<String> onCountry;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final vertical =
+            constraints.maxWidth < 620 ||
+            MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+        final countryField = DropdownButtonFormField<String>(
+          initialValue: country,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: context.l10n.shippingCountry,
+            prefixIcon: const Icon(Icons.local_shipping_outlined),
+          ),
+          // Driven by the single supported-market list so preferences can
+          // never offer a destination the rest of the app cannot honour.
+          items: MarketPreferences.countries
+              .map(
+                (code) => DropdownMenuItem(
+                  value: code,
+                  child: Text(_countryName(context, code)),
+                ),
+              )
+              .toList(growable: false),
+          onChanged: (value) {
+            if (value != null) {
+              onCountry(value);
+            }
+          },
+        );
+        final currencyField = DropdownButtonFormField<String>(
+          initialValue: currency,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: context.l10n.displayCurrency,
+            prefixIcon: const Icon(Icons.currency_exchange_rounded),
+          ),
+          items: MarketPreferences.currencies
+              .map((code) => DropdownMenuItem(value: code, child: Text(code)))
+              .toList(growable: false),
+          onChanged: (value) {
+            if (value != null) {
+              onCurrency(value);
+            }
+          },
+        );
+        if (vertical) {
+          return Column(
+            children: [countryField, const SizedBox(height: 14), currencyField],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: countryField),
+            const SizedBox(width: 16),
+            Expanded(child: currencyField),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _AccountCard extends StatelessWidget {
-  const _AccountCard({required this.user, required this.onSignOut});
+  const _AccountCard({
+    required this.user,
+    required this.profile,
+    required this.onSignOut,
+  });
 
   final AppUser user;
+  final AccountProfile profile;
   final VoidCallback onSignOut;
 
   @override
@@ -131,25 +238,47 @@ class _AccountCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
+        color: context.lookta.surface,
         borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: context.lookta.border),
         boxShadow: context.lookta.deepShadow,
       ),
-      child: Row(
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16,
+        runSpacing: 14,
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: context.lookta.lime,
-            foregroundColor: const Color(0xFF1D2410),
-            child: const Icon(Icons.verified_user_outlined),
+          SizedBox(
+            width: 54,
+            height: 54,
+            child: profile.avatarUrl == null
+                ? CircleAvatar(
+                    backgroundColor: context.lookta.lime,
+                    foregroundColor: const Color(0xFF1D2410),
+                    child: Text(
+                      profile.displayName.characters.first.toUpperCase(),
+                    ),
+                  )
+                : LooktaImage.network(
+                    profile.avatarUrl!,
+                    semanticLabel: profile.displayName,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
           ),
-          const SizedBox(width: 16),
-          Expanded(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   context.l10n.profileSignedInTitle,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: context.lookta.mutedInk,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  profile.displayName,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
@@ -157,6 +286,14 @@ class _AccountCard extends StatelessWidget {
                   user.email,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: context.lookta.mutedInk,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _roleLabel(context, profile.role),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: context.lookta.curatorSignal,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
@@ -173,6 +310,34 @@ class _AccountCard extends StatelessWidget {
   }
 }
 
+class _RoleDestinations extends StatelessWidget {
+  const _RoleDestinations({required this.profile});
+
+  final AccountProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        if (profile.canCurate)
+          _WorkspaceLink(
+            icon: Icons.auto_awesome_mosaic_outlined,
+            title: context.l10n.curatorStudio,
+            onTap: () => context.push('/curator'),
+          ),
+        if (profile.canAdminister)
+          _WorkspaceLink(
+            icon: Icons.admin_panel_settings_outlined,
+            title: context.l10n.adminConsole,
+            onTap: () => context.push('/admin'),
+          ),
+      ],
+    );
+  }
+}
+
 class _GuestCard extends StatelessWidget {
   const _GuestCard({required this.onSignIn, required this.onRegister});
 
@@ -185,8 +350,9 @@ class _GuestCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
+        color: context.lookta.surface,
         borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: context.lookta.border),
         boxShadow: context.lookta.deepShadow,
       ),
       child: Column(
@@ -231,6 +397,64 @@ class _GuestCard extends StatelessWidget {
   }
 }
 
+class _ProfileSavedProducts extends ConsumerWidget {
+  const _ProfileSavedProducts({required this.signedIn});
+
+  final bool signedIn;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final likes = ref.watch(guestLikesProvider);
+    final savedCatalog = ref.watch(savedCatalogProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.savedProducts,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          signedIn
+              ? context.l10n.accountLikesBody
+              : context.l10n.guestLikesBody,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+        ),
+        const SizedBox(height: 18),
+        switch ((likes, savedCatalog)) {
+          (AsyncData(value: final likedIds), AsyncData(value: final products))
+              when likedIds.isNotEmpty && products.isNotEmpty =>
+            ProductGrid(products: products),
+          (AsyncData(value: final likedIds), AsyncData())
+              when likedIds.isNotEmpty =>
+            LooktaEmptyState(
+              icon: Icons.inventory_2_outlined,
+              title: context.l10n.savedProductsUnavailableTitle,
+              body: context.l10n.savedProductsUnavailableBody,
+            ),
+          (AsyncError(), _) || (_, AsyncError()) => LooktaInlineError(
+            message: context.l10n.likesLoadFailed,
+            onRetry: () {
+              ref
+                ..invalidate(guestLikesProvider)
+                ..invalidate(savedCatalogProvider);
+            },
+          ),
+          (AsyncLoading(), _) ||
+          (_, AsyncLoading()) => const ProductGridSkeleton(),
+          _ => LooktaEmptyState(
+            icon: Icons.bookmark_border_rounded,
+            title: context.l10n.noLikesTitle,
+            body: context.l10n.noLikesBody,
+          ),
+        },
+      ],
+    );
+  }
+}
+
 class _WorkspaceLink extends StatelessWidget {
   const _WorkspaceLink({
     required this.icon,
@@ -244,13 +468,38 @@ class _WorkspaceLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      tileColor: Theme.of(context).cardTheme.color,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      leading: Icon(icon, color: context.lookta.coral),
-      title: Text(title),
-      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-      onTap: onTap,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 260),
+      child: ListTile(
+        tileColor: context.lookta.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: context.lookta.border),
+        ),
+        leading: Icon(icon, color: context.lookta.coral),
+        title: Text(title),
+        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+        onTap: onTap,
+      ),
     );
   }
 }
+
+String _roleLabel(BuildContext context, AccountRole role) => switch (role) {
+  AccountRole.shopper => context.l10n.roleShopper,
+  AccountRole.curator => context.l10n.roleCurator,
+  AccountRole.administrator => context.l10n.roleAdministrator,
+};
+
+/// Localized name for a supported shipping destination.
+String _countryName(BuildContext context, String code) => switch (code) {
+  'SA' => context.l10n.countrySA,
+  'AE' => context.l10n.countryAE,
+  'QA' => context.l10n.countryQA,
+  'OM' => context.l10n.countryOM,
+  'BH' => context.l10n.countryBH,
+  'KW' => context.l10n.countryKW,
+  'US' => context.l10n.countryUS,
+  'GB' => context.l10n.countryGB,
+  _ => code,
+};

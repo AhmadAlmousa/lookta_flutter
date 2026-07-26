@@ -12,13 +12,21 @@ import '../../domain/catalog_item.dart';
 /// Tactile editorial card for an approved product.
 class ProductCard extends ConsumerStatefulWidget {
   /// Creates a product card.
-  const ProductCard({required this.product, this.compact = false, super.key});
+  const ProductCard({
+    required this.product,
+    this.compact = false,
+    this.destination,
+    super.key,
+  });
 
   /// Product rendered by the card.
   final CatalogItem product;
 
   /// Whether the card should use its horizontal list layout.
   final bool compact;
+
+  /// Optional context-preserving product destination.
+  final String? destination;
 
   @override
   ConsumerState<ProductCard> createState() => _ProductCardState();
@@ -55,7 +63,9 @@ class _ProductCardState extends ConsumerState<ProductCard> {
             child: InkWell(
               borderRadius: radius,
               onHighlightChanged: (value) => setState(() => _pressed = value),
-              onTap: () => context.push('/product/${widget.product.slug}'),
+              onTap: () => context.push(
+                widget.destination ?? '/product/${widget.product.slug}',
+              ),
               child: Ink(
                 decoration: BoxDecoration(
                   color: context.lookta.surface,
@@ -84,8 +94,18 @@ class _ProductCardState extends ConsumerState<ProductCard> {
     );
   }
 
-  Future<void> _toggleLike() =>
-      ref.read(guestLikesProvider.notifier).toggle(widget.product.id);
+  Future<void> _toggleLike() async {
+    try {
+      await ref.read(guestLikesProvider.notifier).toggle(widget.product.id);
+    } on Object {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.likesSyncFailed)));
+    }
+  }
 }
 
 class _VerticalContent extends StatelessWidget {
@@ -191,25 +211,33 @@ class _ProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final alignment = switch (product.id) {
-      '1' => Alignment.centerRight,
-      '2' => const Alignment(0.75, 0.45),
-      '3' => const Alignment(0.1, 0.2),
+    final alignment = switch (product.slug) {
+      'mushroom-table-lamp' => Alignment.centerRight,
+      'sand-studio-headphones' => const Alignment(0.75, 0.45),
+      'amber-room-scent' => const Alignment(0.1, 0.2),
       _ => const Alignment(0.25, 0.85),
     };
     return Stack(
       fit: StackFit.expand,
       children: [
-        Hero(
-          tag: 'product-${product.id}',
-          child: LooktaImage.asset(
-            'assets/images/lookta_folio_hero.png',
-            semanticLabel: product.title(languageCode),
-            fit: BoxFit.cover,
-            alignment: alignment,
-            borderRadius: BorderRadius.circular(context.lookta.cardRadius - 1),
-          ),
-        ),
+        product.imageUrl == null
+            ? LooktaImage.asset(
+                'assets/images/lookta_folio_hero.png',
+                semanticLabel: product.title(languageCode),
+                fit: BoxFit.cover,
+                alignment: alignment,
+                borderRadius: BorderRadius.circular(
+                  context.lookta.cardRadius - 1,
+                ),
+              )
+            : LooktaImage.network(
+                product.imageUrl!,
+                semanticLabel: product.title(languageCode),
+                fit: BoxFit.cover,
+                borderRadius: BorderRadius.circular(
+                  context.lookta.cardRadius - 1,
+                ),
+              ),
         PositionedDirectional(
           top: 8,
           end: 8,

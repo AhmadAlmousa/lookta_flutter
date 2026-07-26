@@ -23,6 +23,11 @@ abstract class CatalogItem with _$CatalogItem {
     required int? positiveFeedback,
     required int? thirtyDayOrders,
     @CuratorRatingJsonConverter() required CuratorRating? curatorRating,
+    @Default('') String categoryId,
+    String? imageUrl,
+    String? imageStoragePath,
+    @Default(0) double discoveryScore,
+    @Default(<String>[]) List<String> tags,
     @Default('SAR') String currency,
   }) = _CatalogItem;
 

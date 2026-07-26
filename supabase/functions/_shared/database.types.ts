@@ -2511,6 +2511,52 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      campaign_public_locale: {
+        Args: {
+          p_campaign_slug: string;
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: Json;
+      };
+      catalog_search_locale: {
+        Args: {
+          p_category_slug?: string;
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_limit?: number;
+          p_max_price?: number;
+          p_min_curator_rating?: number;
+          p_min_price?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_tag_slug?: string;
+        };
+        Returns: Json;
+      };
+      category_facets_locale: {
+        Args: {
+          p_category_slug: string;
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: Json;
+      };
+      collection_public_locale: {
+        Args: {
+          p_collection_slug: string;
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: Json;
+      };
       create_product_draft: {
         Args: {
           p_ali_product_id: string;
@@ -2565,6 +2611,20 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      curator_public: {
+        Args: {
+          p_curator_id: string;
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: Json;
+      };
+      home_sections_locale: {
+        Args: { p_currency_code?: string; p_language_code?: string };
+        Returns: Json;
+      };
       log_product_event_context: {
         Args: {
           p_anonymous_session_id?: string;
@@ -2583,12 +2643,33 @@ export type Database = {
         Returns: number;
       };
       process_product_campaign_schedule: { Args: never; Returns: number };
+      product_card_locale: {
+        Args: {
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_product_id: string;
+        };
+        Returns: Json;
+      };
       product_detail_locale: {
-        Args: { p_language_code?: string; p_slug: string };
+        Args: {
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_slug: string;
+        };
         Returns: Json;
       };
       products_by_ids_locale: {
         Args: { p_language_code?: string; p_product_ids: string[] };
+        Returns: Json;
+      };
+      related_products_locale: {
+        Args: {
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_limit?: number;
+          p_product_id: string;
+        };
         Returns: Json;
       };
       review_product: {
@@ -2687,6 +2768,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      saved_products_locale: {
+        Args: { p_currency_code?: string; p_language_code?: string };
+        Returns: Json;
+      };
       search_products_locale: {
         Args: {
           p_before_id?: string;
@@ -2745,6 +2830,15 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      trending_products_locale: {
+        Args: {
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: Json;
       };
     };
     Enums: {

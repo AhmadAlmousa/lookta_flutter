@@ -5,75 +5,97 @@ import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
+import '../../../auth/application/auth_controller.dart';
 import '../../application/catalog_providers.dart';
-import '../widgets/product_card.dart';
+import '../widgets/product_grid.dart';
 
-/// Device-local guest shortlist, later merged after authenticated sign-in.
+/// Guest-local and account-synchronized product shortlist.
 class LikesPage extends ConsumerWidget {
   /// Creates the shortlist page.
   const LikesPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final catalog = ref.watch(approvedCatalogProvider);
     final likes = ref.watch(guestLikesProvider);
-    return SingleChildScrollView(
-      child: LooktaPage(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.guestLikesTitle,
-              style: Theme.of(context).textTheme.headlineLarge,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              context.l10n.guestLikesBody,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
-            ),
-            const SizedBox(height: 26),
-            switch ((catalog, likes)) {
-              (AsyncData(:final value), AsyncData(value: final likedIds))
-                  when likedIds.isNotEmpty =>
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: value
-                      .where((product) => likedIds.contains(product.id))
-                      .length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 16),
-                  itemBuilder: (context, index) {
-                    final products = value
-                        .where((product) => likedIds.contains(product.id))
-                        .toList(growable: false);
-                    return ProductCard(product: products[index], compact: true);
-                  },
+    final savedCatalog = ref.watch(savedCatalogProvider);
+    final signedIn = ref.watch(authControllerProvider).asData?.value != null;
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref
+          ..invalidate(savedCatalogProvider)
+          ..invalidate(guestLikesProvider);
+        await ref.read(savedCatalogProvider.future);
+      },
+      child: SingleChildScrollView(
+        key: const PageStorageKey<String>('likes-scroll'),
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: LooktaPage(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.l10n.yourEdit,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: context.lookta.coral,
+                  fontWeight: FontWeight.w800,
                 ),
-              (AsyncError(), _) || (_, AsyncError()) => LooktaInlineError(
-                message: context.l10n.likesLoadFailed,
-                onRetry: () {
-                  ref
-                    ..invalidate(approvedCatalogProvider)
-                    ..invalidate(guestLikesProvider);
-                },
               ),
-              (AsyncLoading(), _) || (_, AsyncLoading()) => const Column(
+              const SizedBox(height: 8),
+              Row(
                 children: [
-                  LooktaSkeleton(expand: true, height: 132),
-                  SizedBox(height: 14),
-                  LooktaSkeleton(expand: true, height: 132),
+                  Icon(
+                    Icons.bookmarks_rounded,
+                    size: 34,
+                    color: context.lookta.coral,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      context.l10n.guestLikesTitle,
+                      style: Theme.of(context).textTheme.headlineLarge,
+                    ),
+                  ),
                 ],
               ),
-              _ => LooktaEmptyState(
-                icon: Icons.bookmark_border_rounded,
-                title: context.l10n.noLikesTitle,
-                body: context.l10n.noLikesBody,
+              const SizedBox(height: 10),
+              Text(
+                signedIn
+                    ? context.l10n.accountLikesBody
+                    : context.l10n.guestLikesBody,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
               ),
-            },
-          ],
+              const SizedBox(height: 26),
+              switch ((savedCatalog, likes)) {
+                (AsyncData(:final value), AsyncData(value: final likedIds))
+                    when likedIds.isNotEmpty && value.isNotEmpty =>
+                  ProductGrid(products: value),
+                (AsyncData(), AsyncData(value: final likedIds))
+                    when likedIds.isNotEmpty =>
+                  LooktaEmptyState(
+                    icon: Icons.inventory_2_outlined,
+                    title: context.l10n.savedProductsUnavailableTitle,
+                    body: context.l10n.savedProductsUnavailableBody,
+                  ),
+                (AsyncError(), _) || (_, AsyncError()) => LooktaInlineError(
+                  message: context.l10n.likesLoadFailed,
+                  onRetry: () {
+                    ref
+                      ..invalidate(savedCatalogProvider)
+                      ..invalidate(guestLikesProvider);
+                  },
+                ),
+                (AsyncLoading(), _) ||
+                (_, AsyncLoading()) => const ProductGridSkeleton(),
+                _ => LooktaEmptyState(
+                  icon: Icons.bookmark_border_rounded,
+                  title: context.l10n.noLikesTitle,
+                  body: context.l10n.noLikesBody,
+                ),
+              },
+            ],
+          ),
         ),
       ),
     );

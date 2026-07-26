@@ -75,13 +75,18 @@ void main() {
     });
   });
 
-  test('idempotency keys are unique, opaque, and URL safe', () {
+  test('idempotency keys are unique version 4 UUIDs', () {
     final first = IdempotencyKey.create();
-    final second = IdempotencyKey.create(prefix: 'event');
+    final second = IdempotencyKey.create();
 
     expect(first, isNot(equals(second)));
-    expect(first, matches(r'^lookta-[A-Za-z0-9_-]{22}$'));
-    expect(second, matches(r'^event-[A-Za-z0-9_-]{22}$'));
+    // The server stores these in `uuid` columns, so the shape is a contract
+    // rather than a formatting preference.
+    const uuidV4 =
+        r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-'
+        r'[0-9a-f]{12}$';
+    expect(first, matches(uuidV4));
+    expect(second, matches(uuidV4));
   });
 
   test('cursor pages make completion explicit', () {

@@ -154,7 +154,10 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  /// Saves [query] at most once and retains the twelve newest searches.
+  /// Removes local guest likes after an account merge is confirmed.
+  Future<void> clearLikedProductIds() => delete(guestLikes).go();
+
+  /// Saves [query] at most once and retains the eight newest searches.
   Future<void> saveRecentSearch(String query) async {
     final normalized = query.trim();
     if (normalized.isEmpty) {
@@ -177,7 +180,7 @@ class AppDatabase extends _$AppDatabase {
                 (row) => OrderingTerm.desc(row.id),
               ]))
               .get();
-      final stale = searches.skip(12).toList(growable: false);
+      final stale = searches.skip(8).toList(growable: false);
       if (stale.isNotEmpty) {
         await (delete(
           recentSearches,
@@ -196,6 +199,9 @@ class AppDatabase extends _$AppDatabase {
             .get();
     return rows.map((row) => row.query).toList(growable: false);
   }
+
+  /// Clears the device's recent-search history.
+  Future<void> clearRecentSearches() => delete(recentSearches).go();
 
   /// Queues an idempotently identified interaction for later delivery.
   Future<void> queueEvent({

@@ -1,10 +1,13 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
+import 'package:lookta/core/database/app_database.dart';
 import 'package:lookta/features/catalog/application/catalog_providers.dart';
-import 'package:lookta/features/catalog/data/demo_catalog_repository.dart';
+import 'package:lookta/features/catalog/application/product_detail_providers.dart';
+import 'package:lookta/features/catalog/data/demo_product_detail_repository.dart';
 import 'package:lookta/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 
@@ -12,10 +15,14 @@ void main() {
   testWidgets('detail hides global navigation and keeps a sticky action', (
     tester,
   ) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(
       _ProductHarness(
+        database: database,
         locale: const Locale('ar'),
         textScaler: const TextScaler.linear(1.6),
       ),
@@ -24,19 +31,42 @@ void main() {
 
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byKey(const ValueKey('product-sticky-action')), findsOneWidget);
-    expect(find.textContaining('تقييم إيجابي'), findsOneWidget);
-    expect(find.textContaining('30 يوماً'), findsOneWidget);
-    expect(find.textContaining('تقييم المنسّق'), findsOneWidget);
+
+    // Scoped to the identity column: the related rail renders its own cards,
+    // which legitimately repeat these labels.
+    final details = find.byKey(const ValueKey('product-details'));
+    expect(
+      find.descendant(
+        of: details,
+        matching: find.textContaining('تقييم إيجابي'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: details, matching: find.textContaining('30 يوماً')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: details,
+        matching: find.textContaining('تقييم المنسّق'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('wide detail split mirrors gallery placement in Arabic', (
     tester,
   ) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
     await tester.binding.setSurfaceSize(const Size(1200, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const _ProductHarness(locale: Locale('en')));
+    await tester.pumpWidget(
+      _ProductHarness(database: database, locale: const Locale('en')),
+    );
     await tester.pumpAndSettle();
     final englishGallery = tester.getCenter(
       find.byKey(const ValueKey('product-gallery')),
@@ -46,7 +76,9 @@ void main() {
     );
     expect(englishGallery.dx, lessThan(englishDetails.dx));
 
-    await tester.pumpWidget(const _ProductHarness(locale: Locale('ar')));
+    await tester.pumpWidget(
+      _ProductHarness(database: database, locale: const Locale('ar')),
+    );
     await tester.pumpAndSettle();
     final arabicGallery = tester.getCenter(
       find.byKey(const ValueKey('product-gallery')),
@@ -57,14 +89,40 @@ void main() {
     expect(arabicGallery.dx, greaterThan(arabicDetails.dx));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('an unconfigured build reports an honest outbound failure', (
+    tester,
+  ) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _ProductHarness(database: database, locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+
+    // The demo build has no backend, so the action must surface a failure
+    // rather than silently doing nothing or constructing a link locally.
+    await tester.tap(find.text('View on AliExpress'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('We could not open AliExpress. Please try again.'),
+      findsOneWidget,
+    );
+  });
 }
 
 class _ProductHarness extends StatelessWidget {
   const _ProductHarness({
+    required this.database,
     required this.locale,
     this.textScaler = TextScaler.noScaling,
   });
 
+  final AppDatabase database;
   final Locale locale;
   final TextScaler textScaler;
 
@@ -81,7 +139,10 @@ class _ProductHarness extends StatelessWidget {
             enableFirebase: false,
           ),
         ),
-        catalogRepositoryProvider.overrideWithValue(DemoCatalogRepository()),
+        appDatabaseProvider.overrideWithValue(database),
+        productDetailRepositoryProvider.overrideWithValue(
+          DemoProductDetailRepository(languageCode: locale.languageCode),
+        ),
         guestLikesProvider.overrideWith(_FakeGuestLikesController.new),
       ],
       child: MaterialApp(

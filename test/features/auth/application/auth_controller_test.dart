@@ -29,10 +29,74 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     check(container.read(authControllerProvider).value).isNull();
   });
+
+  test(
+    'registration awaiting confirmation is not a signed-out state',
+    () async {
+      // Supabase returns no session when email confirmation is required. Left
+      // as AsyncData(null) that is indistinguishable from a signed-out user, so
+      // the form would silently do nothing.
+      final repository = _AuthRepositoryFake();
+      final container = ProviderContainer(
+        overrides: [authRepositoryProvider.overrideWithValue(repository)],
+      );
+      addTearDown(container.dispose);
+      addTearDown(repository.dispose);
+      await container.read(authControllerProvider.future);
+
+      final outcome = await container
+          .read(authControllerProvider.notifier)
+          .register(
+            displayName: 'Shopper',
+            email: 'shopper@example.com',
+            password: 'secret123',
+          );
+
+      check(outcome).equals(RegistrationOutcome.confirmationRequired);
+      check(container.read(authControllerProvider).hasError).isFalse();
+    },
+  );
+
+  test('registration with an immediate session signs the shopper in', () async {
+    final repository = _AuthRepositoryFake(
+      registerResult: const Result.success(
+        AppUser(id: 'user-1', email: 'shopper@example.com'),
+      ),
+    );
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    addTearDown(repository.dispose);
+    await container.read(authControllerProvider.future);
+
+    final outcome = await container
+        .read(authControllerProvider.notifier)
+        .register(
+          displayName: 'Shopper',
+          email: 'shopper@example.com',
+          password: 'secret123',
+        );
+
+    check(outcome).equals(RegistrationOutcome.signedIn);
+    check(
+      container.read(authControllerProvider).value?.email,
+    ).equals('shopper@example.com');
+  });
 }
 
 class _AuthRepositoryFake implements AuthRepository {
+  _AuthRepositoryFake({this.registerResult = const Result.success(null)});
+
+  final Result<AppUser?> registerResult;
   final _events = StreamController<AppUser?>.broadcast();
+
+  @override
+  bool get hasRecoverySession => false;
+
+  @override
+  Future<Result<void>> updatePassword(String password) async =>
+      const Result.success(null);
 
   @override
   AppUser? get currentUser => null;
@@ -49,7 +113,7 @@ class _AuthRepositoryFake implements AuthRepository {
     required String displayName,
     required String email,
     required String password,
-  }) async => const Result.success(null);
+  }) async => registerResult;
 
   @override
   Future<Result<void>> sendPasswordReset(String email) async =>

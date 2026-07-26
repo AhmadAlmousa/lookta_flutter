@@ -3,6 +3,7 @@ import { withSupabase } from "@supabase/server";
 import type { Database } from "../_shared/database.types.ts";
 import {
   approvedDestination,
+  providerPayload,
   signedAliExpressRequest,
 } from "../_shared/aliexpress.ts";
 import {
@@ -20,6 +21,34 @@ import {
   requiredString,
   requiredUuid,
 } from "../_shared/validation.ts";
+
+/// Reads the documented `resp_result.result.promotion_links[].promotion_link`
+/// path of `aliexpress.affiliate.link.generate`.
+///
+/// `promotion_links` is documented as an object array but some responses nest
+/// it one level deeper under a `promotion_link` key, so both shapes are read
+/// before falling back to the generic scan.
+function promotionLink(result: Record<string, unknown>): string | undefined {
+  const respResult = providerPayload(result)["resp_result"];
+  if (!respResult || typeof respResult !== "object") return undefined;
+  const inner = (respResult as Record<string, unknown>)["result"];
+  if (!inner || typeof inner !== "object") return undefined;
+
+  const links = (inner as Record<string, unknown>)["promotion_links"];
+  const entries = Array.isArray(links)
+    ? links
+    : links && typeof links === "object"
+    ? (links as Record<string, unknown>)["promotion_link"]
+    : undefined;
+  const list = Array.isArray(entries) ? entries : [];
+  for (const entry of list.slice(0, 50)) {
+    if (entry && typeof entry === "object") {
+      const link = (entry as Record<string, unknown>)["promotion_link"];
+      if (typeof link === "string" && link) return link;
+    }
+  }
+  return undefined;
+}
 
 function findDestination(value: unknown, depth = 0): string | undefined {
   if (depth > 5 || !value || typeof value !== "object") return undefined;
@@ -132,13 +161,26 @@ export default {
               "Affiliate link generation is not configured.",
             );
           }
+          const trackingId = Deno.env.get("ALIEXPRESS_TRACKING_ID");
+          if (!trackingId) {
+            throw new HttpError(
+              503,
+              "provider_not_configured",
+              "Affiliate link generation is not configured.",
+            );
+          }
+          // `aliexpress.affiliate.link.generate` takes `source_values` (the
+          // original product URL), `promotion_link_type` (0 = standard
+          // commission) and `ship_to_country`. It has no currency parameter —
+          // currency stays part of our cache key and click context only.
           const providerResult = await signedAliExpressRequest(method, {
-            target_url: product.source_url,
-            tracking_id: Deno.env.get("ALIEXPRESS_TRACKING_ID") ?? "",
-            country,
-            currency,
+            promotion_link_type: "0",
+            source_values: product.source_url,
+            tracking_id: trackingId,
+            ship_to_country: country,
           });
-          const destinationValue = findDestination(providerResult);
+          const destinationValue = promotionLink(providerResult) ??
+            findDestination(providerResult);
           if (!destinationValue) {
             throw new HttpError(
               502,

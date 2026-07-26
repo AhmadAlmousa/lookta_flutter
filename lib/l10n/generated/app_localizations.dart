@@ -356,12 +356,6 @@ abstract class AppLocalizations {
   /// **'Lookta may earn a commission if you buy. Your price is unchanged.'**
   String get affiliateDisclosure;
 
-  /// No description provided for @dealActionUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Live AliExpress links are not available yet.'**
-  String get dealActionUnavailable;
-
   /// No description provided for @editorNote.
   ///
   /// In en, this message translates to:
@@ -589,6 +583,954 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browse the edit'**
   String get browseEditAction;
+
+  /// No description provided for @browseByMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by mood'**
+  String get browseByMood;
+
+  /// No description provided for @browseByMoodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick way into the edit—choose the feeling, not an endless department.'**
+  String get browseByMoodBody;
+
+  /// No description provided for @trendingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending in Lookta'**
+  String get trendingNow;
+
+  /// No description provided for @trendingExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Most tapped through to buy right now. This reflects outbound interest, not total sales or product quality.'**
+  String get trendingExplanation;
+
+  /// No description provided for @trendingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention is still gathering'**
+  String get trendingEmptyTitle;
+
+  /// No description provided for @trendingEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This view fills as shoppers tap through to buy.'**
+  String get trendingEmptyBody;
+
+  /// No description provided for @promotionEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'CURRENT EDITORIAL CAMPAIGN'**
+  String get promotionEyebrow;
+
+  /// No description provided for @promotionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A calmer summer'**
+  String get promotionTitle;
+
+  /// No description provided for @promotionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A bright, breathable group with normal Lookta trust and price semantics.'**
+  String get promotionBody;
+
+  /// No description provided for @viewCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'View campaign'**
+  String get viewCampaign;
+
+  /// No description provided for @categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categories;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @collection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get collection;
+
+  /// No description provided for @campaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get campaign;
+
+  /// No description provided for @publicCurator.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator'**
+  String get publicCurator;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @categoriesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No public categories yet'**
+  String get categoriesEmptyTitle;
+
+  /// No description provided for @categoriesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The edit remains available while its category guide is prepared.'**
+  String get categoriesEmptyBody;
+
+  /// No description provided for @productCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No published products} =1{1 published product} other{{count} published products}}'**
+  String productCount(int count);
+
+  /// No description provided for @tagFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged: {tag}'**
+  String tagFilter(String tag);
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @activeFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active filter} other{{count} active filters}}'**
+  String activeFilters(int count);
+
+  /// No description provided for @editFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit filters'**
+  String get editFilters;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get applyFilters;
+
+  /// No description provided for @filterNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No approved pieces match this filter yet. Clear it to see the full edit.'**
+  String get filterNoResultsBody;
+
+  /// No description provided for @recentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get recentSearches;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// No description provided for @sortTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get sortTrending;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get sortNewest;
+
+  /// No description provided for @sortPriceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get sortPriceLow;
+
+  /// No description provided for @sortPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get sortPriceHigh;
+
+  /// No description provided for @sortCuratorRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator rating'**
+  String get sortCuratorRating;
+
+  /// No description provided for @priceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Price range'**
+  String get priceRange;
+
+  /// No description provided for @minimumPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum'**
+  String get minimumPrice;
+
+  /// No description provided for @maximumPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get maximumPrice;
+
+  /// No description provided for @minimumCuratorRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum Curator rating'**
+  String get minimumCuratorRating;
+
+  /// No description provided for @any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get any;
+
+  /// No description provided for @tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get tag;
+
+  /// No description provided for @queryContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Query “{query}”'**
+  String queryContext(String query);
+
+  /// No description provided for @filterContext.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 filter} other{{count} filters}}'**
+  String filterContext(int count);
+
+  /// No description provided for @noResultsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No approved pieces match {context}. Your text and filters are preserved.'**
+  String noResultsFor(String context);
+
+  /// No description provided for @resultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String resultCount(int count);
+
+  /// No description provided for @moreResultsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'More results could not be loaded.'**
+  String get moreResultsFailed;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @categoryFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Category filters'**
+  String get categoryFilters;
+
+  /// No description provided for @follow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get follow;
+
+  /// No description provided for @following.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get following;
+
+  /// No description provided for @followSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The follow could not be synchronized.'**
+  String get followSyncFailed;
+
+  /// No description provided for @editorialEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing published here yet'**
+  String get editorialEmptyTitle;
+
+  /// No description provided for @categoryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This valid category has no published products yet.'**
+  String get categoryEmptyBody;
+
+  /// No description provided for @collectionEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This collection currently has no published products.'**
+  String get collectionEmptyBody;
+
+  /// No description provided for @campaignEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This campaign has no active published products.'**
+  String get campaignEmptyBody;
+
+  /// No description provided for @curatorEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This curator has no published finds yet.'**
+  String get curatorEmptyBody;
+
+  /// No description provided for @campaignUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This campaign may not have started, may have ended, or is no longer public.'**
+  String get campaignUnavailableBody;
+
+  /// No description provided for @yourEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR EDIT'**
+  String get yourEdit;
+
+  /// No description provided for @accountLikesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved products are synchronized with your account across devices.'**
+  String get accountLikesBody;
+
+  /// No description provided for @likesSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved change could not be synchronized and was rolled back.'**
+  String get likesSyncFailed;
+
+  /// No description provided for @preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferences;
+
+  /// No description provided for @shippingCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Ship to'**
+  String get shippingCountry;
+
+  /// No description provided for @displayCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Display currency'**
+  String get displayCurrency;
+
+  /// No description provided for @countrySA.
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi Arabia'**
+  String get countrySA;
+
+  /// No description provided for @countryAE.
+  ///
+  /// In en, this message translates to:
+  /// **'United Arab Emirates'**
+  String get countryAE;
+
+  /// No description provided for @countryUS.
+  ///
+  /// In en, this message translates to:
+  /// **'United States'**
+  String get countryUS;
+
+  /// No description provided for @countryGB.
+  ///
+  /// In en, this message translates to:
+  /// **'United Kingdom'**
+  String get countryGB;
+
+  /// No description provided for @savedProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved products'**
+  String get savedProducts;
+
+  /// No description provided for @savedProductsUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These saves are no longer available'**
+  String get savedProductsUnavailableTitle;
+
+  /// No description provided for @savedProductsUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They may have been unpublished since you saved them. Your saved list will stay in sync across signed-in devices.'**
+  String get savedProductsUnavailableBody;
+
+  /// No description provided for @roleShopper.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopper'**
+  String get roleShopper;
+
+  /// No description provided for @roleCurator.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator'**
+  String get roleCurator;
+
+  /// No description provided for @roleAdministrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get roleAdministrator;
+
+  /// No description provided for @breadcrumbHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get breadcrumbHome;
+
+  /// No description provided for @galleryPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Image {index} of {total}'**
+  String galleryPosition(int index, int total);
+
+  /// No description provided for @galleryInspect.
+  ///
+  /// In en, this message translates to:
+  /// **'View image full screen'**
+  String get galleryInspect;
+
+  /// No description provided for @galleryClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close image'**
+  String get galleryClose;
+
+  /// No description provided for @galleryPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous image'**
+  String get galleryPrevious;
+
+  /// No description provided for @galleryNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next image'**
+  String get galleryNext;
+
+  /// No description provided for @externalVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch on AliExpress'**
+  String get externalVideo;
+
+  /// No description provided for @externalVideoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This video plays on AliExpress, not in Lookta.'**
+  String get externalVideoNote;
+
+  /// No description provided for @soldBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by {shop}'**
+  String soldBy(String shop);
+
+  /// No description provided for @priceDropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower than when we saved it'**
+  String get priceDropTitle;
+
+  /// No description provided for @priceDropDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Was {previous}, now {current}.'**
+  String priceDropDetail(String previous, String current);
+
+  /// No description provided for @highlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get highlights;
+
+  /// No description provided for @prosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What works'**
+  String get prosTitle;
+
+  /// No description provided for @consTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth knowing'**
+  String get consTitle;
+
+  /// No description provided for @consAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'The curator did not record any drawbacks.'**
+  String get consAbsent;
+
+  /// No description provided for @optionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get optionsTitle;
+
+  /// No description provided for @optionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact availability and price can change by destination.'**
+  String get optionsNote;
+
+  /// No description provided for @optionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get optionUnavailable;
+
+  /// No description provided for @specificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get specificationsTitle;
+
+  /// No description provided for @specificationYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get specificationYes;
+
+  /// No description provided for @specificationNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get specificationNo;
+
+  /// No description provided for @relatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More from this edit'**
+  String get relatedTitle;
+
+  /// No description provided for @relatedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing else in this category yet.'**
+  String get relatedEmpty;
+
+  /// No description provided for @deliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get deliveryTitle;
+
+  /// No description provided for @deliveryChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking delivery to {country}…'**
+  String deliveryChecking(String country);
+
+  /// No description provided for @deliveryEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{minimum}–{maximum} days'**
+  String deliveryEstimate(int minimum, int maximum);
+
+  /// No description provided for @deliveryEstimateSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'About {days} days'**
+  String deliveryEstimateSingle(int days);
+
+  /// No description provided for @deliveryFreeShipping.
+  ///
+  /// In en, this message translates to:
+  /// **'Free shipping'**
+  String get deliveryFreeShipping;
+
+  /// No description provided for @deliveryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not check delivery to {country} right now.'**
+  String deliveryUnavailable(String country);
+
+  /// No description provided for @deliveryNotStocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This item does not ship to {country}.'**
+  String deliveryNotStocked(String country);
+
+  /// No description provided for @observedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {time}'**
+  String observedAt(String time);
+
+  /// No description provided for @offersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current offers'**
+  String get offersTitle;
+
+  /// No description provided for @offersNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No current offers for {country}.'**
+  String offersNone(String country);
+
+  /// No description provided for @offersCountryUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'AliExpress does not publish offers for {country}.'**
+  String offersCountryUnsupported(String country);
+
+  /// No description provided for @offerCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String offerCode(String code);
+
+  /// No description provided for @offerMinimumSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum spend {amount}'**
+  String offerMinimumSpend(String amount);
+
+  /// No description provided for @offerEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String offerEnds(String date);
+
+  /// No description provided for @outboundFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not open AliExpress. Please try again.'**
+  String get outboundFailed;
+
+  /// No description provided for @outboundOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening AliExpress…'**
+  String get outboundOpening;
+
+  /// No description provided for @curatorSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Curated by'**
+  String get curatorSectionTitle;
+
+  /// No description provided for @viewCuratorProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get viewCuratorProfile;
+
+  /// No description provided for @marketUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live details unavailable'**
+  String get marketUnavailableTitle;
+
+  /// No description provided for @shareProductFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing is unavailable right now.'**
+  String get shareProductFailed;
+
+  /// No description provided for @accessCheckingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your access…'**
+  String get accessCheckingTitle;
+
+  /// No description provided for @accessSignInRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue'**
+  String get accessSignInRequiredTitle;
+
+  /// No description provided for @accessSignInRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This area is for signed-in Lookta contributors.'**
+  String get accessSignInRequiredBody;
+
+  /// No description provided for @accessForbiddenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access'**
+  String get accessForbiddenTitle;
+
+  /// No description provided for @accessForbiddenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account does not have permission for this area.'**
+  String get accessForbiddenBody;
+
+  /// No description provided for @accessDisabledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account disabled'**
+  String get accessDisabledTitle;
+
+  /// No description provided for @accessDisabledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled. Contact support if you think this is a mistake.'**
+  String get accessDisabledBody;
+
+  /// No description provided for @accessCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm your access.'**
+  String get accessCheckFailed;
+
+  /// No description provided for @displayNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayNameLabel;
+
+  /// No description provided for @displayNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a display name.'**
+  String get displayNameRequired;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email.'**
+  String get emailInvalid;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 6 characters.'**
+  String get passwordTooShort;
+
+  /// No description provided for @signInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to saved products, creators, and editorial alerts.'**
+  String get signInBody;
+
+  /// No description provided for @registerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account for cross-device saves and quiet updates.'**
+  String get registerBody;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email. The response stays private either way.'**
+  String get forgotPasswordBody;
+
+  /// No description provided for @forgotPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get forgotPasswordAction;
+
+  /// No description provided for @forgotPasswordLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordLink;
+
+  /// No description provided for @recoverySent.
+  ///
+  /// In en, this message translates to:
+  /// **'If the account exists, a recovery link is on its way.'**
+  String get recoverySent;
+
+  /// No description provided for @checkYourEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get checkYourEmailTitle;
+
+  /// No description provided for @checkYourEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your address using the link we sent, then sign in.'**
+  String get checkYourEmailBody;
+
+  /// No description provided for @authErrorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'That email and password do not match an account.'**
+  String get authErrorUnauthorized;
+
+  /// No description provided for @authErrorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the details you entered.'**
+  String get authErrorValidation;
+
+  /// No description provided for @authErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not reach Lookta. Check your connection.'**
+  String get authErrorNetwork;
+
+  /// No description provided for @authErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get authErrorUnknown;
+
+  /// No description provided for @setPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get setPasswordTitle;
+
+  /// No description provided for @setPasswordRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring your recovery session…'**
+  String get setPasswordRestoring;
+
+  /// No description provided for @setPasswordNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get setPasswordNew;
+
+  /// No description provided for @setPasswordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get setPasswordConfirm;
+
+  /// No description provided for @setPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Both passwords must match.'**
+  String get setPasswordMismatch;
+
+  /// No description provided for @setPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update password'**
+  String get setPasswordAction;
+
+  /// No description provided for @setPasswordInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is no longer valid'**
+  String get setPasswordInvalidTitle;
+
+  /// No description provided for @setPasswordInvalidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery links expire. Request a new one to continue.'**
+  String get setPasswordInvalidBody;
+
+  /// No description provided for @setPasswordRequestNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a new link'**
+  String get setPasswordRequestNew;
+
+  /// No description provided for @setPasswordSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated'**
+  String get setPasswordSuccessTitle;
+
+  /// No description provided for @setPasswordSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue using Lookta with your new password.'**
+  String get setPasswordSuccessBody;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @countryQA.
+  ///
+  /// In en, this message translates to:
+  /// **'Qatar'**
+  String get countryQA;
+
+  /// No description provided for @countryOM.
+  ///
+  /// In en, this message translates to:
+  /// **'Oman'**
+  String get countryOM;
+
+  /// No description provided for @countryBH.
+  ///
+  /// In en, this message translates to:
+  /// **'Bahrain'**
+  String get countryBH;
+
+  /// No description provided for @countryKW.
+  ///
+  /// In en, this message translates to:
+  /// **'Kuwait'**
+  String get countryKW;
 }
 
 class _AppLocalizationsDelegate

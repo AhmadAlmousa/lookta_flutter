@@ -38,8 +38,43 @@ function approvedSourceUrl(value: string): URL {
   return url;
 }
 
+/// Validates a destination the affiliate provider generated for us.
+///
+/// `aliexpress.affiliate.link.generate` returns its promotion links over
+/// `http://s.click.aliexpress.com/...`. The scheme is upgraded to https before
+/// validation, but only once the hostname is already on the source allowlist,
+/// so this never widens which hosts are accepted — it only refuses to hand an
+/// approved host to the shopper over cleartext.
 export function approvedDestination(value: string): URL {
-  return approvedSourceUrl(value);
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new HttpError(400, "invalid_url", "The AliExpress URL is invalid.");
+  }
+  if (
+    parsed.protocol === "http:" &&
+    !parsed.port &&
+    sourceHosts.has(parsed.hostname.toLowerCase())
+  ) {
+    parsed.protocol = "https:";
+  }
+  return approvedSourceUrl(parsed.toString());
+}
+
+/// Unwraps the single `<method>_response` envelope the open platform wraps
+/// every reply in, so callers can navigate the payload directly.
+export function providerPayload(
+  result: Record<string, unknown>,
+): Record<string, unknown> {
+  const keys = Object.keys(result);
+  if (keys.length === 1 && keys[0].endsWith("_response")) {
+    const inner = result[keys[0]];
+    if (inner && typeof inner === "object" && !Array.isArray(inner)) {
+      return inner as Record<string, unknown>;
+    }
+  }
+  return result;
 }
 
 export async function resolveAliExpressUrl(value: string): Promise<URL> {
@@ -137,6 +172,9 @@ export async function signedAliExpressRequest(
     );
   }
 
+  // Epoch milliseconds is the GOP-protocol timestamp format accepted by the
+  // `/sync` business gateway. The `yyyy-MM-dd HH:mm:ss` form belongs to the
+  // older TOP protocol; both are documented as valid, so this is not a bug.
   const requestParameters: Record<string, string> = {
     ...parameters,
     app_key: appKey,

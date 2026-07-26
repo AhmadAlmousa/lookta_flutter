@@ -1164,6 +1164,14 @@ grant execute on function private.is_country(text)
 to anon, authenticated;
 grant execute on function private.is_language(text)
 to anon, authenticated;
+revoke all on function private.outbound_interest_7d(uuid)
+from public;
+grant execute on function private.outbound_interest_7d(uuid)
+to anon, authenticated;
+revoke all on function private.current_user_follows_curator(uuid)
+from public;
+grant execute on function private.current_user_follows_curator(uuid)
+to anon, authenticated;
 
 revoke all on all tables in schema public from anon, authenticated;
 revoke all on all sequences in schema public from anon, authenticated;
@@ -1219,7 +1227,73 @@ grant execute on function public.search_products_locale(
   uuid
 )
 to anon, authenticated;
-grant execute on function public.product_detail_locale(text, text)
+grant execute on function public.product_detail_locale(text, text, text)
+to anon, authenticated;
+grant execute on function public.related_products_locale(
+  uuid,
+  text,
+  text,
+  integer
+)
+to anon, authenticated;
+grant execute on function public.product_card_locale(uuid, text, text)
+to anon, authenticated;
+grant execute on function public.catalog_search_locale(
+  text,
+  text,
+  text,
+  text,
+  text,
+  text,
+  numeric,
+  numeric,
+  numeric,
+  integer,
+  integer
+)
+to anon, authenticated;
+grant execute on function public.trending_products_locale(
+  text,
+  text,
+  integer,
+  integer
+)
+to anon, authenticated;
+grant execute on function public.saved_products_locale(text, text)
+to authenticated;
+grant execute on function public.category_facets_locale(
+  text,
+  text,
+  text,
+  integer,
+  integer
+)
+to anon, authenticated;
+grant execute on function public.collection_public_locale(
+  text,
+  text,
+  text,
+  integer,
+  integer
+)
+to anon, authenticated;
+grant execute on function public.campaign_public_locale(
+  text,
+  text,
+  text,
+  integer,
+  integer
+)
+to anon, authenticated;
+grant execute on function public.curator_public(
+  uuid,
+  text,
+  text,
+  integer,
+  integer
+)
+to anon, authenticated;
+grant execute on function public.home_sections_locale(text, text)
 to anon, authenticated;
 grant execute on function public.log_product_event_context(
   uuid,

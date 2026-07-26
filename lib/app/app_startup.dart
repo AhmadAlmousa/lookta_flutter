@@ -12,7 +12,11 @@ import 'theme/theme_controller.dart';
 /// Restores safe local state before the main application shell is built.
 final appStartupProvider = FutureProvider<void>((ref) async {
   try {
-    final settingsFuture = ref.read(appSettingsRepositoryProvider).read();
+    // The platform locale seeds market preferences on a first run only; a
+    // stored choice always wins, so changing device region never overrides it.
+    final settingsFuture = ref
+        .read(appSettingsRepositoryProvider)
+        .read(deviceLocale: WidgetsBinding.instance.platformDispatcher.locale);
     final pendingDestinationFuture = ref
         .read(pendingDestinationRepositoryProvider)
         .read();

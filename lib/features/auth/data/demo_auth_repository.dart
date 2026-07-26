@@ -44,5 +44,17 @@ class DemoAuthRepository implements AuthRepository {
   );
 
   @override
+  bool get hasRecoverySession => false;
+
+  @override
+  Future<Result<void>> updatePassword(String password) async =>
+      const Result.failure(
+        AppFailure(
+          code: AppFailureCode.unavailable,
+          message: 'Authentication is not configured for this build.',
+        ),
+      );
+
+  @override
   Future<Result<void>> signOut() async => const Result.success(null);
 }

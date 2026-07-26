@@ -17,6 +17,18 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return SupabaseAuthRepository(Supabase.instance.client, config);
 });
 
+/// What happened when an account was created.
+enum RegistrationOutcome {
+  /// The backend created a usable session immediately.
+  signedIn,
+
+  /// The account exists but the email address must be confirmed first.
+  confirmationRequired,
+
+  /// Registration was rejected; the controller carries the failure.
+  failed,
+}
+
 /// Exposes immutable authentication state and commands.
 final authControllerProvider = AsyncNotifierProvider<AuthController, AppUser?>(
   AuthController.new,
@@ -55,19 +67,37 @@ class AuthController extends AsyncNotifier<AppUser?> {
   }
 
   /// Creates a new shopper account.
-  Future<void> register({
+  ///
+  /// When the project requires email confirmation the backend returns no
+  /// session. That is a success, not a signed-out state, so it is reported as
+  /// [RegistrationOutcome.confirmationRequired] and the previous auth state is
+  /// restored — otherwise the screen would silently do nothing.
+  Future<RegistrationOutcome> register({
     required String displayName,
     required String email,
     required String password,
   }) async {
+    final previous = state;
     state = const AsyncLoading();
     final result = await ref
         .read(authRepositoryProvider)
         .register(displayName: displayName, email: email, password: password);
-    state = switch (result) {
-      Success(:final value) => AsyncData(value),
-      Failure(:final failure) => AsyncError(failure, StackTrace.current),
-    };
+    switch (result) {
+      case Success(:final value) when value != null:
+        state = AsyncData(value);
+        return RegistrationOutcome.signedIn;
+      case Success():
+        state = previous;
+        return RegistrationOutcome.confirmationRequired;
+      case Failure(:final failure):
+        state = AsyncError(failure, StackTrace.current);
+        return RegistrationOutcome.failed;
+    }
+  }
+
+  /// Sets a new password for a restored recovery session.
+  Future<Result<void>> updatePassword(String password) {
+    return ref.read(authRepositoryProvider).updatePassword(password);
   }
 
   /// Requests a password reset without disclosing account existence.
