@@ -149,6 +149,25 @@ Status meanings:
    `hot_product_commission_rate`; sort and filter server-side inside
    `ali-discover`. Note `relevant_market_commission_rate` supersedes
    `commission_rate` for RU, AM, AZ, BY, GE, KG, KZ, MD, TJ, TM, and UZ.
+13. **Resolved scope decision, 28 July 2026 — the language inventory stays as
+   it is.** Reviewed after the codebase read as sprawling. The tracked source
+   is Dart (164 files), SQL (32), TypeScript on Deno (22), TypeScript/TSX on
+   Node (23), one seeding script, and one `MainActivity.kt` that
+   `flutter create` generates. There is **no Python and no C in the
+   repository**. Two of the three real languages are not a choice: Postgres
+   speaks SQL, and Supabase Edge Functions only run Deno. The one genuine
+   choice is `web/`, a second frontend in a second language, justified by SEO —
+   Flutter web renders to canvas and indexes badly, and this is a discovery
+   product that depends on product pages being indexable. The cost is that
+   every public surface is implemented twice, which the crop work made
+   concrete. **Decision: keep all of it unchanged**, including full Phase 11
+   parity, rather than narrowing the web scope or enabling Flutter web.
+14. **Accepted build dependency, 28 July 2026:** `croppy` compiles a C geometry
+   solver through `native_toolchain_c` at build time. No C enters the
+   repository, but **`clang` must be on any host that runs `flutter test`** —
+   `gcc` is not accepted. The alternative, roughly eighty lines over Flutter's
+   built-in `InteractiveViewer`, was considered and declined in favour of
+   croppy's interaction. CI configuration in Phase 12 must install `clang`.
 
 ### Missing backend contracts
 
@@ -914,7 +933,9 @@ and intent as their Flutter counterparts.
   admin safeguards, and role/ownership denial paths.
 - [ ] Run `dart format`, `dart analyze`, `flutter test`, Flutter builds,
   `npm run check`, `npm run build`, frozen Deno checks, Deno formatting/lint,
-  schema reset/migration verification, and contract validation in CI.
+  schema reset/migration verification, and contract validation in CI. The
+  runner must install `clang`: `croppy` builds a native asset for the host and
+  `flutter test` fails without it. See decision 14.
 - [ ] Instrument structured logs, Crashlytics/performance (when enabled),
   sanitized error reporting, and funnel metrics without leaking secrets or PII.
 - [ ] Complete release checklists for Android flavors, store/privacy copy,
