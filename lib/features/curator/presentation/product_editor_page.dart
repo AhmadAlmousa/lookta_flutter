@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
@@ -246,6 +247,8 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           ],
           _SourceEvidence(product: product),
           const SizedBox(height: 26),
+          _RevisionHistory(productId: product.id),
+          const SizedBox(height: 26),
           if (!product.isEditable)
             LooktaEmptyState(
               icon: Icons.lock_outline_rounded,
@@ -438,6 +441,99 @@ class _SourceEvidence extends ConsumerWidget {
             ),
             _ => const LooktaSkeleton(height: 96, expand: true),
           },
+        ],
+      ),
+    );
+  }
+}
+
+/// Read-only list of every recorded save and submission.
+class _RevisionHistory extends ConsumerWidget {
+  const _RevisionHistory({required this.productId});
+
+  final String productId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final revisions = ref.watch(ownedProductRevisionsProvider(productId));
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: context.lookta.mutedSurface,
+        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+        border: Border.all(color: context.lookta.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.revisionHistory,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.revisionHistoryBody,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          ),
+          const SizedBox(height: 14),
+          switch (revisions) {
+            AsyncData(:final value) when value.isEmpty => Text(
+              context.l10n.noRevisions,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            AsyncData(:final value) => Column(
+              children: [
+                for (final revision in value) _RevisionRow(revision: revision),
+              ],
+            ),
+            AsyncError() => Text(
+              context.l10n.noRevisions,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            _ => const LooktaSkeleton(height: 64, expand: true),
+          },
+        ],
+      ),
+    );
+  }
+}
+
+class _RevisionRow extends StatelessWidget {
+  const _RevisionRow({required this.revision});
+
+  final ProductRevision revision;
+
+  @override
+  Widget build(BuildContext context) {
+    final timestamp = intl.DateFormat.yMMMd(
+      Localizations.localeOf(context).toString(),
+    ).add_Hm().format(revision.createdAt);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.productRevision(revision.revision),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              StatusPill(status: revision.status),
+            ],
+          ),
+          const SizedBox(height: 2),
+          LooktaOperationalText(timestamp),
+          if (revision.rejectionNote case final note?
+              when note.trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(note, style: Theme.of(context).textTheme.bodySmall),
+          ],
         ],
       ),
     );

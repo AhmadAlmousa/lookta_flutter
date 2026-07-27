@@ -14,6 +14,8 @@ import '../../features/catalog/presentation/pages/home_page.dart';
 import '../../features/catalog/presentation/pages/likes_page.dart';
 import '../../features/catalog/presentation/pages/product_detail_page.dart';
 import '../../features/catalog/presentation/pages/search_page.dart';
+import '../../features/curator/presentation/campaign_editor_page.dart';
+import '../../features/curator/presentation/campaigns_list_page.dart';
 import '../../features/curator/presentation/curator_dashboard.dart';
 import '../../features/curator/presentation/my_products_page.dart';
 import '../../features/curator/presentation/product_editor_page.dart';
@@ -196,6 +198,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               state,
               RoleRequirement.curator,
               ProductEditorPage(productId: state.pathParameters['id'] ?? ''),
+            ),
+          ),
+          GoRoute(
+            path: 'campaigns',
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.curator,
+              const RoleWorkspacePage(
+                role: WorkspaceRole.curator,
+                activeDestination: 'campaigns',
+                child: CampaignsListPage(),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: 'campaigns/:id',
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.curator,
+              CampaignEditorPage(campaignId: state.pathParameters['id'] ?? ''),
             ),
           ),
           GoRoute(

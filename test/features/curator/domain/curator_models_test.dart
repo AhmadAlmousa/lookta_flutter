@@ -132,6 +132,36 @@ void main() {
     });
   });
 
+  group('ProductRevision', () {
+    test('reads the display fields out of the stored snapshot', () {
+      final revision = ProductRevision.fromRow(<String, Object?>{
+        'revision': 2,
+        'created_at': '2026-07-28T10:00:00Z',
+        'snapshot': <String, Object?>{
+          'status': 'rejected',
+          'title_ar': 'مصباح',
+          'rejection_note': 'الصور غير كافية',
+        },
+      });
+
+      expect(revision.revision, 2);
+      expect(revision.status, ProductWorkflowStatus.rejected);
+      expect(revision.titleAr, 'مصباح');
+      expect(revision.rejectionNote, 'الصور غير كافية');
+    });
+
+    test('tolerates a missing snapshot instead of failing to parse', () {
+      final revision = ProductRevision.fromRow(<String, Object?>{
+        'revision': 1,
+        'created_at': '2026-07-28T10:00:00Z',
+      });
+
+      expect(revision.status, ProductWorkflowStatus.unknown);
+      expect(revision.titleAr, '');
+      expect(revision.rejectionNote, isNull);
+    });
+  });
+
   group('curatorFailureCode', () {
     test('separates a lost race from a refusal and a rule violation', () {
       expect(curatorFailureCode('40001'), AppFailureCode.conflict);

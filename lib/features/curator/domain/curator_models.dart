@@ -375,6 +375,53 @@ class CuratorMedia {
   final String? storagePath;
 }
 
+/// One recorded snapshot of a product at a past revision.
+///
+/// Every workflow RPC inserts a row here on save and submit, so history is
+/// already complete; this only reads it. There is no restore action yet.
+class ProductRevision {
+  /// Creates a revision entry.
+  const ProductRevision({
+    required this.revision,
+    required this.createdAt,
+    required this.status,
+    required this.titleAr,
+    this.rejectionNote,
+  });
+
+  /// Reads one `product_revisions` row.
+  ///
+  /// `snapshot` is the full `products` row as it stood at that revision, so
+  /// the fields worth showing are pulled out of it rather than stored twice.
+  factory ProductRevision.fromRow(Map<String, Object?> row) {
+    final snapshot = row['snapshot'] as Map<String, Object?>? ?? const {};
+    return ProductRevision(
+      revision: (row['revision'] as num?)?.toInt() ?? 0,
+      createdAt:
+          DateTime.tryParse(row['created_at'] as String? ?? '')?.toLocal() ??
+          DateTime.now(),
+      status: ProductWorkflowStatus.fromWire(snapshot['status']),
+      titleAr: snapshot['title_ar'] as String? ?? '',
+      rejectionNote: snapshot['rejection_note'] as String?,
+    );
+  }
+
+  /// Revision number, matching `products.editor_revision` at that point.
+  final int revision;
+
+  /// When this revision was recorded.
+  final DateTime createdAt;
+
+  /// Workflow status at this revision.
+  final ProductWorkflowStatus status;
+
+  /// Arabic title at this revision.
+  final String titleAr;
+
+  /// Administrator feedback recorded with this revision, if any.
+  final String? rejectionNote;
+}
+
 /// Counts of the curator's own products by workflow status.
 class CuratorWorkload {
   /// Creates a workload summary.

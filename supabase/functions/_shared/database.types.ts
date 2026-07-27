@@ -2785,6 +2785,34 @@ export type Database = {
         };
         Returns: Json;
       };
+      set_campaign_status: {
+        Args: {
+          p_campaign_id: string;
+          p_status: Database["public"]["Enums"]["campaign_status"];
+        };
+        Returns: {
+          approved_by: string | null;
+          archived_at: string | null;
+          created_at: string;
+          default_description: string;
+          default_title: string;
+          ends_at: string | null;
+          id: string;
+          owner_id: string;
+          published_at: string | null;
+          slug: string;
+          starts_at: string | null;
+          status: Database["public"]["Enums"]["campaign_status"];
+          translations: Json;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "product_campaigns";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       set_product_saved: {
         Args: { p_product_id: string; p_saved: boolean };
         Returns: boolean;

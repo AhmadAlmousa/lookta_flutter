@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/domain/app_failure.dart';
+import '../domain/campaign_models.dart';
 import '../domain/curator_models.dart';
 
 /// Reads and mutates the products the signed-in curator owns.
@@ -111,6 +112,18 @@ class CuratorRepository {
     });
   }
 
+  /// Recorded snapshots of the product, most recent revision first.
+  Future<List<ProductRevision>> fetchRevisions(String productId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('product_revisions')
+          .select('revision, created_at, snapshot')
+          .eq('product_id', productId)
+          .order('revision', ascending: false);
+      return rows.map(ProductRevision.fromRow).toList(growable: false);
+    });
+  }
+
   /// Creates a draft from validated source facts and returns the saved row.
   ///
   /// The insert of the product, its media, and its variants happens inside one
@@ -198,6 +211,136 @@ class CuratorRepository {
         },
       );
       return CuratorProduct.fromRow(row);
+    });
+  }
+
+  /// Loads the curator's own campaigns, most recently changed first.
+  Future<List<CuratorCampaign>> fetchCampaigns() {
+    return _guard(() async {
+      final rows = await _client
+          .from('product_campaigns')
+          .select()
+          .eq('owner_id', ownerId)
+          .order('updated_at', ascending: false);
+      return rows.map(CuratorCampaign.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Loads one owned campaign.
+  Future<CuratorCampaign> fetchCampaign(String campaignId) {
+    return _guard(() async {
+      final row = await _client
+          .from('product_campaigns')
+          .select()
+          .eq('id', campaignId)
+          .single();
+      return CuratorCampaign.fromRow(row);
+    });
+  }
+
+  /// Loads the products already placed in a campaign, in display order.
+  Future<List<CuratorCampaignItem>> fetchCampaignItems(String campaignId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('product_campaign_items')
+          .select('product_id, sort_order, products(title_ar)')
+          .eq('campaign_id', campaignId)
+          .order('sort_order');
+      return rows.map(CuratorCampaignItem.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Creates a draft campaign with no schedule and no products yet.
+  Future<CuratorCampaign> createCampaign({required String title}) {
+    return _guard(() async {
+      final row = await _client
+          .from('product_campaigns')
+          .insert(<String, Object?>{
+            'owner_id': ownerId,
+            'slug': campaignSlug(title),
+            'default_title': title,
+          })
+          .select()
+          .single();
+      return CuratorCampaign.fromRow(row);
+    });
+  }
+
+  /// Saves editorial and schedule changes to a still-draft campaign.
+  ///
+  /// `product_campaigns_owner_draft_all` only allows this while the row is
+  /// still `draft`; once scheduled the update is refused by row-level
+  /// security rather than silently ignored.
+  Future<CuratorCampaign> updateCampaign({
+    required String campaignId,
+    required String title,
+    required String description,
+    DateTime? startsAt,
+    DateTime? endsAt,
+  }) {
+    return _guard(() async {
+      final row = await _client
+          .from('product_campaigns')
+          .update(<String, Object?>{
+            'default_title': title,
+            'default_description': description,
+            'starts_at': startsAt?.toUtc().toIso8601String(),
+            'ends_at': endsAt?.toUtc().toIso8601String(),
+          })
+          .eq('id', campaignId)
+          .select()
+          .single();
+      return CuratorCampaign.fromRow(row);
+    });
+  }
+
+  /// Adds one already-approved product to a still-draft campaign.
+  Future<void> addCampaignItem({
+    required String campaignId,
+    required String productId,
+    required int sortOrder,
+  }) {
+    return _guard(() async {
+      await _client.from('product_campaign_items').insert(<String, Object?>{
+        'campaign_id': campaignId,
+        'product_id': productId,
+        'sort_order': sortOrder,
+      });
+    });
+  }
+
+  /// Removes one product from a still-draft campaign.
+  Future<void> removeCampaignItem({
+    required String campaignId,
+    required String productId,
+  }) {
+    return _guard(() async {
+      await _client
+          .from('product_campaign_items')
+          .delete()
+          .eq('campaign_id', campaignId)
+          .eq('product_id', productId);
+    });
+  }
+
+  /// Moves a campaign to a status the curator is allowed to set directly.
+  ///
+  /// Publishing and archiving-by-schedule are not offered here: only
+  /// `process_product_campaign_schedule` makes those, strictly by
+  /// `starts_at`/`ends_at`.
+  Future<CuratorCampaign> setCampaignStatus({
+    required String campaignId,
+    required CampaignStatus status,
+  }) {
+    return _guard(() async {
+      final row = await _client.rpc<Map<String, Object?>>(
+        'set_campaign_status',
+        params: <String, Object?>{
+          'p_campaign_id': campaignId,
+          'p_status': status.wireName,
+        },
+      );
+      return CuratorCampaign.fromRow(row);
     });
   }
 

@@ -1140,6 +1140,105 @@ class AppLocalizationsAr extends AppLocalizations {
       'تبقى بيانات المزوّد كما وردت تماماً. التحرير لا يستبدلها أبداً.';
 
   @override
+  String get revisionHistory => 'سجل المراجعات';
+
+  @override
+  String get revisionHistoryBody =>
+      'يُسجَّل كل حفظ وإرسال هنا. لا توجد ميزة استعادة بعد.';
+
+  @override
+  String get noRevisions => 'لا توجد مراجعات مسجَّلة بعد.';
+
+  @override
+  String get campaignsTitle => 'الحملات';
+
+  @override
+  String get campaignsBody =>
+      'اجمع منتجات مُعتمدة بالفعل خلف جدول زمني. الحملة مستقلة عن مسار المسودة.';
+
+  @override
+  String get campaignsEmptyTitle => 'لا توجد حملات بعد';
+
+  @override
+  String get campaignsEmptyBody =>
+      'أنشئ حملة لجدولة مجموعة من المنتجات المعتمدة معاً.';
+
+  @override
+  String get campaignsLoadFailed => 'تعذّر تحميل حملاتك.';
+
+  @override
+  String get newCampaign => 'حملة جديدة';
+
+  @override
+  String get campaignTitleLabel => 'العنوان';
+
+  @override
+  String get campaignDescriptionLabel => 'الوصف';
+
+  @override
+  String get campaignLoadFailed => 'تعذّر فتح هذه الحملة.';
+
+  @override
+  String get campaignLockedTitle => 'لم تعد مسودة';
+
+  @override
+  String get campaignLockedBody =>
+      'لا يمكن تعديل عنوان هذه الحملة أو وصفها أو منتجاتها هنا بعد الآن.';
+
+  @override
+  String get campaignStartsAtLabel => 'تبدأ';
+
+  @override
+  String get campaignEndsAtLabel => 'تنتهي';
+
+  @override
+  String get campaignSaved => 'تم حفظ الحملة.';
+
+  @override
+  String get campaignStatusUpdated => 'تم تحديث الحملة.';
+
+  @override
+  String get campaignScheduleRequiresDates =>
+      'يلزم تاريخا بداية ونهاية قبل الجدولة.';
+
+  @override
+  String get scheduleCampaign => 'جدولة';
+
+  @override
+  String get cancelCampaignSchedule => 'إعادة إلى المسودة';
+
+  @override
+  String get endCampaignEarly => 'إنهاء الحملة';
+
+  @override
+  String get campaignItemsTitle => 'المنتجات في هذه الحملة';
+
+  @override
+  String get campaignItemsEmpty => 'لم تُضف منتجات بعد.';
+
+  @override
+  String get campaignAddProduct => 'إضافة منتج';
+
+  @override
+  String get campaignRemoveProduct => 'إزالة';
+
+  @override
+  String get campaignNoEligibleProducts =>
+      'لا مزيد من المنتجات المعتمدة لإضافتها.';
+
+  @override
+  String get campaignStatusDraft => 'مسودة';
+
+  @override
+  String get campaignStatusScheduled => 'مجدولة';
+
+  @override
+  String get campaignStatusPublished => 'مباشرة';
+
+  @override
+  String get campaignStatusArchived => 'مؤرشفة';
+
+  @override
   String get sourceImages => 'صور المصدر';
 
   @override

@@ -1331,6 +1331,11 @@ grant execute on function public.submit_product(uuid, integer)
 to authenticated;
 grant execute on function public.review_product(uuid, text, text)
 to authenticated;
+grant execute on function public.set_campaign_status(
+  uuid,
+  public.campaign_status
+)
+to authenticated;
 grant execute on function public.merge_guest_saved_products(uuid[])
 to authenticated;
 grant execute on function public.set_product_saved(uuid, boolean)

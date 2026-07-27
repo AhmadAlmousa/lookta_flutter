@@ -1137,6 +1137,104 @@ class AppLocalizationsEn extends AppLocalizations {
       'Provider facts stay exactly as ingested. Editing never overwrites them.';
 
   @override
+  String get revisionHistory => 'Revision history';
+
+  @override
+  String get revisionHistoryBody =>
+      'Every save and submission is recorded. There is no restore action yet.';
+
+  @override
+  String get noRevisions => 'No revisions recorded yet.';
+
+  @override
+  String get campaignsTitle => 'Campaigns';
+
+  @override
+  String get campaignsBody =>
+      'Group already-approved products behind a schedule. A campaign is independent of the product draft workflow.';
+
+  @override
+  String get campaignsEmptyTitle => 'No campaigns yet';
+
+  @override
+  String get campaignsEmptyBody =>
+      'Create one to schedule a set of approved products together.';
+
+  @override
+  String get campaignsLoadFailed => 'Your campaigns could not be loaded.';
+
+  @override
+  String get newCampaign => 'New campaign';
+
+  @override
+  String get campaignTitleLabel => 'Title';
+
+  @override
+  String get campaignDescriptionLabel => 'Description';
+
+  @override
+  String get campaignLoadFailed => 'This campaign could not be opened.';
+
+  @override
+  String get campaignLockedTitle => 'No longer a draft';
+
+  @override
+  String get campaignLockedBody =>
+      'The title, description, and products of this campaign cannot be edited here anymore.';
+
+  @override
+  String get campaignStartsAtLabel => 'Starts';
+
+  @override
+  String get campaignEndsAtLabel => 'Ends';
+
+  @override
+  String get campaignSaved => 'Campaign saved.';
+
+  @override
+  String get campaignStatusUpdated => 'Campaign updated.';
+
+  @override
+  String get campaignScheduleRequiresDates =>
+      'A start and end date are required before scheduling.';
+
+  @override
+  String get scheduleCampaign => 'Schedule';
+
+  @override
+  String get cancelCampaignSchedule => 'Back to draft';
+
+  @override
+  String get endCampaignEarly => 'End campaign';
+
+  @override
+  String get campaignItemsTitle => 'Products in this campaign';
+
+  @override
+  String get campaignItemsEmpty => 'No products added yet.';
+
+  @override
+  String get campaignAddProduct => 'Add product';
+
+  @override
+  String get campaignRemoveProduct => 'Remove';
+
+  @override
+  String get campaignNoEligibleProducts => 'No more approved products to add.';
+
+  @override
+  String get campaignStatusDraft => 'Draft';
+
+  @override
+  String get campaignStatusScheduled => 'Scheduled';
+
+  @override
+  String get campaignStatusPublished => 'Live';
+
+  @override
+  String get campaignStatusArchived => 'Archived';
+
+  @override
   String get sourceImages => 'Source images';
 
   @override

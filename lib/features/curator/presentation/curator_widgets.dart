@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
+import '../domain/campaign_models.dart';
 import '../domain/curator_models.dart';
 
 /// Localized name of a workflow status.
@@ -44,6 +45,54 @@ String curatorFailureMessage(BuildContext context, Object error) {
     AppFailureCode.notFound => context.l10n.curatorNotFound,
     _ => context.l10n.curatorUnavailable,
   };
+}
+
+/// Localized name of a campaign status.
+String campaignStatusLabel(BuildContext context, CampaignStatus status) =>
+    switch (status) {
+      CampaignStatus.draft => context.l10n.campaignStatusDraft,
+      CampaignStatus.scheduled => context.l10n.campaignStatusScheduled,
+      CampaignStatus.published => context.l10n.campaignStatusPublished,
+      CampaignStatus.archived => context.l10n.campaignStatusArchived,
+      CampaignStatus.unknown => context.l10n.statusUnknown,
+    };
+
+/// Accent that separates a campaign status without relying on colour alone.
+Color campaignStatusAccent(BuildContext context, CampaignStatus status) =>
+    switch (status) {
+      CampaignStatus.draft => context.lookta.mutedInk,
+      CampaignStatus.scheduled => context.lookta.warning,
+      CampaignStatus.published => context.lookta.success,
+      CampaignStatus.archived ||
+      CampaignStatus.unknown => context.lookta.mutedInk,
+    };
+
+/// Compact, non-colour-only campaign status marker.
+class CampaignStatusPill extends StatelessWidget {
+  /// Creates a campaign status pill.
+  const CampaignStatusPill({required this.status, super.key});
+
+  /// Status to describe.
+  final CampaignStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = campaignStatusAccent(context, status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: accent.withValues(alpha: 0.4)),
+      ),
+      child: Text(
+        campaignStatusLabel(context, status),
+        style: Theme.of(
+          context,
+        ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+      ),
+    );
+  }
 }
 
 /// Localized reason a draft cannot be submitted yet.

@@ -1994,6 +1994,192 @@ abstract class AppLocalizations {
   /// **'Provider facts stay exactly as ingested. Editing never overwrites them.'**
   String get sourceEvidenceBody;
 
+  /// No description provided for @revisionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision history'**
+  String get revisionHistory;
+
+  /// No description provided for @revisionHistoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every save and submission is recorded. There is no restore action yet.'**
+  String get revisionHistoryBody;
+
+  /// No description provided for @noRevisions.
+  ///
+  /// In en, this message translates to:
+  /// **'No revisions recorded yet.'**
+  String get noRevisions;
+
+  /// No description provided for @campaignsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaigns'**
+  String get campaignsTitle;
+
+  /// No description provided for @campaignsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Group already-approved products behind a schedule. A campaign is independent of the product draft workflow.'**
+  String get campaignsBody;
+
+  /// No description provided for @campaignsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No campaigns yet'**
+  String get campaignsEmptyTitle;
+
+  /// No description provided for @campaignsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one to schedule a set of approved products together.'**
+  String get campaignsEmptyBody;
+
+  /// No description provided for @campaignsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your campaigns could not be loaded.'**
+  String get campaignsLoadFailed;
+
+  /// No description provided for @newCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'New campaign'**
+  String get newCampaign;
+
+  /// No description provided for @campaignTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get campaignTitleLabel;
+
+  /// No description provided for @campaignDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get campaignDescriptionLabel;
+
+  /// No description provided for @campaignLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This campaign could not be opened.'**
+  String get campaignLoadFailed;
+
+  /// No description provided for @campaignLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer a draft'**
+  String get campaignLockedTitle;
+
+  /// No description provided for @campaignLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The title, description, and products of this campaign cannot be edited here anymore.'**
+  String get campaignLockedBody;
+
+  /// No description provided for @campaignStartsAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get campaignStartsAtLabel;
+
+  /// No description provided for @campaignEndsAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get campaignEndsAtLabel;
+
+  /// No description provided for @campaignSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign saved.'**
+  String get campaignSaved;
+
+  /// No description provided for @campaignStatusUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign updated.'**
+  String get campaignStatusUpdated;
+
+  /// No description provided for @campaignScheduleRequiresDates.
+  ///
+  /// In en, this message translates to:
+  /// **'A start and end date are required before scheduling.'**
+  String get campaignScheduleRequiresDates;
+
+  /// No description provided for @scheduleCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get scheduleCampaign;
+
+  /// No description provided for @cancelCampaignSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to draft'**
+  String get cancelCampaignSchedule;
+
+  /// No description provided for @endCampaignEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'End campaign'**
+  String get endCampaignEarly;
+
+  /// No description provided for @campaignItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Products in this campaign'**
+  String get campaignItemsTitle;
+
+  /// No description provided for @campaignItemsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No products added yet.'**
+  String get campaignItemsEmpty;
+
+  /// No description provided for @campaignAddProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get campaignAddProduct;
+
+  /// No description provided for @campaignRemoveProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get campaignRemoveProduct;
+
+  /// No description provided for @campaignNoEligibleProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No more approved products to add.'**
+  String get campaignNoEligibleProducts;
+
+  /// No description provided for @campaignStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get campaignStatusDraft;
+
+  /// No description provided for @campaignStatusScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get campaignStatusScheduled;
+
+  /// No description provided for @campaignStatusPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get campaignStatusPublished;
+
+  /// No description provided for @campaignStatusArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get campaignStatusArchived;
+
   /// No description provided for @sourceImages.
   ///
   /// In en, this message translates to:

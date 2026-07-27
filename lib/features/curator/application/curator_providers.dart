@@ -5,6 +5,7 @@ import '../../../app/app_config.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../auth/application/auth_controller.dart';
 import '../data/curator_repository.dart';
+import '../domain/campaign_models.dart';
 import '../domain/curator_models.dart';
 
 /// Provides editorial workflow access for the signed-in curator.
@@ -80,3 +81,45 @@ final ownedProductMediaProvider =
           ? const <CuratorMedia>[]
           : repository.fetchMedia(productId);
     });
+
+/// Recorded revision history for one owned product, most recent first.
+final ownedProductRevisionsProvider =
+    FutureProvider.family<List<ProductRevision>, String>((
+      ref,
+      productId,
+    ) async {
+      final repository = ref.watch(curatorRepositoryProvider);
+      return repository == null
+          ? const <ProductRevision>[]
+          : repository.fetchRevisions(productId);
+    });
+
+/// Every campaign the curator owns, most recently changed first.
+final ownedCampaignsProvider = FutureProvider<List<CuratorCampaign>>((
+  ref,
+) async {
+  final repository = ref.watch(curatorRepositoryProvider);
+  return repository == null
+      ? const <CuratorCampaign>[]
+      : repository.fetchCampaigns();
+});
+
+/// One owned campaign with its placed products.
+typedef CampaignEditorData = ({
+  CuratorCampaign campaign,
+  List<CuratorCampaignItem> items,
+});
+
+final ownedCampaignProvider = FutureProvider.family<CampaignEditorData, String>(
+  (ref, campaignId) async {
+    final repository = ref.watch(curatorRepositoryProvider);
+    if (repository == null) {
+      throw StateError('Curator Studio requires a configured session.');
+    }
+    final (campaign, items) = await (
+      repository.fetchCampaign(campaignId),
+      repository.fetchCampaignItems(campaignId),
+    ).wait;
+    return (campaign: campaign, items: items);
+  },
+);

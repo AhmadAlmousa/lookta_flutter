@@ -174,6 +174,62 @@ The following specification contracts have no implementation yet:
 
 ### Latest verification
 
+**28 July 2026 (latest) — Phase 7 curator campaign management**
+
+- New `set_campaign_status` `security definer` RPC, migration
+  `20260728100000_add_campaign_status_transition`, applied to the hosted
+  project. Its execute grant is explicit (`authenticated` only, PUBLIC
+  revoked) inside the migration itself rather than assumed from the
+  declarative schema, the same drift class fixed on 27 July for the
+  monitoring processors.
+- Draft campaign creation, editing, and product placement need no RPC at all:
+  `product_campaigns_owner_draft_all` and
+  `product_campaign_items_owner_draft_all` already let an owning curator do
+  all three directly while the row is `draft`, so the repository calls
+  PostgREST like every other read in this feature. The RPC exists only for the
+  four transitions RLS cannot express because they change which row a curator
+  may still touch: schedule, cancel back to draft, and end early from either
+  scheduled or published. Publishing itself, and archiving strictly by
+  `ends_at`, stay `process_product_campaign_schedule`'s job; the RPC refuses a
+  manual `published` target so the two paths cannot race.
+- New `lib/features/curator/domain/campaign_models.dart`,
+  `CuratorRepository` campaign methods, two Riverpod providers, and two
+  surfaces: `/curator/campaigns` (list, create) and `/curator/campaigns/:id`
+  (edit while draft, add/remove products from the curator's own approved
+  list, and the status actions). The existing `campaigns` navigation
+  destination pointed at a placeholder before this; it now opens the real
+  surface.
+- Live journey inside a rolled-back transaction on `bblputvpaalqekxxican`:
+  created draft → scheduling without dates refused `23514` → dates set,
+  scheduled → manual `published` refused `23514` → cancelled back to draft →
+  rescheduled → archived early, `archived_at` set → archived campaign refused
+  every further transition. Zero rows remained afterward.
+- Security advisors report only the same accepted "authenticated can execute
+  this `security definer` function" class already carried by
+  `submit_product`, `save_product_draft`, `create_product_draft`, and
+  `review_product` — not a new category.
+- `supabase/functions/_shared/database.types.ts` regenerated; the only drift
+  was the new `set_campaign_status` entry.
+- `dart analyze`: passed. `dart format`: applied. `flutter test`: passed, 163
+  tests (was 150). `deno fmt --check`: 33 files. `deno lint`: 22 files.
+  Configured development Android build (`assembleDevDebug`) passed.
+
+**28 July 2026 (later) — Phase 7 revision history reading surface**
+
+- The product editor now reads `product_revisions` directly: it is already
+  owner-scoped by `product_revisions_owned_read`, granted to `authenticated`,
+  so this needed no new RPC, RLS, or migration — only a Flutter read model,
+  matching how the engagement feature reads its own owner-scoped tables.
+- New `ProductRevision` domain model pulls status, Arabic title, and any
+  rejection note out of each revision's stored `snapshot` (the full `products`
+  row at that point), rather than storing those fields a second time.
+- The editor lists every revision, most recent first, below source evidence:
+  revision number, status, timestamp, and rejection note where one was
+  recorded. This is read-only; restoring or diffing an earlier revision is not
+  built and was not asked for.
+- `dart analyze`: passed. `dart format`: applied. `flutter test`: passed, 150
+  tests (was 148).
+
 **28 July 2026 — Phase 7 templates and structured specifications**
 
 - Migration `20260728090000_adopt_category_template_and_save_specs` applied to
@@ -596,8 +652,9 @@ route, and saved-search/watchlist state survives restart and auth refresh.
   non-destructive crop/edit staging that preserves originals, rejection
   feedback, submission blockers versus warnings, and resubmit.
   Structured specifications, the source/editable distinction, conflict
-  handling, rejection feedback, blockers, and resubmit are done; media,
-  variants, tags, translations, and revision history are not.
+  handling, rejection feedback, blockers, and resubmit are done; a read-only
+  revision history is now in the editor. Media, variants, tags, translations,
+  and revision restore/compare are not.
 - [x] **My products:** filters by status, search, lifecycle counts, drafts,
   rejection/revision visibility, and clear next actions.
 - [ ] **Discover products:** eligible AliExpress discovery results, filters,
@@ -607,6 +664,9 @@ route, and saved-search/watchlist state survives restart and auth refresh.
 - [ ] **Campaign management:** draft, schedule, active, completed, and failed
   workflows with server-time validation, product selection, metrics, and
   cancellation/rescheduling where permitted.
+  Draft create/edit, product selection, scheduling, cancelling back to draft,
+  and ending a campaign early are done; metrics and the promotion calendar are
+  not.
 - [ ] Implement curator AI actions only as reviewed suggestions; preserve
   source facts and label generated content. Product comparison and smart-match
   features are retired scope and must not be reintroduced.
@@ -625,9 +685,9 @@ work that landed.
 | Variants | `ali-ingest` returns an empty `variants` array, so there is nothing to edit. Drafts are created with none. | `ali-ingest` starts returning provider variants, or a curator needs to author them by hand. |
 | ~~Templates and structured specifications~~ | ~~Drafts are created with `template_id` null, so `submit_product` never reaches its required-specification check.~~ | **Built 28 July 2026.** See the verification entry below. |
 | Tags and translations | Neither blocks submission, and both are separate editing surfaces. | Editorial wants non-Arabic catalogue copy, or tag-driven discovery. |
-| Revision history | `product_revisions` is written on every save and submit, so nothing is lost; only the reading surface is missing. | A curator needs to compare or restore an earlier revision. |
+| ~~Revision history~~ | ~~`product_revisions` is written on every save and submit, so nothing is lost; only the reading surface is missing.~~ | **Reading surface built 28 July 2026.** Restore/compare still needs a curator ask. |
 | Discover products and bulk import | Needs the `ali-discover` Edge Function, which does not exist. Tracked under "Missing backend contracts". | `ali-discover` ships. See decision 12 for the commission-rate sort and filter it must apply server-side. |
-| Campaign management | Independent of the draft lifecycle; `process_product_campaign_schedule` already runs. | Merchandising needs to schedule a campaign from Flutter rather than the database. |
+| ~~Campaign management~~ | ~~Independent of the draft lifecycle; `process_product_campaign_schedule` already runs.~~ | **Draft/schedule/cancel/end built 28 July 2026.** Metrics and the promotion calendar still need their own RPCs. |
 | Reviewed AI actions | `ai-assist` is deployed but unwired. Generated text must be labelled and reviewed, which is its own interface. | The editorial fields become the bottleneck. |
 | Dashboard catalog health, response time, and earnings | Every one needs a curator statistics RPC that does not exist yet. Workload counts are derived client-side from the products already loaded. | The curator statistics and performance RPCs listed under "Missing backend contracts" are implemented. |
 
