@@ -59,6 +59,11 @@ analysis_benchmark.json
 .pub-preload-cache/
 .pub/
 build/
+# The project lives on an NFS share whose server keeps deleted-but-open files
+# as `.fuse_hidden*`, which makes Gradle unable to clear its own output. The
+# fix is to rename `build/` aside and let the next build start clean; the
+# leftover is disposable and must never be committed.
+.build-stale-*/
 flutter_*.png
 linked_*.ds
 unlinked.ds
