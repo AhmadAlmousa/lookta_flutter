@@ -2551,6 +2551,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Why it made the edit'**
   String get editorialReasonLabel;
+
+  /// No description provided for @discoverProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover products'**
+  String get discoverProducts;
+
+  /// No description provided for @discoverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Search AliExpress for candidates that ship to your market, ranked by the commission they pay.'**
+  String get discoverBody;
+
+  /// No description provided for @discoverFeedsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot products and promotion feeds are not available to this application key, so discovery searches the product catalogue only.'**
+  String get discoverFeedsUnavailable;
+
+  /// No description provided for @discoverKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'Keywords'**
+  String get discoverKeywords;
+
+  /// No description provided for @discoverSearchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get discoverSearchAction;
+
+  /// No description provided for @minimumOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum orders · 30 days'**
+  String get minimumOrders;
+
+  /// No description provided for @minimumCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum commission %'**
+  String get minimumCommission;
+
+  /// No description provided for @minimumDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum discount %'**
+  String get minimumDiscount;
+
+  /// No description provided for @includeZeroCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Include products that pay no commission'**
+  String get includeZeroCommission;
+
+  /// No description provided for @discoverEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No candidates match'**
+  String get discoverEmptyTitle;
+
+  /// No description provided for @discoverEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Widen the keywords or lower a threshold. Only this page of provider results is ranked.'**
+  String get discoverEmptyBody;
+
+  /// No description provided for @discoverFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovery could not be completed.'**
+  String get discoverFailed;
+
+  /// No description provided for @commissionPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission {value}%'**
+  String commissionPercent(String value);
+
+  /// No description provided for @hotProductCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot-product rate {value}%'**
+  String hotProductCommission(String value);
+
+  /// No description provided for @discountPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}% off'**
+  String discountPercent(String value);
+
+  /// No description provided for @currencySubstituted.
+  ///
+  /// In en, this message translates to:
+  /// **'AliExpress cannot quote in {requested}, so these prices are in {used}.'**
+  String currencySubstituted(String requested, String used);
+
+  /// No description provided for @selectedForImport.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {maximum} selected'**
+  String selectedForImport(int count, int maximum);
+
+  /// No description provided for @importSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Import selected'**
+  String get importSelected;
+
+  /// No description provided for @alreadyInCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the catalogue'**
+  String get alreadyInCatalogue;
+
+  /// No description provided for @importProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing {done} of {total}'**
+  String importProgress(int done, int total);
+
+  /// No description provided for @importTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {imported} · Skipped {skipped} · Failed {failed}'**
+  String importTotals(int imported, int skipped, int failed);
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// No description provided for @pageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {value}'**
+  String pageNumber(int value);
 }
 
 class _AppLocalizationsDelegate

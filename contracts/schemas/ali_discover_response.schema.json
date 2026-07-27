@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/ali_discover_response.schema.json",
+  "title": "Discovery response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["market", "page", "items"],
+  "properties": {
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["country_code", "currency_code", "requested_currency_code"],
+      "properties": {
+        "country_code": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "currency_code": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "requested_currency_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "has_more"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "total_records": { "type": ["number", "null"] },
+        "has_more": { "type": "boolean" }
+      }
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["product_id", "product_url"],
+        "properties": {
+          "product_id": { "type": "string", "pattern": "^[0-9]{1,20}$" },
+          "product_url": { "type": "string", "format": "uri" },
+          "title": { "type": ["string", "null"] },
+          "image_url": { "type": ["string", "null"] },
+          "shop_name": { "type": ["string", "null"] },
+          "category_name": { "type": ["string", "null"] },
+          "price_amount": { "type": ["number", "null"] },
+          "price_currency": { "type": ["string", "null"] },
+          "original_price_amount": { "type": ["number", "null"] },
+          "discount_percent": { "type": ["number", "null"] },
+          "commission_percent": { "type": ["number", "null"] },
+          "hot_product_commission_percent": { "type": ["number", "null"] },
+          "orders_30d": { "type": ["number", "null"] },
+          "positive_feedback_percent": { "type": ["number", "null"] }
+        }
+      }
+    }
+  }
+}

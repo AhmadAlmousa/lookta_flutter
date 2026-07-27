@@ -115,6 +115,29 @@ class CuratorRepository {
     });
   }
 
+  /// AliExpress identifiers among [aliProductIds] the catalogue already holds.
+  ///
+  /// Row-level security limits this to the caller's own products and approved
+  /// ones, which is exactly what "already in the catalogue" means from a
+  /// curator's seat. A bulk import skips these instead of failing on the
+  /// unique constraint after paying for a provider fetch.
+  Future<Set<String>> fetchKnownSourceIds(Iterable<String> aliProductIds) {
+    final wanted = aliProductIds.toList(growable: false);
+    if (wanted.isEmpty) {
+      return Future.value(const <String>{});
+    }
+    return _guard(() async {
+      final rows = await _client
+          .from('products')
+          .select('ali_product_id')
+          .inFilter('ali_product_id', wanted);
+      return {
+        for (final row in rows)
+          if (row['ali_product_id'] case final String value) value,
+      };
+    });
+  }
+
   /// The whole tag vocabulary a curator may assign, alphabetically.
   ///
   /// Tags are created by an administrator, so this is a fixed list to choose

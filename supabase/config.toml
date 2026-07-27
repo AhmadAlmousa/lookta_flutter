@@ -386,6 +386,9 @@ deno_version = 2
 [functions.ali-ingest]
 verify_jwt = true
 
+[functions.ali-discover]
+verify_jwt = true
+
 [functions.ali-create-draft]
 verify_jwt = true
 

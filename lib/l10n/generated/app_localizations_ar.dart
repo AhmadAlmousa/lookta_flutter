@@ -1441,4 +1441,95 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editorialReasonLabel => 'سبب الاختيار';
+
+  @override
+  String get discoverProducts => 'اكتشف منتجات';
+
+  @override
+  String get discoverBody =>
+      'ابحث في علي إكسبريس عن مرشّحين يمكن شحنهم إلى سوقك، مرتّبين حسب العمولة التي يدفعونها.';
+
+  @override
+  String get discoverFeedsUnavailable =>
+      'خلاصتا المنتجات الرائجة والعروض غير متاحتين لمفتاح التطبيق هذا، لذا يبحث الاكتشاف في كتالوج المنتجات فقط.';
+
+  @override
+  String get discoverKeywords => 'كلمات البحث';
+
+  @override
+  String get discoverSearchAction => 'ابحث';
+
+  @override
+  String get minimumOrders => 'أدنى عدد طلبات · ٣٠ يوماً';
+
+  @override
+  String get minimumCommission => 'أدنى عمولة ٪';
+
+  @override
+  String get minimumDiscount => 'أدنى خصم ٪';
+
+  @override
+  String get includeZeroCommission => 'أدرج المنتجات التي لا تدفع عمولة';
+
+  @override
+  String get discoverEmptyTitle => 'لا مرشّحين مطابقين';
+
+  @override
+  String get discoverEmptyBody =>
+      'وسّع كلمات البحث أو اخفض أحد الحدود. يُرتَّب هذا الصفحة من نتائج المزوّد فقط.';
+
+  @override
+  String get discoverFailed => 'تعذّر إتمام الاكتشاف.';
+
+  @override
+  String commissionPercent(String value) {
+    return 'عمولة $value٪';
+  }
+
+  @override
+  String hotProductCommission(String value) {
+    return 'عمولة المنتج الرائج $value٪';
+  }
+
+  @override
+  String discountPercent(String value) {
+    return 'خصم $value٪';
+  }
+
+  @override
+  String currencySubstituted(String requested, String used) {
+    return 'لا يستطيع علي إكسبريس التسعير بـ$requested، لذا هذه الأسعار بـ$used.';
+  }
+
+  @override
+  String selectedForImport(int count, int maximum) {
+    return '$count من $maximum محدّد';
+  }
+
+  @override
+  String get importSelected => 'استورد المحدّد';
+
+  @override
+  String get alreadyInCatalogue => 'موجود في الكتالوج';
+
+  @override
+  String importProgress(int done, int total) {
+    return 'جارٍ الاستيراد $done من $total';
+  }
+
+  @override
+  String importTotals(int imported, int skipped, int failed) {
+    return 'استُورد $imported · تُخطّي $skipped · أخفق $failed';
+  }
+
+  @override
+  String get previousPage => 'الصفحة السابقة';
+
+  @override
+  String get nextPage => 'الصفحة التالية';
+
+  @override
+  String pageNumber(int value) {
+    return 'صفحة $value';
+  }
 }

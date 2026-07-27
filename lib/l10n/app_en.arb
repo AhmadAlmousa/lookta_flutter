@@ -699,5 +699,100 @@
   },
   "titleLabel": "Title",
   "descriptionLabel": "Description",
-  "editorialReasonLabel": "Why it made the edit"
+  "editorialReasonLabel": "Why it made the edit",
+  "discoverProducts": "Discover products",
+  "discoverBody": "Search AliExpress for candidates that ship to your market, ranked by the commission they pay.",
+  "discoverFeedsUnavailable": "Hot products and promotion feeds are not available to this application key, so discovery searches the product catalogue only.",
+  "discoverKeywords": "Keywords",
+  "discoverSearchAction": "Search",
+  "minimumOrders": "Minimum orders · 30 days",
+  "minimumCommission": "Minimum commission %",
+  "minimumDiscount": "Minimum discount %",
+  "includeZeroCommission": "Include products that pay no commission",
+  "discoverEmptyTitle": "No candidates match",
+  "discoverEmptyBody": "Widen the keywords or lower a threshold. Only this page of provider results is ranked.",
+  "discoverFailed": "Discovery could not be completed.",
+  "commissionPercent": "Commission {value}%",
+  "@commissionPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hotProductCommission": "Hot-product rate {value}%",
+  "@hotProductCommission": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "discountPercent": "{value}% off",
+  "@discountPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySubstituted": "AliExpress cannot quote in {requested}, so these prices are in {used}.",
+  "@currencySubstituted": {
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedForImport": "{count} of {maximum} selected",
+  "@selectedForImport": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "importSelected": "Import selected",
+  "alreadyInCatalogue": "Already in the catalogue",
+  "importProgress": "Importing {done} of {total}",
+  "@importProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importTotals": "Imported {imported} · Skipped {skipped} · Failed {failed}",
+  "@importTotals": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "pageNumber": "Page {value}",
+  "@pageNumber": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  }
 }

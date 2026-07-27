@@ -5,7 +5,8 @@ import '../../../app/app_config.dart';
 import '../../../core/transport/ali_ingest_contract.dart';
 import '../data/ali_ingest_repository.dart';
 
-export '../data/ali_ingest_repository.dart' show AliIngestException;
+export '../data/ali_ingest_repository.dart'
+    show AliIngestException, AliIngestRepository;
 
 /// A bounded AliExpress source preview returned by the backend.
 class AliIngestPreview {

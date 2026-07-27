@@ -637,5 +637,100 @@
   },
   "titleLabel": "العنوان",
   "descriptionLabel": "الوصف",
-  "editorialReasonLabel": "سبب الاختيار"
+  "editorialReasonLabel": "سبب الاختيار",
+  "discoverProducts": "اكتشف منتجات",
+  "discoverBody": "ابحث في علي إكسبريس عن مرشّحين يمكن شحنهم إلى سوقك، مرتّبين حسب العمولة التي يدفعونها.",
+  "discoverFeedsUnavailable": "خلاصتا المنتجات الرائجة والعروض غير متاحتين لمفتاح التطبيق هذا، لذا يبحث الاكتشاف في كتالوج المنتجات فقط.",
+  "discoverKeywords": "كلمات البحث",
+  "discoverSearchAction": "ابحث",
+  "minimumOrders": "أدنى عدد طلبات · ٣٠ يوماً",
+  "minimumCommission": "أدنى عمولة ٪",
+  "minimumDiscount": "أدنى خصم ٪",
+  "includeZeroCommission": "أدرج المنتجات التي لا تدفع عمولة",
+  "discoverEmptyTitle": "لا مرشّحين مطابقين",
+  "discoverEmptyBody": "وسّع كلمات البحث أو اخفض أحد الحدود. يُرتَّب هذا الصفحة من نتائج المزوّد فقط.",
+  "discoverFailed": "تعذّر إتمام الاكتشاف.",
+  "commissionPercent": "عمولة {value}٪",
+  "@commissionPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hotProductCommission": "عمولة المنتج الرائج {value}٪",
+  "@hotProductCommission": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "discountPercent": "خصم {value}٪",
+  "@discountPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySubstituted": "لا يستطيع علي إكسبريس التسعير بـ{requested}، لذا هذه الأسعار بـ{used}.",
+  "@currencySubstituted": {
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedForImport": "{count} من {maximum} محدّد",
+  "@selectedForImport": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "importSelected": "استورد المحدّد",
+  "alreadyInCatalogue": "موجود في الكتالوج",
+  "importProgress": "جارٍ الاستيراد {done} من {total}",
+  "@importProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importTotals": "استُورد {imported} · تُخطّي {skipped} · أخفق {failed}",
+  "@importTotals": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "previousPage": "الصفحة السابقة",
+  "nextPage": "الصفحة التالية",
+  "pageNumber": "صفحة {value}",
+  "@pageNumber": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  }
 }

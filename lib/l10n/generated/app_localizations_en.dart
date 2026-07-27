@@ -1439,4 +1439,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorialReasonLabel => 'Why it made the edit';
+
+  @override
+  String get discoverProducts => 'Discover products';
+
+  @override
+  String get discoverBody =>
+      'Search AliExpress for candidates that ship to your market, ranked by the commission they pay.';
+
+  @override
+  String get discoverFeedsUnavailable =>
+      'Hot products and promotion feeds are not available to this application key, so discovery searches the product catalogue only.';
+
+  @override
+  String get discoverKeywords => 'Keywords';
+
+  @override
+  String get discoverSearchAction => 'Search';
+
+  @override
+  String get minimumOrders => 'Minimum orders · 30 days';
+
+  @override
+  String get minimumCommission => 'Minimum commission %';
+
+  @override
+  String get minimumDiscount => 'Minimum discount %';
+
+  @override
+  String get includeZeroCommission => 'Include products that pay no commission';
+
+  @override
+  String get discoverEmptyTitle => 'No candidates match';
+
+  @override
+  String get discoverEmptyBody =>
+      'Widen the keywords or lower a threshold. Only this page of provider results is ranked.';
+
+  @override
+  String get discoverFailed => 'Discovery could not be completed.';
+
+  @override
+  String commissionPercent(String value) {
+    return 'Commission $value%';
+  }
+
+  @override
+  String hotProductCommission(String value) {
+    return 'Hot-product rate $value%';
+  }
+
+  @override
+  String discountPercent(String value) {
+    return '$value% off';
+  }
+
+  @override
+  String currencySubstituted(String requested, String used) {
+    return 'AliExpress cannot quote in $requested, so these prices are in $used.';
+  }
+
+  @override
+  String selectedForImport(int count, int maximum) {
+    return '$count of $maximum selected';
+  }
+
+  @override
+  String get importSelected => 'Import selected';
+
+  @override
+  String get alreadyInCatalogue => 'Already in the catalogue';
+
+  @override
+  String importProgress(int done, int total) {
+    return 'Importing $done of $total';
+  }
+
+  @override
+  String importTotals(int imported, int skipped, int failed) {
+    return 'Imported $imported · Skipped $skipped · Failed $failed';
+  }
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String pageNumber(int value) {
+    return 'Page $value';
+  }
 }

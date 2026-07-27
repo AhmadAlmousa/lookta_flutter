@@ -17,6 +17,7 @@ import '../../features/catalog/presentation/pages/search_page.dart';
 import '../../features/curator/presentation/campaign_editor_page.dart';
 import '../../features/curator/presentation/campaigns_list_page.dart';
 import '../../features/curator/presentation/curator_dashboard.dart';
+import '../../features/curator/presentation/discover_page.dart';
 import '../../features/curator/presentation/my_products_page.dart';
 import '../../features/curator/presentation/product_editor_page.dart';
 import '../../features/engagement/presentation/notifications_page.dart';
@@ -189,6 +190,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 role: WorkspaceRole.curator,
                 activeDestination: 'products',
                 child: MyProductsPage(),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: 'discover',
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.curator,
+              const RoleWorkspacePage(
+                role: WorkspaceRole.curator,
+                activeDestination: 'discover',
+                child: DiscoverPage(),
               ),
             ),
           ),

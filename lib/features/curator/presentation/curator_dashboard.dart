@@ -59,6 +59,11 @@ class CuratorDashboard extends ConsumerWidget {
                     label: Text(context.l10n.newProduct),
                   ),
                   OutlinedButton.icon(
+                    onPressed: () => context.go('/curator/discover'),
+                    icon: const Icon(Icons.travel_explore_outlined),
+                    label: Text(context.l10n.discoverProducts),
+                  ),
+                  OutlinedButton.icon(
                     onPressed: () => context.go('/curator/products'),
                     icon: const Icon(Icons.inventory_2_outlined),
                     label: Text(context.l10n.myProducts),
