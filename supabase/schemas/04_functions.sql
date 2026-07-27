@@ -367,6 +367,107 @@ begin
       as item(field_id uuid, value jsonb);
   end if;
 
+  -- A tag is a public discovery filter shared across the catalogue, so the
+  -- vocabulary stays administrator-governed: a curator chooses from
+  -- `public.tags` and cannot invent one from the editor.
+  if p_patch ? 'tags' then
+    if jsonb_typeof(p_patch -> 'tags') <> 'array'
+        or jsonb_array_length(p_patch -> 'tags') > 12 then
+      raise exception using
+        errcode = '22023',
+        message = 'Tags must be an array containing at most 12 items.';
+    end if;
+
+    -- Compared as text rather than cast to uuid: a malformed identifier is a
+    -- curator-facing refusal here instead of an opaque `22P02` from the cast.
+    if (
+      select count(distinct value)
+      from jsonb_array_elements_text(p_patch -> 'tags') as chosen(value)
+    ) <> (
+      select count(*)
+      from public.tags
+      where id::text in (
+        select value from jsonb_array_elements_text(p_patch -> 'tags')
+      )
+    ) then
+      raise exception using
+        errcode = '22023',
+        message = 'A tag does not exist.';
+    end if;
+
+    delete from public.product_tags where product_id = p_product_id;
+
+    insert into public.product_tags (product_id, tag_id)
+    select p_product_id, tag.id
+    from public.tags tag
+    where tag.id::text in (
+      select value from jsonb_array_elements_text(p_patch -> 'tags')
+    );
+  end if;
+
+  -- Catalogue copy in a language other than Arabic. Arabic lives in the
+  -- product's own columns; a stored `ar` row would shadow them in every public
+  -- read model, so one is refused rather than silently preferred later.
+  if p_patch ? 'translations' then
+    if jsonb_typeof(p_patch -> 'translations') <> 'array'
+        or jsonb_array_length(p_patch -> 'translations') > 8 then
+      raise exception using
+        errcode = '22023',
+        message = 'Translations must be an array containing at most 8 items.';
+    end if;
+
+    if exists (
+      select 1
+      from jsonb_to_recordset(p_patch -> 'translations')
+        as item(language_code text, title text)
+      where item.language_code is null
+        or item.language_code = 'ar'
+        or not private.is_language(item.language_code)
+        or coalesce(length(trim(item.title)), 0) = 0
+        or length(item.title) > 240
+    ) then
+      raise exception using
+        errcode = '22023',
+        message =
+          'Each translation needs a language other than Arabic and a title.';
+    end if;
+
+    -- The patch carries the complete non-Arabic set, so a language the curator
+    -- emptied is absent here, which is what removes the stored row.
+    delete from public.product_translations
+    where product_id = p_product_id
+      and language_code <> 'ar';
+
+    insert into public.product_translations (
+      product_id,
+      language_code,
+      title,
+      description,
+      editorial_reason,
+      pros,
+      cons,
+      use_cases
+    )
+    select
+      p_product_id,
+      item.language_code,
+      trim(item.title),
+      coalesce(item.description, ''),
+      coalesce(item.editorial_reason, ''),
+      coalesce(item.pros, '[]'::jsonb),
+      coalesce(item.cons, '[]'::jsonb),
+      coalesce(item.use_cases, '[]'::jsonb)
+    from jsonb_to_recordset(p_patch -> 'translations') as item(
+      language_code text,
+      title text,
+      description text,
+      editorial_reason text,
+      pros jsonb,
+      cons jsonb,
+      use_cases jsonb
+    );
+  end if;
+
   -- Media travels with the draft rather than through its own endpoint: the
   -- gallery order, the hero, a removal, and a crop are one editorial decision,
   -- and routing them through this function means they inherit the same

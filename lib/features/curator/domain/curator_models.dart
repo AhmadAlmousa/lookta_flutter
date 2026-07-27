@@ -481,6 +481,137 @@ List<Map<String, Object?>> mediaPatch(List<CuratorMedia> media) =>
         },
     ];
 
+/// One tag of the administrator-governed discovery vocabulary.
+///
+/// A curator assigns tags but never creates one: the same tag filters the
+/// public catalogue for every product, so the vocabulary is catalogue
+/// governance rather than a per-product editorial decision.
+class ProductTag {
+  /// Creates a tag.
+  const ProductTag({required this.id, required this.slug, required this.name});
+
+  /// Reads one `tags` row, labelled in [languageCode].
+  ///
+  /// Falls back to the administrator-authored default name, the same order
+  /// the public read models use, so an untranslated tag is still selectable.
+  factory ProductTag.fromRow(
+    Map<String, Object?> row, {
+    required String languageCode,
+  }) {
+    final translations = row['translations'];
+    final translated = translations is Map<String, Object?>
+        ? translations[languageCode]
+        : null;
+    return ProductTag(
+      id: row['id']! as String,
+      slug: row['slug'] as String? ?? '',
+      name:
+          translated as String? ??
+          row['default_name'] as String? ??
+          row['slug'] as String? ??
+          '',
+    );
+  }
+
+  /// Stable tag identifier, and what the patch carries.
+  final String id;
+
+  /// Public filter slug.
+  final String slug;
+
+  /// Label in the interface language.
+  final String name;
+}
+
+/// Catalogue copy for one language other than Arabic.
+///
+/// Arabic is authored in the product's own fields; `save_product_draft`
+/// refuses an `ar` row because it would shadow them in every public read.
+class ProductTranslation {
+  /// Creates a translation.
+  const ProductTranslation({
+    required this.languageCode,
+    required this.title,
+    required this.description,
+    required this.editorialReason,
+    required this.pros,
+    required this.cons,
+    required this.useCases,
+  });
+
+  /// An empty translation for [languageCode], the state of a language nobody
+  /// has written yet.
+  factory ProductTranslation.empty(String languageCode) => ProductTranslation(
+    languageCode: languageCode,
+    title: '',
+    description: '',
+    editorialReason: '',
+    pros: const <String>[],
+    cons: const <String>[],
+    useCases: const <String>[],
+  );
+
+  /// Reads one `product_translations` row.
+  factory ProductTranslation.fromRow(Map<String, Object?> row) =>
+      ProductTranslation(
+        languageCode: row['language_code'] as String? ?? '',
+        title: row['title'] as String? ?? '',
+        description: row['description'] as String? ?? '',
+        editorialReason: row['editorial_reason'] as String? ?? '',
+        pros: _strings(row['pros']),
+        cons: _strings(row['cons']),
+        useCases: _strings(row['use_cases']),
+      );
+
+  /// Language this copy is written in.
+  final String languageCode;
+
+  /// Translated title, required for the row to be stored at all.
+  final String title;
+
+  /// Translated description.
+  final String description;
+
+  /// Translated editorial rationale.
+  final String editorialReason;
+
+  /// Translated strengths.
+  final List<String> pros;
+
+  /// Translated reservations.
+  final List<String> cons;
+
+  /// Translated use cases.
+  final List<String> useCases;
+
+  /// Whether this language carries any copy worth storing.
+  ///
+  /// The title is what the server requires, so copy without one is treated as
+  /// an unwritten language rather than sent and refused.
+  bool get isWritten => title.trim().isNotEmpty;
+}
+
+/// Non-Arabic copy as the `translations` key of a `save_product_draft` patch.
+///
+/// The whole set is sent, so a language the curator emptied is absent, which
+/// is what deletes the stored row. A language nobody wrote is dropped rather
+/// than sent as a blank the server would refuse.
+List<Map<String, Object?>> translationsPatch(
+  Iterable<ProductTranslation> translations,
+) => <Map<String, Object?>>[
+  for (final translation in translations)
+    if (translation.isWritten)
+      <String, Object?>{
+        'language_code': translation.languageCode,
+        'title': translation.title.trim(),
+        'description': translation.description.trim(),
+        'editorial_reason': translation.editorialReason.trim(),
+        'pros': translation.pros,
+        'cons': translation.cons,
+        'use_cases': translation.useCases,
+      },
+];
+
 /// One recorded snapshot of a product at a past revision.
 ///
 /// Every workflow RPC inserts a row here on save and submit, so history is

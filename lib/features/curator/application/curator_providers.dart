@@ -55,9 +55,13 @@ typedef ProductEditorData = ({
   List<TemplateField> templateFields,
   Map<String, Object?> specs,
   List<CuratorMedia> media,
+  List<ProductTag> tags,
+  Set<String> selectedTagIds,
+  Map<String, ProductTranslation> translations,
 });
 
-/// One owned product with its template, specifications, and gallery.
+/// One owned product with its template, specifications, gallery, tags, and
+/// non-Arabic copy.
 final ownedProductProvider = FutureProvider.family<ProductEditorData, String>((
   ref,
   productId,
@@ -67,16 +71,29 @@ final ownedProductProvider = FutureProvider.family<ProductEditorData, String>((
     throw StateError('Curator Studio requires a configured session.');
   }
   final product = await repository.fetchProduct(productId);
-  final (templateFields, specs, media) = await (
+  final (
+    templateFields,
+    specs,
+    media,
+    tags,
+    selectedTagIds,
+    translations,
+  ) = await (
     repository.fetchTemplateFields(product.categoryId),
     repository.fetchSpecs(productId),
     repository.fetchMedia(productId),
+    repository.fetchTags(),
+    repository.fetchProductTagIds(productId),
+    repository.fetchTranslations(productId),
   ).wait;
   return (
     product: product,
     templateFields: templateFields,
     specs: specs,
     media: media,
+    tags: tags,
+    selectedTagIds: selectedTagIds,
+    translations: translations,
   );
 });
 

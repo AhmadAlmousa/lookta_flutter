@@ -621,5 +621,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "productTags": "الوسوم",
+  "productTagsBody": "الوسوم هي مرشّحات الاكتشاف المشتركة في الكتالوج. اختر ما يبحث عنه المتسوّق؛ وإنشاء وسم جديد من صلاحية المشرف وحده.",
+  "noTagsAvailable": "لا توجد وسوم بعد، فلا شيء لإسناده.",
+  "otherLanguages": "لغات أخرى",
+  "otherLanguagesBody": "العربية مكتوبة أعلاه وتبقى نصّ المنتج الأساسي. تحتاج كل لغة إلى عنوان كي تُنشر؛ اترك العنوان فارغاً فلا تُنشر تلك اللغة.",
+  "translationFor": "النص بلغة {language}",
+  "@translationFor": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "titleLabel": "العنوان",
+  "descriptionLabel": "الوصف",
+  "editorialReasonLabel": "سبب الاختيار"
 }

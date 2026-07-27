@@ -1410,4 +1410,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String draftSlugPreview(String value) {
     return 'المعرّف العام: $value';
   }
+
+  @override
+  String get productTags => 'الوسوم';
+
+  @override
+  String get productTagsBody =>
+      'الوسوم هي مرشّحات الاكتشاف المشتركة في الكتالوج. اختر ما يبحث عنه المتسوّق؛ وإنشاء وسم جديد من صلاحية المشرف وحده.';
+
+  @override
+  String get noTagsAvailable => 'لا توجد وسوم بعد، فلا شيء لإسناده.';
+
+  @override
+  String get otherLanguages => 'لغات أخرى';
+
+  @override
+  String get otherLanguagesBody =>
+      'العربية مكتوبة أعلاه وتبقى نصّ المنتج الأساسي. تحتاج كل لغة إلى عنوان كي تُنشر؛ اترك العنوان فارغاً فلا تُنشر تلك اللغة.';
+
+  @override
+  String translationFor(String language) {
+    return 'النص بلغة $language';
+  }
+
+  @override
+  String get titleLabel => 'العنوان';
+
+  @override
+  String get descriptionLabel => 'الوصف';
+
+  @override
+  String get editorialReasonLabel => 'سبب الاختيار';
 }

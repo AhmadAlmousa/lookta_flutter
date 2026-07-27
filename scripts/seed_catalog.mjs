@@ -163,11 +163,12 @@ for (const [categoryIndex, category] of categories.entries()) {
       `on conflict (ali_product_id) do update set status = 'approved', ` +
         `title_ar = excluded.title_ar, price_amount = excluded.price_amount, ` +
         `orders_30d = excluded.orders_30d, approved_at = excluded.approved_at;`,
+      // Arabic is only written to the product's own columns. An `ar` row here
+      // would shadow them in every public read model, hiding later edits.
       `insert into public.product_translations ` +
         `(product_id, language_code, title)`,
-      `select id, v.language_code, v.title from public.products, ` +
-        `(values ('ar', ${quote(arabicTitles[index])}), ` +
-        `('en', ${quote(product.product_title)})) as v(language_code, title) ` +
+      `select id, 'en', ${quote(product.product_title)} ` +
+        `from public.products ` +
         `where ali_product_id = ${quote(aliId)}`,
       `on conflict (product_id, language_code) do update ` +
         `set title = excluded.title;`,

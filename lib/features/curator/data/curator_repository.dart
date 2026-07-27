@@ -115,6 +115,54 @@ class CuratorRepository {
     });
   }
 
+  /// The whole tag vocabulary a curator may assign, alphabetically.
+  ///
+  /// Tags are created by an administrator, so this is a fixed list to choose
+  /// from rather than anything the editor can add to.
+  Future<List<ProductTag>> fetchTags() {
+    return _guard(() async {
+      final rows = await _client
+          .from('tags')
+          .select('id, slug, default_name, translations')
+          .order('slug');
+      return rows
+          .map((row) => ProductTag.fromRow(row, languageCode: languageCode))
+          .toList(growable: false);
+    });
+  }
+
+  /// Identifiers of the tags currently assigned to one product.
+  Future<Set<String>> fetchProductTagIds(String productId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('product_tags')
+          .select('tag_id')
+          .eq('product_id', productId);
+      return {for (final row in rows) row['tag_id']! as String};
+    });
+  }
+
+  /// Stored catalogue copy for one product, keyed by language.
+  ///
+  /// An `ar` row is excluded: the product's own columns are the Arabic source,
+  /// and `save_product_draft` refuses to write one.
+  Future<Map<String, ProductTranslation>> fetchTranslations(String productId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('product_translations')
+          .select(
+            'language_code, title, description, editorial_reason, pros, cons, '
+            'use_cases',
+          )
+          .eq('product_id', productId)
+          .neq('language_code', 'ar');
+      return <String, ProductTranslation>{
+        for (final row in rows.map(ProductTranslation.fromRow))
+          row.languageCode: row,
+      };
+    });
+  }
+
   /// Recorded snapshots of the product, most recent revision first.
   Future<List<ProductRevision>> fetchRevisions(String productId) {
     return _guard(() async {

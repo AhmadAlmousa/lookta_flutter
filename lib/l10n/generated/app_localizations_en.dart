@@ -1407,4 +1407,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String draftSlugPreview(String value) {
     return 'Public slug: $value';
   }
+
+  @override
+  String get productTags => 'Tags';
+
+  @override
+  String get productTagsBody =>
+      'Tags are the shared discovery filters of the catalogue. Choose the ones a shopper would search for; only an administrator can create a new tag.';
+
+  @override
+  String get noTagsAvailable =>
+      'No tags have been created yet, so there is nothing to assign.';
+
+  @override
+  String get otherLanguages => 'Other languages';
+
+  @override
+  String get otherLanguagesBody =>
+      'Arabic is written above and stays the main copy of the product. A language needs a title to be published; leave the title empty and that language is not published.';
+
+  @override
+  String translationFor(String language) {
+    return 'Copy in $language';
+  }
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get editorialReasonLabel => 'Why it made the edit';
 }

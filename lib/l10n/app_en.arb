@@ -683,5 +683,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "productTags": "Tags",
+  "productTagsBody": "Tags are the shared discovery filters of the catalogue. Choose the ones a shopper would search for; only an administrator can create a new tag.",
+  "noTagsAvailable": "No tags have been created yet, so there is nothing to assign.",
+  "otherLanguages": "Other languages",
+  "otherLanguagesBody": "Arabic is written above and stays the main copy of the product. A language needs a title to be published; leave the title empty and that language is not published.",
+  "translationFor": "Copy in {language}",
+  "@translationFor": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "titleLabel": "Title",
+  "descriptionLabel": "Description",
+  "editorialReasonLabel": "Why it made the edit"
 }

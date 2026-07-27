@@ -8,6 +8,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/domain/media_crop.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_content_widgets.dart';
 import '../../../shared/widgets/lookta_image.dart';
@@ -76,6 +77,8 @@ class _EditorForm extends ConsumerStatefulWidget {
 class _EditorFormState extends ConsumerState<_EditorForm> {
   final _formKey = GlobalKey<FormState>();
   final _specs = <String, Object?>{};
+  final _tagIds = <String>{};
+  final _translations = <String, _TranslationFields>{};
   late List<CuratorMedia> _media;
   late final TextEditingController _title;
   late final TextEditingController _description;
@@ -103,6 +106,19 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           : stored;
     }
     _media = normalizedMedia(widget.data.media);
+    _tagIds.addAll(widget.data.selectedTagIds);
+    // Every language the patch will replace needs a form, or saving would
+    // delete stored copy the editor never showed. That is the app's own
+    // languages besides Arabic, plus anything already written for this product.
+    for (final languageCode in <String>{
+      ...AppLocalizations.supportedLocales.map((locale) => locale.languageCode),
+      ...widget.data.translations.keys,
+    }..remove('ar')) {
+      _translations[languageCode] = _TranslationFields(
+        widget.data.translations[languageCode] ??
+            ProductTranslation.empty(languageCode),
+      );
+    }
     _title = TextEditingController(text: product.titleAr);
     _description = TextEditingController(text: product.descriptionAr);
     _editorialReason = TextEditingController(text: product.editorialReasonAr);
@@ -120,6 +136,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     _pros.dispose();
     _cons.dispose();
     _useCases.dispose();
+    for (final fields in _translations.values) {
+      fields.dispose();
+    }
     super.dispose();
   }
 
@@ -142,6 +161,10 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           <String, Object?>{'field_id': field.id, 'value': _specs[field.id]},
     ],
     'media': mediaPatch(_media),
+    'tags': _tagIds.toList(growable: false),
+    'translations': translationsPatch(
+      _translations.values.map((fields) => fields.read()),
+    ),
   };
 
   List<SubmissionBlocker> get _blockers => <SubmissionBlocker>[
@@ -411,6 +434,21 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                       setState(() => _specs[field.id] = value),
                 ),
               ],
+            const SizedBox(height: 28),
+            _Tags(
+              tags: widget.data.tags,
+              selected: _tagIds,
+              enabled: !_busy,
+              onToggle: (tagId, isSelected) => setState(() {
+                if (isSelected) {
+                  _tagIds.add(tagId);
+                } else {
+                  _tagIds.remove(tagId);
+                }
+              }),
+            ),
+            const SizedBox(height: 28),
+            _Translations(languages: _translations, enabled: !_busy),
             const SizedBox(height: 24),
             if (blockers.isNotEmpty)
               _Callout(
@@ -763,6 +801,241 @@ class _MediaRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The administrator-governed tag vocabulary, as a selection.
+///
+/// There is no "create tag" action by design: the same tag filters the public
+/// catalogue for every product, so inventing one is catalogue governance
+/// rather than a per-product editorial decision.
+class _Tags extends StatelessWidget {
+  const _Tags({
+    required this.tags,
+    required this.selected,
+    required this.enabled,
+    required this.onToggle,
+  });
+
+  final List<ProductTag> tags;
+  final Set<String> selected;
+  final bool enabled;
+  final void Function(String tagId, bool isSelected) onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.productTags,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          context.l10n.productTagsBody,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+        ),
+        const SizedBox(height: 12),
+        if (tags.isEmpty)
+          Text(
+            context.l10n.noTagsAvailable,
+            style: Theme.of(context).textTheme.bodyMedium,
+          )
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final tag in tags)
+                FilterChip(
+                  label: Text(tag.name),
+                  selected: selected.contains(tag.id),
+                  onSelected: enabled
+                      ? (isSelected) => onToggle(tag.id, isSelected)
+                      : null,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// Catalogue copy in every language the patch will replace.
+class _Translations extends StatelessWidget {
+  const _Translations({required this.languages, required this.enabled});
+
+  final Map<String, _TranslationFields> languages;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.otherLanguages,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          context.l10n.otherLanguagesBody,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+        ),
+        for (final entry in languages.entries)
+          _TranslationSection(
+            languageCode: entry.key,
+            fields: entry.value,
+            enabled: enabled,
+          ),
+      ],
+    );
+  }
+}
+
+class _TranslationSection extends StatelessWidget {
+  const _TranslationSection({
+    required this.languageCode,
+    required this.fields,
+    required this.enabled,
+  });
+
+  final String languageCode;
+  final _TranslationFields fields;
+  final bool enabled;
+
+  /// Names a language the interface knows, and otherwise states its code
+  /// rather than hiding a language somebody already wrote copy in.
+  String _languageName(BuildContext context) => switch (languageCode) {
+    'ar' => context.l10n.arabic,
+    'en' => context.l10n.english,
+    _ => languageCode,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    // Collapsed by default: the Arabic fields above are the required work, and
+    // a second full set of inputs would bury the submission actions.
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      title: Text(context.l10n.translationFor(_languageName(context))),
+      children: [
+        TextFormField(
+          controller: fields.title,
+          enabled: enabled,
+          maxLength: 240,
+          decoration: InputDecoration(labelText: context.l10n.titleLabel),
+        ),
+        const SizedBox(height: 12),
+        _TranslatedField(
+          controller: fields.description,
+          label: context.l10n.descriptionLabel,
+          enabled: enabled,
+          lines: 4,
+        ),
+        const SizedBox(height: 12),
+        _TranslatedField(
+          controller: fields.editorialReason,
+          label: context.l10n.editorialReasonLabel,
+          enabled: enabled,
+          lines: 3,
+        ),
+        const SizedBox(height: 12),
+        _TranslatedField(
+          controller: fields.useCases,
+          label: context.l10n.useCasesLabel,
+          enabled: enabled,
+          lines: 3,
+        ),
+        const SizedBox(height: 12),
+        _TranslatedField(
+          controller: fields.pros,
+          label: context.l10n.prosLabel,
+          enabled: enabled,
+          lines: 3,
+        ),
+        const SizedBox(height: 12),
+        _TranslatedField(
+          controller: fields.cons,
+          label: context.l10n.consLabel,
+          enabled: enabled,
+          lines: 3,
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+}
+
+/// One product's copy in one language, held as editable text.
+class _TranslationFields {
+  _TranslationFields(ProductTranslation translation)
+    : languageCode = translation.languageCode,
+      title = TextEditingController(text: translation.title),
+      description = TextEditingController(text: translation.description),
+      editorialReason = TextEditingController(
+        text: translation.editorialReason,
+      ),
+      pros = TextEditingController(text: translation.pros.join('\n')),
+      cons = TextEditingController(text: translation.cons.join('\n')),
+      useCases = TextEditingController(text: translation.useCases.join('\n'));
+
+  final String languageCode;
+  final TextEditingController title;
+  final TextEditingController description;
+  final TextEditingController editorialReason;
+  final TextEditingController pros;
+  final TextEditingController cons;
+  final TextEditingController useCases;
+
+  /// The current text as the domain model the patch is built from.
+  ProductTranslation read() => ProductTranslation(
+    languageCode: languageCode,
+    title: title.text,
+    description: description.text,
+    editorialReason: editorialReason.text,
+    pros: _lines(pros.text),
+    cons: _lines(cons.text),
+    useCases: _lines(useCases.text),
+  );
+
+  void dispose() {
+    title.dispose();
+    description.dispose();
+    editorialReason.dispose();
+    pros.dispose();
+    cons.dispose();
+    useCases.dispose();
+  }
+}
+
+class _TranslatedField extends StatelessWidget {
+  const _TranslatedField({
+    required this.controller,
+    required this.label,
+    required this.enabled,
+    required this.lines,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final bool enabled;
+  final int lines;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      enabled: enabled,
+      minLines: lines,
+      maxLines: lines + 4,
+      decoration: InputDecoration(labelText: label, alignLabelWithHint: true),
     );
   }
 }

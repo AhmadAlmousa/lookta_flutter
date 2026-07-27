@@ -173,6 +173,86 @@ void main() {
       expect(curatorFailureCode(null), AppFailureCode.unavailable);
     });
   });
+
+  group('ProductTag', () {
+    test('prefers the interface language over the default name', () {
+      final row = <String, Object?>{
+        'id': 't1',
+        'slug': 'desk-lamp',
+        'default_name': 'Desk lamp',
+        'translations': <String, Object?>{'ar': 'مصباح مكتب'},
+      };
+
+      expect(ProductTag.fromRow(row, languageCode: 'ar').name, 'مصباح مكتب');
+      expect(ProductTag.fromRow(row, languageCode: 'en').name, 'Desk lamp');
+    });
+
+    test('an untranslated tag stays selectable', () {
+      final tag = ProductTag.fromRow(<String, Object?>{
+        'id': 't2',
+        'slug': 'travel',
+        'default_name': 'Travel',
+        'translations': <String, Object?>{},
+      }, languageCode: 'ar');
+
+      expect(tag.name, 'Travel');
+    });
+  });
+
+  group('translationsPatch', () {
+    test('a language nobody wrote is dropped rather than sent blank', () {
+      // `save_product_draft` refuses a translation without a title, so an
+      // untouched form must not reach it at all.
+      final patch = translationsPatch([
+        ProductTranslation.empty('en'),
+        ProductTranslation.empty('fr'),
+      ]);
+
+      expect(patch, isEmpty);
+    });
+
+    test('carries the whole written set, trimmed', () {
+      final patch = translationsPatch([
+        const ProductTranslation(
+          languageCode: 'en',
+          title: '  Warm brass lamp  ',
+          description: ' A small lamp. ',
+          editorialReason: '',
+          pros: <String>['Warm light'],
+          cons: <String>[],
+          useCases: <String>['Bedside'],
+        ),
+      ]);
+
+      expect(patch, [
+        {
+          'language_code': 'en',
+          'title': 'Warm brass lamp',
+          'description': 'A small lamp.',
+          'editorial_reason': '',
+          'pros': ['Warm light'],
+          'cons': <String>[],
+          'use_cases': ['Bedside'],
+        },
+      ]);
+    });
+
+    test('copy without a title is not published, whatever else it holds', () {
+      final patch = translationsPatch([
+        const ProductTranslation(
+          languageCode: 'en',
+          title: '   ',
+          description: 'Left over from an abandoned edit.',
+          editorialReason: '',
+          pros: <String>[],
+          cons: <String>[],
+          useCases: <String>[],
+        ),
+      ]);
+
+      expect(patch, isEmpty);
+    });
+  });
 }
 
 CuratorProduct _product(ProductWorkflowStatus status) => CuratorProduct(

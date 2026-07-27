@@ -2497,6 +2497,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Public slug: {value}'**
   String draftSlugPreview(String value);
+
+  /// No description provided for @productTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get productTags;
+
+  /// No description provided for @productTagsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags are the shared discovery filters of the catalogue. Choose the ones a shopper would search for; only an administrator can create a new tag.'**
+  String get productTagsBody;
+
+  /// No description provided for @noTagsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags have been created yet, so there is nothing to assign.'**
+  String get noTagsAvailable;
+
+  /// No description provided for @otherLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Other languages'**
+  String get otherLanguages;
+
+  /// No description provided for @otherLanguagesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic is written above and stays the main copy of the product. A language needs a title to be published; leave the title empty and that language is not published.'**
+  String get otherLanguagesBody;
+
+  /// No description provided for @translationFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy in {language}'**
+  String translationFor(String language);
+
+  /// No description provided for @titleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get titleLabel;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get descriptionLabel;
+
+  /// No description provided for @editorialReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it made the edit'**
+  String get editorialReasonLabel;
 }
 
 class _AppLocalizationsDelegate
