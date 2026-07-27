@@ -82,7 +82,7 @@ Status meanings:
 | 7. Curator Studio | In progress | Gallery staging is live: migrations `20260728110000`/`20260728120000` route the whole gallery through `save_product_draft`, closing the gap that made curator media impossible (`product_media` had no owner write policy at all). The editor moves, re-heroes, removes, and crops images, and refuses a gallery without exactly one hero. **Images are never stored**: provider photographs display from their own URLs and a crop is four fractions in `crop_metadata` applied on load, published by every read model. The draft lifecycle is live end to end: a workload dashboard scoped to the caller's own products, durable atomic draft creation from a validated `ali-ingest` preview, an editor with read-only source evidence, expected-revision conflict handling, rejection feedback, pre-checked submission blockers, and save-then-submit. `My products` filters by status with lifecycle counts, search, and one next action per row. Migration `20260727210000` fixed a defect that made a returned product **impossible to repair**. Templates and structured specifications now work end to end: migration `20260728090000` makes a draft adopt its category's active template and lets `save_product_draft` write validated `product_specs`, and the editor renders one typed input per template field with a required-field blocker. Tags and non-Arabic copy are live: migration `20260729090000` adds validated `tags` and `translations` patch keys, closing the same missing-owner-policy gap media had, and the editor assigns from the administrator-governed vocabulary and writes per-language copy. Arabic now has one source — the product's own columns — after the duplicate `ar` translation rows were removed. Discovery is built: the new `ali-discover` Edge Function searches the permitted `affiliate.product.query` feed, ranks candidates by the commission they pay in the curator's own market, and `/curator/discover` imports up to ten at a time with per-item imported/skipped/failed reporting. The retired Compare destination is removed. | Variants, revision restore/compare, source-category mapping and the hot-product/promotion discovery tabs (provider-refused), campaign metrics and the promotion calendar, and reviewed AI actions. |
 | 8. Administrator | Not started | Responsive workspace navigation and backend user/review primitives exist. | Build moderation, taxonomy/templates/media, merchandising, analytics, operations, broadcasts, user management, settings, and audit views. |
 | 9. Supabase and security | In progress | Declarative schemas, 25 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and eleven Edge Functions exist. All functions pass frozen type checking, formatting, and linting. Generated database types, the nine JSON contracts, and the Dart consumers are reconciled with the current schema. Security advisors report no new warnings. | Migration `20260726200000` grants `service_role` the five check-constraint validators; before it every Edge Function write failed `42501`. A function created by a migration keeps the PUBLIC execute default rather than the declarative revoke, so `20260727181000` restricts the two monitoring processors to `service_role`; check new scheduled RPCs for the same drift. Still to do: missing analytics RPCs, a Docker-backed local reset, and negative role/ownership tests against a running database. |
-| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | `ali-ingest` and `fx-refresh` are corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query` and verified against the live gateway, but **is not deployed yet** — the workstation has no `SUPABASE_ACCESS_TOKEN`. Add sync/order functions, remaining schedules, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
+| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | `ali-ingest` and `fx-refresh` are corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. Add sync/order functions, remaining schedules, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
 | 11. Public web | In progress | Localized public routes, Supabase reads with fixture fallback, SEO product metadata, trust signals, signed media, and server-generated affiliate actions exist. Type checking and production build pass. | Complete parity/accessibility review, market-context controls, richer product/editorial content, sharing, and configured end-to-end verification. |
 | 12. Quality and release | In progress | Dart analysis and formatting pass; all 197 Flutter tests pass, now covering route guards, the event delivery queue, detail contract parsing, market-preference rules, the curator workflow and campaign models, template-field parsing with its required-specification rule, the gallery staging and crop-geometry rules, tag labelling with the translation patch rules, and the discovery selection cap with its import totals; Deno tests cover the FX peg arithmetic and the discovery ranking rules. The configured development Android build, web type checking/build, and Edge Function checks pass. | Add `integration_test` journeys, live negative RLS/ownership tests, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
@@ -178,8 +178,8 @@ Status meanings:
 The following specification contracts have no implementation yet:
 
 - Edge Functions: `ali-sync` and `ali-orders`.
-  `ali-live` and `ali-promotion` are implemented and deployed; `ali-discover`
-  is implemented and awaiting a deploy.
+  `ali-live`, `ali-promotion`, and `ali-discover` are implemented and
+  deployed.
   `affiliate-event` is **retired scope**: `log_product_event_context` is
   already an anon-granted, idempotency-keyed RPC that does exactly this job,
   and `affiliate-link` separately writes the authoritative `affiliate_clicks`
@@ -245,10 +245,13 @@ The following specification contracts have no implementation yet:
   and 30-day order counts; the Arabic request returned Arabic titles; the
   commission ordering held across the whole page and every generated
   destination was on the approved host.
-- **Not deployed.** The workstation has no `SUPABASE_ACCESS_TOKEN`, so
-  `supabase functions deploy ali-discover` is outstanding, along with the
-  optional `ALIEXPRESS_DISCOVER_METHOD` secret — the function defaults to the
-  entitled method, so the secret is only needed to re-point it later.
+- Deployed to `bblputvpaalqekxxican` and `ALIEXPRESS_DISCOVER_METHOD` set;
+  the function is version 1, `ACTIVE`, `verify_jwt = true`. Every
+  unauthenticated shape is refused at the gateway with `401` — no token, a
+  `GET`, the publishable key, and a malformed country all stop before the
+  function body, the same posture `ali-ingest` has. The deployed body itself
+  has not been exercised end to end: that needs a signed-in curator session,
+  which is the `integration_test` gap already tracked in phase 12.
 - `dart analyze`: passed. `dart format`: applied. `flutter test`: passed, 197
   tests (was 193). `deno fmt --check`: 36 files. `deno lint`: 24 files. Frozen
   `deno check`: all twelve functions. `deno test` in `ali-discover`: 6 new
@@ -732,10 +735,10 @@ Permitted methods for app key `521186`, probed directly on 26 July 2026:
 `affiliate.hotproduct.query`.
 
 Still outstanding: `integration_test` journeys, live negative RLS/ownership
-tests, a Docker-backed local reset, release builds, one real device
-notification delivered through `notify` to a registered push token, and the
-`ali-discover` deploy — the provider hop is verified but the function has never
-run on the hosted project.
+tests, a Docker-backed local reset, release builds, and one real device
+notification delivered through `notify` to a registered push token. The
+deployed `ali-discover` has not been called with a real curator session
+either; its provider hop is verified and its gateway refusals are.
 
 ## Delivery order
 
