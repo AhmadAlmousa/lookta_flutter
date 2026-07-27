@@ -1,3 +1,4 @@
+import 'package:checks/checks.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,8 @@ import 'package:lookta/core/database/app_database.dart';
 import 'package:lookta/features/catalog/application/catalog_providers.dart';
 import 'package:lookta/features/catalog/application/product_detail_providers.dart';
 import 'package:lookta/features/catalog/data/demo_product_detail_repository.dart';
+import 'package:lookta/features/catalog/data/product_event_repository.dart';
+import 'package:lookta/features/catalog/domain/product_event.dart';
 import 'package:lookta/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 
@@ -113,18 +116,78 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('campaign entry attribution reaches the outbound action', (
+    tester,
+  ) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final recorded = <ProductEvent>[];
+
+    await tester.pumpWidget(
+      _ProductHarness(
+        database: database,
+        locale: const Locale('en'),
+        campaignId: _campaignId,
+        recordedEvents: recorded,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View on AliExpress'));
+    await tester.pumpAndSettle();
+
+    final outbound = recorded.where(
+      (event) => event.type == ProductEventType.outboundBuyTap,
+    );
+    check(outbound).single
+      ..has((event) => event.placement, 'placement').equals('campaign')
+      ..has((event) => event.campaignId, 'campaignId').equals(_campaignId);
+  });
+
+  testWidgets('a deep link cannot invent a campaign attribution', (
+    tester,
+  ) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final recorded = <ProductEvent>[];
+
+    await tester.pumpWidget(
+      _ProductHarness(
+        database: database,
+        locale: const Locale('en'),
+        campaignId: 'summer-calm',
+        recordedEvents: recorded,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // `affiliate-link` and the event RPC both take an identifier, so a slug
+    // pasted into the URL is dropped rather than sent and rejected.
+    check(recorded).isNotEmpty();
+    check(recorded.every((event) => event.campaignId == null)).isTrue();
+  });
 }
+
+const _campaignId = '2f4d9a51-1d9c-4b3a-9e2f-6f0c5b7a1c33';
 
 class _ProductHarness extends StatelessWidget {
   const _ProductHarness({
     required this.database,
     required this.locale,
     this.textScaler = TextScaler.noScaling,
+    this.campaignId,
+    this.recordedEvents,
   });
 
   final AppDatabase database;
   final Locale locale;
   final TextScaler textScaler;
+  final String? campaignId;
+  final List<ProductEvent>? recordedEvents;
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +207,13 @@ class _ProductHarness extends StatelessWidget {
           DemoProductDetailRepository(languageCode: locale.languageCode),
         ),
         guestLikesProvider.overrideWith(_FakeGuestLikesController.new),
+        if (recordedEvents case final events?)
+          productEventRepositoryProvider.overrideWithValue(
+            ProductEventRepository(database, (event) async {
+              events.add(event);
+              return true;
+            }),
+          ),
       ],
       child: MaterialApp(
         theme: LooktaTheme.light,
@@ -157,7 +227,11 @@ class _ProductHarness extends StatelessWidget {
           ).copyWith(textScaler: textScaler, disableAnimations: true),
           child: appChild!,
         ),
-        home: const ProductDetailPage(slug: 'mushroom-table-lamp'),
+        home: ProductDetailPage(
+          slug: 'mushroom-table-lamp',
+          placement: 'campaign',
+          campaignId: campaignId,
+        ),
       ),
     );
   }

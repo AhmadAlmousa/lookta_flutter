@@ -77,6 +77,38 @@ export function providerPayload(
   return result;
 }
 
+/// Returns the first value found under any of `keys`, at any depth.
+///
+/// The `productdetail.get` payload nests the record seven levels down
+/// (`<method>_response.resp_result.result.products.product[0]`) and the
+/// gateway has shipped both `products: [...]` and `products: {product: [...]}`
+/// for the same method, so the scan must reach that far and not assume a
+/// shape.
+export function findProviderValue(
+  value: unknown,
+  keys: readonly string[],
+  depth = 0,
+): unknown {
+  if (depth > 8 || !value || typeof value !== "object") return undefined;
+  if (Array.isArray(value)) {
+    for (const item of value.slice(0, 20)) {
+      const found = findProviderValue(item, keys, depth + 1);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+
+  const record = value as Record<string, unknown>;
+  for (const key of keys) {
+    if (record[key] !== undefined) return record[key];
+  }
+  for (const child of Object.values(record).slice(0, 40)) {
+    const found = findProviderValue(child, keys, depth + 1);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
 export async function resolveAliExpressUrl(value: string): Promise<URL> {
   let current = approvedSourceUrl(value);
 
@@ -209,6 +241,27 @@ export async function signedAliExpressRequest(
       502,
       "provider_error",
       "AliExpress returned invalid data.",
+    );
+  }
+
+  // The gateway answers 200 even when it refuses the call, wrapping the reason
+  // in `error_response`. Without this the refusal reads as an empty payload and
+  // every caller reports "no data" for what is really a provider fault.
+  const failure = (value as Record<string, unknown>)["error_response"];
+  if (failure && typeof failure === "object") {
+    const detail = failure as Record<string, unknown>;
+    console.error(
+      "AliExpress refused the call",
+      method,
+      detail["code"],
+      detail["msg"],
+    );
+    throw new HttpError(
+      502,
+      "provider_error",
+      typeof detail["msg"] === "string"
+        ? `AliExpress rejected the request: ${detail["msg"]}`
+        : "AliExpress rejected the request.",
     );
   }
   return value as Record<string, unknown>;

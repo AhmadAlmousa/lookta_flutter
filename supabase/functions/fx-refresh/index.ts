@@ -81,34 +81,38 @@ export interface Quote {
   source: string;
 }
 
-/// Converts USD-denominated rates into quotes against [baseCurrency].
+/// Converts USD-denominated rates into quotes against [base].
 ///
 /// Every rate answers "how many of this currency is one base unit worth", so
 /// `usdPerQuote / usdPerBase` is the whole conversion. Pegged currencies are
 /// always included; reference rates are merged in only when they were fetched.
+///
+/// The base is a parameter because products carry the price currency the
+/// provider quoted — usually USD, since AliExpress cannot quote SAR — while
+/// shoppers read prices in their own display currency. Publishing only
+/// SAR-based rows would leave every USD-priced product unconverted.
 export function quotesFromUsd(
   referenceRates: Record<string, number>,
+  base: string = baseCurrency,
 ): Quote[] {
-  const usdPerBase = usdPegs[baseCurrency];
-  const quotes: Quote[] = [
-    { currency: "USD", rate: 1 / usdPerBase, source: "central_bank_peg" },
-  ];
-  for (const [currency, usdPerQuote] of Object.entries(usdPegs)) {
-    if (currency === baseCurrency) continue;
-    quotes.push({
+  const usdPer: Record<string, number> = {
+    USD: 1,
+    ...usdPegs,
+    ...referenceRates,
+  };
+  const usdPerBase = usdPer[base];
+  if (!usdPerBase) return [];
+
+  const floating = (currency: string) => currency in referenceRates;
+  return Object.entries(usdPer)
+    .filter(([currency]) => currency !== base)
+    .map(([currency, usdPerQuote]) => ({
       currency,
       rate: usdPerQuote / usdPerBase,
-      source: "central_bank_peg",
-    });
-  }
-  for (const [currency, usdPerQuote] of Object.entries(referenceRates)) {
-    quotes.push({
-      currency,
-      rate: usdPerQuote / usdPerBase,
-      source: "frankfurter.dev",
-    });
-  }
-  return quotes;
+      source: floating(currency) || floating(base)
+        ? "frankfurter.dev"
+        : "central_bank_peg",
+    }));
 }
 
 export default {
@@ -130,19 +134,20 @@ export default {
             : "provider_error";
           console.error("FX reference rates unavailable", referenceError);
         }
-        const quotes = quotesFromUsd(referenceRates);
-
         const observedAt = new Date().toISOString();
         const expiresAt = new Date(Date.now() + 26 * 60 * 60 * 1_000)
           .toISOString();
-        const rows = quotes.map((quote) => ({
-          base_currency: baseCurrency,
-          quote_currency: quote.currency,
-          rate: quote.rate,
-          source_name: quote.source,
-          observed_at: observedAt,
-          expires_at: expiresAt,
-        }));
+        const bases = ["USD", ...Object.keys(usdPegs), ...floatingCurrencies];
+        const rows = bases.flatMap((base) =>
+          quotesFromUsd(referenceRates, base).map((quote) => ({
+            base_currency: base,
+            quote_currency: quote.currency,
+            rate: quote.rate,
+            source_name: quote.source,
+            observed_at: observedAt,
+            expires_at: expiresAt,
+          }))
+        );
 
         const { error } = await context.supabaseAdmin
           .from("fx_rates")

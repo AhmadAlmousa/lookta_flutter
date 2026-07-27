@@ -10,6 +10,7 @@ import '../../../../shared/widgets/lookta_image.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../../../shared/widgets/lookta_wordmark.dart';
+import '../../../engagement/presentation/notification_bell.dart';
 import '../../application/discovery_providers.dart';
 import '../../domain/catalog_item.dart';
 import '../../domain/discovery_models.dart';
@@ -101,7 +102,10 @@ class _HomeDiscoveryContent extends StatelessWidget {
                   title: context.l10n.trendingEmptyTitle,
                   body: context.l10n.trendingEmptyBody,
                 )
-              : ProductGrid(products: discovery.trending),
+              : ProductGrid(
+                  products: discovery.trending,
+                  placement: 'home_trending',
+                ),
         ),
       ],
     );
@@ -153,7 +157,7 @@ class _ResponsiveProductRail extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= LooktaBreakpoints.expanded) {
-          return ProductGrid(products: products);
+          return ProductGrid(products: products, placement: 'home_section');
         }
         final textScale = MediaQuery.textScalerOf(
           context,
@@ -169,7 +173,10 @@ class _ResponsiveProductRail extends StatelessWidget {
             separatorBuilder: (context, index) => const SizedBox(width: 14),
             itemBuilder: (context, index) => SizedBox(
               width: itemWidth,
-              child: ProductCard(product: products[index]),
+              child: ProductCard(
+                product: products[index],
+                placement: 'home_rail',
+              ),
             ),
           ),
         );
@@ -197,6 +204,7 @@ class _HomeHeader extends StatelessWidget {
           onPressed: () => context.push('/search'),
           icon: const Icon(Icons.search_rounded),
         ),
+        const NotificationBell(),
         IconButton(
           tooltip: context.l10n.profile,
           onPressed: () => context.go('/profile'),

@@ -2,7 +2,7 @@ import { withSupabase } from "@supabase/server";
 
 import type { Database } from "../_shared/database.types.ts";
 import {
-  providerPayload,
+  findProviderValue,
   signedAliExpressRequest,
 } from "../_shared/aliexpress.ts";
 import {
@@ -19,7 +19,7 @@ import {
   requiredUuid,
 } from "../_shared/validation.ts";
 
-/// Currencies `aliexpress.affiliate.product.sku.detail.get` can quote in.
+/// Currencies `aliexpress.affiliate.productdetail.get` can quote in.
 ///
 /// No GCC currency is on this list, so a Saudi shopper's quote is requested in
 /// USD and converted through `fx_rates` on the way out.
@@ -31,6 +31,7 @@ const providerCurrencies = new Set([
   "UAH",
   "MXN",
   "TRY",
+  "RUB",
   "BRL",
   "AUD",
   "INR",
@@ -38,10 +39,6 @@ const providerCurrencies = new Set([
   "IDR",
   "SEK",
   "KRW",
-  "ILS",
-  "THB",
-  "CLP",
-  "VND",
 ]);
 
 const providerLanguages = new Set([
@@ -62,6 +59,13 @@ const providerLanguages = new Set([
   "NL",
   "PL",
 ]);
+
+/// The method this function reads.
+///
+/// Not configurable: `normalizeMarket` parses this exact payload, so pointing
+/// the function at another method through a secret would produce silently
+/// wrong quotes rather than a rename that needs no deploy.
+const liveMethod = "aliexpress.affiliate.productdetail.get";
 
 const cacheLifetimeMs = 24 * 60 * 60 * 1_000;
 
@@ -84,46 +88,25 @@ function numberFrom(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function integerFrom(value: unknown): number | null {
-  const parsed = numberFrom(value);
-  if (parsed === null) return null;
-  const rounded = Math.round(parsed);
-  return rounded >= 0 && rounded <= 32_767 ? rounded : null;
-}
-
 function stringFrom(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
 }
 
-/// Reads `result.result.ae_item_sku_info[0]` from the sku-detail envelope.
+/// Reads the product record out of a `productdetail.get` reply.
 ///
-/// This API replies with `{result, code, msg, success}` rather than the
-/// `resp_result` envelope the classic affiliate methods use.
-function normalizeMarket(
+/// ponytail: this method carries no shipping cost, delivery estimate or
+/// dispatch country — those stay null and the delivery module says so. App key
+/// `521186` is not entitled to `product.sku.detail.get`, which does carry
+/// them; if that entitlement is ever granted, restore the SKU reader rather
+/// than bolting logistics onto this one.
+export function normalizeMarket(
   result: Record<string, unknown>,
   quoteCurrency: string,
 ): LiveMarket {
-  const outer = providerPayload(result)["result"];
-  const inner = outer && typeof outer === "object"
-    ? (outer as Record<string, unknown>)["result"]
-    : undefined;
-  if (!inner || typeof inner !== "object") {
-    throw new HttpError(
-      502,
-      "provider_error",
-      "AliExpress returned no market data.",
-    );
-  }
-
-  const skus = (inner as Record<string, unknown>)["ae_item_sku_info"];
-  // The first entry is the default SKU. Price, shipping and delivery are all
-  // read from that same SKU so the quote stays internally consistent — mixing
-  // a cheaper SKU's price with another's delivery estimate would misreport.
-  const sku = Array.isArray(skus) && skus.length > 0 && skus[0] &&
-      typeof skus[0] === "object"
-    ? skus[0] as Record<string, unknown>
-    : undefined;
-  if (!sku) {
+  // A product filtered out by `country` is absent rather than flagged, so the
+  // presence of the record is what "still sold to this destination" means.
+  const found = findProviderValue(result, ["product_id"]) !== undefined;
+  if (!found) {
     return {
       price_amount: null,
       currency_code: quoteCurrency,
@@ -136,18 +119,30 @@ function normalizeMarket(
     };
   }
 
-  const minimum = integerFrom(sku["min_delivery_days"]) ??
-    integerFrom(sku["delivery_days"]);
+  // `target_sale_price` is the requested currency; `sale_price` is whatever
+  // the gateway defaulted to, so its currency field is read alongside it.
+  const targetPrice = numberFrom(
+    findProviderValue(result, ["target_sale_price"]),
+  );
+  const price = targetPrice ?? numberFrom(findProviderValue(result, [
+    "sale_price",
+  ]));
+  const currency = stringFrom(
+    findProviderValue(
+      result,
+      targetPrice === null
+        ? ["sale_price_currency"]
+        : ["target_sale_price_currency"],
+    ),
+  );
   return {
-    price_amount: numberFrom(sku["sale_price_with_tax"]) ??
-      numberFrom(sku["price_with_tax"]),
-    currency_code: stringFrom(sku["currency"])?.toUpperCase() ?? quoteCurrency,
-    shipping_amount: numberFrom(sku["shipping_fees"]),
-    tax_rate: numberFrom(sku["tax_rate"]),
-    delivery_min_days: minimum,
-    delivery_max_days: integerFrom(sku["max_delivery_days"]) ?? minimum,
-    ship_from_country: stringFrom(sku["ship_from_country"])?.toUpperCase() ??
-      null,
+    price_amount: price,
+    currency_code: currency?.toUpperCase() ?? quoteCurrency,
+    shipping_amount: null,
+    tax_rate: numberFrom(findProviderValue(result, ["tax_rate"])),
+    delivery_min_days: null,
+    delivery_max_days: null,
+    ship_from_country: null,
     is_available: true,
   };
 }
@@ -197,24 +192,17 @@ export default {
           });
         }
 
-        const method = Deno.env.get("ALIEXPRESS_LIVE_METHOD");
-        if (!method) {
-          throw new HttpError(
-            503,
-            "provider_not_configured",
-            "Live market data is not configured.",
-          );
-        }
-
         const quoteCurrency = providerCurrencies.has(currency)
           ? currency
           : "USD";
-        const providerResult = await signedAliExpressRequest(method, {
-          product_id: product.ali_product_id,
-          ship_to_country: country,
+        // `productdetail.get` takes the plural `product_ids` and names the
+        // destination `country`, which is also what makes it quote the price
+        // under that country's tax policy.
+        const providerResult = await signedAliExpressRequest(liveMethod, {
+          product_ids: product.ali_product_id,
+          country,
           target_currency: quoteCurrency,
           target_language: providerLanguages.has(language) ? language : "EN",
-          need_deliver_info: "Yes",
         });
         const market = normalizeMarket(providerResult, quoteCurrency);
 

@@ -849,4 +849,212 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get countryKW => 'الكويت';
+
+  @override
+  String get accountTools => 'أدوات الحساب';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get notificationsEmptyTitle => 'لا يوجد ما تقرأه بعد';
+
+  @override
+  String get notificationsEmptyBody =>
+      'تصلك هنا تحديثات المنتجات وعمليات البحث المحفوظة وقوائم المتابعة.';
+
+  @override
+  String get notificationsLoadFailed => 'تعذّر تحميل الإشعارات.';
+
+  @override
+  String get notificationDestinationGone => 'لم تعد هذه الوجهة متاحة.';
+
+  @override
+  String unreadNotifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إشعار غير مقروء',
+      many: '$count إشعارًا غير مقروء',
+      few: '$count إشعارات غير مقروءة',
+      two: 'إشعاران غير مقروءين',
+      one: 'إشعار واحد غير مقروء',
+      zero: 'لا إشعارات غير مقروءة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deviceNotifications => 'إشعارات الجهاز';
+
+  @override
+  String get deviceNotificationsBody =>
+      'استقبل تنبيهات البحث المحفوظ وقوائم المتابعة على هذا الجهاز.';
+
+  @override
+  String get deviceNotificationsDenied => 'رفض هذا الجهاز إذن الإشعارات.';
+
+  @override
+  String get monitoringSignInTitle => 'سجّل الدخول لمتابعة المنتجات';
+
+  @override
+  String get monitoringSignInBody =>
+      'عمليات البحث المحفوظة وقوائم المتابعة والإشعارات مرتبطة بالحساب، لذا ترافقك بين الأجهزة.';
+
+  @override
+  String get savedSearches => 'عمليات البحث المحفوظة';
+
+  @override
+  String get savedSearchesEmptyTitle => 'لا عمليات بحث محفوظة';
+
+  @override
+  String get savedSearchesEmptyBody =>
+      'احفظ بحثًا من شاشة البحث وستراقبه لوكتا بحثًا عن منتجات جديدة.';
+
+  @override
+  String get savedSearchesLoadFailed => 'تعذّر تحميل عمليات البحث المحفوظة.';
+
+  @override
+  String get saveThisSearch => 'احفظ هذا البحث';
+
+  @override
+  String get savedSearchNameLabel => 'اسم البحث';
+
+  @override
+  String get savedSearchNameRequired => 'أعطِ البحث اسمًا.';
+
+  @override
+  String get savedSearchAllProducts => 'كل المنتجات';
+
+  @override
+  String get savedSearchSaved => 'تم حفظ البحث.';
+
+  @override
+  String savedSearchDigest(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'يُراجَع كل $hours ساعة',
+      few: 'يُراجَع كل $hours ساعات',
+      two: 'يُراجَع كل ساعتين',
+      one: 'يُراجَع كل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedSearchDeleteConfirm =>
+      'هل تحذف هذا البحث المحفوظ؟ سيُحذف معه سجلّ التنبيهات.';
+
+  @override
+  String get watchlists => 'قوائم المتابعة';
+
+  @override
+  String get watchlistsEmptyTitle => 'لا قوائم متابعة';
+
+  @override
+  String get watchlistsEmptyBody =>
+      'أنشئ قائمة ثم تابع المنتجات والفئات لرصد تغيّر السعر والعروض والتوفر.';
+
+  @override
+  String get watchlistsLoadFailed => 'تعذّر تحميل قوائم المتابعة.';
+
+  @override
+  String get watchlistNameLabel => 'اسم القائمة';
+
+  @override
+  String get watchlistNameRequired => 'أعطِ القائمة اسمًا.';
+
+  @override
+  String get createWatchlist => 'أنشئ القائمة';
+
+  @override
+  String get watchlistNeverChecked =>
+      'لم تُجرَ المراجعة الساعية لهذه القائمة بعد.';
+
+  @override
+  String get watchlistItemsEmpty => 'لا شيء تحت المتابعة في هذه القائمة بعد.';
+
+  @override
+  String get watchlistAddCategory => 'تابع فئة';
+
+  @override
+  String get watchlistDeleteConfirm =>
+      'هل تحذف هذه القائمة؟ ستُحذف معها العناصر المتابَعة وسجلّ التنبيهات.';
+
+  @override
+  String get watchlistAlerts => 'التغيّرات الأخيرة';
+
+  @override
+  String get watchlistAlertsEmpty => 'لم يُرصد أي تغيّر بعد.';
+
+  @override
+  String get watchProduct => 'تابع';
+
+  @override
+  String get watchingProduct => 'تتابعه';
+
+  @override
+  String watchProductAdded(String list) {
+    return 'أُضيف إلى $list.';
+  }
+
+  @override
+  String get watchDefaultListName => 'منتجات متابَعة';
+
+  @override
+  String get changeKeyPrice => 'تغيّر في السعر';
+
+  @override
+  String get changeKeyPromotion => 'تغيّر في العرض';
+
+  @override
+  String get changeKeyAvailability => 'تغيّر في التوفر';
+
+  @override
+  String get changeKeyNewProduct => 'منتج جديد في فئة متابَعة';
+
+  @override
+  String get pauseAction => 'إيقاف مؤقت';
+
+  @override
+  String get resumeAction => 'استئناف';
+
+  @override
+  String get pausedStatus => 'موقوفة مؤقتًا';
+
+  @override
+  String get activeStatus => 'نشطة';
+
+  @override
+  String get relativeJustNow => 'الآن';
+
+  @override
+  String relativeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get engagementActionFailed => 'تعذّر حفظ هذا التغيير. حاول مرة أخرى.';
 }

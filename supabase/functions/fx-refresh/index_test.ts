@@ -50,6 +50,14 @@ Deno.test("reference rates convert through the same base", () => {
   assertEqual(quote.source, "frankfurter.dev", "EUR source");
 });
 
+Deno.test("USD-priced products convert into the display currency", () => {
+  // AliExpress cannot quote SAR, so products are stored in USD and the
+  // USD-based row is what the read models actually join against.
+  const quote = quotesFromUsd({}, "USD").find((q) => q.currency === "SAR");
+  if (!quote) throw new Error("No USD to SAR quote");
+  assertClose(quote.rate, 3.75, "USD to SAR");
+});
+
 Deno.test("a provider outage still yields every pegged currency", () => {
   // With no reference rates the GCC markets and USD must still convert.
   const currencies = quotesFromUsd({}).map((quote) => quote.currency).sort();

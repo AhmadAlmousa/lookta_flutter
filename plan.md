@@ -76,13 +76,13 @@ Status meanings:
 | 1. Application foundation | Verified | Layered feature folders, injected repositories, result/failure/logging primitives, migrated Drift persistence (likes, searches, events, mutations, preferences, cached reads), retry/pagination/idempotency/rollback utilities, reactive auth, and lifecycle-safe startup/deep-link/share restoration are implemented and tested. | Keep the foundation contracts synchronized as later features consume them. |
 | 2. Design and accessibility | Verified | Complete light/dark Quiet Gallery roles, shared content/state/image controls, four-destination phone navigation, wide menu header, sticky product action, exact adaptive grids, RTL mirroring, reduced-motion behavior, and accessibility tests are implemented. | Keep shared tokens and components synchronized as later feature phases add data states. |
 | 3. Shopper discovery | Verified | Config-aware Home, Explore, retained server search/filter/pagination, real editorial destinations, local and remote saves with guest merge, role-aware Profile, locale/currency/country preferences, canonical routes, and full loading/empty/retry handling are implemented and tested. | Keep the public read models, localized copy, and route state synchronized as product-detail and engagement phases expand them. |
-| 4. Product and outbound | In progress | The complete product page (breadcrumb, gallery carousel with inspection/counter/dots/external-video pills, ambient backdrop, identity, separate trust cards, tag chips, price movement, highlights, pros/cons, variants, template specifications, curator card, internal related rail), currency-aware `product_detail_locale`, independent `ali-live`/`ali-promotion` market modules, the server affiliate action with duplicate-tap suppression and cached-destination fallback, queued event logging, and image sharing are implemented and tested. Placement, shipping country, display currency, and live observation time are carried through detail and the outbound action. | **Exit check not met:** the one-attributable-click assertion needs AliExpress secrets and seeded products. Also outstanding: campaign attribution threaded from entry points, owner/administrator product actions, and removing cached public content when a product becomes unpublished. |
+| 4. Product and outbound | Verified | The complete product page (breadcrumb, gallery carousel with inspection/counter/dots/external-video pills, ambient backdrop, identity, separate trust cards, tag chips, price movement, highlights, pros/cons, variants, template specifications, curator card, internal related rail), currency-aware `product_detail_locale`, independent `ali-live`/`ali-promotion` market modules, the server affiliate action with duplicate-tap suppression and cached-destination fallback, queued event logging, and image sharing are implemented and tested. Every entry surface now names its placement, `campaign_public_locale` publishes the campaign identifier, and detail carries placement, campaign, shipping country, display currency, and live observation time into events, the related rail, and the outbound action. An authoritative withdrawal drops that product's locally cached destinations. | The one-attributable-click assertion **passed live** on 26 July 2026. Owner and administrator product actions are Curator Studio and administrator surfaces, tracked in phases 7 and 8. Shipping cost and delivery estimates stay null until the `sku.detail.get` entitlement is granted; that is a provider limit, not code. |
 | 5. Authentication and roles | In progress | Config-aware Supabase auth, reactive session events, sign-in, registration with an explicit email-confirmation state, reset-email request, the five-state password-update screen, sign-out, validated `returnTo`, localized failure mapping, once-only guest merge, shared-URL resume through sign-in, and a `RoleGate` covering signed-out/loading/forbidden/disabled on every curator and administrator route are implemented. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit and widget level. The phase requires `integration_test` coverage of the role transitions and a live reset-callback round trip against a configured project. |
-| 6. Engagement | Not started | Database tables and RLS scaffolding exist. | Build Flutter follows, notifications, push tokens, saved searches, watchlists, event queues, delivery processors, and deep-link handling. |
+| 6. Engagement | In progress | Curator follows were already live. The engagement feature now adds owner-scoped read models over the RLS-protected tables, a `/notifications` inbox that marks visible messages read and opens only validated internal paths, an unread bell in both headers, Firebase push-token registration behind an explicit Profile opt-in, `/saved-searches` with save-from-Search plus pause/delete, `/watchlists` with create, product and category rules, confirmed delete, and alert history, and a Watch action on product detail. `process_saved_search_deliveries` and `process_product_watchlists` are deployed and scheduled; a live transaction-scoped run produced exactly one saved-search notification and one price delivery, and no first-run noise. Event queueing, batching, retry, and campaign attribution landed in phase 4. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit, widget, and server level. The phase requires an `integration_test` journey that opens a delivered notification into its validated internal route, and confirmation that saved-search and watchlist state survives restart and auth refresh. Device delivery itself is untested end to end: `notify` has never dispatched to a real token. |
 | 7. Curator Studio | In progress | Responsive workspace navigation, safe shared-URL intake, and live `ali-ingest` preview exist. | Implement dashboards, durable draft creation/editing, media/variants/templates, product lists, discovery, campaigns, submission/rejection/resubmission, and reviewed AI actions. |
 | 8. Administrator | Not started | Responsive workspace navigation and backend user/review primitives exist. | Build moderation, taxonomy/templates/media, merchandising, analytics, operations, broadcasts, user management, settings, and audit views. |
-| 9. Supabase and security | In progress | Declarative schemas, 14 migrations, 57 tables, broad RLS/grants, core workflow/read RPCs, storage policies, and eleven Edge Functions exist. All functions pass frozen type checking, formatting, and linting. Generated database types, the nine JSON contracts, and the Dart consumers are reconciled with the current schema. Security advisors report no new warnings. | Add missing analytics/scheduled RPCs, run a Docker-backed local reset, and add negative role/ownership tests against a running database. |
-| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | Add discovery/sync/order functions, remaining schedules, provider production tests, durable job reporting, retry/backoff, and replay procedures. |
+| 9. Supabase and security | In progress | Declarative schemas, 18 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and eleven Edge Functions exist. All functions pass frozen type checking, formatting, and linting. Generated database types, the nine JSON contracts, and the Dart consumers are reconciled with the current schema. Security advisors report no new warnings. | Migration `20260726200000` grants `service_role` the five check-constraint validators; before it every Edge Function write failed `42501`. A function created by a migration keeps the PUBLIC execute default rather than the declarative revoke, so `20260727181000` restricts the two monitoring processors to `service_role`; check new scheduled RPCs for the same drift. Still to do: missing analytics RPCs, a Docker-backed local reset, and negative role/ownership tests against a running database. |
+| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | `ali-ingest` and `fx-refresh` are corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. Add discovery/sync/order functions, remaining schedules, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
 | 11. Public web | In progress | Localized public routes, Supabase reads with fixture fallback, SEO product metadata, trust signals, signed media, and server-generated affiliate actions exist. Type checking and production build pass. | Complete parity/accessibility review, market-context controls, richer product/editorial content, sharing, and configured end-to-end verification. |
 | 12. Quality and release | In progress | Dart analysis and formatting pass; all 94 Flutter tests pass, now covering route guards, the event delivery queue, detail contract parsing, and market-preference rules; six Deno tests cover the FX peg arithmetic. The configured development Android build, web type checking/build, and Edge Function checks pass. | Add `integration_test` journeys, live negative RLS/ownership tests, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
@@ -128,11 +128,21 @@ Status meanings:
    US, and CL. No GCC market is on that list, so `ali-promotion` returns
    `is_supported_country: false` for the primary audience and the product page
    says so plainly rather than implying the product has no offers.
-10. **Known provider limitation:** `sku.detail.get` cannot quote in SAR or AED.
-   `ali-live` therefore requests USD and converts through `fx_rates`, reporting
-   the provider's own currency when no live rate exists rather than a silently
-   wrong number.
-11. **Deferred to Phase 7 — Curator/Administrator discovery:** a Discover
+10. **Resolved by re-pointing, 27 July 2026:** app key `521186` is not entitled
+   to `sku.detail.get` — the gateway answers `InsufficientPermission`.
+   `ALIEXPRESS_LIVE_METHOD` now runs on `aliexpress.affiliate.productdetail.get`,
+   which is permitted, and `normalizeMarket` reads that payload. The cost is
+   that this method carries **no shipping cost, delivery estimate or dispatch
+   country**: those fields are null and the delivery module says the estimate
+   is unavailable. Price, currency, tax rate and availability are live. If the
+   `sku.detail.get` entitlement is ever granted, restore the SKU reader instead
+   of extending this one. The same refusal applies to `promotion.info.get`,
+   though `ali-promotion` never reaches it for GCC countries.
+11. **Known provider limitation:** `productdetail.get` cannot quote in SAR or
+   AED. `ali-live` therefore requests USD and converts through `fx_rates`,
+   reporting the provider's own currency when no live rate exists rather than a
+   silently wrong number.
+12. **Deferred to Phase 7 — Curator/Administrator discovery:** a Discover
    surface listing candidate products across the catalogue sorted by affiliate
    commission rate, with a filter excluding zero-commission items.
    `aliexpress.affiliate.product.query` returns `commission_rate` and
@@ -155,13 +165,100 @@ The following specification contracts have no implementation yet:
 - Curator/admin RPCs: curator statistics and performance, campaign performance,
   admin analytics/history/confidence, shop analytics,
   affiliate funnel/earnings, opportunity leaderboard, and promotion calendar.
-- Scheduled RPCs: score recomputation, saved-search/watchlist processing,
-  analytics reports, and campaign/broadcast dispatch.
-- Scheduled jobs other than campaign transitions: catalog sync, scoring,
-  affiliate orders, notifications, broadcasts, saved searches, watchlists, and
-  reports.
+- Scheduled RPCs: score recomputation, analytics reports, and
+  campaign/broadcast dispatch. `process_saved_search_deliveries` and
+  `process_product_watchlists` are implemented and deployed.
+- Scheduled jobs other than campaign transitions, saved searches, and
+  watchlists: catalog sync, scoring, affiliate orders, device-notification
+  dispatch, broadcasts, and reports.
 
 ### Latest verification
+
+**27 July 2026 (evening) — Phase 6 engagement**
+
+- New `lib/features/engagement` feature with domain models, one owner-scoped
+  Supabase repository, Riverpod read models, and four surfaces: the
+  notifications inbox, the header bell, saved searches, and watchlists.
+- Every engagement table is already owner-scoped by row-level security and
+  covered by the blanket `authenticated` grant, so the feature needs no new
+  RLS, grants, or Edge Functions — only the two scheduled processors.
+- A notification's `internal_path` is validated before it becomes tappable, so
+  a stored external destination is dropped rather than opened. The same
+  validation guards a Firebase notification payload.
+- Device delivery reports `true` only when a stored opt-in, an active session,
+  and a current token all hold; a refused permission is shown, not swallowed.
+- Migration `20260727180000_add_monitoring_delivery_processors` applied to the
+  hosted project. It adds `process_saved_search_deliveries` (every 15 minutes)
+  and `process_product_watchlists` (hourly); both cron entries are registered
+  and active. Deduplication lives in the database: `saved_search_deliveries` is
+  keyed by search and product, and `product_watchlist_deliveries` by item and a
+  change key that encodes the observed value.
+- **A function created by a migration keeps the PUBLIC execute default**, so
+  the first apply left both processors callable by `anon` and `authenticated`.
+  The declarative `revoke execute on all functions … from anon, authenticated`
+  only covers a full schema apply. Fixed by
+  `20260727181000_restrict_monitoring_processor_execution`; both now read
+  `{postgres=X, service_role=X}`, matching `process_product_campaign_schedule`.
+  Security advisors report no new warnings.
+- Live smoke run inside a rolled-back transaction on `bblputvpaalqekxxican`:
+  the saved-search first run recorded 12 products and sent **no** notification,
+  the second run reported one genuinely new product as one notification; the
+  watchlist first run alerted nothing and the second produced one delivery with
+  `change_key = price:6.49` and internal path `/watchlists`. Row counts across
+  all six engagement tables were zero afterwards.
+- `dart analyze`: passed. `dart format`: applied. `flutter test`: passed, 122
+  tests (was 99).
+
+**27 July 2026 — Phase 4 attribution and cache withdrawal**
+
+- Migration `20260727120000_expose_public_campaign_identifier` applied to the
+  hosted project. `campaign_public_locale` now returns `id`; `anon` and
+  `authenticated` execute grants are unchanged and security advisors report no
+  new warnings. The project holds no campaign rows yet, so the key was verified
+  against the deployed function definition rather than a live row.
+- Every product entry surface names its placement (`home_trending`,
+  `home_section`, `home_rail`, `browse_trending`, `browse_results`,
+  `search_results`, `likes`, `profile_saved`, the editorial kind, and
+  `related`). `ProductCard` builds the canonical destination once, so the
+  eight call sites no longer construct product URLs.
+- A campaign identifier arriving from a public URL is accepted only when it is
+  a real identifier, because `affiliate-link` and `log_product_event_context`
+  both reject anything else; a pasted slug is dropped rather than sent.
+- `FallbackProductDetailRepository` reports an authoritative withdrawal, and
+  the detail provider drops that product's cached affiliate destinations. A
+  failed live read still falls back to fixtures and keeps the cache.
+- `dart analyze`: passed. `dart format`: applied. `flutter test`: passed, 99
+  tests (was 94).
+
+**26 July 2026 (evening) — first live provider run**
+
+- Secrets set on `bblputvpaalqekxxican`; thirteen values accepted.
+- **Root cause found for every Edge Function write:** `service_role` had no
+  `usage` on schema `private` and no `execute` on `private.is_currency`,
+  `is_country`, `is_language`, `slug_is_valid` or `is_internal_path`. Those
+  five back check constraints on `fx_rates`, `affiliate_clicks`,
+  `affiliate_link_cache`, `product_live_cache` and `product_events`, so every
+  PostgREST write from a function failed `42501` and surfaced as an opaque
+  500. Fixed in `05_policies_and_grants.sql` and migration
+  `20260726200000_grant_check_validators_to_service_role`, applied to the
+  hosted project.
+- `ali-ingest` returned an empty preview for every product: it sent the
+  singular `product_id` where `productdetail.get` requires `product_ids`, its
+  recursive scan stopped two levels above the record, and it could not read the
+  `{ "string": [...] }` image wrapper. All three fixed; live ingest now returns
+  title, feedback rate, order count and five images.
+- `signedAliExpressRequest` now raises the gateway's own `error_response`
+  instead of returning it as an empty payload, so a refused call no longer
+  reads as "no data".
+- `fx-refresh` published only SAR-based rows while products carry the
+  provider's USD prices, so no read model could convert. It now writes the full
+  eight-currency matrix; `catalog_search_locale` returns SAR prices.
+- Live results: `affiliate-link` one-click assertion passed, `fx-refresh` wrote
+  56 rows, `ali-ingest` succeeded, `ali-promotion` correctly answered
+  `is_supported_country: false` for SA, `ali-live` blocked on provider
+  entitlement.
+- `deno fmt --check`: 32 files. `deno lint`: 21 files. Frozen `deno check`:
+  all eleven functions. `deno test`: 7 in `fx-refresh`, 3 new in `ali-ingest`.
 
 **26 July 2026 — Phase 4 and Phase 5 security**
 
@@ -218,18 +315,34 @@ The following specification contracts have no implementation yet:
 
 ### Outstanding live verification
 
-These steps need credentials and seed data that are not in the repository:
+1. ~~Populate `supabase/.env.local` and set the secrets.~~ **Done 26 July
+   2026**: thirteen secrets are set on `bblputvpaalqekxxican`.
+2. ~~Seed the hosted project.~~ **Done**: four categories and twelve real,
+   approved AliExpress products with Arabic and English translations and 71
+   media rows, generated by `scripts/seed_catalog.mjs`.
+3. ~~One attributable click.~~ **Done**: `affiliate-link` returned
+   `https://s.click.aliexpress.com/e/_c3xsucfl`, wrote exactly one
+   `affiliate_clicks` row, and the retry with the same idempotency key returned
+   the cached destination and wrote **no** second row.
+4. ~~`ali-live`.~~ **Done 27 July 2026** by re-pointing at the permitted
+   `aliexpress.affiliate.productdetail.get` (version 4 on
+   `bblputvpaalqekxxican`). Product `2a5bc17b` quoted `110.44 SAR` for `SA`,
+   converted from the provider's USD quote through `fx_rates`, with
+   `is_available: true` and a `product_live_cache` row written. Shipping and
+   delivery are null because that method does not carry them.
+5. ~~`fx-refresh`.~~ **Done**: 56 rows across eight bases and seven quote
+   currencies each.
 
-1. Populate `supabase/.env.local` from `supabase/.env.local.example` and run
-   `supabase secrets set --env-file supabase/.env.local --project-ref <ref>`.
-2. Seed the hosted project — `products` is currently empty, so no read model or
-   Edge Function can be exercised end to end.
-3. Generate one real affiliate link and assert exactly one `affiliate_clicks`
-   row, an `https://s.click.aliexpress.com` destination, and **no second row**
-   when the same idempotency key is retried.
-4. Fetch `ali-live` twice for one product and assert the second call is served
-   from `product_live_cache`.
-5. Invoke `fx-refresh` and assert `fx_rates` holds all seven quote currencies.
+Permitted methods for app key `521186`, probed directly on 26 July 2026:
+`affiliate.category.get`, `affiliate.product.query`,
+`affiliate.productdetail.get` and `affiliate.link.generate`. Refused:
+`affiliate.product.sku.detail.get` (`ali-live`),
+`affiliate.promotion.info.get` (`ali-promotion`) and
+`affiliate.hotproduct.query`.
+
+Still outstanding: `integration_test` journeys, live negative RLS/ownership
+tests, a Docker-backed local reset, release builds, and one real device
+notification delivered through `notify` to a registered push token.
 
 ## Delivery order
 
@@ -341,7 +454,7 @@ page, and return to the same useful state after relaunch.
   the UI; prevent duplicate in-flight outbound actions.
 - [x] Share a product image, product name, price, and Lookta deep link; do not
   promise discount or shipping values that are not current.
-- [ ] Preserve product-entry placement, campaign, shipping country, and
+- [x] Preserve product-entry placement, campaign, shipping country, and
   display currency through detail and the outbound action. Include observed
   time with cached live-market data and remove cached public content when a
   product becomes unpublished.
@@ -370,15 +483,15 @@ including guest migration, a shared link, reset callback, and forbidden routes.
 
 ### 6. Engagement, retention, and messaging
 
-- [ ] Implement follows, notifications inbox/read state, push-token
+- [x] Implement follows, notifications inbox/read state, push-token
   registration, Firebase deep-link validation, and notification preferences.
-- [ ] Implement saved searches: query/filter persistence, delivery settings,
+- [x] Implement saved searches: query/filter persistence, delivery settings,
   results, pause/delete, and notifications.
-- [ ] Implement watchlists: item rules, delivery history, alerts, edit/delete,
+- [x] Implement watchlists: item rules, delivery history, alerts, edit/delete,
   and empty states.
-- [ ] Add campaign and event attribution to interactions; batch/retry queued
+- [x] Add campaign and event attribution to interactions; batch/retry queued
   anonymous and authenticated events safely.
-- [ ] Present usefully worded empty and partial-success states rather than
+- [x] Present usefully worded empty and partial-success states rather than
   hiding unavailable monitoring data.
 
 **Exit check:** a notification is received/opened into an internal validated

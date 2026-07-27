@@ -15,7 +15,8 @@ class ProductCard extends ConsumerStatefulWidget {
   const ProductCard({
     required this.product,
     this.compact = false,
-    this.destination,
+    this.placement,
+    this.campaignId,
     super.key,
   });
 
@@ -25,8 +26,23 @@ class ProductCard extends ConsumerStatefulWidget {
   /// Whether the card should use its horizontal list layout.
   final bool compact;
 
-  /// Optional context-preserving product destination.
-  final String? destination;
+  /// Surface the shopper is entering the product from.
+  final String? placement;
+
+  /// Campaign attribution carried by this surface, when it has one.
+  final String? campaignId;
+
+  /// Canonical product route carrying this card's entry attribution.
+  String get destination {
+    final query = <String, String>{
+      'placement': ?placement,
+      'campaign': ?campaignId,
+    };
+    final path = '/product/${product.slug}';
+    return query.isEmpty
+        ? path
+        : Uri(path: path, queryParameters: query).toString();
+  }
 
   @override
   ConsumerState<ProductCard> createState() => _ProductCardState();
@@ -63,9 +79,7 @@ class _ProductCardState extends ConsumerState<ProductCard> {
             child: InkWell(
               borderRadius: radius,
               onHighlightChanged: (value) => setState(() => _pressed = value),
-              onTap: () => context.push(
-                widget.destination ?? '/product/${widget.product.slug}',
-              ),
+              onTap: () => context.push(widget.destination),
               child: Ink(
                 decoration: BoxDecoration(
                   color: context.lookta.surface,

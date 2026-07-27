@@ -146,7 +146,10 @@ class _ExploreContent extends StatelessWidget {
             body: context.l10n.trendingEmptyBody,
           )
         else
-          ProductGrid(products: discovery.trending),
+          ProductGrid(
+            products: discovery.trending,
+            placement: 'browse_trending',
+          ),
       ],
     );
   }
@@ -262,6 +265,6 @@ class _TaggedResults extends ConsumerWidget {
         onAction: () => context.go('/browse'),
       );
     }
-    return ProductGrid(products: state.items);
+    return ProductGrid(products: state.items, placement: 'browse_results');
   }
 }

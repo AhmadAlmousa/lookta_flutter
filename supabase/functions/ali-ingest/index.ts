@@ -2,6 +2,7 @@ import { withSupabase } from "@supabase/server";
 
 import type { Database } from "../_shared/database.types.ts";
 import {
+  findProviderValue,
   productIdFromUrl,
   resolveAliExpressUrl,
   signedAliExpressRequest,
@@ -15,36 +16,15 @@ import {
 import { requireRole, userIdFromClaims } from "../_shared/roles.ts";
 import { requiredString } from "../_shared/validation.ts";
 
-function findProviderValue(
-  value: unknown,
-  keys: readonly string[],
-  depth = 0,
-): unknown {
-  if (depth > 5 || !value || typeof value !== "object") return undefined;
-  if (Array.isArray(value)) {
-    for (const item of value.slice(0, 20)) {
-      const found = findProviderValue(item, keys, depth + 1);
-      if (found !== undefined) return found;
-    }
-    return undefined;
-  }
-
-  const record = value as Record<string, unknown>;
-  for (const key of keys) {
-    if (record[key] !== undefined) return record[key];
-  }
-  for (const child of Object.values(record).slice(0, 40)) {
-    const found = findProviderValue(child, keys, depth + 1);
-    if (found !== undefined) return found;
-  }
-  return undefined;
-}
-
-function boundedStrings(value: unknown, maximum: number): string[] {
-  const values = Array.isArray(value)
-    ? value
-    : typeof value === "string"
-    ? value.split(/[;,]/)
+export function boundedStrings(value: unknown, maximum: number): string[] {
+  // Image lists arrive as `{ "string": [...] }` on the affiliate endpoints.
+  const unwrapped = value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)["string"]
+    : value;
+  const values = Array.isArray(unwrapped)
+    ? unwrapped
+    : typeof unwrapped === "string"
+    ? unwrapped.split(/[;,]/)
     : [];
   return values
     .filter((item): item is string => typeof item === "string")
@@ -81,12 +61,14 @@ export default {
         );
       }
 
+      // `productdetail.get` takes the plural `product_ids`; the singular form
+      // is accepted but answers with an empty result.
       const providerResult = await signedAliExpressRequest(method, {
-        product_id: productId,
+        product_ids: productId,
       });
       const imageValue = findProviderValue(providerResult, [
-        "product_main_image_url",
         "product_small_image_urls",
+        "product_main_image_url",
         "image_urls",
       ]);
 

@@ -1531,6 +1531,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Kuwait'**
   String get countryKW;
+
+  /// No description provided for @accountTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Account tools'**
+  String get accountTools;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to read yet'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Product, saved-search, and watchlist updates arrive here.'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications could not be loaded.'**
+  String get notificationsLoadFailed;
+
+  /// No description provided for @notificationDestinationGone.
+  ///
+  /// In en, this message translates to:
+  /// **'That destination is no longer available.'**
+  String get notificationDestinationGone;
+
+  /// No description provided for @unreadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No unread notifications} one{One unread notification} other{{count} unread notifications}}'**
+  String unreadNotifications(int count);
+
+  /// No description provided for @deviceNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Device notifications'**
+  String get deviceNotifications;
+
+  /// No description provided for @deviceNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive saved-search and watchlist alerts on this device.'**
+  String get deviceNotificationsBody;
+
+  /// No description provided for @deviceNotificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'This device refused notification permission.'**
+  String get deviceNotificationsDenied;
+
+  /// No description provided for @monitoringSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to monitor products'**
+  String get monitoringSignInTitle;
+
+  /// No description provided for @monitoringSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches, watchlists, and notifications belong to an account, so they follow you between devices.'**
+  String get monitoringSignInBody;
+
+  /// No description provided for @savedSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches'**
+  String get savedSearches;
+
+  /// No description provided for @savedSearchesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved searches'**
+  String get savedSearchesEmptyTitle;
+
+  /// No description provided for @savedSearchesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a search from the search screen and Lookta will watch it for new products.'**
+  String get savedSearchesEmptyBody;
+
+  /// No description provided for @savedSearchesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches could not be loaded.'**
+  String get savedSearchesLoadFailed;
+
+  /// No description provided for @saveThisSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this search'**
+  String get saveThisSearch;
+
+  /// No description provided for @savedSearchNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name'**
+  String get savedSearchNameLabel;
+
+  /// No description provided for @savedSearchNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the search a name.'**
+  String get savedSearchNameRequired;
+
+  /// No description provided for @savedSearchAllProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get savedSearchAllProducts;
+
+  /// No description provided for @savedSearchSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The search was saved.'**
+  String get savedSearchSaved;
+
+  /// No description provided for @savedSearchDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, one{Checked hourly} other{Checked every {hours} hours}}'**
+  String savedSearchDigest(int hours);
+
+  /// No description provided for @savedSearchDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this saved search? Its delivery history is removed with it.'**
+  String get savedSearchDeleteConfirm;
+
+  /// No description provided for @watchlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlists'**
+  String get watchlists;
+
+  /// No description provided for @watchlistsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No watchlists'**
+  String get watchlistsEmptyTitle;
+
+  /// No description provided for @watchlistsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a list, then watch products and categories for price, promotion, and availability changes.'**
+  String get watchlistsEmptyBody;
+
+  /// No description provided for @watchlistsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlists could not be loaded.'**
+  String get watchlistsLoadFailed;
+
+  /// No description provided for @watchlistNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'List name'**
+  String get watchlistNameLabel;
+
+  /// No description provided for @watchlistNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the list a name.'**
+  String get watchlistNameRequired;
+
+  /// No description provided for @createWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Create list'**
+  String get createWatchlist;
+
+  /// No description provided for @watchlistNeverChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'The hourly check has not run for this list yet.'**
+  String get watchlistNeverChecked;
+
+  /// No description provided for @watchlistItemsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is being watched in this list yet.'**
+  String get watchlistItemsEmpty;
+
+  /// No description provided for @watchlistAddCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a category'**
+  String get watchlistAddCategory;
+
+  /// No description provided for @watchlistDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this list? Its watched items and alert history are removed with it.'**
+  String get watchlistDeleteConfirm;
+
+  /// No description provided for @watchlistAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent changes'**
+  String get watchlistAlerts;
+
+  /// No description provided for @watchlistAlertsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes have been detected yet.'**
+  String get watchlistAlertsEmpty;
+
+  /// No description provided for @watchProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get watchProduct;
+
+  /// No description provided for @watchingProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get watchingProduct;
+
+  /// No description provided for @watchProductAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {list}.'**
+  String watchProductAdded(String list);
+
+  /// No description provided for @watchDefaultListName.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched products'**
+  String get watchDefaultListName;
+
+  /// No description provided for @changeKeyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price change'**
+  String get changeKeyPrice;
+
+  /// No description provided for @changeKeyPromotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion change'**
+  String get changeKeyPromotion;
+
+  /// No description provided for @changeKeyAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability change'**
+  String get changeKeyAvailability;
+
+  /// No description provided for @changeKeyNewProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'New product in a watched category'**
+  String get changeKeyNewProduct;
+
+  /// No description provided for @pauseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseAction;
+
+  /// No description provided for @resumeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeAction;
+
+  /// No description provided for @pausedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get pausedStatus;
+
+  /// No description provided for @activeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeStatus;
+
+  /// No description provided for @relativeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get relativeJustNow;
+
+  /// No description provided for @relativeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{A minute ago} other{{count} minutes ago}}'**
+  String relativeMinutesAgo(int count);
+
+  /// No description provided for @relativeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{An hour ago} other{{count} hours ago}}'**
+  String relativeHoursAgo(int count);
+
+  /// No description provided for @engagementActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That change could not be saved. Please try again.'**
+  String get engagementActionFailed;
 }
 
 class _AppLocalizationsDelegate

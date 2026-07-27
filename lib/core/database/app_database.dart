@@ -306,6 +306,16 @@ class AppDatabase extends _$AppDatabase {
     return row?.payload;
   }
 
+  /// Drops every cached read whose key starts with [keyPrefix].
+  ///
+  /// Used when the server withdraws a product: nothing cached for it may keep
+  /// serving public content the shopper can no longer reach.
+  Future<void> removeCachedModels(String keyPrefix) {
+    return (delete(
+      cachedReadModels,
+    )..where((row) => row.cacheKey.like('$keyPrefix%'))).go();
+  }
+
   Future<void> _removeExpiredData() async {
     final now = DateTime.now().toUtc();
     await (delete(

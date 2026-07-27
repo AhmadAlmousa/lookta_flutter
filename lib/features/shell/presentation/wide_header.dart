@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_wordmark.dart';
+import '../../engagement/presentation/notification_bell.dart';
 
 /// Wide shopper menu header with state-preserving branch navigation.
 class WideHeader extends StatelessWidget {
@@ -88,6 +89,7 @@ class WideHeader extends StatelessWidget {
                       onPressed: () => context.push('/search'),
                       icon: const Icon(Icons.search_rounded),
                     ),
+                    const NotificationBell(),
                   ],
                 ),
               ),

@@ -8,13 +8,21 @@ import 'product_card.dart';
 /// Responsive two, three, or four-column approved-product grid.
 class ProductGrid extends StatelessWidget {
   /// Creates a product grid.
-  const ProductGrid({required this.products, this.destinationFor, super.key});
+  const ProductGrid({
+    required this.products,
+    this.placement,
+    this.campaignId,
+    super.key,
+  });
 
   /// Products rendered in reading order.
   final List<CatalogItem> products;
 
-  /// Optionally preserves placement or campaign context in product links.
-  final String Function(CatalogItem product)? destinationFor;
+  /// Surface the shopper is entering the product from.
+  final String? placement;
+
+  /// Campaign attribution carried by this surface, when it has one.
+  final String? campaignId;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +51,8 @@ class ProductGrid extends StatelessWidget {
           ),
           itemBuilder: (context, index) => ProductCard(
             product: products[index],
-            destination: destinationFor?.call(products[index]),
+            placement: placement,
+            campaignId: campaignId,
           ),
         );
       },

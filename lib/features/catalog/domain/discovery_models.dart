@@ -286,6 +286,7 @@ class EditorialDestination {
     required this.description,
     required this.products,
     required this.totalCount,
+    this.id,
     this.nextOffset,
     this.avatarUrl,
     this.isFollowing = false,
@@ -295,6 +296,13 @@ class EditorialDestination {
 
   /// Route identity.
   final EditorialKey key;
+
+  /// Backend identifier, when the read model exposes one.
+  ///
+  /// A campaign publishes it so a product opened from the campaign can carry
+  /// that attribution into the outbound action, which accepts the identifier
+  /// rather than the public slug.
+  final String? id;
 
   /// Localized title or curator display name.
   final String title;
@@ -334,6 +342,7 @@ class EditorialDestination {
   }) {
     return EditorialDestination(
       key: key,
+      id: id,
       title: title,
       description: description,
       products: products ?? this.products,

@@ -66,7 +66,7 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
     int limit = 12,
   }) async {
     if (key.kind == EditorialKind.curator &&
-        !_uuidPattern.hasMatch(key.identifier)) {
+        !ContractValidation.isUuid(key.identifier)) {
       return null;
     }
     final (functionName, identifierName) = switch (key.kind) {
@@ -92,6 +92,7 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
     final page = _page(json['page']);
     return EditorialDestination(
       key: key,
+      id: ContractValidation.nullableString(json, 'id'),
       title: ContractValidation.requiredNonEmptyString(json, 'title'),
       description: ContractValidation.nullableString(json, 'description') ?? '',
       products: page.items,
@@ -221,9 +222,3 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
     cause: cause,
   );
 }
-
-final RegExp _uuidPattern = RegExp(
-  r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-'
-  r'[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-  caseSensitive: false,
-);

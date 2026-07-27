@@ -394,5 +394,92 @@
   "countryQA": "قطر",
   "countryOM": "عُمان",
   "countryBH": "البحرين",
-  "countryKW": "الكويت"
+  "countryKW": "الكويت",
+  "accountTools": "أدوات الحساب",
+  "notifications": "الإشعارات",
+  "notificationsEmptyTitle": "لا يوجد ما تقرأه بعد",
+  "notificationsEmptyBody": "تصلك هنا تحديثات المنتجات وعمليات البحث المحفوظة وقوائم المتابعة.",
+  "notificationsLoadFailed": "تعذّر تحميل الإشعارات.",
+  "notificationDestinationGone": "لم تعد هذه الوجهة متاحة.",
+  "unreadNotifications": "{count, plural, =0{لا إشعارات غير مقروءة} one{إشعار واحد غير مقروء} two{إشعاران غير مقروءين} few{{count} إشعارات غير مقروءة} many{{count} إشعارًا غير مقروء} other{{count} إشعار غير مقروء}}",
+  "@unreadNotifications": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceNotifications": "إشعارات الجهاز",
+  "deviceNotificationsBody": "استقبل تنبيهات البحث المحفوظ وقوائم المتابعة على هذا الجهاز.",
+  "deviceNotificationsDenied": "رفض هذا الجهاز إذن الإشعارات.",
+  "monitoringSignInTitle": "سجّل الدخول لمتابعة المنتجات",
+  "monitoringSignInBody": "عمليات البحث المحفوظة وقوائم المتابعة والإشعارات مرتبطة بالحساب، لذا ترافقك بين الأجهزة.",
+  "savedSearches": "عمليات البحث المحفوظة",
+  "savedSearchesEmptyTitle": "لا عمليات بحث محفوظة",
+  "savedSearchesEmptyBody": "احفظ بحثًا من شاشة البحث وستراقبه لوكتا بحثًا عن منتجات جديدة.",
+  "savedSearchesLoadFailed": "تعذّر تحميل عمليات البحث المحفوظة.",
+  "saveThisSearch": "احفظ هذا البحث",
+  "savedSearchNameLabel": "اسم البحث",
+  "savedSearchNameRequired": "أعطِ البحث اسمًا.",
+  "savedSearchAllProducts": "كل المنتجات",
+  "savedSearchSaved": "تم حفظ البحث.",
+  "savedSearchDigest": "{hours, plural, one{يُراجَع كل ساعة} two{يُراجَع كل ساعتين} few{يُراجَع كل {hours} ساعات} other{يُراجَع كل {hours} ساعة}}",
+  "@savedSearchDigest": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "savedSearchDeleteConfirm": "هل تحذف هذا البحث المحفوظ؟ سيُحذف معه سجلّ التنبيهات.",
+  "watchlists": "قوائم المتابعة",
+  "watchlistsEmptyTitle": "لا قوائم متابعة",
+  "watchlistsEmptyBody": "أنشئ قائمة ثم تابع المنتجات والفئات لرصد تغيّر السعر والعروض والتوفر.",
+  "watchlistsLoadFailed": "تعذّر تحميل قوائم المتابعة.",
+  "watchlistNameLabel": "اسم القائمة",
+  "watchlistNameRequired": "أعطِ القائمة اسمًا.",
+  "createWatchlist": "أنشئ القائمة",
+  "watchlistNeverChecked": "لم تُجرَ المراجعة الساعية لهذه القائمة بعد.",
+  "watchlistItemsEmpty": "لا شيء تحت المتابعة في هذه القائمة بعد.",
+  "watchlistAddCategory": "تابع فئة",
+  "watchlistDeleteConfirm": "هل تحذف هذه القائمة؟ ستُحذف معها العناصر المتابَعة وسجلّ التنبيهات.",
+  "watchlistAlerts": "التغيّرات الأخيرة",
+  "watchlistAlertsEmpty": "لم يُرصد أي تغيّر بعد.",
+  "watchProduct": "تابع",
+  "watchingProduct": "تتابعه",
+  "watchProductAdded": "أُضيف إلى {list}.",
+  "@watchProductAdded": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "watchDefaultListName": "منتجات متابَعة",
+  "changeKeyPrice": "تغيّر في السعر",
+  "changeKeyPromotion": "تغيّر في العرض",
+  "changeKeyAvailability": "تغيّر في التوفر",
+  "changeKeyNewProduct": "منتج جديد في فئة متابَعة",
+  "pauseAction": "إيقاف مؤقت",
+  "resumeAction": "استئناف",
+  "pausedStatus": "موقوفة مؤقتًا",
+  "activeStatus": "نشطة",
+  "relativeJustNow": "الآن",
+  "relativeMinutesAgo": "{count, plural, one{قبل دقيقة} two{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHoursAgo": "{count, plural, one{قبل ساعة} two{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}",
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "engagementActionFailed": "تعذّر حفظ هذا التغيير. حاول مرة أخرى."
 }

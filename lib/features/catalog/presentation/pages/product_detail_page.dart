@@ -9,10 +9,12 @@ import '../../../../app/app_config.dart';
 import '../../../../app/theme/lookta_breakpoints.dart';
 import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../app/theme/theme_controller.dart';
+import '../../../../core/transport/contract_validation.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_content_widgets.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
+import '../../../engagement/presentation/product_watch_button.dart';
 import '../../application/catalog_providers.dart';
 import '../../application/product_detail_providers.dart';
 import '../../domain/product_detail.dart';
@@ -25,13 +27,21 @@ import '../widgets/product_market_modules.dart';
 /// Approved-product detail route with a navigation-free editorial shell.
 class ProductDetailPage extends ConsumerStatefulWidget {
   /// Creates a product detail page for [slug].
-  const ProductDetailPage({required this.slug, this.placement, super.key});
+  const ProductDetailPage({
+    required this.slug,
+    this.placement,
+    this.campaignId,
+    super.key,
+  });
 
   /// Canonical approved product slug.
   final String slug;
 
   /// Where the shopper entered the product from, retained for attribution.
   final String? placement;
+
+  /// Campaign the shopper entered from, retained for attribution.
+  final String? campaignId;
 
   @override
   ConsumerState<ProductDetailPage> createState() => _ProductDetailPageState();
@@ -44,6 +54,16 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   String? _loggedProductId;
 
   String get _placement => widget.placement ?? 'product_detail';
+
+  /// Campaign attribution, kept only when the deep link carried a real one.
+  ///
+  /// The value arrives from a public URL, and both the event RPC and
+  /// `affiliate-link` reject anything that is not an identifier, so an
+  /// invented one would break the outbound action rather than mislabel it.
+  String? get _campaignId {
+    final value = widget.campaignId;
+    return value != null && ContractValidation.isUuid(value) ? value : null;
+  }
 
   @override
   void initState() {
@@ -75,7 +95,12 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     unawaited(
       ref
           .read(productEventRecorderProvider)
-          .record(product.id, ProductEventType.view, placement: _placement),
+          .record(
+            product.id,
+            ProductEventType.view,
+            placement: _placement,
+            campaignId: _campaignId,
+          ),
     );
   }
 
@@ -109,6 +134,11 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 child: _CompactProductTitle(product: value),
               ),
         actions: [
+          if (value != null)
+            ProductWatchButton(
+              productId: value.id,
+              returnTo: '/product/${widget.slug}',
+            ),
           IconButton(
             tooltip: MaterialLocalizations.of(context).shareButtonLabel,
             onPressed: value == null ? null : () => unawaited(_share(value)),
@@ -128,6 +158,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                     child: _ProductBody(
                       product: item,
                       placement: _placement,
+                      campaignId: _campaignId,
                       scrollController: _scrollController,
                       onActiveImageChanged: (url) =>
                           setState(() => _ambientImageUrl = url),
@@ -142,7 +173,11 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       ),
       bottomNavigationBar: value == null
           ? null
-          : _StickyProductAction(product: value, placement: _placement),
+          : _StickyProductAction(
+              product: value,
+              placement: _placement,
+              campaignId: _campaignId,
+            ),
     );
   }
 
@@ -166,7 +201,12 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     unawaited(
       ref
           .read(productEventRecorderProvider)
-          .record(product.id, ProductEventType.share, placement: _placement),
+          .record(
+            product.id,
+            ProductEventType.share,
+            placement: _placement,
+            campaignId: _campaignId,
+          ),
     );
 
     final image = product.gallery
@@ -248,12 +288,14 @@ class _ProductBody extends ConsumerWidget {
   const _ProductBody({
     required this.product,
     required this.placement,
+    required this.campaignId,
     required this.scrollController,
     required this.onActiveImageChanged,
   });
 
   final ProductDetail product;
   final String placement;
+  final String? campaignId;
   final ScrollController scrollController;
   final ValueChanged<String?> onActiveImageChanged;
 
@@ -298,7 +340,11 @@ class _ProductBody extends ConsumerWidget {
                   details,
                 ],
                 const SizedBox(height: 30),
-                _ProductSupplementary(product: product, placement: placement),
+                _ProductSupplementary(
+                  product: product,
+                  placement: placement,
+                  campaignId: campaignId,
+                ),
               ],
             );
           },
@@ -373,10 +419,15 @@ class _ProductDetails extends ConsumerWidget {
 
 /// Full-width blocks that follow the identity column on every breakpoint.
 class _ProductSupplementary extends ConsumerWidget {
-  const _ProductSupplementary({required this.product, required this.placement});
+  const _ProductSupplementary({
+    required this.product,
+    required this.placement,
+    required this.campaignId,
+  });
 
   final ProductDetail product;
   final String placement;
+  final String? campaignId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -408,7 +459,13 @@ class _ProductSupplementary extends ConsumerWidget {
             ),
             data: (items) => items.isEmpty
                 ? Text(context.l10n.relatedEmpty)
-                : ProductGrid(products: items),
+                // A product reached from this rail keeps the campaign that
+                // brought the shopper here, and records its own placement.
+                : ProductGrid(
+                    products: items,
+                    placement: 'related',
+                    campaignId: campaignId,
+                  ),
           ),
         ),
       ],
@@ -447,10 +504,15 @@ class _EditorialNote extends StatelessWidget {
 }
 
 class _StickyProductAction extends ConsumerWidget {
-  const _StickyProductAction({required this.product, required this.placement});
+  const _StickyProductAction({
+    required this.product,
+    required this.placement,
+    required this.campaignId,
+  });
 
   final ProductDetail product;
   final String placement;
+  final String? campaignId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -533,7 +595,7 @@ class _StickyProductAction extends ConsumerWidget {
     final failureMessage = context.l10n.outboundFailed;
     final opened = await ref
         .read(outboundActionProvider(product.id).notifier)
-        .open(placement: placement);
+        .open(slug: product.slug, placement: placement, campaignId: campaignId);
     if (!opened && ref.read(outboundActionProvider(product.id)).hasError) {
       messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
     }
@@ -552,6 +614,7 @@ class _StickyProductAction extends ConsumerWidget {
               product.id,
               wasLiked ? ProductEventType.unsave : ProductEventType.save,
               placement: placement,
+              campaignId: campaignId,
             ),
       );
     } on Object {

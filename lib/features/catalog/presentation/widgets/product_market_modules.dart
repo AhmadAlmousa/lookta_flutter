@@ -60,6 +60,12 @@ class _DeliveryDetails extends StatelessWidget {
     if (!market.isAvailable) {
       return Text(l10n.deliveryNotStocked(countryCode));
     }
+    // The source quotes delivery only for some methods and destinations. With
+    // neither an estimate nor a shipping cost there is nothing to report, and
+    // an observation time alone would look like an answer.
+    if (_estimate(context) == null && market.shipping == null) {
+      return Text(l10n.deliveryUnavailable(countryCode));
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

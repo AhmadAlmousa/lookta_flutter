@@ -1154,16 +1154,22 @@ grant execute on function private.is_curator_or_administrator()
 to authenticated;
 grant execute on function private.can_edit_product(public.products)
 to authenticated;
+-- These five back check constraints, so every role that writes the affected
+-- tables must be able to execute them. That includes service_role: an Edge
+-- Function writing fx_rates or affiliate_clicks through PostgREST otherwise
+-- fails the constraint with "permission denied for function". They validate
+-- input shape only and carry no authorization meaning.
+grant usage on schema private to service_role;
 grant execute on function private.slug_is_valid(text)
-to anon, authenticated;
+to anon, authenticated, service_role;
 grant execute on function private.is_internal_path(text)
-to anon, authenticated;
+to anon, authenticated, service_role;
 grant execute on function private.is_currency(text)
-to anon, authenticated;
+to anon, authenticated, service_role;
 grant execute on function private.is_country(text)
-to anon, authenticated;
+to anon, authenticated, service_role;
 grant execute on function private.is_language(text)
-to anon, authenticated;
+to anon, authenticated, service_role;
 revoke all on function private.outbound_interest_7d(uuid)
 from public;
 grant execute on function private.outbound_interest_7d(uuid)
@@ -1330,4 +1336,12 @@ to authenticated;
 grant execute on function public.set_product_saved(uuid, boolean)
 to authenticated;
 grant execute on function public.process_product_campaign_schedule()
+to service_role;
+revoke all on function public.process_saved_search_deliveries()
+from public, anon, authenticated;
+grant execute on function public.process_saved_search_deliveries()
+to service_role;
+revoke all on function public.process_product_watchlists()
+from public, anon, authenticated;
+grant execute on function public.process_product_watchlists()
 to service_role;

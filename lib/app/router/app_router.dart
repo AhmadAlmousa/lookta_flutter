@@ -14,6 +14,9 @@ import '../../features/catalog/presentation/pages/home_page.dart';
 import '../../features/catalog/presentation/pages/likes_page.dart';
 import '../../features/catalog/presentation/pages/product_detail_page.dart';
 import '../../features/catalog/presentation/pages/search_page.dart';
+import '../../features/engagement/presentation/notifications_page.dart';
+import '../../features/engagement/presentation/saved_searches_page.dart';
+import '../../features/engagement/presentation/watchlists_page.dart';
 import '../../features/operations/presentation/new_product_page.dart';
 import '../../features/operations/presentation/role_workspace_page.dart';
 import '../../features/shell/presentation/shopper_shell.dart';
@@ -87,6 +90,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => ProductDetailPage(
           slug: state.pathParameters['slug'] ?? '',
           placement: state.uri.queryParameters['placement'],
+          campaignId: state.uri.queryParameters['campaign'],
         ),
       ),
       GoRoute(
@@ -116,6 +120,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           kind: EditorialKind.curator,
           identifier: state.pathParameters['id'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsPage(),
+      ),
+      GoRoute(
+        path: '/saved-searches',
+        builder: (context, state) => const SavedSearchesPage(),
+      ),
+      GoRoute(
+        path: '/watchlists',
+        builder: (context, state) => const WatchlistsPage(),
       ),
       GoRoute(
         path: '/login',

@@ -506,6 +506,10 @@ security invoker
 set search_path = ''
 as $$
   select jsonb_build_object(
+    -- The campaign identifier is public so a product opened from a campaign
+    -- can carry that attribution into `affiliate-link`, which accepts only the
+    -- identifier and re-checks publication and membership itself.
+    'id', campaign.id,
     'title', coalesce(
       campaign.translations -> p_language_code ->> 'title',
       campaign.translations ->> p_language_code,

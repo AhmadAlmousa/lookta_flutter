@@ -9,6 +9,7 @@ import '../core/incoming_share/incoming_share_coordinator.dart';
 import '../core/navigation/internal_destination.dart';
 import '../core/navigation/pending_destination_repository.dart';
 import '../features/auth/application/auth_controller.dart';
+import '../features/engagement/application/device_notifications.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'app_startup.dart';
 import 'router/app_router.dart';
@@ -107,6 +108,9 @@ class _LooktaAppState extends ConsumerState<LooktaApp>
       return const _StartupSplash();
     }
     final router = ref.watch(appRouterProvider);
+    // Kept alive here so device-token registration and notification taps work
+    // wherever the shopper happens to be, not only on the Profile screen.
+    ref.watch(deviceNotificationsProvider);
     final locale = ref.watch(localeControllerProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
     _clearInitialDestination();

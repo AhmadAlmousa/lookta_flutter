@@ -12,7 +12,6 @@ import '../../../../shared/widgets/lookta_image.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../application/discovery_providers.dart';
-import '../../domain/catalog_item.dart';
 import '../../domain/discovery_models.dart';
 import '../widgets/product_grid.dart';
 
@@ -144,7 +143,13 @@ class _EditorialContent extends StatelessWidget {
               else ...[
                 ProductGrid(
                   products: destination.products,
-                  destinationFor: _productDestination,
+                  placement: destination.key.kind.name,
+                  // The outbound action attributes a click to the campaign
+                  // identifier, not the public slug, so a campaign without one
+                  // carries placement alone.
+                  campaignId: destination.key.kind == EditorialKind.campaign
+                      ? destination.id
+                      : null,
                 ),
                 if (onLoadMore case final loadMore?) ...[
                   const SizedBox(height: 24),
@@ -175,18 +180,6 @@ class _EditorialContent extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _productDestination(CatalogItem product) {
-    final parameters = <String, String>{
-      'placement': destination.key.kind.name,
-      if (destination.key.kind == EditorialKind.campaign)
-        'campaign': destination.key.identifier,
-    };
-    return Uri(
-      path: '/product/${product.slug}',
-      queryParameters: parameters,
-    ).toString();
   }
 }
 

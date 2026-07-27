@@ -70,7 +70,7 @@ class LikesPage extends ConsumerWidget {
               switch ((savedCatalog, likes)) {
                 (AsyncData(:final value), AsyncData(value: final likedIds))
                     when likedIds.isNotEmpty && value.isNotEmpty =>
-                  ProductGrid(products: value),
+                  ProductGrid(products: value, placement: 'likes'),
                 (AsyncData(), AsyncData(value: final likedIds))
                     when likedIds.isNotEmpty =>
                   LooktaEmptyState(

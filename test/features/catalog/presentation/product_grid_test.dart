@@ -4,10 +4,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
 import 'package:lookta/features/catalog/application/catalog_providers.dart';
 import 'package:lookta/features/catalog/data/demo_catalog_repository.dart';
+import 'package:lookta/features/catalog/presentation/widgets/product_card.dart';
 import 'package:lookta/features/catalog/presentation/widgets/product_grid.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 
 void main() {
+  test('a card link carries its entry attribution and nothing else', () async {
+    final product =
+        (await DemoCatalogRepository().fetchApprovedProducts()).first;
+
+    expect(
+      ProductCard(product: product).destination,
+      '/product/${product.slug}',
+    );
+    expect(
+      ProductCard(product: product, placement: 'home_rail').destination,
+      '/product/${product.slug}?placement=home_rail',
+    );
+    expect(
+      ProductCard(
+        product: product,
+        placement: 'campaign',
+        campaignId: '2f4d9a51-1d9c-4b3a-9e2f-6f0c5b7a1c33',
+      ).destination,
+      '/product/${product.slug}?placement=campaign'
+      '&campaign=2f4d9a51-1d9c-4b3a-9e2f-6f0c5b7a1c33',
+    );
+  });
+
   testWidgets('editorial grid uses two, three, and four columns', (
     tester,
   ) async {

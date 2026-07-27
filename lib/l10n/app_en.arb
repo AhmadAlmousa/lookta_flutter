@@ -456,5 +456,92 @@
   "countryQA": "Qatar",
   "countryOM": "Oman",
   "countryBH": "Bahrain",
-  "countryKW": "Kuwait"
+  "countryKW": "Kuwait",
+  "accountTools": "Account tools",
+  "notifications": "Notifications",
+  "notificationsEmptyTitle": "Nothing to read yet",
+  "notificationsEmptyBody": "Product, saved-search, and watchlist updates arrive here.",
+  "notificationsLoadFailed": "Notifications could not be loaded.",
+  "notificationDestinationGone": "That destination is no longer available.",
+  "unreadNotifications": "{count, plural, =0{No unread notifications} one{One unread notification} other{{count} unread notifications}}",
+  "@unreadNotifications": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceNotifications": "Device notifications",
+  "deviceNotificationsBody": "Receive saved-search and watchlist alerts on this device.",
+  "deviceNotificationsDenied": "This device refused notification permission.",
+  "monitoringSignInTitle": "Sign in to monitor products",
+  "monitoringSignInBody": "Saved searches, watchlists, and notifications belong to an account, so they follow you between devices.",
+  "savedSearches": "Saved searches",
+  "savedSearchesEmptyTitle": "No saved searches",
+  "savedSearchesEmptyBody": "Save a search from the search screen and Lookta will watch it for new products.",
+  "savedSearchesLoadFailed": "Saved searches could not be loaded.",
+  "saveThisSearch": "Save this search",
+  "savedSearchNameLabel": "Search name",
+  "savedSearchNameRequired": "Give the search a name.",
+  "savedSearchAllProducts": "All products",
+  "savedSearchSaved": "The search was saved.",
+  "savedSearchDigest": "{hours, plural, one{Checked hourly} other{Checked every {hours} hours}}",
+  "@savedSearchDigest": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "savedSearchDeleteConfirm": "Delete this saved search? Its delivery history is removed with it.",
+  "watchlists": "Watchlists",
+  "watchlistsEmptyTitle": "No watchlists",
+  "watchlistsEmptyBody": "Create a list, then watch products and categories for price, promotion, and availability changes.",
+  "watchlistsLoadFailed": "Watchlists could not be loaded.",
+  "watchlistNameLabel": "List name",
+  "watchlistNameRequired": "Give the list a name.",
+  "createWatchlist": "Create list",
+  "watchlistNeverChecked": "The hourly check has not run for this list yet.",
+  "watchlistItemsEmpty": "Nothing is being watched in this list yet.",
+  "watchlistAddCategory": "Watch a category",
+  "watchlistDeleteConfirm": "Delete this list? Its watched items and alert history are removed with it.",
+  "watchlistAlerts": "Recent changes",
+  "watchlistAlertsEmpty": "No changes have been detected yet.",
+  "watchProduct": "Watch",
+  "watchingProduct": "Watching",
+  "watchProductAdded": "Added to {list}.",
+  "@watchProductAdded": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "watchDefaultListName": "Watched products",
+  "changeKeyPrice": "Price change",
+  "changeKeyPromotion": "Promotion change",
+  "changeKeyAvailability": "Availability change",
+  "changeKeyNewProduct": "New product in a watched category",
+  "pauseAction": "Pause",
+  "resumeAction": "Resume",
+  "pausedStatus": "Paused",
+  "activeStatus": "Active",
+  "relativeJustNow": "Just now",
+  "relativeMinutesAgo": "{count, plural, one{A minute ago} other{{count} minutes ago}}",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHoursAgo": "{count, plural, one{An hour ago} other{{count} hours ago}}",
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "engagementActionFailed": "That change could not be saved. Please try again."
 }

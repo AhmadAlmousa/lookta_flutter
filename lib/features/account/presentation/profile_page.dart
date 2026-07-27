@@ -13,6 +13,8 @@ import '../../auth/application/auth_controller.dart';
 import '../../auth/domain/app_user.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/presentation/widgets/product_grid.dart';
+import '../../engagement/application/device_notifications.dart';
+import '../../engagement/application/engagement_providers.dart';
 import '../application/account_providers.dart';
 import '../domain/account_profile.dart';
 
@@ -60,6 +62,17 @@ class ProfilePage extends ConsumerWidget {
             if (profile case final value? when value.canCurate) ...[
               const SizedBox(height: 24),
               _RoleDestinations(profile: value),
+            ],
+            if (user != null) ...[
+              const SizedBox(height: 34),
+              Text(
+                context.l10n.accountTools,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 18),
+              const _AccountTools(),
+              const SizedBox(height: 18),
+              const _DeviceNotificationsSwitch(),
             ],
             const SizedBox(height: 34),
             Text(
@@ -310,6 +323,70 @@ class _AccountCard extends StatelessWidget {
   }
 }
 
+class _AccountTools extends ConsumerWidget {
+  const _AccountTools();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread =
+        ref.watch(unreadNotificationCountProvider).asData?.value ?? 0;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        _WorkspaceLink(
+          icon: Icons.notifications_none_rounded,
+          title: unread == 0
+              ? context.l10n.notifications
+              : '${context.l10n.notifications} · $unread',
+          onTap: () => context.push('/notifications'),
+        ),
+        _WorkspaceLink(
+          icon: Icons.saved_search,
+          title: context.l10n.savedSearches,
+          onTap: () => context.push('/saved-searches'),
+        ),
+        _WorkspaceLink(
+          icon: Icons.visibility_outlined,
+          title: context.l10n.watchlists,
+          onTap: () => context.push('/watchlists'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Opt-in for device delivery, reported only once a token actually exists.
+class _DeviceNotificationsSwitch extends ConsumerWidget {
+  const _DeviceNotificationsSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(deviceNotificationsProvider);
+    return SwitchListTile.adaptive(
+      value: state.asData?.value ?? false,
+      onChanged: state.isLoading
+          ? null
+          : (value) async {
+              final enabled = await ref
+                  .read(deviceNotificationsProvider.notifier)
+                  .setEnabled(enabled: value);
+              if (value && !enabled && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(context.l10n.deviceNotificationsDenied),
+                  ),
+                );
+              }
+            },
+      title: Text(context.l10n.deviceNotifications),
+      subtitle: Text(context.l10n.deviceNotificationsBody),
+      secondary: const Icon(Icons.phone_iphone_rounded),
+      contentPadding: EdgeInsets.zero,
+    );
+  }
+}
+
 class _RoleDestinations extends StatelessWidget {
   const _RoleDestinations({required this.profile});
 
@@ -426,7 +503,7 @@ class _ProfileSavedProducts extends ConsumerWidget {
         switch ((likes, savedCatalog)) {
           (AsyncData(value: final likedIds), AsyncData(value: final products))
               when likedIds.isNotEmpty && products.isNotEmpty =>
-            ProductGrid(products: products),
+            ProductGrid(products: products, placement: 'profile_saved'),
           (AsyncData(value: final likedIds), AsyncData())
               when likedIds.isNotEmpty =>
             LooktaEmptyState(

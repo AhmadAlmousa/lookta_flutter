@@ -138,6 +138,12 @@ final class ContractValidation {
     return value;
   }
 
+  /// Whether [value] is a well-formed UUID.
+  ///
+  /// Untrusted identifiers arriving from a URL are checked with this before
+  /// they are attached to a request that requires one.
+  static bool isUuid(String value) => _uuidPattern.hasMatch(value);
+
   /// Reads a required ISO-8601 timestamp.
   static DateTime requiredDateTime(
     Map<String, Object?> json,

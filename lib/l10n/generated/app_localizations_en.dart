@@ -851,4 +851,207 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countryKW => 'Kuwait';
+
+  @override
+  String get accountTools => 'Account tools';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsEmptyTitle => 'Nothing to read yet';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Product, saved-search, and watchlist updates arrive here.';
+
+  @override
+  String get notificationsLoadFailed => 'Notifications could not be loaded.';
+
+  @override
+  String get notificationDestinationGone =>
+      'That destination is no longer available.';
+
+  @override
+  String unreadNotifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread notifications',
+      one: 'One unread notification',
+      zero: 'No unread notifications',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deviceNotifications => 'Device notifications';
+
+  @override
+  String get deviceNotificationsBody =>
+      'Receive saved-search and watchlist alerts on this device.';
+
+  @override
+  String get deviceNotificationsDenied =>
+      'This device refused notification permission.';
+
+  @override
+  String get monitoringSignInTitle => 'Sign in to monitor products';
+
+  @override
+  String get monitoringSignInBody =>
+      'Saved searches, watchlists, and notifications belong to an account, so they follow you between devices.';
+
+  @override
+  String get savedSearches => 'Saved searches';
+
+  @override
+  String get savedSearchesEmptyTitle => 'No saved searches';
+
+  @override
+  String get savedSearchesEmptyBody =>
+      'Save a search from the search screen and Lookta will watch it for new products.';
+
+  @override
+  String get savedSearchesLoadFailed => 'Saved searches could not be loaded.';
+
+  @override
+  String get saveThisSearch => 'Save this search';
+
+  @override
+  String get savedSearchNameLabel => 'Search name';
+
+  @override
+  String get savedSearchNameRequired => 'Give the search a name.';
+
+  @override
+  String get savedSearchAllProducts => 'All products';
+
+  @override
+  String get savedSearchSaved => 'The search was saved.';
+
+  @override
+  String savedSearchDigest(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Checked every $hours hours',
+      one: 'Checked hourly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedSearchDeleteConfirm =>
+      'Delete this saved search? Its delivery history is removed with it.';
+
+  @override
+  String get watchlists => 'Watchlists';
+
+  @override
+  String get watchlistsEmptyTitle => 'No watchlists';
+
+  @override
+  String get watchlistsEmptyBody =>
+      'Create a list, then watch products and categories for price, promotion, and availability changes.';
+
+  @override
+  String get watchlistsLoadFailed => 'Watchlists could not be loaded.';
+
+  @override
+  String get watchlistNameLabel => 'List name';
+
+  @override
+  String get watchlistNameRequired => 'Give the list a name.';
+
+  @override
+  String get createWatchlist => 'Create list';
+
+  @override
+  String get watchlistNeverChecked =>
+      'The hourly check has not run for this list yet.';
+
+  @override
+  String get watchlistItemsEmpty =>
+      'Nothing is being watched in this list yet.';
+
+  @override
+  String get watchlistAddCategory => 'Watch a category';
+
+  @override
+  String get watchlistDeleteConfirm =>
+      'Delete this list? Its watched items and alert history are removed with it.';
+
+  @override
+  String get watchlistAlerts => 'Recent changes';
+
+  @override
+  String get watchlistAlertsEmpty => 'No changes have been detected yet.';
+
+  @override
+  String get watchProduct => 'Watch';
+
+  @override
+  String get watchingProduct => 'Watching';
+
+  @override
+  String watchProductAdded(String list) {
+    return 'Added to $list.';
+  }
+
+  @override
+  String get watchDefaultListName => 'Watched products';
+
+  @override
+  String get changeKeyPrice => 'Price change';
+
+  @override
+  String get changeKeyPromotion => 'Promotion change';
+
+  @override
+  String get changeKeyAvailability => 'Availability change';
+
+  @override
+  String get changeKeyNewProduct => 'New product in a watched category';
+
+  @override
+  String get pauseAction => 'Pause';
+
+  @override
+  String get resumeAction => 'Resume';
+
+  @override
+  String get pausedStatus => 'Paused';
+
+  @override
+  String get activeStatus => 'Active';
+
+  @override
+  String get relativeJustNow => 'Just now';
+
+  @override
+  String relativeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: 'A minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: 'An hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get engagementActionFailed =>
+      'That change could not be saved. Please try again.';
 }

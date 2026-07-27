@@ -23,6 +23,9 @@ import '../domain/market_context.dart';
 import '../domain/product_detail.dart';
 import '../domain/product_event.dart';
 
+/// Local cache namespace holding one product's server-approved destinations.
+String _affiliateCachePrefix(String slug) => 'affiliate.$slug.';
+
 /// Provides the configured product-detail repository.
 final productDetailRepositoryProvider = Provider<ProductDetailRepository>((
   ref,
@@ -33,6 +36,7 @@ final productDetailRepositoryProvider = Provider<ProductDetailRepository>((
     return fixtures;
   }
   try {
+    final database = ref.watch(appDatabaseProvider);
     return FallbackProductDetailRepository(
       liveRepository: SupabaseProductDetailRepository(
         Supabase.instance.client,
@@ -40,6 +44,8 @@ final productDetailRepositoryProvider = Provider<ProductDetailRepository>((
         displayCurrency: ref.watch(displayCurrencyControllerProvider),
       ),
       fixtureRepository: fixtures,
+      onUnpublished: (slug) =>
+          database.removeCachedModels(_affiliateCachePrefix(slug)),
     );
   } on StateError {
     return fixtures;
@@ -234,8 +240,15 @@ class OutboundController extends AsyncNotifier<void> {
 
   /// Opens the approved AliExpress destination for [placement].
   ///
+  /// [slug] scopes the cached destination to the canonical product, so an
+  /// unpublished product's cache can be dropped by the same key.
+  ///
   /// Returns whether an external destination was opened.
-  Future<bool> open({required String placement, String? campaignId}) async {
+  Future<bool> open({
+    required String slug,
+    required String placement,
+    String? campaignId,
+  }) async {
     if (state.isLoading) {
       return false;
     }
@@ -261,6 +274,7 @@ class OutboundController extends AsyncNotifier<void> {
 
     try {
       final destination = await _resolve(
+        slug: slug,
         idempotencyKey: key,
         placement: placement,
         campaignId: campaignId,
@@ -280,6 +294,7 @@ class OutboundController extends AsyncNotifier<void> {
   }
 
   Future<Uri> _resolve({
+    required String slug,
     required String idempotencyKey,
     required String placement,
     required String? campaignId,
@@ -297,7 +312,7 @@ class OutboundController extends AsyncNotifier<void> {
     final repository = SupabaseAffiliateLinkRepository(
       Supabase.instance.client,
     );
-    final cacheKey = 'affiliate.$productId.$countryCode.$currencyCode';
+    final cacheKey = '${_affiliateCachePrefix(slug)}$countryCode.$currencyCode';
     final database = ref.read(appDatabaseProvider);
     try {
       final response = await repository.generate(

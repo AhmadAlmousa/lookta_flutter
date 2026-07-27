@@ -9,6 +9,7 @@ import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
+import '../../../engagement/presentation/save_search_dialog.dart';
 import '../../application/discovery_providers.dart';
 import '../../domain/discovery_models.dart';
 import '../widgets/product_grid.dart';
@@ -93,7 +94,16 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openFilters(state));
     }
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.search)),
+      appBar: AppBar(
+        title: Text(context.l10n.search),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.saveThisSearch,
+            onPressed: () => unawaited(_saveSearch(state)),
+            icon: const Icon(Icons.bookmark_add_outlined),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         key: const ValueKey('catalog-search-scroll'),
         controller: _scrollController,
@@ -249,6 +259,21 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     if (filters != null && mounted) {
       await _applyFilters(filters);
     }
+  }
+
+  Future<void> _saveSearch(CatalogSearchState state) async {
+    final parameters = Map<String, String>.from(state.queryParameters)
+      ..remove('q');
+    await saveCurrentSearch(
+      context,
+      ref,
+      query: state.query,
+      filterParameters: parameters,
+      returnTo: Uri(
+        path: '/search',
+        queryParameters: state.queryParameters,
+      ).toString(),
+    );
   }
 
   void _replaceLocation() {
@@ -478,7 +503,7 @@ class _SearchResults extends ConsumerWidget {
           ).textTheme.labelLarge?.copyWith(color: context.lookta.mutedInk),
         ),
         const SizedBox(height: 14),
-        ProductGrid(products: state.items),
+        ProductGrid(products: state.items, placement: 'search_results'),
         if (state.isLoadingMore) ...[
           const SizedBox(height: 20),
           const Center(child: CircularProgressIndicator()),
