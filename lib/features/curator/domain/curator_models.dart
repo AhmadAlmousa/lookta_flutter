@@ -70,6 +70,7 @@ class CuratorProduct {
     required this.updatedAt,
     this.curatorRating,
     this.rejectionNote,
+    this.templateId,
   });
 
   /// Reads one `products` row returned by a table read or a workflow RPC.
@@ -89,6 +90,7 @@ class CuratorProduct {
       aliProductId: row['ali_product_id'] as String? ?? '',
       sourceUrl: row['source_url'] as String? ?? '',
       categoryId: row['category_id'] as String? ?? '',
+      templateId: row['template_id'] as String?,
       rejectionNote: row['rejection_note'] as String?,
       updatedAt:
           DateTime.tryParse(row['updated_at'] as String? ?? '')?.toLocal() ??
@@ -138,6 +140,13 @@ class CuratorProduct {
   /// Owning category identifier.
   final String categoryId;
 
+  /// Specification template the product is reviewed against, when the category
+  /// has an active one.
+  ///
+  /// The server re-adopts the category's active template on every save, so
+  /// this follows the category rather than being chosen in the workspace.
+  final String? templateId;
+
   /// Administrator feedback recorded with a rejection.
   final String? rejectionNote;
 
@@ -147,10 +156,14 @@ class CuratorProduct {
   /// Whether this build would offer editing for the current status.
   bool get isEditable => status.isCuratorEditable;
 
-  /// Blockers that `submit_product` would reject, checked before asking.
+  /// Editorial blockers that `submit_product` would reject, checked before
+  /// asking.
   ///
   /// The server re-checks all of these; listing them here turns a `23514`
-  /// round trip into an explanation the curator can act on.
+  /// round trip into an explanation the curator can act on. Unanswered
+  /// required specifications are deliberately not included: they need the
+  /// category's template and the stored values, which only the editor loads.
+  /// See [missingRequiredSpecs].
   List<SubmissionBlocker> get submissionBlockers => <SubmissionBlocker>[
     if (descriptionAr.trim().isEmpty) SubmissionBlocker.description,
     if (editorialReasonAr.trim().isEmpty) SubmissionBlocker.editorialReason,
@@ -164,6 +177,166 @@ enum SubmissionBlocker {
 
   /// The Arabic editorial rationale is empty.
   editorialReason,
+
+  /// A required template specification has no value.
+  specifications,
+}
+
+/// Kind of value one template field accepts.
+enum TemplateFieldType {
+  /// Free Arabic or Latin text.
+  text('text'),
+
+  /// A single number, optionally qualified by the field's unit.
+  number('number'),
+
+  /// A yes or no answer.
+  boolean('boolean'),
+
+  /// Exactly one of the field's canonical options.
+  singleSelect('single_select'),
+
+  /// Any number of the field's canonical options.
+  multiSelect('multi_select'),
+
+  /// A type this build cannot edit.
+  ///
+  /// A future backend field type must not break the whole editor, so the field
+  /// is listed and left to a build that understands it.
+  unknown('');
+
+  const TemplateFieldType(this.wireName);
+
+  /// Value stored in the `public.template_field_type` column.
+  final String wireName;
+
+  /// Reads a server value without failing on an unrecognized type.
+  static TemplateFieldType fromWire(Object? value) =>
+      TemplateFieldType.values
+          .where((type) => type.wireName == value)
+          .firstOrNull ??
+      TemplateFieldType.unknown;
+}
+
+/// One specification field of a category's active template.
+class TemplateField {
+  /// Creates a template field.
+  const TemplateField({
+    required this.id,
+    required this.fieldKey,
+    required this.label,
+    required this.type,
+    required this.options,
+    required this.optionLabels,
+    required this.isRequired,
+    this.placeholder,
+    this.unit,
+  });
+
+  /// Reads one `template_fields` row with its nested translations.
+  ///
+  /// [languageCode] selects the translated label; the administrator-authored
+  /// default is used when the field has not been translated yet, so a missing
+  /// translation shows the field rather than hiding it.
+  factory TemplateField.fromRow(
+    Map<String, Object?> row, {
+    required String languageCode,
+  }) {
+    final translation = _translation(
+      row['template_field_translations'],
+      languageCode,
+    );
+    return TemplateField(
+      id: row['id']! as String,
+      fieldKey: row['field_key'] as String? ?? '',
+      label:
+          translation?['label'] as String? ??
+          row['default_label'] as String? ??
+          '',
+      placeholder:
+          translation?['placeholder'] as String? ??
+          row['default_placeholder'] as String?,
+      type: TemplateFieldType.fromWire(row['field_type']),
+      options: _strings(row['canonical_options']),
+      optionLabels: _optionLabels(translation?['option_labels']),
+      unit: row['unit'] as String?,
+      isRequired: row['is_required'] as bool? ?? false,
+    );
+  }
+
+  /// Stable field identifier, and the key a stored value is filed under.
+  final String id;
+
+  /// Machine name the catalogue filters on.
+  final String fieldKey;
+
+  /// Label in the interface language.
+  final String label;
+
+  /// Hint shown in an empty input, when the template defines one.
+  final String? placeholder;
+
+  /// Kind of value the field accepts.
+  final TemplateFieldType type;
+
+  /// Canonical option values, for the two select types.
+  final List<String> options;
+
+  /// Translated labels for [options], keyed by canonical value.
+  final Map<String, String> optionLabels;
+
+  /// Measurement unit shown beside a number, when the template defines one.
+  final String? unit;
+
+  /// Whether submission is blocked until the field has a value.
+  final bool isRequired;
+
+  /// Label shown for [option], falling back to the canonical value.
+  String optionLabel(String option) => optionLabels[option] ?? option;
+}
+
+/// Whether [value] is a specification value worth storing.
+///
+/// An empty string or an empty selection is an absent answer, not an answer.
+/// A `false` boolean and a zero number are real answers and are kept, which is
+/// what makes them satisfy a required field.
+bool isUsableSpecValue(Object? value) => switch (value) {
+  null => false,
+  final String text => text.trim().isNotEmpty,
+  final List<Object?> items => items.isNotEmpty,
+  _ => true,
+};
+
+/// Required fields of [fields] that [values] does not answer.
+///
+/// `submit_product` refuses a draft with an unanswered required field, so this
+/// turns a `23514` round trip into a list the curator can act on. The server
+/// stays the authority.
+List<TemplateField> missingRequiredSpecs(
+  Iterable<TemplateField> fields,
+  Map<String, Object?> values,
+) => fields
+    .where((field) => field.isRequired && !isUsableSpecValue(values[field.id]))
+    .toList(growable: false);
+
+Map<String, Object?>? _translation(Object? value, String languageCode) {
+  if (value is! List<Object?>) {
+    return null;
+  }
+  return value
+      .whereType<Map<String, Object?>>()
+      .where((row) => row['language_code'] == languageCode)
+      .firstOrNull;
+}
+
+Map<String, String> _optionLabels(Object? value) {
+  if (value is! Map<String, Object?>) {
+    return const <String, String>{};
+  }
+  return Map.unmodifiable(<String, String>{
+    for (final entry in value.entries)
+      if (entry.value case final String label) entry.key: label,
+  });
 }
 
 /// One stored source or curated image belonging to a product.

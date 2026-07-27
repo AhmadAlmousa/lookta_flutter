@@ -2114,6 +2114,54 @@ abstract class AppLocalizations {
   /// **'Add the Arabic editorial rationale.'**
   String get blockerEditorialReason;
 
+  /// No description provided for @blockerSpecifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer every required specification.'**
+  String get blockerSpecifications;
+
+  /// No description provided for @specifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get specifications;
+
+  /// No description provided for @noTemplateFields.
+  ///
+  /// In en, this message translates to:
+  /// **'This category has no specification template yet, so there is nothing to fill in.'**
+  String get noTemplateFields;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get requiredField;
+
+  /// No description provided for @numberFieldInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number.'**
+  String get numberFieldInvalid;
+
+  /// No description provided for @unsupportedFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'This version cannot edit this kind of field yet.'**
+  String get unsupportedFieldType;
+
+  /// No description provided for @answerYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get answerYes;
+
+  /// No description provided for @answerNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get answerNo;
+
   /// No description provided for @editorLockedTitle.
   ///
   /// In en, this message translates to:

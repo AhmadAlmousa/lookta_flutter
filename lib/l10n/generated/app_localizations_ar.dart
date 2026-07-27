@@ -1203,6 +1203,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get blockerEditorialReason => 'أضف المبرّر التحريري بالعربية.';
 
   @override
+  String get blockerSpecifications => 'أجب عن كل مواصفة مطلوبة.';
+
+  @override
+  String get specifications => 'المواصفات';
+
+  @override
+  String get noTemplateFields =>
+      'لا يوجد قالب مواصفات لهذه الفئة بعد، فلا شيء لتعبئته.';
+
+  @override
+  String get requiredField => 'مطلوب';
+
+  @override
+  String get numberFieldInvalid => 'أدخل رقمًا.';
+
+  @override
+  String get unsupportedFieldType =>
+      'هذا الإصدار لا يستطيع تحرير هذا النوع من الحقول بعد.';
+
+  @override
+  String get answerYes => 'نعم';
+
+  @override
+  String get answerNo => 'لا';
+
+  @override
   String get editorLockedTitle => 'هذا المنتج مقفل';
 
   @override

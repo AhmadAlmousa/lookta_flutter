@@ -51,6 +51,7 @@ String submissionBlockerMessage(BuildContext context, SubmissionBlocker why) =>
     switch (why) {
       SubmissionBlocker.description => context.l10n.blockerDescription,
       SubmissionBlocker.editorialReason => context.l10n.blockerEditorialReason,
+      SubmissionBlocker.specifications => context.l10n.blockerSpecifications,
     };
 
 /// Compact, non-colour-only status marker.

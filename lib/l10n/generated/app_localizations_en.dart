@@ -1200,6 +1200,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockerEditorialReason => 'Add the Arabic editorial rationale.';
 
   @override
+  String get blockerSpecifications => 'Answer every required specification.';
+
+  @override
+  String get specifications => 'Specifications';
+
+  @override
+  String get noTemplateFields =>
+      'This category has no specification template yet, so there is nothing to fill in.';
+
+  @override
+  String get requiredField => 'Required';
+
+  @override
+  String get numberFieldInvalid => 'Enter a number.';
+
+  @override
+  String get unsupportedFieldType =>
+      'This version cannot edit this kind of field yet.';
+
+  @override
+  String get answerYes => 'Yes';
+
+  @override
+  String get answerNo => 'No';
+
+  @override
   String get editorLockedTitle => 'This product is locked';
 
   @override

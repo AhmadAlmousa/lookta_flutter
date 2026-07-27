@@ -128,7 +128,18 @@ begin
       message = 'Variants must be an array containing at most 100 items.';
   end if;
 
-  if p_template_id is not null and not exists (
+  -- A category has at most one active template, so a draft adopts it instead
+  -- of asking the curator to pick one. Without this a draft in a templated
+  -- category is created with no template at all, and the required-field check
+  -- in `submit_product` can never be satisfied.
+  if p_template_id is null then
+    select id
+    into p_template_id
+    from public.templates
+    where category_id = p_category_id
+      and is_active
+      and archived_at is null;
+  elsif not exists (
     select 1
     from public.templates
     where id = p_template_id
@@ -254,6 +265,7 @@ as $$
 declare
   current_product public.products;
   saved public.products;
+  active_template uuid;
 begin
   perform private.assert_curator();
 
@@ -292,8 +304,72 @@ begin
       );
   end if;
 
+  -- An editable draft always follows its category's current active template.
+  -- Re-resolving it here is what lets a draft created before the category had
+  -- a template ever be submitted, and it keeps a draft from being reviewed
+  -- against fields the catalogue has since archived.
+  select id
+  into active_template
+  from public.templates
+  where category_id = current_product.category_id
+    and is_active
+    and archived_at is null;
+
+  -- The public specification read model joins every stored value, so a value
+  -- left behind by a template the product no longer follows would still be
+  -- published. It is dropped as the template moves rather than on read.
+  delete from public.product_specs
+  where product_id = p_product_id
+    and field_id not in (
+      select id from public.template_fields where template_id = active_template
+    );
+
+  if p_patch ? 'specs' then
+    if jsonb_typeof(p_patch -> 'specs') <> 'array' then
+      raise exception using
+        errcode = '22023',
+        message = 'Specifications must be an array.';
+    end if;
+
+    -- A specification reaches the public catalogue and its filters, so a value
+    -- of the wrong shape is refused rather than stored and rendered wrongly.
+    if exists (
+      select 1
+      from jsonb_to_recordset(p_patch -> 'specs')
+        as item(field_id uuid, value jsonb)
+      left join public.template_fields field
+        on field.id = item.field_id
+       and field.template_id = active_template
+      where field.id is null
+        or case field.field_type
+             when 'number' then jsonb_typeof(item.value) <> 'number'
+             when 'boolean' then jsonb_typeof(item.value) <> 'boolean'
+             when 'single_select' then
+               not (field.canonical_options @> jsonb_build_array(item.value))
+             when 'multi_select' then
+               jsonb_typeof(item.value) <> 'array'
+               or not (field.canonical_options @> item.value)
+             else jsonb_typeof(item.value) <> 'string'
+           end
+    ) then
+      raise exception using
+        errcode = '22023',
+        message = 'A specification does not match its template field.';
+    end if;
+
+    -- The patch carries the complete set for this template, so replacing is
+    -- what makes clearing a value possible at all.
+    delete from public.product_specs where product_id = p_product_id;
+
+    insert into public.product_specs (product_id, field_id, canonical_value)
+    select p_product_id, item.field_id, item.value
+    from jsonb_to_recordset(p_patch -> 'specs')
+      as item(field_id uuid, value jsonb);
+  end if;
+
   update public.products
   set
+    template_id = active_template,
     title_ar = case
       when p_patch ? 'title_ar' then trim(p_patch ->> 'title_ar')
       else title_ar

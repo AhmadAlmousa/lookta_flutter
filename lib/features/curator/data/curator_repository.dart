@@ -12,12 +12,19 @@ import '../domain/curator_models.dart';
 /// nothing to show.
 class CuratorRepository {
   /// Creates a repository over the authenticated public client.
-  const CuratorRepository(this._client, {required this.ownerId});
+  const CuratorRepository(
+    this._client, {
+    required this.ownerId,
+    required this.languageCode,
+  });
 
   /// Most owned products a workspace list loads at once.
   static const productLimit = 200;
 
   final SupabaseClient _client;
+
+  /// Interface language used to pick template field labels.
+  final String languageCode;
 
   /// Signed-in curator identifier.
   ///
@@ -60,6 +67,47 @@ class CuratorRepository {
           .order('is_hero', ascending: false)
           .order('sort_order');
       return rows.map(CuratorMedia.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Fields of the category's active specification template, in display order.
+  ///
+  /// The template is read by category rather than by `products.template_id`
+  /// because a category has at most one active template and the server
+  /// re-adopts it on every save. Reading the same way the server writes keeps
+  /// the editor from offering fields the review will not check.
+  Future<List<TemplateField>> fetchTemplateFields(String categoryId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('template_fields')
+          .select(
+            'id, field_key, default_label, default_placeholder, field_type, '
+            'canonical_options, unit, is_required, sort_order, '
+            'templates!inner(category_id, is_active, archived_at), '
+            'template_field_translations(language_code, label, placeholder, '
+            'option_labels)',
+          )
+          .eq('templates.category_id', categoryId)
+          .eq('templates.is_active', true)
+          .isFilter('templates.archived_at', null)
+          .order('sort_order');
+      return rows
+          .map((row) => TemplateField.fromRow(row, languageCode: languageCode))
+          .toList(growable: false);
+    });
+  }
+
+  /// Stored specification values for one product, keyed by template field.
+  Future<Map<String, Object?>> fetchSpecs(String productId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('product_specs')
+          .select('field_id, canonical_value')
+          .eq('product_id', productId);
+      return <String, Object?>{
+        for (final row in rows)
+          row['field_id']! as String: row['canonical_value'],
+      };
     });
   }
 

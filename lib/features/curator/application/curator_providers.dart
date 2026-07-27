@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../app/app_config.dart';
+import '../../../app/theme/theme_controller.dart';
 import '../../auth/application/auth_controller.dart';
 import '../data/curator_repository.dart';
 import '../domain/curator_models.dart';
@@ -20,7 +21,11 @@ final curatorRepositoryProvider = Provider<CuratorRepository?>((ref) {
     return null;
   }
   try {
-    return CuratorRepository(Supabase.instance.client, ownerId: user.id);
+    return CuratorRepository(
+      Supabase.instance.client,
+      ownerId: user.id,
+      languageCode: ref.watch(localeControllerProvider).languageCode,
+    );
   } on StateError {
     return null;
   }
@@ -39,8 +44,19 @@ final curatorWorkloadProvider = FutureProvider<CuratorWorkload>((ref) async {
   return CuratorWorkload.of(await ref.watch(ownedProductsProvider.future));
 });
 
-/// One owned product, reloaded whenever the editor asks for fresh state.
-final ownedProductProvider = FutureProvider.family<CuratorProduct, String>((
+/// Everything the product editor seeds one form from.
+///
+/// The editor form is keyed on the loaded revision, so the specification
+/// values and the template that describes them have to arrive with the
+/// product rather than stream in beside it.
+typedef ProductEditorData = ({
+  CuratorProduct product,
+  List<TemplateField> templateFields,
+  Map<String, Object?> specs,
+});
+
+/// One owned product with its template and stored specifications.
+final ownedProductProvider = FutureProvider.family<ProductEditorData, String>((
   ref,
   productId,
 ) async {
@@ -48,7 +64,12 @@ final ownedProductProvider = FutureProvider.family<CuratorProduct, String>((
   if (repository == null) {
     throw StateError('Curator Studio requires a configured session.');
   }
-  return repository.fetchProduct(productId);
+  final product = await repository.fetchProduct(productId);
+  final (templateFields, specs) = await (
+    repository.fetchTemplateFields(product.categoryId),
+    repository.fetchSpecs(productId),
+  ).wait;
+  return (product: product, templateFields: templateFields, specs: specs);
 });
 
 /// Source evidence and curated images for one owned product.

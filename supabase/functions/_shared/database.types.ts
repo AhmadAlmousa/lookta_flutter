@@ -2643,6 +2643,8 @@ export type Database = {
         Returns: number;
       };
       process_product_campaign_schedule: { Args: never; Returns: number };
+      process_product_watchlists: { Args: never; Returns: number };
+      process_saved_search_deliveries: { Args: never; Returns: number };
       product_card_locale: {
         Args: {
           p_currency_code?: string;
