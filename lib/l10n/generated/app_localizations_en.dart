@@ -1235,13 +1235,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get campaignStatusArchived => 'Archived';
 
   @override
-  String get sourceImages => 'Source images';
-
-  @override
   String get heroImage => 'Hero image';
 
   @override
   String get noSourceImages => 'This product has no stored images yet.';
+
+  @override
+  String get productImages => 'Images';
+
+  @override
+  String get productImagesBody =>
+      'Order the gallery, choose the hero, and add your own photographs. Nothing changes until you save the draft.';
+
+  @override
+  String get productImagesReadOnlyBody =>
+      'The gallery as it stands. It can be changed again only while the product is a draft.';
+
+  @override
+  String imagePosition(int position, int total) {
+    return 'Image $position of $total';
+  }
+
+  @override
+  String get imageFromSource => 'From source';
+
+  @override
+  String get imageUploaded => 'Uploaded';
+
+  @override
+  String get makeHeroImage => 'Make hero image';
+
+  @override
+  String get moveImageEarlier => 'Move earlier';
+
+  @override
+  String get moveImageLater => 'Move later';
+
+  @override
+  String get removeImage => 'Remove image';
+
+  @override
+  String get addImage => 'Add image';
+
+  @override
+  String get imageUploadFailed => 'That image could not be uploaded.';
+
+  @override
+  String get blockerHeroImage =>
+      'Add at least one image; the first becomes the hero.';
 
   @override
   String get editorialContent => 'Editorial content';

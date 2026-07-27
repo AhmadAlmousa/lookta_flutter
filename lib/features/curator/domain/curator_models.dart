@@ -180,6 +180,9 @@ enum SubmissionBlocker {
 
   /// A required template specification has no value.
   specifications,
+
+  /// The gallery is empty, so there is no hero image to publish.
+  heroImage,
 }
 
 /// Kind of value one template field accepts.
@@ -343,24 +346,29 @@ Map<String, String> _optionLabels(Object? value) {
 class CuratorMedia {
   /// Creates a media record.
   const CuratorMedia({
-    required this.id,
     required this.isHero,
     required this.sortOrder,
+    this.id,
     this.sourceUrl,
     this.storagePath,
+    this.previewUrl,
   });
 
   /// Reads one `product_media` row.
+  ///
+  /// A provider image is displayable straight away; an uploaded one lives in a
+  /// private bucket and only becomes displayable once the repository signs it.
   factory CuratorMedia.fromRow(Map<String, Object?> row) => CuratorMedia(
     id: row['id']! as String,
     isHero: row['is_hero'] as bool? ?? false,
     sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
     sourceUrl: row['source_url'] as String?,
     storagePath: row['storage_path'] as String?,
+    previewUrl: row['source_url'] as String?,
   );
 
-  /// Stable media identifier.
-  final String id;
+  /// Stable media identifier, absent until the gallery change is saved.
+  final String? id;
 
   /// Whether this is the single hero image the workflow requires.
   final bool isHero;
@@ -373,7 +381,99 @@ class CuratorMedia {
 
   /// Lookta storage path, when the image was uploaded.
   final String? storagePath;
+
+  /// Currently displayable URL, signed for an uploaded image.
+  final String? previewUrl;
+
+  /// Whether a curator uploaded this image rather than the provider supplying
+  /// it.
+  ///
+  /// Ingest only ever writes `source_url`, so a storage path is what separates
+  /// the curator's own photography from preserved source evidence.
+  bool get isUpload => storagePath != null;
+
+  /// Identity within an unsaved gallery, where a new image has no server
+  /// identifier yet.
+  String get key => id ?? storagePath ?? sourceUrl ?? '';
+
+  /// Copies this image with individual fields replaced.
+  CuratorMedia copyWith({int? sortOrder, bool? isHero, String? previewUrl}) =>
+      CuratorMedia(
+        id: id,
+        isHero: isHero ?? this.isHero,
+        sortOrder: sortOrder ?? this.sortOrder,
+        sourceUrl: sourceUrl,
+        storagePath: storagePath,
+        previewUrl: previewUrl ?? this.previewUrl,
+      );
 }
+
+/// Renumbers [media] and guarantees the single hero the workflow requires.
+///
+/// Every gallery edit routes through this, so the one-hero rule lives in one
+/// place instead of in each action. `save_product_draft` refuses a non-empty
+/// gallery without exactly one hero, and `submit_product` refuses a product
+/// without one at all, so leaving the set heroless is never a useful state.
+List<CuratorMedia> normalizedMedia(List<CuratorMedia> media) {
+  if (media.isEmpty) {
+    return const <CuratorMedia>[];
+  }
+  final declared = media.indexWhere((item) => item.isHero);
+  final hero = declared == -1 ? 0 : declared;
+  return List.unmodifiable(<CuratorMedia>[
+    for (final (index, item) in media.indexed)
+      item.copyWith(sortOrder: index, isHero: index == hero),
+  ]);
+}
+
+/// Moves the image at [from] to [to], keeping the rest of the order.
+List<CuratorMedia> movedMedia(List<CuratorMedia> media, int from, int to) {
+  if (from < 0 || from >= media.length || to < 0 || to >= media.length) {
+    return normalizedMedia(media);
+  }
+  final next = <CuratorMedia>[...media];
+  next.insert(to, next.removeAt(from));
+  return normalizedMedia(next);
+}
+
+/// Makes the image identified by [key] the single hero image.
+List<CuratorMedia> promotedHero(List<CuratorMedia> media, String key) {
+  if (!media.any((item) => item.key == key)) {
+    return normalizedMedia(media);
+  }
+  return normalizedMedia(<CuratorMedia>[
+    for (final item in media) item.copyWith(isHero: item.key == key),
+  ]);
+}
+
+/// Drops the image identified by [key], promoting the first survivor when the
+/// hero itself is removed.
+List<CuratorMedia> removedMedia(List<CuratorMedia> media, String key) =>
+    normalizedMedia(
+      media.where((item) => item.key != key).toList(growable: false),
+    );
+
+/// Appends [image], which becomes the hero only when the gallery was empty.
+List<CuratorMedia> appendedMedia(
+  List<CuratorMedia> media,
+  CuratorMedia image,
+) => normalizedMedia(<CuratorMedia>[...media, image]);
+
+/// The gallery as the `media` key of a `save_product_draft` patch.
+///
+/// The whole set is sent, so an image the curator removed is simply absent,
+/// which is what deletes the stored row.
+List<Map<String, Object?>> mediaPatch(List<CuratorMedia> media) =>
+    <Map<String, Object?>>[
+      for (final item in media)
+        <String, Object?>{
+          'id': item.id,
+          'source_url': item.sourceUrl,
+          'storage_path': item.storagePath,
+          'sort_order': item.sortOrder,
+          'is_hero': item.isHero,
+        },
+    ];
 
 /// One recorded snapshot of a product at a past revision.
 ///

@@ -1239,13 +1239,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get campaignStatusArchived => 'مؤرشفة';
 
   @override
-  String get sourceImages => 'صور المصدر';
-
-  @override
   String get heroImage => 'الصورة الرئيسية';
 
   @override
   String get noSourceImages => 'لا توجد صور محفوظة لهذا المنتج بعد.';
+
+  @override
+  String get productImages => 'الصور';
+
+  @override
+  String get productImagesBody =>
+      'رتّب المعرض، واختر الصورة الرئيسية، وأضف صورك الخاصة. لا يُطبَّق أي تغيير قبل حفظ المسودة.';
+
+  @override
+  String get productImagesReadOnlyBody =>
+      'المعرض كما هو الآن. لا يمكن تعديله إلا بينما المنتج مسودة.';
+
+  @override
+  String imagePosition(int position, int total) {
+    return 'الصورة $position من $total';
+  }
+
+  @override
+  String get imageFromSource => 'من المصدر';
+
+  @override
+  String get imageUploaded => 'مرفوعة';
+
+  @override
+  String get makeHeroImage => 'اجعلها الصورة الرئيسية';
+
+  @override
+  String get moveImageEarlier => 'تقديم';
+
+  @override
+  String get moveImageLater => 'تأخير';
+
+  @override
+  String get removeImage => 'إزالة الصورة';
+
+  @override
+  String get addImage => 'إضافة صورة';
+
+  @override
+  String get imageUploadFailed => 'تعذّر رفع هذه الصورة.';
+
+  @override
+  String get blockerHeroImage =>
+      'أضف صورة واحدة على الأقل؛ تصبح الأولى هي الرئيسية.';
 
   @override
   String get editorialContent => 'المحتوى التحريري';

@@ -2180,12 +2180,6 @@ abstract class AppLocalizations {
   /// **'Archived'**
   String get campaignStatusArchived;
 
-  /// No description provided for @sourceImages.
-  ///
-  /// In en, this message translates to:
-  /// **'Source images'**
-  String get sourceImages;
-
   /// No description provided for @heroImage.
   ///
   /// In en, this message translates to:
@@ -2197,6 +2191,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This product has no stored images yet.'**
   String get noSourceImages;
+
+  /// No description provided for @productImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get productImages;
+
+  /// No description provided for @productImagesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Order the gallery, choose the hero, and add your own photographs. Nothing changes until you save the draft.'**
+  String get productImagesBody;
+
+  /// No description provided for @productImagesReadOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The gallery as it stands. It can be changed again only while the product is a draft.'**
+  String get productImagesReadOnlyBody;
+
+  /// No description provided for @imagePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Image {position} of {total}'**
+  String imagePosition(int position, int total);
+
+  /// No description provided for @imageFromSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From source'**
+  String get imageFromSource;
+
+  /// No description provided for @imageUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get imageUploaded;
+
+  /// No description provided for @makeHeroImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Make hero image'**
+  String get makeHeroImage;
+
+  /// No description provided for @moveImageEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get moveImageEarlier;
+
+  /// No description provided for @moveImageLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get moveImageLater;
+
+  /// No description provided for @removeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove image'**
+  String get removeImage;
+
+  /// No description provided for @addImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get addImage;
+
+  /// No description provided for @imageUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That image could not be uploaded.'**
+  String get imageUploadFailed;
+
+  /// No description provided for @blockerHeroImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one image; the first becomes the hero.'**
+  String get blockerHeroImage;
 
   /// No description provided for @editorialContent.
   ///

@@ -1089,6 +1089,28 @@ using (
   )
 );
 
+-- The public policy above only covers an approved product, so without this a
+-- curator could upload an image and then never see it: signing a URL needs
+-- select on the object, and a draft is by definition not approved yet. It is
+-- scoped by ownership rather than by `can_edit_product` so a submitted or
+-- published product still renders in the read-only editor.
+create policy "product_media_owner_storage_read"
+on storage.objects
+for select
+to authenticated
+using (
+  bucket_id = 'product-media'
+  and exists (
+    select 1
+    from public.products product
+    where product.id::text = (storage.foldername(name))[1]
+      and (
+        product.owner_id = (select auth.uid())
+        or private.is_administrator()
+      )
+  )
+);
+
 create policy "product_media_owner_storage_insert"
 on storage.objects
 for insert

@@ -367,6 +367,116 @@ begin
       as item(field_id uuid, value jsonb);
   end if;
 
+  -- Media travels with the draft rather than through its own endpoint: the
+  -- gallery order, the hero, a removal, and a newly uploaded object are one
+  -- editorial decision, and routing them through this function means they
+  -- inherit the same ownership check, revision conflict, and transaction.
+  if p_patch ? 'media' then
+    if jsonb_typeof(p_patch -> 'media') <> 'array'
+        or jsonb_array_length(p_patch -> 'media') > 24 then
+      raise exception using
+        errcode = '22023',
+        message = 'Media must be an array containing at most 24 items.';
+    end if;
+
+    -- `product_media_one_hero_idx` allows zero heroes, but a draft with none
+    -- can never be submitted, so the gap is refused here where the curator can
+    -- still see which image they meant.
+    if jsonb_array_length(p_patch -> 'media') > 0
+        and (
+          select count(*)
+          from jsonb_to_recordset(p_patch -> 'media') as item(is_hero boolean)
+          where item.is_hero
+        ) <> 1 then
+      raise exception using
+        errcode = '23514',
+        message = 'Exactly one image must be the hero image.';
+    end if;
+
+    -- Storage policy keys write access on the product folder, so a path in
+    -- another product's folder is one this caller may not have uploaded.
+    if exists (
+      select 1
+      from jsonb_to_recordset(p_patch -> 'media') as item(storage_path text)
+      where item.storage_path is not null
+        and split_part(item.storage_path, '/', 1) <> p_product_id::text
+    ) then
+      raise exception using
+        errcode = '22023',
+        message = 'An uploaded image must be stored under this product.';
+    end if;
+
+    -- An identifier the product does not own would otherwise be silently
+    -- dropped by the scoped update below, losing the image without saying so.
+    if exists (
+      select 1
+      from jsonb_to_recordset(p_patch -> 'media') as item(id uuid)
+      where item.id is not null
+        and not exists (
+          select 1
+          from public.product_media existing
+          where existing.id = item.id
+            and existing.product_id = p_product_id
+        )
+    ) then
+      raise exception using
+        errcode = '22023',
+        message = 'An image does not belong to this product.';
+    end if;
+
+    delete from public.product_media
+    where product_id = p_product_id
+      and not exists (
+        select 1
+        from jsonb_to_recordset(p_patch -> 'media') as item(id uuid)
+        where item.id = public.product_media.id
+      );
+
+    -- Cleared in its own statement first: the single-hero index is checked per
+    -- row, so moving the hero within one multi-row update can trip it.
+    update public.product_media
+    set is_hero = false
+    where product_id = p_product_id
+      and is_hero;
+
+    update public.product_media as media
+    set sort_order = item.sort_order, is_hero = item.is_hero
+    from jsonb_to_recordset(p_patch -> 'media')
+      as item(id uuid, sort_order integer, is_hero boolean)
+    where media.id = item.id
+      and media.product_id = p_product_id;
+
+    -- Provenance separates a curator's own upload from ingested source
+    -- evidence, which the editor and the administrator review both rely on.
+    insert into public.product_media (
+      product_id,
+      source_url,
+      storage_path,
+      sort_order,
+      is_hero,
+      provenance
+    )
+    select
+      p_product_id,
+      item.source_url,
+      item.storage_path,
+      item.sort_order,
+      item.is_hero,
+      jsonb_build_object(
+        'origin', 'curator_upload',
+        'actor_id', (select auth.uid())
+      )
+    from jsonb_to_recordset(p_patch -> 'media')
+      as item(
+        id uuid,
+        source_url text,
+        storage_path text,
+        sort_order integer,
+        is_hero boolean
+      )
+    where item.id is null;
+  end if;
+
   update public.products
   set
     template_id = active_template,

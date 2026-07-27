@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
@@ -73,6 +74,7 @@ class _EditorForm extends ConsumerStatefulWidget {
 class _EditorFormState extends ConsumerState<_EditorForm> {
   final _formKey = GlobalKey<FormState>();
   final _specs = <String, Object?>{};
+  late List<CuratorMedia> _media;
   late final TextEditingController _title;
   late final TextEditingController _description;
   late final TextEditingController _editorialReason;
@@ -98,6 +100,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           ? stored.whereType<String>().toList()
           : stored;
     }
+    _media = normalizedMedia(widget.data.media);
     _title = TextEditingController(text: product.titleAr);
     _description = TextEditingController(text: product.descriptionAr);
     _editorialReason = TextEditingController(text: product.editorialReasonAr);
@@ -136,6 +139,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         if (isUsableSpecValue(_specs[field.id]))
           <String, Object?>{'field_id': field.id, 'value': _specs[field.id]},
     ],
+    'media': mediaPatch(_media),
   };
 
   List<SubmissionBlocker> get _blockers => <SubmissionBlocker>[
@@ -143,7 +147,45 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     if (_editorialReason.text.trim().isEmpty) SubmissionBlocker.editorialReason,
     if (missingRequiredSpecs(widget.data.templateFields, _specs).isNotEmpty)
       SubmissionBlocker.specifications,
+    if (_media.isEmpty) SubmissionBlocker.heroImage,
   ];
+
+  /// Picks one image, stores it, and stages it at the end of the gallery.
+  ///
+  /// The object is uploaded now but only joins the product when the draft is
+  /// saved, which is what makes every gallery change undoable by leaving.
+  Future<void> _addImage() async {
+    final repository = ref.read(curatorRepositoryProvider);
+    if (repository == null) {
+      return;
+    }
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (picked == null || !mounted) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final staged = await repository.uploadMedia(
+        productId: _product.id,
+        fileName: picked.name,
+        bytes: await picked.readAsBytes(),
+      );
+      if (mounted) {
+        setState(() => _media = appendedMedia(_media, staged));
+      }
+    } on AppFailure catch (failure) {
+      if (mounted) {
+        setState(() => _serverDetail = failure.message);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.imageUploadFailed)));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
 
   Future<void> _run(
     Future<CuratorProduct> Function(CuratorRepository repository) action, {
@@ -246,6 +288,17 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             const SizedBox(height: 18),
           ],
           _SourceEvidence(product: product),
+          const SizedBox(height: 26),
+          _Gallery(
+            media: _media,
+            editable: product.isEditable && !_busy,
+            onMove: (from, to) =>
+                setState(() => _media = movedMedia(_media, from, to)),
+            onHero: (key) => setState(() => _media = promotedHero(_media, key)),
+            onRemove: (key) =>
+                setState(() => _media = removedMedia(_media, key)),
+            onAdd: _addImage,
+          ),
           const SizedBox(height: 26),
           _RevisionHistory(productId: product.id),
           const SizedBox(height: 26),
@@ -384,15 +437,14 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   }
 }
 
-/// Read-only provider facts and stored images.
-class _SourceEvidence extends ConsumerWidget {
+/// Read-only provider facts.
+class _SourceEvidence extends StatelessWidget {
   const _SourceEvidence({required this.product});
 
   final CuratorProduct product;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final media = ref.watch(ownedProductMediaProvider(product.id));
+  Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -423,24 +475,6 @@ class _SourceEvidence extends ConsumerWidget {
           LooktaOperationalText(product.sourceUrl),
           const SizedBox(height: 4),
           LooktaOperationalText(context.l10n.draftSlugPreview(product.slug)),
-          const SizedBox(height: 16),
-          Text(
-            context.l10n.sourceImages,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 10),
-          switch (media) {
-            AsyncData(:final value) when value.isEmpty => Text(
-              context.l10n.noSourceImages,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            AsyncData(:final value) => _MediaStrip(media: value),
-            AsyncError() => Text(
-              context.l10n.noSourceImages,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            _ => const LooktaSkeleton(height: 96, expand: true),
-          },
         ],
       ),
     );
@@ -540,62 +574,182 @@ class _RevisionRow extends StatelessWidget {
   }
 }
 
-class _MediaStrip extends StatelessWidget {
-  const _MediaStrip({required this.media});
+/// The product gallery, ordered and staged before the draft is saved.
+///
+/// Ordering uses explicit move actions rather than a drag gesture: the editor
+/// is one long scrolling form, and buttons work with a keyboard and a screen
+/// reader without any extra handling.
+class _Gallery extends StatelessWidget {
+  const _Gallery({
+    required this.media,
+    required this.editable,
+    required this.onMove,
+    required this.onHero,
+    required this.onRemove,
+    required this.onAdd,
+  });
 
   final List<CuratorMedia> media;
+  final bool editable;
+  final void Function(int from, int to) onMove;
+  final ValueChanged<String> onHero;
+  final ValueChanged<String> onRemove;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 108,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: media.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final item = media[index];
-          return Semantics(
-            label: item.isHero ? context.l10n.heroImage : null,
-            child: Stack(
-              children: [
-                SizedBox(
-                  width: 96,
-                  height: 96,
-                  // An uploaded image needs a signed storage URL, which this
-                  // surface does not request yet, so it shows the same honest
-                  // unavailable state as a broken source link.
-                  child: item.sourceUrl == null
-                      ? const LooktaSkeleton(width: 96, height: 96)
-                      : LooktaImage.network(
-                          item.sourceUrl!,
-                          semanticLabel: context.l10n.sourceImages,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                ),
-                if (item.isHero)
-                  Positioned(
-                    bottom: 4,
-                    left: 4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.lookta.coral,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        context.l10n.heroImage,
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: context.lookta.mutedSurface,
+        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+        border: Border.all(color: context.lookta.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.productImages,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            editable
+                ? context.l10n.productImagesBody
+                : context.l10n.productImagesReadOnlyBody,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          ),
+          const SizedBox(height: 14),
+          if (media.isEmpty)
+            Text(
+              context.l10n.noSourceImages,
+              style: Theme.of(context).textTheme.bodyMedium,
+            )
+          else
+            for (final (index, item) in media.indexed)
+              _MediaRow(
+                key: ValueKey(item.key),
+                item: item,
+                position: index,
+                total: media.length,
+                editable: editable,
+                onMove: onMove,
+                onHero: onHero,
+                onRemove: onRemove,
+              ),
+          if (editable) ...[
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              label: Text(context.l10n.addImage),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MediaRow extends StatelessWidget {
+  const _MediaRow({
+    required this.item,
+    required this.position,
+    required this.total,
+    required this.editable,
+    required this.onMove,
+    required this.onHero,
+    required this.onRemove,
+    super.key,
+  });
+
+  final CuratorMedia item;
+  final int position;
+  final int total;
+  final bool editable;
+  final void Function(int from, int to) onMove;
+  final ValueChanged<String> onHero;
+  final ValueChanged<String> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final origin = item.isUpload
+        ? context.l10n.imageUploaded
+        : context.l10n.imageFromSource;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 84,
+            height: 84,
+            // A signature can fail while the row itself is perfectly valid, so
+            // a missing preview reads as unavailable rather than as no image.
+            child: item.previewUrl == null
+                ? const LooktaSkeleton(width: 84, height: 84)
+                : LooktaImage.network(
+                    item.previewUrl!,
+                    semanticLabel: context.l10n.imagePosition(
+                      position + 1,
+                      total,
                     ),
+                    borderRadius: BorderRadius.circular(14),
                   ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  // Stated in words so the hero is not signalled by position
+                  // or colour alone.
+                  item.isHero
+                      ? '${context.l10n.heroImage} · $origin'
+                      : '${context.l10n.imagePosition(position + 1, total)} · '
+                            '$origin',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                if (editable) ...[
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 4,
+                    children: [
+                      IconButton(
+                        onPressed: position == 0
+                            ? null
+                            : () => onMove(position, position - 1),
+                        icon: const Icon(Icons.arrow_upward),
+                        tooltip: context.l10n.moveImageEarlier,
+                      ),
+                      IconButton(
+                        onPressed: position == total - 1
+                            ? null
+                            : () => onMove(position, position + 1),
+                        icon: const Icon(Icons.arrow_downward),
+                        tooltip: context.l10n.moveImageLater,
+                      ),
+                      IconButton(
+                        onPressed: item.isHero ? null : () => onHero(item.key),
+                        icon: const Icon(Icons.star_outline_rounded),
+                        tooltip: context.l10n.makeHeroImage,
+                      ),
+                      IconButton(
+                        onPressed: () => onRemove(item.key),
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: context.l10n.removeImage,
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }

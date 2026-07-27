@@ -54,9 +54,10 @@ typedef ProductEditorData = ({
   CuratorProduct product,
   List<TemplateField> templateFields,
   Map<String, Object?> specs,
+  List<CuratorMedia> media,
 });
 
-/// One owned product with its template and stored specifications.
+/// One owned product with its template, specifications, and gallery.
 final ownedProductProvider = FutureProvider.family<ProductEditorData, String>((
   ref,
   productId,
@@ -66,21 +67,18 @@ final ownedProductProvider = FutureProvider.family<ProductEditorData, String>((
     throw StateError('Curator Studio requires a configured session.');
   }
   final product = await repository.fetchProduct(productId);
-  final (templateFields, specs) = await (
+  final (templateFields, specs, media) = await (
     repository.fetchTemplateFields(product.categoryId),
     repository.fetchSpecs(productId),
+    repository.fetchMedia(productId),
   ).wait;
-  return (product: product, templateFields: templateFields, specs: specs);
+  return (
+    product: product,
+    templateFields: templateFields,
+    specs: specs,
+    media: media,
+  );
 });
-
-/// Source evidence and curated images for one owned product.
-final ownedProductMediaProvider =
-    FutureProvider.family<List<CuratorMedia>, String>((ref, productId) async {
-      final repository = ref.watch(curatorRepositoryProvider);
-      return repository == null
-          ? const <CuratorMedia>[]
-          : repository.fetchMedia(productId);
-    });
 
 /// Recorded revision history for one owned product, most recent first.
 final ownedProductRevisionsProvider =

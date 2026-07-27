@@ -545,9 +545,31 @@
   "campaignStatusScheduled": "مجدولة",
   "campaignStatusPublished": "مباشرة",
   "campaignStatusArchived": "مؤرشفة",
-  "sourceImages": "صور المصدر",
   "heroImage": "الصورة الرئيسية",
   "noSourceImages": "لا توجد صور محفوظة لهذا المنتج بعد.",
+  "productImages": "الصور",
+  "productImagesBody": "رتّب المعرض، واختر الصورة الرئيسية، وأضف صورك الخاصة. لا يُطبَّق أي تغيير قبل حفظ المسودة.",
+  "productImagesReadOnlyBody": "المعرض كما هو الآن. لا يمكن تعديله إلا بينما المنتج مسودة.",
+  "imagePosition": "الصورة {position} من {total}",
+  "@imagePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "imageFromSource": "من المصدر",
+  "imageUploaded": "مرفوعة",
+  "makeHeroImage": "اجعلها الصورة الرئيسية",
+  "moveImageEarlier": "تقديم",
+  "moveImageLater": "تأخير",
+  "removeImage": "إزالة الصورة",
+  "addImage": "إضافة صورة",
+  "imageUploadFailed": "تعذّر رفع هذه الصورة.",
+  "blockerHeroImage": "أضف صورة واحدة على الأقل؛ تصبح الأولى هي الرئيسية.",
   "editorialContent": "المحتوى التحريري",
   "titleArLabel": "العنوان (بالعربية)",
   "titleArRequired": "العنوان العربي مطلوب.",
