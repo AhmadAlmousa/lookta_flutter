@@ -14,6 +14,9 @@ import '../../features/catalog/presentation/pages/home_page.dart';
 import '../../features/catalog/presentation/pages/likes_page.dart';
 import '../../features/catalog/presentation/pages/product_detail_page.dart';
 import '../../features/catalog/presentation/pages/search_page.dart';
+import '../../features/curator/presentation/curator_dashboard.dart';
+import '../../features/curator/presentation/my_products_page.dart';
+import '../../features/curator/presentation/product_editor_page.dart';
 import '../../features/engagement/presentation/notifications_page.dart';
 import '../../features/engagement/presentation/saved_searches_page.dart';
 import '../../features/engagement/presentation/watchlists_page.dart';
@@ -161,7 +164,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => _guarded(
           state,
           RoleRequirement.curator,
-          const RoleWorkspacePage(role: WorkspaceRole.curator),
+          const RoleWorkspacePage(
+            role: WorkspaceRole.curator,
+            child: CuratorDashboard(),
+          ),
         ),
         routes: [
           GoRoute(
@@ -173,13 +179,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            path: ':section',
+            path: 'products',
             builder: (context, state) => _guarded(
               state,
               RoleRequirement.curator,
-              RoleWorkspacePage(
+              const RoleWorkspacePage(
                 role: WorkspaceRole.curator,
-                activeDestination: state.pathParameters['section'],
+                activeDestination: 'products',
+                child: MyProductsPage(),
               ),
             ),
           ),
@@ -188,9 +195,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => _guarded(
               state,
               RoleRequirement.curator,
-              const RoleWorkspacePage(
+              ProductEditorPage(productId: state.pathParameters['id'] ?? ''),
+            ),
+          ),
+          GoRoute(
+            path: ':section',
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.curator,
+              RoleWorkspacePage(
                 role: WorkspaceRole.curator,
-                activeDestination: 'edit',
+                activeDestination: state.pathParameters['section'],
               ),
             ),
           ),

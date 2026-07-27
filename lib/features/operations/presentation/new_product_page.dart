@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/domain/app_failure.dart';
 import '../../../core/incoming_share/incoming_share_coordinator.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_content_widgets.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
+import '../../catalog/application/discovery_providers.dart';
+import '../../catalog/domain/discovery_models.dart';
+import '../../curator/application/curator_providers.dart';
+import '../../curator/domain/curator_models.dart';
+import '../../curator/presentation/curator_widgets.dart';
 import '../application/ali_ingest_provider.dart';
 
 /// First curator ingest step for a shared or pasted AliExpress URL.
@@ -103,9 +109,11 @@ class _NewProductPageState extends ConsumerState<NewProductPage> {
                 label: Text(context.l10n.fetchSource),
               ),
               const SizedBox(height: 30),
-              if (preview case AsyncData(:final value))
-                _PreviewCard(preview: value)
-              else if (preview case AsyncError(:final error))
+              if (preview case AsyncData(:final value)) ...[
+                _PreviewCard(preview: value),
+                const SizedBox(height: 22),
+                _DraftForm(preview: value),
+              ] else if (preview case AsyncError(:final error))
                 LooktaInlineError(
                   message: error is AliIngestException
                       ? error.message
@@ -120,6 +128,125 @@ class _NewProductPageState extends ConsumerState<NewProductPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Turns a validated source preview into a durable draft.
+///
+/// The category is the only decision the curator must make here: everything
+/// else in the draft comes from the server-validated source facts, and the
+/// editorial content is written afterwards in the editor.
+class _DraftForm extends ConsumerStatefulWidget {
+  const _DraftForm({required this.preview});
+
+  final AliIngestPreview preview;
+
+  @override
+  ConsumerState<_DraftForm> createState() => _DraftFormState();
+}
+
+class _DraftFormState extends ConsumerState<_DraftForm> {
+  String? _categoryId;
+  var _busy = false;
+  String? _serverDetail;
+
+  Future<void> _create() async {
+    final repository = ref.read(curatorRepositoryProvider);
+    final categoryId = _categoryId;
+    if (repository == null || categoryId == null) {
+      return;
+    }
+    final preview = widget.preview;
+    setState(() {
+      _busy = true;
+      _serverDetail = null;
+    });
+    try {
+      final draft = await repository.createDraft(
+        slug: draftSlug(
+          sourceTitle: preview.sourceTitle,
+          aliProductId: preview.productId,
+        ),
+        categoryId: categoryId,
+        // The provider title is a placeholder the curator rewrites in Arabic;
+        // the column still requires something, so an untitled source gets a
+        // labelled stand-in rather than a fabricated name.
+        titleAr: preview.sourceTitle?.trim().isNotEmpty ?? false
+            ? preview.sourceTitle!.trim()
+            : context.l10n.draftSourceTitleFallback,
+        aliProductId: preview.productId,
+        sourceUrl: preview.canonicalUrl,
+        media: preview.media,
+      );
+      ref.invalidate(ownedProductsProvider);
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.draftCreated)));
+      context.go('/curator/edit/${draft.id}');
+    } on AppFailure catch (failure) {
+      if (mounted) {
+        setState(() => _serverDetail = failure.message);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(curatorFailureMessage(context, failure))),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final categories =
+        ref.watch(homeDiscoveryProvider).asData?.value.categories ??
+        const <DiscoveryCategory>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DropdownButtonFormField<String>(
+          initialValue: _categoryId,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: context.l10n.draftCategoryLabel,
+            helperText: context.l10n.draftCategoryRequired,
+          ),
+          items: [
+            for (final category in categories)
+              DropdownMenuItem(
+                value: category.id,
+                child: Text(category.name, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: _busy
+              ? null
+              : (value) => setState(() => _categoryId = value),
+        ),
+        const SizedBox(height: 12),
+        LooktaOperationalText(
+          context.l10n.draftSlugPreview(
+            draftSlug(
+              sourceTitle: widget.preview.sourceTitle,
+              aliProductId: widget.preview.productId,
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        FilledButton.icon(
+          onPressed: _busy || _categoryId == null ? null : _create,
+          icon: const Icon(Icons.note_add_outlined),
+          label: Text(context.l10n.createDraftAction),
+        ),
+        if (_serverDetail case final detail?) ...[
+          const SizedBox(height: 16),
+          LooktaOperationalText(detail),
+        ],
+      ],
     );
   }
 }

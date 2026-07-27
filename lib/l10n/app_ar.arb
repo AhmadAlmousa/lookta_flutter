@@ -481,5 +481,85 @@
       }
     }
   },
-  "engagementActionFailed": "تعذّر حفظ هذا التغيير. حاول مرة أخرى."
+  "engagementActionFailed": "تعذّر حفظ هذا التغيير. حاول مرة أخرى.",
+  "curatorWorkloadTitle": "عبء عملك التحريري",
+  "curatorWorkloadBody": "منتجاتك أنت فقط. القرار في النشر يعود إلى المشرفين.",
+  "curatorWorkloadFailed": "تعذّر تحميل عبء عملك.",
+  "statusDraft": "مسودات",
+  "statusPending": "بانتظار المراجعة",
+  "statusApproved": "منشور",
+  "statusRejected": "أُعيد إليك",
+  "statusUnpublished": "غير منشور",
+  "statusUnknown": "أخرى",
+  "statusAll": "الكل",
+  "myProducts": "منتجاتي",
+  "myProductsEmptyTitle": "لا توجد منتجات بعد",
+  "myProductsEmptyBody": "ابدأ من رابط AliExpress. تتحقق لُقطة من المصدر قبل أن تكتب أي شيء.",
+  "myProductsNoMatch": "لا منتجات تطابق هذا التصفية.",
+  "myProductsLoadFailed": "تعذّر تحميل منتجاتك.",
+  "myProductsSearch": "ابحث في منتجاتك",
+  "productRevision": "المراجعة {value}",
+  "@productRevision": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "administratorFeedback": "ملاحظات المشرف",
+  "openEditor": "افتح المحرّر",
+  "viewPublicPage": "اعرض الصفحة العامة",
+  "awaitingReviewNote": "أُرسل للمراجعة. لا يُعاد فتح التحرير إلا إذا أعاده مشرف إليك.",
+  "editProduct": "تحرير المنتج",
+  "editProductLoadFailed": "تعذّر فتح هذا المنتج.",
+  "sourceEvidence": "أدلة المصدر",
+  "sourceEvidenceBody": "تبقى بيانات المزوّد كما وردت تماماً. التحرير لا يستبدلها أبداً.",
+  "sourceImages": "صور المصدر",
+  "heroImage": "الصورة الرئيسية",
+  "noSourceImages": "لا توجد صور محفوظة لهذا المنتج بعد.",
+  "editorialContent": "المحتوى التحريري",
+  "titleArLabel": "العنوان (بالعربية)",
+  "titleArRequired": "العنوان العربي مطلوب.",
+  "descriptionArLabel": "الوصف (بالعربية)",
+  "editorialReasonArLabel": "لماذا دخل المختارات (بالعربية)",
+  "prosLabel": "نقاط القوة، سطر لكل نقطة",
+  "consLabel": "التحفّظات، سطر لكل نقطة",
+  "useCasesLabel": "حالات الاستخدام، سطر لكل حالة",
+  "curatorRatingFieldLabel": "تقييم المنسّق: {value} / 5",
+  "@curatorRatingFieldLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "curatorRatingHelp": "تقييم داخلي من لُقطة من 0 إلى 5، ولا يُعرض أبداً كمراجعة من المتسوّقين.",
+  "saveDraftAction": "احفظ المسودة",
+  "draftSaved": "حُفظت المسودة.",
+  "submitForReview": "أرسل للمراجعة",
+  "submittedForReview": "أُرسل للمراجعة.",
+  "submissionBlockedTitle": "غير جاهز للإرسال",
+  "blockerDescription": "أضف وصفاً بالعربية.",
+  "blockerEditorialReason": "أضف المبرّر التحريري بالعربية.",
+  "editorLockedTitle": "هذا المنتج مقفل",
+  "editorLockedBody": "لا يمكن تحرير سوى مسودة أو منتج أعاده مشرف إليك.",
+  "curatorConflict": "تغيّر هذا المنتج في مكان آخر. أعد تحميله قبل الحفظ مجدداً.",
+  "curatorForbidden": "رفض الخادم هذا التغيير لحسابك.",
+  "curatorValidation": "رفض الخادم هذه القيم.",
+  "curatorNotFound": "لم يعد هذا المنتج موجوداً.",
+  "curatorUnavailable": "تعذّر إتمام التغيير.",
+  "reloadAction": "أعد التحميل",
+  "draftCategoryLabel": "التصنيف",
+  "draftCategoryRequired": "اختر تصنيفاً لهذه المسودة.",
+  "createDraftAction": "أنشئ المسودة",
+  "draftCreated": "أُنشئت المسودة. تابع في المحرّر.",
+  "draftSourceTitleFallback": "منتج مصدر بلا عنوان",
+  "draftSlugPreview": "المعرّف العام: {value}",
+  "@draftSlugPreview": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

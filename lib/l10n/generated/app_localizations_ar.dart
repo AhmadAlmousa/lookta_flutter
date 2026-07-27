@@ -1057,4 +1057,194 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get engagementActionFailed => 'تعذّر حفظ هذا التغيير. حاول مرة أخرى.';
+
+  @override
+  String get curatorWorkloadTitle => 'عبء عملك التحريري';
+
+  @override
+  String get curatorWorkloadBody =>
+      'منتجاتك أنت فقط. القرار في النشر يعود إلى المشرفين.';
+
+  @override
+  String get curatorWorkloadFailed => 'تعذّر تحميل عبء عملك.';
+
+  @override
+  String get statusDraft => 'مسودات';
+
+  @override
+  String get statusPending => 'بانتظار المراجعة';
+
+  @override
+  String get statusApproved => 'منشور';
+
+  @override
+  String get statusRejected => 'أُعيد إليك';
+
+  @override
+  String get statusUnpublished => 'غير منشور';
+
+  @override
+  String get statusUnknown => 'أخرى';
+
+  @override
+  String get statusAll => 'الكل';
+
+  @override
+  String get myProducts => 'منتجاتي';
+
+  @override
+  String get myProductsEmptyTitle => 'لا توجد منتجات بعد';
+
+  @override
+  String get myProductsEmptyBody =>
+      'ابدأ من رابط AliExpress. تتحقق لُقطة من المصدر قبل أن تكتب أي شيء.';
+
+  @override
+  String get myProductsNoMatch => 'لا منتجات تطابق هذا التصفية.';
+
+  @override
+  String get myProductsLoadFailed => 'تعذّر تحميل منتجاتك.';
+
+  @override
+  String get myProductsSearch => 'ابحث في منتجاتك';
+
+  @override
+  String productRevision(int value) {
+    return 'المراجعة $value';
+  }
+
+  @override
+  String get administratorFeedback => 'ملاحظات المشرف';
+
+  @override
+  String get openEditor => 'افتح المحرّر';
+
+  @override
+  String get viewPublicPage => 'اعرض الصفحة العامة';
+
+  @override
+  String get awaitingReviewNote =>
+      'أُرسل للمراجعة. لا يُعاد فتح التحرير إلا إذا أعاده مشرف إليك.';
+
+  @override
+  String get editProduct => 'تحرير المنتج';
+
+  @override
+  String get editProductLoadFailed => 'تعذّر فتح هذا المنتج.';
+
+  @override
+  String get sourceEvidence => 'أدلة المصدر';
+
+  @override
+  String get sourceEvidenceBody =>
+      'تبقى بيانات المزوّد كما وردت تماماً. التحرير لا يستبدلها أبداً.';
+
+  @override
+  String get sourceImages => 'صور المصدر';
+
+  @override
+  String get heroImage => 'الصورة الرئيسية';
+
+  @override
+  String get noSourceImages => 'لا توجد صور محفوظة لهذا المنتج بعد.';
+
+  @override
+  String get editorialContent => 'المحتوى التحريري';
+
+  @override
+  String get titleArLabel => 'العنوان (بالعربية)';
+
+  @override
+  String get titleArRequired => 'العنوان العربي مطلوب.';
+
+  @override
+  String get descriptionArLabel => 'الوصف (بالعربية)';
+
+  @override
+  String get editorialReasonArLabel => 'لماذا دخل المختارات (بالعربية)';
+
+  @override
+  String get prosLabel => 'نقاط القوة، سطر لكل نقطة';
+
+  @override
+  String get consLabel => 'التحفّظات، سطر لكل نقطة';
+
+  @override
+  String get useCasesLabel => 'حالات الاستخدام، سطر لكل حالة';
+
+  @override
+  String curatorRatingFieldLabel(String value) {
+    return 'تقييم المنسّق: $value / 5';
+  }
+
+  @override
+  String get curatorRatingHelp =>
+      'تقييم داخلي من لُقطة من 0 إلى 5، ولا يُعرض أبداً كمراجعة من المتسوّقين.';
+
+  @override
+  String get saveDraftAction => 'احفظ المسودة';
+
+  @override
+  String get draftSaved => 'حُفظت المسودة.';
+
+  @override
+  String get submitForReview => 'أرسل للمراجعة';
+
+  @override
+  String get submittedForReview => 'أُرسل للمراجعة.';
+
+  @override
+  String get submissionBlockedTitle => 'غير جاهز للإرسال';
+
+  @override
+  String get blockerDescription => 'أضف وصفاً بالعربية.';
+
+  @override
+  String get blockerEditorialReason => 'أضف المبرّر التحريري بالعربية.';
+
+  @override
+  String get editorLockedTitle => 'هذا المنتج مقفل';
+
+  @override
+  String get editorLockedBody =>
+      'لا يمكن تحرير سوى مسودة أو منتج أعاده مشرف إليك.';
+
+  @override
+  String get curatorConflict =>
+      'تغيّر هذا المنتج في مكان آخر. أعد تحميله قبل الحفظ مجدداً.';
+
+  @override
+  String get curatorForbidden => 'رفض الخادم هذا التغيير لحسابك.';
+
+  @override
+  String get curatorValidation => 'رفض الخادم هذه القيم.';
+
+  @override
+  String get curatorNotFound => 'لم يعد هذا المنتج موجوداً.';
+
+  @override
+  String get curatorUnavailable => 'تعذّر إتمام التغيير.';
+
+  @override
+  String get reloadAction => 'أعد التحميل';
+
+  @override
+  String get draftCategoryLabel => 'التصنيف';
+
+  @override
+  String get draftCategoryRequired => 'اختر تصنيفاً لهذه المسودة.';
+
+  @override
+  String get createDraftAction => 'أنشئ المسودة';
+
+  @override
+  String get draftCreated => 'أُنشئت المسودة. تابع في المحرّر.';
+
+  @override
+  String get draftSourceTitleFallback => 'منتج مصدر بلا عنوان';
+
+  @override
+  String draftSlugPreview(String value) {
+    return 'المعرّف العام: $value';
+  }
 }

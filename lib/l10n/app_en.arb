@@ -543,5 +543,85 @@
       }
     }
   },
-  "engagementActionFailed": "That change could not be saved. Please try again."
+  "engagementActionFailed": "That change could not be saved. Please try again.",
+  "curatorWorkloadTitle": "Your editorial workload",
+  "curatorWorkloadBody": "Only the products you own. Administrators decide what gets published.",
+  "curatorWorkloadFailed": "Your workload could not be loaded.",
+  "statusDraft": "Drafts",
+  "statusPending": "Awaiting review",
+  "statusApproved": "Published",
+  "statusRejected": "Returned to you",
+  "statusUnpublished": "Unpublished",
+  "statusUnknown": "Other",
+  "statusAll": "All",
+  "myProducts": "My products",
+  "myProductsEmptyTitle": "No products yet",
+  "myProductsEmptyBody": "Start from an AliExpress link. Lookta validates the source before you write anything.",
+  "myProductsNoMatch": "No products match this filter.",
+  "myProductsLoadFailed": "Your products could not be loaded.",
+  "myProductsSearch": "Search your products",
+  "productRevision": "Revision {value}",
+  "@productRevision": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "administratorFeedback": "Administrator feedback",
+  "openEditor": "Open editor",
+  "viewPublicPage": "View public page",
+  "awaitingReviewNote": "Submitted. Editing reopens only if an administrator returns it.",
+  "editProduct": "Edit product",
+  "editProductLoadFailed": "This product could not be opened.",
+  "sourceEvidence": "Source evidence",
+  "sourceEvidenceBody": "Provider facts stay exactly as ingested. Editing never overwrites them.",
+  "sourceImages": "Source images",
+  "heroImage": "Hero image",
+  "noSourceImages": "This product has no stored images yet.",
+  "editorialContent": "Editorial content",
+  "titleArLabel": "Title (Arabic)",
+  "titleArRequired": "An Arabic title is required.",
+  "descriptionArLabel": "Description (Arabic)",
+  "editorialReasonArLabel": "Why it made the edit (Arabic)",
+  "prosLabel": "Strengths, one per line",
+  "consLabel": "Reservations, one per line",
+  "useCasesLabel": "Use cases, one per line",
+  "curatorRatingFieldLabel": "Curator rating: {value} / 5",
+  "@curatorRatingFieldLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "curatorRatingHelp": "An internal Lookta evaluation from 0 to 5. It is never shown as a shopper review.",
+  "saveDraftAction": "Save draft",
+  "draftSaved": "Draft saved.",
+  "submitForReview": "Submit for review",
+  "submittedForReview": "Submitted for review.",
+  "submissionBlockedTitle": "Not ready to submit",
+  "blockerDescription": "Add an Arabic description.",
+  "blockerEditorialReason": "Add the Arabic editorial rationale.",
+  "editorLockedTitle": "This product is locked",
+  "editorLockedBody": "Only a draft or a product an administrator returned can be edited.",
+  "curatorConflict": "This product changed somewhere else. Reload it before saving again.",
+  "curatorForbidden": "The backend refused this change for your account.",
+  "curatorValidation": "The backend rejected these values.",
+  "curatorNotFound": "This product no longer exists.",
+  "curatorUnavailable": "The change could not be completed.",
+  "reloadAction": "Reload",
+  "draftCategoryLabel": "Category",
+  "draftCategoryRequired": "Choose a category for this draft.",
+  "createDraftAction": "Create draft",
+  "draftCreated": "Draft created. Continue in the editor.",
+  "draftSourceTitleFallback": "Untitled source product",
+  "draftSlugPreview": "Public slug: {value}",
+  "@draftSlugPreview": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

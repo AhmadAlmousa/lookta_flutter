@@ -319,9 +319,13 @@ begin
         then (p_patch ->> 'curator_rating')::numeric(2, 1)
       else curator_rating
     end,
-    editor_revision = editor_revision + 1,
-    rejection_note = null,
-    rejected_at = null
+    editor_revision = editor_revision + 1
+  -- The rejection note and timestamp deliberately survive an edit. Clearing
+  -- them here left `status = 'rejected'` with a null note, which the
+  -- `products` check constraint rejects, so a returned product could never be
+  -- repaired at all. It also kept the administrator's feedback on screen only
+  -- until the first save. `submit_product` clears both when the curator
+  -- resubmits, which is the moment the rejection stops applying.
   where id = p_product_id
   returning * into saved;
 

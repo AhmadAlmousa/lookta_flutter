@@ -14,7 +14,7 @@ class AliIngestPreview {
     required this.productId,
     required this.canonicalUrl,
     required this.sourceTitle,
-    required this.mediaCount,
+    required this.media,
     required this.hasTitle,
     required this.hasMedia,
   });
@@ -25,7 +25,7 @@ class AliIngestPreview {
       productId: response.source.productId,
       canonicalUrl: response.source.canonicalUrl.toString(),
       sourceTitle: response.content.sourceTitle,
-      mediaCount: response.media.length,
+      media: response.media,
       hasTitle: response.completeness.hasTitle,
       hasMedia: response.completeness.hasMedia,
     );
@@ -40,8 +40,11 @@ class AliIngestPreview {
   /// Source-language title, when the provider returned one.
   final String? sourceTitle;
 
+  /// Bounded HTTPS source-media candidates, in provider order.
+  final List<Uri> media;
+
   /// Number of bounded source media candidates.
-  final int mediaCount;
+  int get mediaCount => media.length;
 
   /// Whether a usable source title was returned.
   final bool hasTitle;

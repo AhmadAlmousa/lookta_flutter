@@ -11,6 +11,7 @@ class RoleWorkspacePage extends StatelessWidget {
   const RoleWorkspacePage({
     required this.role,
     this.activeDestination,
+    this.child,
     super.key,
   });
 
@@ -19,6 +20,9 @@ class RoleWorkspacePage extends StatelessWidget {
 
   /// Active nested module path.
   final String? activeDestination;
+
+  /// Module content, or `null` while a destination is still a placeholder.
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -47,10 +51,12 @@ class RoleWorkspacePage extends StatelessWidget {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 900;
-          final content = _WorkspaceContent(
-            role: role,
-            activeDestination: activeDestination,
-          );
+          final content =
+              child ??
+              _WorkspaceContent(
+                role: role,
+                activeDestination: activeDestination,
+              );
           if (!wide) {
             return content;
           }
@@ -117,14 +123,14 @@ class _WorkspaceContent extends StatelessWidget {
               spacing: 16,
               runSpacing: 16,
               children: [
-                _MetricCard(
+                WorkspaceMetricCard(
                   label: role == WorkspaceRole.curator
                       ? 'Editorial drafts'
                       : 'Catalog health',
                   value: '—',
                   accent: context.lookta.coral,
                 ),
-                _MetricCard(
+                WorkspaceMetricCard(
                   label: role == WorkspaceRole.curator
                       ? 'Awaiting review'
                       : 'Operational alerts',
@@ -140,15 +146,23 @@ class _WorkspaceContent extends StatelessWidget {
   }
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({
+/// Single workload figure shown on an operational dashboard.
+class WorkspaceMetricCard extends StatelessWidget {
+  /// Creates a metric card.
+  const WorkspaceMetricCard({
     required this.label,
     required this.value,
     required this.accent,
+    super.key,
   });
 
+  /// What the figure counts.
   final String label;
+
+  /// The figure itself.
   final String value;
+
+  /// Accent stripe colour, always paired with [label].
   final Color accent;
 
   @override
@@ -240,7 +254,6 @@ const _curatorDestinations = [
   _WorkspaceDestination('new', 'New product', Icons.add_box_outlined),
   _WorkspaceDestination('products', 'My products', Icons.inventory_2_outlined),
   _WorkspaceDestination('discover', 'Discover', Icons.travel_explore_outlined),
-  _WorkspaceDestination('compare', 'Compare', Icons.compare_arrows_rounded),
   _WorkspaceDestination('campaigns', 'Campaigns', Icons.campaign_outlined),
   _WorkspaceDestination(
     'promotion-calendar',

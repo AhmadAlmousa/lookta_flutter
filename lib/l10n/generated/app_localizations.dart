@@ -1843,6 +1843,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That change could not be saved. Please try again.'**
   String get engagementActionFailed;
+
+  /// No description provided for @curatorWorkloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your editorial workload'**
+  String get curatorWorkloadTitle;
+
+  /// No description provided for @curatorWorkloadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the products you own. Administrators decide what gets published.'**
+  String get curatorWorkloadBody;
+
+  /// No description provided for @curatorWorkloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workload could not be loaded.'**
+  String get curatorWorkloadFailed;
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get statusDraft;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting review'**
+  String get statusPending;
+
+  /// No description provided for @statusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get statusApproved;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned to you'**
+  String get statusRejected;
+
+  /// No description provided for @statusUnpublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublished'**
+  String get statusUnpublished;
+
+  /// No description provided for @statusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get statusUnknown;
+
+  /// No description provided for @statusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get statusAll;
+
+  /// No description provided for @myProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'My products'**
+  String get myProducts;
+
+  /// No description provided for @myProductsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet'**
+  String get myProductsEmptyTitle;
+
+  /// No description provided for @myProductsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from an AliExpress link. Lookta validates the source before you write anything.'**
+  String get myProductsEmptyBody;
+
+  /// No description provided for @myProductsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match this filter.'**
+  String get myProductsNoMatch;
+
+  /// No description provided for @myProductsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your products could not be loaded.'**
+  String get myProductsLoadFailed;
+
+  /// No description provided for @myProductsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your products'**
+  String get myProductsSearch;
+
+  /// No description provided for @productRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision {value}'**
+  String productRevision(int value);
+
+  /// No description provided for @administratorFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator feedback'**
+  String get administratorFeedback;
+
+  /// No description provided for @openEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Open editor'**
+  String get openEditor;
+
+  /// No description provided for @viewPublicPage.
+  ///
+  /// In en, this message translates to:
+  /// **'View public page'**
+  String get viewPublicPage;
+
+  /// No description provided for @awaitingReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted. Editing reopens only if an administrator returns it.'**
+  String get awaitingReviewNote;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProduct;
+
+  /// No description provided for @editProductLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This product could not be opened.'**
+  String get editProductLoadFailed;
+
+  /// No description provided for @sourceEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Source evidence'**
+  String get sourceEvidence;
+
+  /// No description provided for @sourceEvidenceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider facts stay exactly as ingested. Editing never overwrites them.'**
+  String get sourceEvidenceBody;
+
+  /// No description provided for @sourceImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Source images'**
+  String get sourceImages;
+
+  /// No description provided for @heroImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hero image'**
+  String get heroImage;
+
+  /// No description provided for @noSourceImages.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has no stored images yet.'**
+  String get noSourceImages;
+
+  /// No description provided for @editorialContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Editorial content'**
+  String get editorialContent;
+
+  /// No description provided for @titleArLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (Arabic)'**
+  String get titleArLabel;
+
+  /// No description provided for @titleArRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'An Arabic title is required.'**
+  String get titleArRequired;
+
+  /// No description provided for @descriptionArLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (Arabic)'**
+  String get descriptionArLabel;
+
+  /// No description provided for @editorialReasonArLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it made the edit (Arabic)'**
+  String get editorialReasonArLabel;
+
+  /// No description provided for @prosLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Strengths, one per line'**
+  String get prosLabel;
+
+  /// No description provided for @consLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservations, one per line'**
+  String get consLabel;
+
+  /// No description provided for @useCasesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use cases, one per line'**
+  String get useCasesLabel;
+
+  /// No description provided for @curatorRatingFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator rating: {value} / 5'**
+  String curatorRatingFieldLabel(String value);
+
+  /// No description provided for @curatorRatingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'An internal Lookta evaluation from 0 to 5. It is never shown as a shopper review.'**
+  String get curatorRatingHelp;
+
+  /// No description provided for @saveDraftAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get saveDraftAction;
+
+  /// No description provided for @draftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved.'**
+  String get draftSaved;
+
+  /// No description provided for @submitForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for review'**
+  String get submitForReview;
+
+  /// No description provided for @submittedForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted for review.'**
+  String get submittedForReview;
+
+  /// No description provided for @submissionBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready to submit'**
+  String get submissionBlockedTitle;
+
+  /// No description provided for @blockerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an Arabic description.'**
+  String get blockerDescription;
+
+  /// No description provided for @blockerEditorialReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the Arabic editorial rationale.'**
+  String get blockerEditorialReason;
+
+  /// No description provided for @editorLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is locked'**
+  String get editorLockedTitle;
+
+  /// No description provided for @editorLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a draft or a product an administrator returned can be edited.'**
+  String get editorLockedBody;
+
+  /// No description provided for @curatorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This product changed somewhere else. Reload it before saving again.'**
+  String get curatorConflict;
+
+  /// No description provided for @curatorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The backend refused this change for your account.'**
+  String get curatorForbidden;
+
+  /// No description provided for @curatorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'The backend rejected these values.'**
+  String get curatorValidation;
+
+  /// No description provided for @curatorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This product no longer exists.'**
+  String get curatorNotFound;
+
+  /// No description provided for @curatorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be completed.'**
+  String get curatorUnavailable;
+
+  /// No description provided for @reloadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get reloadAction;
+
+  /// No description provided for @draftCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get draftCategoryLabel;
+
+  /// No description provided for @draftCategoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category for this draft.'**
+  String get draftCategoryRequired;
+
+  /// No description provided for @createDraftAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create draft'**
+  String get createDraftAction;
+
+  /// No description provided for @draftCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft created. Continue in the editor.'**
+  String get draftCreated;
+
+  /// No description provided for @draftSourceTitleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled source product'**
+  String get draftSourceTitleFallback;
+
+  /// No description provided for @draftSlugPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Public slug: {value}'**
+  String draftSlugPreview(String value);
 }
 
 class _AppLocalizationsDelegate

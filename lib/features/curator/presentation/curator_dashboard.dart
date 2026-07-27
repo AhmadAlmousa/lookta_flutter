@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/theme/lookta_tokens.dart';
+import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_page.dart';
+import '../../../shared/widgets/lookta_state_widgets.dart';
+import '../../operations/presentation/role_workspace_page.dart';
+import '../application/curator_providers.dart';
+import '../domain/curator_models.dart';
+import 'curator_widgets.dart';
+import 'owned_product_tile.dart';
+
+/// Curator home: the caller's own workload and what it needs next.
+class CuratorDashboard extends ConsumerWidget {
+  /// Creates the dashboard content.
+  const CuratorDashboard({super.key});
+
+  /// Statuses shown as workload counters, in the order a curator works them.
+  static const _countedStatuses = <ProductWorkflowStatus>[
+    ProductWorkflowStatus.rejected,
+    ProductWorkflowStatus.draft,
+    ProductWorkflowStatus.pending,
+    ProductWorkflowStatus.approved,
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final workload = ref.watch(curatorWorkloadProvider);
+    return RefreshIndicator(
+      onRefresh: () => ref.refresh(ownedProductsProvider.future),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: LooktaPage(
+          maxWidth: 920,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.l10n.curatorWorkloadTitle,
+                style: Theme.of(context).textTheme.headlineLarge,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                context.l10n.curatorWorkloadBody,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
+              ),
+              const SizedBox(height: 22),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  FilledButton.icon(
+                    onPressed: () => context.go('/curator/new'),
+                    icon: const Icon(Icons.add),
+                    label: Text(context.l10n.newProduct),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => context.go('/curator/products'),
+                    icon: const Icon(Icons.inventory_2_outlined),
+                    label: Text(context.l10n.myProducts),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 28),
+              switch (workload) {
+                AsyncData(:final value) => _Workload(workload: value),
+                AsyncError() => LooktaInlineError(
+                  message: context.l10n.curatorWorkloadFailed,
+                  onRetry: () => ref.invalidate(ownedProductsProvider),
+                ),
+                _ => const LooktaSkeleton(expand: true, height: 160),
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Workload extends ConsumerWidget {
+  const _Workload({required this.workload});
+
+  final CuratorWorkload workload;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final products =
+        ref.watch(ownedProductsProvider).asData?.value ??
+        const <CuratorProduct>[];
+    // Returned work first: a rejection is the only state where the catalogue is
+    // waiting on this curator specifically.
+    final attention = products.where((product) => product.isEditable).toList()
+      ..sort((first, second) {
+        final byStatus = _attentionRank(
+          first.status,
+        ).compareTo(_attentionRank(second.status));
+        return byStatus != 0
+            ? byStatus
+            : second.updatedAt.compareTo(first.updatedAt);
+      });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 16,
+          runSpacing: 16,
+          children: [
+            for (final status in CuratorDashboard._countedStatuses)
+              WorkspaceMetricCard(
+                label: statusLabel(context, status),
+                value: '${workload.count(status)}',
+                accent: statusAccent(context, status),
+              ),
+          ],
+        ),
+        const SizedBox(height: 28),
+        if (workload.total == 0)
+          LooktaEmptyState(
+            icon: Icons.drafts_outlined,
+            title: context.l10n.myProductsEmptyTitle,
+            body: context.l10n.myProductsEmptyBody,
+            actionLabel: context.l10n.newProduct,
+            onAction: () => context.go('/curator/new'),
+          )
+        else if (attention.isNotEmpty) ...[
+          Text(
+            context.l10n.myProducts,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 12),
+          for (final product in attention.take(5))
+            OwnedProductTile(product: product),
+        ],
+      ],
+    );
+  }
+}
+
+int _attentionRank(ProductWorkflowStatus status) =>
+    status == ProductWorkflowStatus.rejected ? 0 : 1;

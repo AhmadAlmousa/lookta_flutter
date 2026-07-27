@@ -1054,4 +1054,195 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get engagementActionFailed =>
       'That change could not be saved. Please try again.';
+
+  @override
+  String get curatorWorkloadTitle => 'Your editorial workload';
+
+  @override
+  String get curatorWorkloadBody =>
+      'Only the products you own. Administrators decide what gets published.';
+
+  @override
+  String get curatorWorkloadFailed => 'Your workload could not be loaded.';
+
+  @override
+  String get statusDraft => 'Drafts';
+
+  @override
+  String get statusPending => 'Awaiting review';
+
+  @override
+  String get statusApproved => 'Published';
+
+  @override
+  String get statusRejected => 'Returned to you';
+
+  @override
+  String get statusUnpublished => 'Unpublished';
+
+  @override
+  String get statusUnknown => 'Other';
+
+  @override
+  String get statusAll => 'All';
+
+  @override
+  String get myProducts => 'My products';
+
+  @override
+  String get myProductsEmptyTitle => 'No products yet';
+
+  @override
+  String get myProductsEmptyBody =>
+      'Start from an AliExpress link. Lookta validates the source before you write anything.';
+
+  @override
+  String get myProductsNoMatch => 'No products match this filter.';
+
+  @override
+  String get myProductsLoadFailed => 'Your products could not be loaded.';
+
+  @override
+  String get myProductsSearch => 'Search your products';
+
+  @override
+  String productRevision(int value) {
+    return 'Revision $value';
+  }
+
+  @override
+  String get administratorFeedback => 'Administrator feedback';
+
+  @override
+  String get openEditor => 'Open editor';
+
+  @override
+  String get viewPublicPage => 'View public page';
+
+  @override
+  String get awaitingReviewNote =>
+      'Submitted. Editing reopens only if an administrator returns it.';
+
+  @override
+  String get editProduct => 'Edit product';
+
+  @override
+  String get editProductLoadFailed => 'This product could not be opened.';
+
+  @override
+  String get sourceEvidence => 'Source evidence';
+
+  @override
+  String get sourceEvidenceBody =>
+      'Provider facts stay exactly as ingested. Editing never overwrites them.';
+
+  @override
+  String get sourceImages => 'Source images';
+
+  @override
+  String get heroImage => 'Hero image';
+
+  @override
+  String get noSourceImages => 'This product has no stored images yet.';
+
+  @override
+  String get editorialContent => 'Editorial content';
+
+  @override
+  String get titleArLabel => 'Title (Arabic)';
+
+  @override
+  String get titleArRequired => 'An Arabic title is required.';
+
+  @override
+  String get descriptionArLabel => 'Description (Arabic)';
+
+  @override
+  String get editorialReasonArLabel => 'Why it made the edit (Arabic)';
+
+  @override
+  String get prosLabel => 'Strengths, one per line';
+
+  @override
+  String get consLabel => 'Reservations, one per line';
+
+  @override
+  String get useCasesLabel => 'Use cases, one per line';
+
+  @override
+  String curatorRatingFieldLabel(String value) {
+    return 'Curator rating: $value / 5';
+  }
+
+  @override
+  String get curatorRatingHelp =>
+      'An internal Lookta evaluation from 0 to 5. It is never shown as a shopper review.';
+
+  @override
+  String get saveDraftAction => 'Save draft';
+
+  @override
+  String get draftSaved => 'Draft saved.';
+
+  @override
+  String get submitForReview => 'Submit for review';
+
+  @override
+  String get submittedForReview => 'Submitted for review.';
+
+  @override
+  String get submissionBlockedTitle => 'Not ready to submit';
+
+  @override
+  String get blockerDescription => 'Add an Arabic description.';
+
+  @override
+  String get blockerEditorialReason => 'Add the Arabic editorial rationale.';
+
+  @override
+  String get editorLockedTitle => 'This product is locked';
+
+  @override
+  String get editorLockedBody =>
+      'Only a draft or a product an administrator returned can be edited.';
+
+  @override
+  String get curatorConflict =>
+      'This product changed somewhere else. Reload it before saving again.';
+
+  @override
+  String get curatorForbidden =>
+      'The backend refused this change for your account.';
+
+  @override
+  String get curatorValidation => 'The backend rejected these values.';
+
+  @override
+  String get curatorNotFound => 'This product no longer exists.';
+
+  @override
+  String get curatorUnavailable => 'The change could not be completed.';
+
+  @override
+  String get reloadAction => 'Reload';
+
+  @override
+  String get draftCategoryLabel => 'Category';
+
+  @override
+  String get draftCategoryRequired => 'Choose a category for this draft.';
+
+  @override
+  String get createDraftAction => 'Create draft';
+
+  @override
+  String get draftCreated => 'Draft created. Continue in the editor.';
+
+  @override
+  String get draftSourceTitleFallback => 'Untitled source product';
+
+  @override
+  String draftSlugPreview(String value) {
+    return 'Public slug: $value';
+  }
 }
