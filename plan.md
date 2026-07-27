@@ -83,10 +83,143 @@ Status meanings:
 | 6. Engagement | In progress | Curator follows were already live. The engagement feature now adds owner-scoped read models over the RLS-protected tables, a `/notifications` inbox that marks visible messages read and opens only validated internal paths, an unread bell in both headers, Firebase push-token registration behind an explicit Profile opt-in, `/saved-searches` with save-from-Search plus pause/delete, `/watchlists` with create, product and category rules, confirmed delete, and alert history, and a Watch action on product detail. `process_saved_search_deliveries` and `process_product_watchlists` are deployed and scheduled; a live transaction-scoped run produced exactly one saved-search notification and one price delivery, and no first-run noise. Event queueing, batching, retry, and campaign attribution landed in phase 4. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit, widget, and server level. The phase requires an `integration_test` journey that opens a delivered notification into its validated internal route, and confirmation that saved-search and watchlist state survives restart and auth refresh. Device delivery itself is untested end to end: `notify` has never dispatched to a real token. |
 | 7. Curator Studio | In progress | Gallery staging is live: migrations `20260728110000`/`20260728120000` route the whole gallery through `save_product_draft`, closing the gap that made curator media impossible (`product_media` had no owner write policy at all). The editor moves, re-heroes, removes, and crops images, and refuses a gallery without exactly one hero. **Images are never stored**: provider photographs display from their own URLs and a crop is four fractions in `crop_metadata` applied on load, published by every read model. The draft lifecycle is live end to end: a workload dashboard scoped to the caller's own products, durable atomic draft creation from a validated `ali-ingest` preview, an editor with read-only source evidence, expected-revision conflict handling, rejection feedback, pre-checked submission blockers, and save-then-submit. `My products` filters by status with lifecycle counts, search, and one next action per row. Migration `20260727210000` fixed a defect that made a returned product **impossible to repair**. Templates and structured specifications now work end to end: migration `20260728090000` makes a draft adopt its category's active template and lets `save_product_draft` write validated `product_specs`, and the editor renders one typed input per template field with a required-field blocker. Tags and non-Arabic copy are live: migration `20260729090000` adds validated `tags` and `translations` patch keys, closing the same missing-owner-policy gap media had, and the editor assigns from the administrator-governed vocabulary and writes per-language copy. Arabic now has one source — the product's own columns — after the duplicate `ar` translation rows were removed. Discovery is built: the new `ali-discover` Edge Function searches the permitted `affiliate.product.query` feed, ranks candidates by the commission they pay in the curator's own market, and `/curator/discover` imports up to ten at a time with per-item imported/skipped/failed reporting. The retired Compare destination is removed. | Variants, revision restore/compare, source-category mapping and the hot-product/promotion discovery tabs (provider-refused), campaign metrics and the promotion calendar, and reviewed AI actions. |
 | 8. Administrator | In progress | The console is real. Grouped six-section navigation replaces the placeholder shell, and fourteen surfaces are wired: a dashboard that names governance gaps rather than only counting rows, the review queue, full product review in the specification's evidence order with an audited Curator-rating override, a products list with confirmed bulk approve/return/unpublish/delete reporting each product's own outcome, categories, templates and their fields, tags, collections and membership, homepage composition, source-category mapping, media health with its two-stage cleanup, curator metrics, users, broadcasts, settings, and audit history. **Almost none of this needed new backend**: every administrator table already carries an `*_admin_all` policy and `authenticated` already holds table grants, so governance is PostgREST over row-level security, exactly as the engagement feature reads its owner-scoped tables. Migration `20260730090000` adds only the five things row-level security cannot express, and `media-health` is the twelfth Edge Function. | Merchandising and insights beyond curator counts (product/shop analytics, product history, promotion calendar, earnings, affiliate alerts, snapshot-drift resolution), scheduled reports, AI service settings, and the AI-assisted template draft. Every one of them needs an analytics RPC or provider surface that does not exist yet; they are listed under "Missing backend contracts". |
-| 9. Supabase and security | In progress | Declarative schemas, 26 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. | **A live defect the FX freshness check found: every public price is `null`.** All 56 `fx_rates` rows expired on 27 July at 21:26 UTC and nothing refreshes them — `fx-refresh` is an Edge Function and `pg_cron` runs only the three SQL processors, so it has no schedule. `catalog_search_locale` is `security invoker`, so the `expires_at > now()` policy hides every rate and the conversion falls through to `null`. Scheduling it needs `pg_net` plus the service key in Vault, which is empty; that is Phase 10 work. Also outstanding: the missing analytics RPCs, a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). |
-| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | `ali-ingest` and `fx-refresh` are corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **`fx-refresh` has no schedule and its rates have already expired, so every public price reads `null`** — the first schedule to add, and it needs `pg_net` with the service key in Vault because it is an Edge Function rather than an SQL processor. Add sync/order functions, the remaining schedules, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
+| 9. Supabase and security | In progress | Declarative schemas, 26 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. | **A live defect the FX freshness check found: every Flutter display-currency price is `null`.** All 56 `fx_rates` rows expired on 27 July at 21:26 UTC and nothing refreshes them — `fx-refresh` is an Edge Function and `pg_cron` runs only the three SQL processors, so it has no schedule. `catalog_search_locale` is `security invoker`, so the `expires_at > now()` policy hides every rate and the conversion falls through to `null`. **The public web catalogue is unaffected**: `search_products_locale`/`product_detail_locale` return each product's own frozen price with no `fx_rates` join. Scheduling `fx-refresh` needs `pg_net` plus the service key in Vault, which is empty; that is Phase 10 work. Also outstanding: the missing analytics RPCs, a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). |
+| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | `ali-ingest` and `fx-refresh` are corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **`fx-refresh` has no schedule and its rates have already expired, so Flutter's display-currency price reads `null`** (the public web catalogue reads a different, unconverted RPC and is unaffected) — the first schedule to add, and it needs `pg_net` with the service key in Vault because it is an Edge Function rather than an SQL processor. Add sync/order functions, the remaining schedules, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
 | 11. Public web | In progress | Localized public routes, Supabase reads with fixture fallback, SEO product metadata, trust signals, signed media, and server-generated affiliate actions exist. Type checking and production build pass. | Complete parity/accessibility review, market-context controls, richer product/editorial content, sharing, and configured end-to-end verification. |
 | 12. Quality and release | In progress | Dart analysis and formatting pass; all 239 Flutter tests pass, now also covering the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; Deno tests cover the FX peg arithmetic, the discovery ranking rules, and the media probe's refusal to call anything inconclusive "missing". The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | Add `integration_test` journeys, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
+
+## Agent feedback and remaining work by phase
+
+Each entry is a candid assessment written by the agent that most recently
+touched or audited that phase — what to trust, what to double-check, and the
+concrete remaining items. This is opinion and risk flagging; the
+Implementation-progress table above remains the factual record.
+
+**Phase 0 — Scope and environments.** Low risk. The contracts are the one thing
+that silently rots: a schema change that forgets to update its JSON contract or
+Dart model fails loudly in tests, so this has stayed synchronized so far by
+that pressure alone rather than by a process. Remaining: none beyond ongoing
+synchronization.
+
+**Phase 1 — Application foundation.** Solid and well-tested; this is the layer
+everything else stands on and it has not needed rework. Remaining: none beyond
+ongoing synchronization as later features consume it.
+
+**Phase 2 — Design and accessibility.** Verified with real widget tests at both
+breakpoints, in RTL, and at increased text scale — this is more thorough than
+most Flutter projects bother with. Remaining: none beyond keeping shared tokens
+synchronized as new data states are added.
+
+**Phase 3 — Shopper discovery.** Verified and exercised live. Remaining: none
+beyond synchronization with later phases.
+
+**Phase 4 — Product and outbound.** The strongest-verified phase in the plan:
+the one-attributable-click assertion passed against the live provider, not just
+in tests. Remaining: shipping cost and delivery estimates stay null until
+AliExpress grants the `sku.detail.get` entitlement — a provider limit, not
+something more engineering fixes.
+
+**Phase 5 — Authentication and roles.** Functionally complete and unit/widget
+tested, but every role-transition and reset-callback claim rests on tests, not
+on a real Supabase Auth round trip. This is the first of three phases (5, 6, 8)
+carrying the same `integration_test` gap; worth closing them together rather
+than one at a time, since they likely share fixture and harness setup.
+Remaining: `integration_test` coverage of sign-in/sign-up/reset/role
+transitions, and one live reset-callback round trip against a configured
+project.
+
+**Phase 6 — Engagement.** The saved-search and watchlist delivery logic was
+verified with a live transaction-scoped run that produced exactly the expected
+one notification and one delivery — a genuinely useful check, since off-by-one
+delivery bugs are easy to write and easy to miss in a mocked test. The
+unverified edge is real, though: `notify` has never dispatched to an actual
+device token, so device delivery is unproven beyond the code path that would
+send it. Remaining: `integration_test` for opening a delivered notification
+into its validated route, persistence-across-restart confirmation, and one real
+device delivery.
+
+**Phase 7 — Curator Studio.** The most heavily live-verified phase in the plan
+— nearly every migration in this area was exercised inside a rolled-back
+transaction with specific before/after row counts, which is a good habit and
+caught at least one real defect (`20260727210000`, the unrepairable-rejection
+bug) before it shipped. Variants are the one item that has sat unbuilt across
+several passes for the same reason each time (`ali-ingest` returns none to
+edit) — worth deciding explicitly whether hand-authored variants are wanted
+before assuming the provider will start returning them. Source-category
+mapping now has an administrator side (Phase 8's `/admin/source-categories`),
+but the curator's bulk-import flow does not yet consult it to suggest a
+destination category — that wiring is still open. Remaining: variants,
+revision restore/compare, wiring bulk import to the new source-category
+mapping, campaign metrics and the promotion calendar (both need RPCs that do
+not exist), and reviewed AI actions.
+
+**Phase 8 — Administrator.** Self-assessment from the agent that built it this
+pass. The backend RPCs and every governance table's RLS path were exercised
+live inside a rolled-back transaction with specific outcomes checked, and the
+domain logic has unit and widget test coverage. **What is genuinely unverified:
+the Flutter UI itself has never been run against a real backend in a browser or
+emulator.** No screenshot, no manual click-through, no `integration_test`. The
+review-decision flow, the two-stage media cleanup confirmation, and the bulk
+action reporting are the three surfaces most worth a manual pass before calling
+this done, since they are the ones with the most state and the most ways a
+widget rebuild could silently misbehave outside what a widget test happens to
+assert. Merchandising analytics and AI service settings are correctly scoped
+out — they need RPCs and a credential-safe config surface that do not exist —
+but that also means the specification's Phase 8 exit check ("send a safe
+broadcast" is met; "manage the core editorial taxonomy" is met) cannot be
+called fully done while a third of the specification's operations group is
+still missing. Remaining: merchandising/insights (needs analytics RPCs),
+scheduled reports (needs the report dispatcher), AI service settings (needs a
+credential-safe config endpoint), the AI-assisted template draft, and — before
+any of that — one real manual or `integration_test` pass through the console.
+
+**Phase 9 — Supabase and security.** The audit is real and ran against the live
+database, not against the declarative schema files, which matters because
+drift between the two has bitten this project before (the migration-vs-schema
+PUBLIC-execute-default class, twice). It is a targeted audit, not an exhaustive
+one: it checked the specific failure classes this project has already hit
+(missing `WITH CHECK`, PUBLIC grants, anon writes, unpinned `search_path`) plus
+the negative-ownership scenarios that matter for this product's roles. It is
+not a substitute for a fuzzing pass or a third-party review, and it did not
+check every RPC's behavior under concurrent access. The FX expiry finding is
+the most consequential thing this pass surfaced: it is a silent, live,
+customer-facing defect (every price is null) that nothing currently alerts on.
+Remaining: schedule `fx-refresh` (Phase 10 item, needs the service key in
+Vault), the missing analytics RPCs, a Docker-backed local reset, and enabling
+leaked-password protection in the Auth console.
+
+**Phase 10 — Integrations and jobs.** The FX schedule gap deserves to jump the
+queue ahead of `ali-sync`/`ali-orders`: it is not a missing feature, it is an
+already-shipped feature that has silently stopped working. Everything else in
+this phase is additive; this one is a regression sitting live right now.
+Remaining: schedule `fx-refresh` via `pg_net` once the service key is in Vault,
+`ali-sync`, `ali-orders`, remaining schedules, durable job reporting,
+retry/backoff, and replay procedures.
+
+**Phase 11 — Public web.** Untouched this session. Checked whether the Phase 9
+FX-expiry defect reaches it: `web/lib/catalog.ts` calls only
+`search_products_locale` and `product_detail_locale`, and neither joins
+`fx_rates` — they return the product's own frozen `price_amount`/
+`price_currency` directly. Only Flutter's `catalog_search_locale` converts
+through `fx_rates`, so the web catalogue's prices are unaffected by the expiry;
+this is a Flutter-only, display-currency-conversion defect, not a
+catalogue-wide one. Remaining: parity/accessibility review, market-context
+controls, richer product/editorial content, sharing, and configured
+end-to-end verification.
+
+**Phase 12 — Quality and release.** Test count and coverage breadth have grown
+steadily and every pass adds tests for what it built, which is the right
+habit. The structural gap is the same one named in phases 5, 6, and 8:
+`integration_test` coverage does not exist anywhere in this project yet, so
+every claim about a role transition, a delivered notification, or an
+administrator action working end to end rests on unit/widget tests plus manual
+or scripted SQL verification, never on the app actually running against a live
+backend. This is the single largest remaining risk in the plan, more than any
+individual missing feature, because it means a regression in how surfaces wire
+together would not be caught until a person notices it. Remaining: build the
+`integration_test` harness once (it will likely serve phases 5, 6, and 8
+simultaneously), CI, broader Flutter build gates, local Supabase verification,
+observability, release configuration, rollback, and runbooks.
 
 ### Current blockers and decisions
 
@@ -193,7 +326,11 @@ Status meanings:
    "critical safety requirement" expressed as a grant instead of a convention.
 17. **Known operational gap, 28 July 2026 — `fx-refresh` has no schedule and its
    rates have expired.** Every `fx_rates` row expired on 27 July at 21:26 UTC,
-   so `catalog_search_locale` returns `null` for every price. The three
+   so `catalog_search_locale` — the Flutter app's display-currency-converting
+   read — returns `null` for every price. **The public web catalogue is not
+   affected**: `search_products_locale` and `product_detail_locale`, the only
+   two RPCs `web/lib/catalog.ts` calls, return each product's own frozen
+   `price_amount`/`price_currency` directly with no `fx_rates` join. The three
    `pg_cron` entries are all SQL processors; `fx-refresh` is an Edge Function
    with `auth: "secret"`, so scheduling it needs `pg_net` and the service key in
    Vault, which currently holds nothing. Tracked as the first Phase 10 schedule
