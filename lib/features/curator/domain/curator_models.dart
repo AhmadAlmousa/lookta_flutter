@@ -5,6 +5,8 @@
 /// the rejection note only exist inside Curator Studio.
 library;
 
+import '../../../core/domain/media_crop.dart';
+
 /// Lifecycle state of a product in the editorial workflow.
 enum ProductWorkflowStatus {
   /// Being written; only its owner and administrators can see it.
@@ -342,7 +344,11 @@ Map<String, String> _optionLabels(Object? value) {
   });
 }
 
-/// One stored source or curated image belonging to a product.
+/// One image belonging to a product, displayed from its provider URL.
+///
+/// Lookta never re-hosts a provider image. A curator's framing is kept as a
+/// [MediaCrop] and applied when the image is displayed, so the AliExpress URL
+/// stays the only source of the pixels.
 class CuratorMedia {
   /// Creates a media record.
   const CuratorMedia({
@@ -350,21 +356,16 @@ class CuratorMedia {
     required this.sortOrder,
     this.id,
     this.sourceUrl,
-    this.storagePath,
-    this.previewUrl,
+    this.crop,
   });
 
   /// Reads one `product_media` row.
-  ///
-  /// A provider image is displayable straight away; an uploaded one lives in a
-  /// private bucket and only becomes displayable once the repository signs it.
   factory CuratorMedia.fromRow(Map<String, Object?> row) => CuratorMedia(
     id: row['id']! as String,
     isHero: row['is_hero'] as bool? ?? false,
     sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
     sourceUrl: row['source_url'] as String?,
-    storagePath: row['storage_path'] as String?,
-    previewUrl: row['source_url'] as String?,
+    crop: MediaCrop.fromJson(row['crop_metadata']),
   );
 
   /// Stable media identifier, absent until the gallery change is saved.
@@ -376,36 +377,31 @@ class CuratorMedia {
   /// Display order within the product gallery.
   final int sortOrder;
 
-  /// Original provider URL, when the image was not re-hosted.
+  /// Provider image address.
   final String? sourceUrl;
 
-  /// Lookta storage path, when the image was uploaded.
-  final String? storagePath;
-
-  /// Currently displayable URL, signed for an uploaded image.
-  final String? previewUrl;
-
-  /// Whether a curator uploaded this image rather than the provider supplying
-  /// it.
-  ///
-  /// Ingest only ever writes `source_url`, so a storage path is what separates
-  /// the curator's own photography from preserved source evidence.
-  bool get isUpload => storagePath != null;
+  /// Curator framing applied on load, when one was recorded.
+  final MediaCrop? crop;
 
   /// Identity within an unsaved gallery, where a new image has no server
   /// identifier yet.
-  String get key => id ?? storagePath ?? sourceUrl ?? '';
+  String get key => id ?? sourceUrl ?? '';
 
   /// Copies this image with individual fields replaced.
-  CuratorMedia copyWith({int? sortOrder, bool? isHero, String? previewUrl}) =>
-      CuratorMedia(
-        id: id,
-        isHero: isHero ?? this.isHero,
-        sortOrder: sortOrder ?? this.sortOrder,
-        sourceUrl: sourceUrl,
-        storagePath: storagePath,
-        previewUrl: previewUrl ?? this.previewUrl,
-      );
+  ///
+  /// [crop] is passed through a wrapper so that clearing it is expressible;
+  /// a plain nullable parameter cannot tell "unchanged" from "removed".
+  CuratorMedia copyWith({
+    int? sortOrder,
+    bool? isHero,
+    ({MediaCrop? value})? crop,
+  }) => CuratorMedia(
+    id: id,
+    isHero: isHero ?? this.isHero,
+    sortOrder: sortOrder ?? this.sortOrder,
+    sourceUrl: sourceUrl,
+    crop: crop == null ? this.crop : crop.value,
+  );
 }
 
 /// Renumbers [media] and guarantees the single hero the workflow requires.
@@ -453,25 +449,35 @@ List<CuratorMedia> removedMedia(List<CuratorMedia> media, String key) =>
       media.where((item) => item.key != key).toList(growable: false),
     );
 
-/// Appends [image], which becomes the hero only when the gallery was empty.
-List<CuratorMedia> appendedMedia(
+/// Reframes the image identified by [key]; a null [crop] restores the whole
+/// image.
+List<CuratorMedia> croppedMedia(
   List<CuratorMedia> media,
-  CuratorMedia image,
-) => normalizedMedia(<CuratorMedia>[...media, image]);
+  String key,
+  MediaCrop? crop,
+) => normalizedMedia(<CuratorMedia>[
+  for (final item in media)
+    if (item.key == key) item.copyWith(crop: (value: crop)) else item,
+]);
 
 /// The gallery as the `media` key of a `save_product_draft` patch.
 ///
 /// The whole set is sent, so an image the curator removed is simply absent,
-/// which is what deletes the stored row.
+/// which is what deletes the stored row. An absent crop is sent as an empty
+/// object, which is what clears a framing the curator undid.
+///
+/// The gallery is normalized on the way out as well as on the way in, so a
+/// caller cannot send duplicate positions or a set without a hero, which the
+/// RPC would refuse.
 List<Map<String, Object?>> mediaPatch(List<CuratorMedia> media) =>
     <Map<String, Object?>>[
-      for (final item in media)
+      for (final item in normalizedMedia(media))
         <String, Object?>{
           'id': item.id,
           'source_url': item.sourceUrl,
-          'storage_path': item.storagePath,
           'sort_order': item.sortOrder,
           'is_hero': item.isHero,
+          'crop': item.crop?.toJson() ?? const <String, double>{},
         },
     ];
 

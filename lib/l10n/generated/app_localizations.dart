@@ -2192,6 +2192,24 @@ abstract class AppLocalizations {
   /// **'This product has no stored images yet.'**
   String get noSourceImages;
 
+  /// No description provided for @imageFullFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Full frame'**
+  String get imageFullFrame;
+
+  /// No description provided for @imageCropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Cropped'**
+  String get imageCropped;
+
+  /// No description provided for @cropImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop image'**
+  String get cropImage;
+
   /// No description provided for @productImages.
   ///
   /// In en, this message translates to:
@@ -2216,18 +2234,6 @@ abstract class AppLocalizations {
   /// **'Image {position} of {total}'**
   String imagePosition(int position, int total);
 
-  /// No description provided for @imageFromSource.
-  ///
-  /// In en, this message translates to:
-  /// **'From source'**
-  String get imageFromSource;
-
-  /// No description provided for @imageUploaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploaded'**
-  String get imageUploaded;
-
   /// No description provided for @makeHeroImage.
   ///
   /// In en, this message translates to:
@@ -2251,18 +2257,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove image'**
   String get removeImage;
-
-  /// No description provided for @addImage.
-  ///
-  /// In en, this message translates to:
-  /// **'Add image'**
-  String get addImage;
-
-  /// No description provided for @imageUploadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'That image could not be uploaded.'**
-  String get imageUploadFailed;
 
   /// No description provided for @blockerHeroImage.
   ///

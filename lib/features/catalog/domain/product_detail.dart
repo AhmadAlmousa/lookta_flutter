@@ -1,4 +1,5 @@
 import '../../../core/domain/curator_rating.dart';
+import '../../../core/domain/media_crop.dart';
 import '../../../core/domain/money.dart';
 import '../../../core/transport/contract_validation.dart';
 
@@ -33,6 +34,7 @@ class ProductMedia {
     required this.isHero,
     this.url,
     this.storagePath,
+    this.crop,
   });
 
   /// Parses one `media[]` entry of `product_detail_locale`.
@@ -46,6 +48,7 @@ class ProductMedia {
       isHero: json['is_hero'] == true,
       url: ContractValidation.nullableString(json, 'url'),
       storagePath: ContractValidation.nullableString(json, 'storage_path'),
+      crop: MediaCrop.fromJson(json['crop']),
     );
   }
 
@@ -67,6 +70,12 @@ class ProductMedia {
   /// Private-bucket object name for curator-uploaded media.
   final String? storagePath;
 
+  /// Curator framing applied when the image is displayed.
+  ///
+  /// The provider image is never re-encoded, so this travels with the record
+  /// and is applied on load rather than baked into a stored file.
+  final MediaCrop? crop;
+
   /// Returns a copy carrying a resolved display [url].
   ProductMedia withUrl(String? value) => ProductMedia(
     id: id,
@@ -74,6 +83,7 @@ class ProductMedia {
     isHero: isHero,
     url: value,
     storagePath: storagePath,
+    crop: crop,
   );
 
   /// Whether this entry can be shown in the gallery.

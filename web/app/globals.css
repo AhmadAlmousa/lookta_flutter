@@ -282,6 +282,10 @@ a:focus-visible {
   overflow: hidden;
   background: #ded8cc;
   box-shadow: var(--shadow);
+  /* Matches the image's own ratio, so uncropped cards look identical. A
+     cropped image is absolutely positioned and would otherwise collapse the
+     link to zero height. */
+  aspect-ratio: 0.82;
 }
 
 .product-card-image img {
@@ -419,6 +423,16 @@ a:focus-visible {
 .product-gallery figure {
   margin: 0;
   background: #ded8cc;
+}
+
+/* Applied only to a figure whose image carries a curator crop. The crop is a
+   region of the provider image, not a shape the server can size a box from, so
+   a cropped gallery frame is square. An uncropped figure keeps its intrinsic
+   height. */
+.product-gallery figure.cropped-image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
 }
 
 .product-gallery img {

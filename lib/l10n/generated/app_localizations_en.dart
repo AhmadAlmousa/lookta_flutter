@@ -1241,6 +1241,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSourceImages => 'This product has no stored images yet.';
 
   @override
+  String get imageFullFrame => 'Full frame';
+
+  @override
+  String get imageCropped => 'Cropped';
+
+  @override
+  String get cropImage => 'Crop image';
+
+  @override
   String get productImages => 'Images';
 
   @override
@@ -1257,12 +1266,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get imageFromSource => 'From source';
-
-  @override
-  String get imageUploaded => 'Uploaded';
-
-  @override
   String get makeHeroImage => 'Make hero image';
 
   @override
@@ -1273,12 +1276,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeImage => 'Remove image';
-
-  @override
-  String get addImage => 'Add image';
-
-  @override
-  String get imageUploadFailed => 'That image could not be uploaded.';
 
   @override
   String get blockerHeroImage =>

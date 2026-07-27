@@ -1,10 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/domain/app_failure.dart';
-import '../../../core/foundation/app_logger.dart';
-import '../../../core/foundation/idempotency_key.dart';
 import '../domain/campaign_models.dart';
 import '../domain/curator_models.dart';
 
@@ -25,21 +21,6 @@ class CuratorRepository {
 
   /// Most owned products a workspace list loads at once.
   static const productLimit = 200;
-
-  static const _mediaBucket = 'product-media';
-  static const _signedUrlLifetimeSeconds = 60 * 60;
-
-  /// Upload types the `product-media` bucket accepts, keyed by file extension.
-  ///
-  /// The bucket enforces the same allowlist and a size limit, so this only
-  /// turns a storage rejection into an answer the curator gets before waiting
-  /// for the upload.
-  static const _imageContentTypes = <String, String>{
-    'jpg': 'image/jpeg',
-    'jpeg': 'image/jpeg',
-    'png': 'image/png',
-    'webp': 'image/webp',
-  };
 
   final SupabaseClient _client;
 
@@ -85,93 +66,12 @@ class CuratorRepository {
     return _guard(() async {
       final rows = await _client
           .from('product_media')
-          .select('id, source_url, storage_path, sort_order, is_hero')
+          .select('id, source_url, sort_order, is_hero, crop_metadata')
           .eq('product_id', productId)
           .order('is_hero', ascending: false)
           .order('sort_order');
-      return _signed(rows.map(CuratorMedia.fromRow).toList(growable: false));
+      return rows.map(CuratorMedia.fromRow).toList(growable: false);
     });
-  }
-
-  /// Stores [bytes] under the product's own storage folder and returns the
-  /// staged image, ready to be appended to the gallery.
-  ///
-  /// The object is written before the draft is saved, so abandoning the editor
-  /// leaves it unreferenced. That is deliberate: the alternative is holding a
-  /// whole image in form state until save, and an unreferenced object is what
-  /// the administrator media-health scan already exists to find.
-  Future<CuratorMedia> uploadMedia({
-    required String productId,
-    required String fileName,
-    required Uint8List bytes,
-  }) {
-    final extension = fileName.split('.').last.toLowerCase();
-    final contentType = _imageContentTypes[extension];
-    if (contentType == null) {
-      throw const AppFailure(
-        code: AppFailureCode.validation,
-        message: 'Only JPEG, PNG, and WebP images can be uploaded.',
-        retryable: false,
-      );
-    }
-    // The storage policy keys write access on the first path segment, and the
-    // `product_media` check constraint requires exactly this shape.
-    final path = '$productId/${IdempotencyKey.create()}.$extension';
-    return _guard(() async {
-      await _client.storage
-          .from(_mediaBucket)
-          .uploadBinary(
-            path,
-            bytes,
-            fileOptions: FileOptions(contentType: contentType),
-          );
-      final staged = CuratorMedia(
-        isHero: false,
-        sortOrder: 0,
-        storagePath: path,
-      );
-      return (await _signed(<CuratorMedia>[staged])).single;
-    });
-  }
-
-  /// Signs uploaded images so the private bucket can be previewed.
-  ///
-  /// A failed signature drops only the preview: the row still belongs to the
-  /// gallery and can still be ordered or removed, which is more useful than
-  /// hiding an image the curator knows is there.
-  Future<List<CuratorMedia>> _signed(List<CuratorMedia> media) async {
-    final paths = media
-        .where((item) => item.previewUrl == null && item.storagePath != null)
-        .map((item) => item.storagePath!)
-        .toList(growable: false);
-    if (paths.isEmpty) {
-      return media;
-    }
-    final signed = <String, String>{};
-    try {
-      final results = await _client.storage
-          .from(_mediaBucket)
-          .createSignedUrlsResult(paths, _signedUrlLifetimeSeconds);
-      for (final result in results) {
-        if (result case SignedUrlSuccess(:final path, :final signedUrl)) {
-          signed[path] = signedUrl;
-        }
-      }
-    } on StorageException catch (error, stackTrace) {
-      AppLogger.error(
-        name: 'lookta.curator.media',
-        message: 'Curator media could not be signed',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-    return List.unmodifiable(
-      media.map(
-        (item) => item.previewUrl != null || item.storagePath == null
-            ? item
-            : item.copyWith(previewUrl: signed[item.storagePath]),
-      ),
-    );
   }
 
   /// Fields of the category's active specification template, in display order.
@@ -450,16 +350,6 @@ class CuratorRepository {
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();
-    } on StorageException catch (error) {
-      // The bucket's own size and type limits arrive here, and the curator can
-      // act on both, so the storage message is kept rather than flattened.
-      throw AppFailure(
-        code: error.statusCode == '403'
-            ? AppFailureCode.forbidden
-            : AppFailureCode.validation,
-        message: error.message,
-        cause: error,
-      );
     } on PostgrestException catch (error) {
       throw AppFailure(
         code: curatorFailureCode(error.code),

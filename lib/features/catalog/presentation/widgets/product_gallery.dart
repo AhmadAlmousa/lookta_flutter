@@ -178,6 +178,7 @@ class _GalleryImage extends StatelessWidget {
         item.url!,
         semanticLabel: semanticLabel,
         fit: BoxFit.cover,
+        crop: item.crop,
         borderRadius: radius,
       ),
     );
@@ -195,6 +196,8 @@ class _GalleryImage extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
+        // Inspection deliberately ignores the crop: it exists to examine the
+        // provider's own photograph, which the crop only reframes for display.
         builder: (context) =>
             _GalleryInspector(url: item.url!, semanticLabel: semanticLabel),
       ),

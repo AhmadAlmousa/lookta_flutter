@@ -1,3 +1,4 @@
+import { ProductImage } from '../../../../components/product-image'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -97,9 +98,9 @@ export default async function ProductPage({ params }: PageProperties) {
             ? product.media
             : [{ id: 'fallback', url: product.hero_image_url || '/lookta-folio-hero.png' }]
           ).map((media) => (
-            <figure key={media.id}>
-              <img src={media.url} alt="" />
-            </figure>
+            <ProductImage key={media.id} src={media.url} crop={
+              'crop' in media ? media.crop : null
+            } />
           ))}
         </div>
         <div className="product-story">

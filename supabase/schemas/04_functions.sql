@@ -368,9 +368,9 @@ begin
   end if;
 
   -- Media travels with the draft rather than through its own endpoint: the
-  -- gallery order, the hero, a removal, and a newly uploaded object are one
-  -- editorial decision, and routing them through this function means they
-  -- inherit the same ownership check, revision conflict, and transaction.
+  -- gallery order, the hero, a removal, and a crop are one editorial decision,
+  -- and routing them through this function means they inherit the same
+  -- ownership check, revision conflict, and transaction.
   if p_patch ? 'media' then
     if jsonb_typeof(p_patch -> 'media') <> 'array'
         or jsonb_array_length(p_patch -> 'media') > 24 then
@@ -393,17 +393,54 @@ begin
         message = 'Exactly one image must be the hero image.';
     end if;
 
-    -- Storage policy keys write access on the product folder, so a path in
-    -- another product's folder is one this caller may not have uploaded.
+    -- Lookta displays provider images from their own URLs and never re-hosts
+    -- them; a curator's framing is stored as `crop_metadata` and applied on
+    -- load. Stored objects wait for a feature that genuinely produces new
+    -- pixels, such as background removal, so the editor cannot create one.
     if exists (
       select 1
-      from jsonb_to_recordset(p_patch -> 'media') as item(storage_path text)
-      where item.storage_path is not null
-        and split_part(item.storage_path, '/', 1) <> p_product_id::text
+      from jsonb_to_recordset(p_patch -> 'media') as item(
+        id uuid,
+        storage_path text
+      )
+      where item.id is null
+        and item.storage_path is not null
     ) then
       raise exception using
         errcode = '22023',
-        message = 'An uploaded image must be stored under this product.';
+        message = 'Stored images are not created from the editor.';
+    end if;
+
+    -- A crop reaching past the image would render as a stretched edge, so the
+    -- rectangle is bounded here rather than trusted on read.
+    if exists (
+      select 1
+      from jsonb_to_recordset(p_patch -> 'media') as item(crop jsonb)
+      where item.crop is not null
+        and jsonb_typeof(item.crop) <> 'object'
+      union all
+      select 1
+      from jsonb_to_recordset(p_patch -> 'media') as item(crop jsonb)
+      where item.crop is not null
+        and item.crop <> '{}'::jsonb
+        and not (
+          jsonb_typeof(item.crop -> 'x') = 'number'
+          and jsonb_typeof(item.crop -> 'y') = 'number'
+          and jsonb_typeof(item.crop -> 'width') = 'number'
+          and jsonb_typeof(item.crop -> 'height') = 'number'
+          and (item.crop ->> 'width')::numeric > 0
+          and (item.crop ->> 'height')::numeric > 0
+          and (item.crop ->> 'x')::numeric >= 0
+          and (item.crop ->> 'y')::numeric >= 0
+          and (item.crop ->> 'x')::numeric
+            + (item.crop ->> 'width')::numeric <= 1
+          and (item.crop ->> 'y')::numeric
+            + (item.crop ->> 'height')::numeric <= 1
+        )
+    ) then
+      raise exception using
+        errcode = '22023',
+        message = 'A crop must be fractions of the image within its bounds.';
     end if;
 
     -- An identifier the product does not own would otherwise be silently
@@ -440,39 +477,42 @@ begin
       and is_hero;
 
     update public.product_media as media
-    set sort_order = item.sort_order, is_hero = item.is_hero
+    set
+      sort_order = item.sort_order,
+      is_hero = item.is_hero,
+      crop_metadata = coalesce(item.crop, '{}'::jsonb)
     from jsonb_to_recordset(p_patch -> 'media')
-      as item(id uuid, sort_order integer, is_hero boolean)
+      as item(id uuid, sort_order integer, is_hero boolean, crop jsonb)
     where media.id = item.id
       and media.product_id = p_product_id;
 
-    -- Provenance separates a curator's own upload from ingested source
+    -- Provenance separates a curator's own addition from ingested source
     -- evidence, which the editor and the administrator review both rely on.
     insert into public.product_media (
       product_id,
       source_url,
-      storage_path,
       sort_order,
       is_hero,
+      crop_metadata,
       provenance
     )
     select
       p_product_id,
       item.source_url,
-      item.storage_path,
       item.sort_order,
       item.is_hero,
+      coalesce(item.crop, '{}'::jsonb),
       jsonb_build_object(
-        'origin', 'curator_upload',
+        'origin', 'curator_added',
         'actor_id', (select auth.uid())
       )
     from jsonb_to_recordset(p_patch -> 'media')
       as item(
         id uuid,
         source_url text,
-        storage_path text,
         sort_order integer,
-        is_hero boolean
+        is_hero boolean,
+        crop jsonb
       )
     where item.id is null;
   end if;
@@ -953,7 +993,8 @@ as $$
         'curator_rating',
           coalesce(product.admin_rating_override, product.curator_rating),
         'hero_image_url', hero.source_url,
-        'hero_storage_path', hero.storage_path
+        'hero_storage_path', hero.storage_path,
+        'hero_crop', hero.crop_metadata
       )
       order by requested.ordinality
     ),
@@ -969,7 +1010,8 @@ as $$
   left join lateral (
     select
       media.source_url,
-      media.storage_path
+      media.storage_path,
+      media.crop_metadata
     from public.product_media media
     where media.product_id = product.id
     order by media.is_hero desc, media.sort_order, media.id
@@ -1017,7 +1059,8 @@ as $$
           coalesce(product.admin_rating_override, product.curator_rating),
         'discovery_score', product.discovery_score,
         'hero_image_url', hero.source_url,
-        'hero_storage_path', hero.storage_path
+        'hero_storage_path', hero.storage_path,
+        'hero_crop', hero.crop_metadata
       ) as payload
     from public.products product
     join public.categories category on category.id = product.category_id
@@ -1028,7 +1071,7 @@ as $$
       on category_translation.category_id = category.id
      and category_translation.language_code = p_language_code
     left join lateral (
-      select media.source_url, media.storage_path
+      select media.source_url, media.storage_path, media.crop_metadata
       from public.product_media media
       where media.product_id = product.id
       order by media.is_hero desc, media.sort_order, media.id

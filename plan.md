@@ -79,12 +79,12 @@ Status meanings:
 | 4. Product and outbound | Verified | The complete product page (breadcrumb, gallery carousel with inspection/counter/dots/external-video pills, ambient backdrop, identity, separate trust cards, tag chips, price movement, highlights, pros/cons, variants, template specifications, curator card, internal related rail), currency-aware `product_detail_locale`, independent `ali-live`/`ali-promotion` market modules, the server affiliate action with duplicate-tap suppression and cached-destination fallback, queued event logging, and image sharing are implemented and tested. Every entry surface now names its placement, `campaign_public_locale` publishes the campaign identifier, and detail carries placement, campaign, shipping country, display currency, and live observation time into events, the related rail, and the outbound action. An authoritative withdrawal drops that product's locally cached destinations. | The one-attributable-click assertion **passed live** on 26 July 2026. Owner and administrator product actions are Curator Studio and administrator surfaces, tracked in phases 7 and 8. Shipping cost and delivery estimates stay null until the `sku.detail.get` entitlement is granted; that is a provider limit, not code. |
 | 5. Authentication and roles | In progress | Config-aware Supabase auth, reactive session events, sign-in, registration with an explicit email-confirmation state, reset-email request, the five-state password-update screen, sign-out, validated `returnTo`, localized failure mapping, once-only guest merge, shared-URL resume through sign-in, and a `RoleGate` covering signed-out/loading/forbidden/disabled on every curator and administrator route are implemented. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit and widget level. The phase requires `integration_test` coverage of the role transitions and a live reset-callback round trip against a configured project. |
 | 6. Engagement | In progress | Curator follows were already live. The engagement feature now adds owner-scoped read models over the RLS-protected tables, a `/notifications` inbox that marks visible messages read and opens only validated internal paths, an unread bell in both headers, Firebase push-token registration behind an explicit Profile opt-in, `/saved-searches` with save-from-Search plus pause/delete, `/watchlists` with create, product and category rules, confirmed delete, and alert history, and a Watch action on product detail. `process_saved_search_deliveries` and `process_product_watchlists` are deployed and scheduled; a live transaction-scoped run produced exactly one saved-search notification and one price delivery, and no first-run noise. Event queueing, batching, retry, and campaign attribution landed in phase 4. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit, widget, and server level. The phase requires an `integration_test` journey that opens a delivered notification into its validated internal route, and confirmation that saved-search and watchlist state survives restart and auth refresh. Device delivery itself is untested end to end: `notify` has never dispatched to a real token. |
-| 7. Curator Studio | In progress | Gallery staging is live: migration `20260728110000` routes the whole gallery through `save_product_draft`, closing the two gaps that made curator media impossible (`product_media` had no owner write policy, and the private bucket had no owner read policy for an unapproved product). The editor moves, re-heroes, removes, and uploads images, and refuses a gallery without exactly one hero. The draft lifecycle is live end to end: a workload dashboard scoped to the caller's own products, durable atomic draft creation from a validated `ali-ingest` preview, an editor with read-only source evidence, expected-revision conflict handling, rejection feedback, pre-checked submission blockers, and save-then-submit. `My products` filters by status with lifecycle counts, search, and one next action per row. Migration `20260727210000` fixed a defect that made a returned product **impossible to repair**. Templates and structured specifications now work end to end: migration `20260728090000` makes a draft adopt its category's active template and lets `save_product_draft` write validated `product_specs`, and the editor renders one typed input per template field with a required-field blocker. The retired Compare destination is removed. | Variants, tags, translations, non-destructive crop staging, revision restore/compare, discovery and bulk import (`ali-discover`), campaign metrics and the promotion calendar, and reviewed AI actions. |
+| 7. Curator Studio | In progress | Gallery staging is live: migrations `20260728110000`/`20260728120000` route the whole gallery through `save_product_draft`, closing the gap that made curator media impossible (`product_media` had no owner write policy at all). The editor moves, re-heroes, removes, and crops images, and refuses a gallery without exactly one hero. **Images are never stored**: provider photographs display from their own URLs and a crop is four fractions in `crop_metadata` applied on load, published by every read model. The draft lifecycle is live end to end: a workload dashboard scoped to the caller's own products, durable atomic draft creation from a validated `ali-ingest` preview, an editor with read-only source evidence, expected-revision conflict handling, rejection feedback, pre-checked submission blockers, and save-then-submit. `My products` filters by status with lifecycle counts, search, and one next action per row. Migration `20260727210000` fixed a defect that made a returned product **impossible to repair**. Templates and structured specifications now work end to end: migration `20260728090000` makes a draft adopt its category's active template and lets `save_product_draft` write validated `product_specs`, and the editor renders one typed input per template field with a required-field blocker. The retired Compare destination is removed. | Variants, tags, translations, non-destructive crop staging, revision restore/compare, discovery and bulk import (`ali-discover`), campaign metrics and the promotion calendar, and reviewed AI actions. |
 | 8. Administrator | Not started | Responsive workspace navigation and backend user/review primitives exist. | Build moderation, taxonomy/templates/media, merchandising, analytics, operations, broadcasts, user management, settings, and audit views. |
 | 9. Supabase and security | In progress | Declarative schemas, 20 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and eleven Edge Functions exist. All functions pass frozen type checking, formatting, and linting. Generated database types, the nine JSON contracts, and the Dart consumers are reconciled with the current schema. Security advisors report no new warnings. | Migration `20260726200000` grants `service_role` the five check-constraint validators; before it every Edge Function write failed `42501`. A function created by a migration keeps the PUBLIC execute default rather than the declarative revoke, so `20260727181000` restricts the two monitoring processors to `service_role`; check new scheduled RPCs for the same drift. Still to do: missing analytics RPCs, a Docker-backed local reset, and negative role/ownership tests against a running database. |
 | 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | `ali-ingest` and `fx-refresh` are corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. Add discovery/sync/order functions, remaining schedules, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
 | 11. Public web | In progress | Localized public routes, Supabase reads with fixture fallback, SEO product metadata, trust signals, signed media, and server-generated affiliate actions exist. Type checking and production build pass. | Complete parity/accessibility review, market-context controls, richer product/editorial content, sharing, and configured end-to-end verification. |
-| 12. Quality and release | In progress | Dart analysis and formatting pass; all 177 Flutter tests pass, now covering route guards, the event delivery queue, detail contract parsing, market-preference rules, the curator workflow and campaign models, template-field parsing with its required-specification rule, and the gallery staging rules; six Deno tests cover the FX peg arithmetic. The configured development Android build, web type checking/build, and Edge Function checks pass. | Add `integration_test` journeys, live negative RLS/ownership tests, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
+| 12. Quality and release | In progress | Dart analysis and formatting pass; all 188 Flutter tests pass, now covering route guards, the event delivery queue, detail contract parsing, market-preference rules, the curator workflow and campaign models, template-field parsing with its required-specification rule, and the gallery staging and crop-geometry rules; six Deno tests cover the FX peg arithmetic. The configured development Android build, web type checking/build, and Edge Function checks pass. | Add `integration_test` journeys, live negative RLS/ownership tests, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
 ### Current blockers and decisions
 
@@ -174,7 +174,64 @@ The following specification contracts have no implementation yet:
 
 ### Latest verification
 
-**28 July 2026 (latest) — Phase 7 gallery staging**
+**28 July 2026 (latest) — Phase 7 crop as metadata, no image storage**
+
+- **Scope decision, set by the product owner: Lookta does not store images.**
+  Provider photographs are displayed from their own AliExpress URLs. A
+  curator's crop is recorded as four fractions in
+  `product_media.crop_metadata` and applied on load, so the original pixels
+  stay the only source. Image storage is deferred until a feature genuinely
+  produces new pixels — AI text or background removal. This reverses the upload
+  path built earlier the same day.
+- Migration `20260728120000_crop_media_without_storage` replaces
+  `save_product_draft` so a new gallery row carrying a `storage_path` is
+  refused (`22023`, "Stored images are not created from the editor"), and a
+  `crop` key is validated and stored. It also drops
+  `product_media_owner_storage_read`, which existed only to preview an uploaded
+  image. A crop must be four numbers within the image's bounds; an
+  out-of-bounds rectangle would render as a stretched edge, and a non-object
+  value is refused rather than stored and silently ignored on read.
+- Migration `20260728130000_expose_hero_crop_in_cards` adds `hero_crop` to
+  `product_card_locale`, `products_by_ids_locale`, and
+  `search_products_locale`. `product_detail_locale` already returned each
+  image's `crop_metadata`, so without this a crop showed on the product page
+  but not on the card that led to it.
+- Cropping uses **`croppy` ^1.5.3**, restricted to `Transformation.panAndScale`
+  and `Transformation.resize`. Those two only move `cropRect` and never touch
+  `imageTransform`, so the result is always expressible as a stored rectangle.
+  Rotation and mirroring are deliberately excluded: neither can be described by
+  a rectangle, so offering them would silently discard the curator's work on
+  save. The `ui.Image` croppy renders is disposed unused.
+- New shared `MediaCrop` (`lib/core/domain/media_crop.dart`) is the single
+  reader and writer of the fractions, with a matching `web/lib/crop.ts`.
+  `LooktaImage` gained an optional `crop`, so the editor thumbnail, the product
+  gallery, and the product card all frame identically through one widget. The
+  full-screen inspector deliberately ignores the crop: it exists to examine the
+  provider's own photograph.
+- `croppy` compiles C through `native_toolchain_c`, so **`clang` is now
+  required on any host that runs `flutter test`** — `gcc` is not accepted.
+  Installed on the development machine; CI will need it too.
+- Live journey inside a rolled-back transaction on `bblputvpaalqekxxican`:
+  ingested images carried no crop → a crop stored on one image left the other
+  untouched → clearing it returned `{}` → an out-of-bounds crop refused
+  `22023` → a non-object crop refused `22023` → a new stored image refused
+  `22023` → all four read models (`product_card_locale`,
+  `search_products_locale`, `products_by_ids_locale`, `product_detail_locale`)
+  published the same crop → the storage-read policy confirmed absent.
+  Afterwards the project still held 12 products, 71 media rows, zero
+  revisions, and zero stored crops.
+- Security advisors report no new warnings; ACLs on `save_product_draft`
+  unchanged. `database.types.ts` regenerated with **no drift**.
+- `dart analyze`: passed. `dart format`: applied. `flutter test`: passed, 188
+  tests (was 177). `deno fmt --check`: 33 files. `deno lint`: 22 files.
+  `npm run check` and `npm run build` passed. Configured development Android
+  build (`assembleDevDebug`) passed.
+- Known limitation: on web a cropped gallery figure is rendered square. The
+  crop is a region of the provider image, not a shape the server can size a box
+  from, and the web gallery is intrinsically sized by its image. Uncropped
+  figures are untouched.
+
+**28 July 2026 — Phase 7 gallery staging**
 
 - Migration `20260728110000_stage_product_media_in_editor`, applied to the
   hosted project, closes two gaps that made curator media impossible.
@@ -706,17 +763,19 @@ route, and saved-search/watchlist state survives restart and auth refresh.
   Source facts, category choice, template adoption, the durable atomic draft,
   and media selection/reorder are done; variants are not. There is no template
   picker by design: a category has at most one active template, so the draft
-  adopts it instead of asking.
+  adopts it instead of asking. Media is never re-hosted: provider images are
+  displayed from their own URLs and a crop is stored as metadata.
 - [ ] **Edit product:** structured specifications driven by templates, media
   upload/validation/reordering, variants, tags, translations, revision history,
   source-versus-editable field distinction, expected-revision conflict handling,
   non-destructive crop/edit staging that preserves originals, rejection
   feedback, submission blockers versus warnings, and resubmit.
-  Structured specifications, media upload/validation/reordering, the
-  source/editable distinction, conflict handling, rejection feedback, blockers,
-  and resubmit are done; a read-only revision history is now in the editor.
-  Variants, tags, translations, crop staging, and revision restore/compare are
-  not.
+  Structured specifications, media selection/reordering/hero choice,
+  non-destructive crop staging, the source/editable distinction, conflict
+  handling, rejection feedback, blockers, and resubmit are done; a read-only
+  revision history is now in the editor. Variants, tags, translations, and
+  revision restore/compare are not. Image *upload* is deliberately out of scope
+  until AI editing needs stored pixels.
 - [x] **My products:** filters by status, search, lifecycle counts, drafts,
   rejection/revision visibility, and clear next actions.
 - [ ] **Discover products:** eligible AliExpress discovery results, filters,
@@ -743,7 +802,7 @@ work that landed.
 
 | Skipped | Why it was skipped | Build it when |
 |---|---|---|
-| ~~Media upload, validation, reordering, and hero selection~~ | ~~The ingest media already satisfies the hero rule, so the lifecycle works without an editor for it.~~ | **Built 28 July 2026.** Non-destructive crop staging is still not built: nothing writes `crop_metadata`, and no surface asks to crop. |
+| ~~Media selection, reordering, hero selection, and non-destructive crop staging~~ | ~~The ingest media already satisfies the hero rule, so the lifecycle works without an editor for it.~~ | **Built 28 July 2026.** Crop is stored as metadata over the provider URL. Image *upload* is out of scope until AI editing needs new pixels. |
 | Variants | `ali-ingest` returns an empty `variants` array, so there is nothing to edit. Drafts are created with none. | `ali-ingest` starts returning provider variants, or a curator needs to author them by hand. |
 | ~~Templates and structured specifications~~ | ~~Drafts are created with `template_id` null, so `submit_product` never reaches its required-specification check.~~ | **Built 28 July 2026.** See the verification entry below. |
 | Tags and translations | Neither blocks submission, and both are separate editing surfaces. | Editorial wants non-Arabic catalogue copy, or tag-driven discovery. |

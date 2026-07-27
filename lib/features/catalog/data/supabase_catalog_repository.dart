@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/domain/app_failure.dart';
+import '../../../core/domain/media_crop.dart';
 import '../../../core/foundation/retry_policy.dart';
 import '../../../core/transport/contract_validation.dart';
 import '../../../core/transport/public_product_contract.dart';
@@ -96,6 +97,7 @@ class SupabaseCatalogItemMapper {
         rpcJson,
         'hero_storage_path',
       ),
+      imageCrop: MediaCrop.fromJson(rpcJson['hero_crop']),
       discoveryScore:
           ContractValidation.nullableNumber(
             rpcJson,

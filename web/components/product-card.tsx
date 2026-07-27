@@ -1,3 +1,4 @@
+import { cropImageStyle, readCrop } from '../lib/crop'
 import Link from 'next/link'
 
 import type { Locale } from '@/lib/i18n'
@@ -34,6 +35,7 @@ export function ProductCard({
           alt=""
           src={product.hero_image_url || '/lookta-folio-hero.png'}
           loading={priority ? 'eager' : 'lazy'}
+          style={cropImageStyle(readCrop(product.hero_crop))}
         />
         <span className="folio-number" aria-hidden="true">
           {product.curator_rating ?? '—'}

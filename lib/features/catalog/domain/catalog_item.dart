@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/domain/curator_rating.dart';
+import '../../../core/domain/media_crop.dart';
 import '../../../core/domain/money.dart';
 
 part 'catalog_item.freezed.dart';
@@ -26,6 +27,7 @@ abstract class CatalogItem with _$CatalogItem {
     @Default('') String categoryId,
     String? imageUrl,
     String? imageStoragePath,
+    @MediaCropJsonConverter() MediaCrop? imageCrop,
     @Default(0) double discoveryScore,
     @Default(<String>[]) List<String> tags,
     @Default('SAR') String currency,

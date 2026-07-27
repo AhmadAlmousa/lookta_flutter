@@ -1245,6 +1245,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noSourceImages => 'لا توجد صور محفوظة لهذا المنتج بعد.';
 
   @override
+  String get imageFullFrame => 'الإطار الكامل';
+
+  @override
+  String get imageCropped => 'مقصوصة';
+
+  @override
+  String get cropImage => 'قص الصورة';
+
+  @override
   String get productImages => 'الصور';
 
   @override
@@ -1261,12 +1270,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get imageFromSource => 'من المصدر';
-
-  @override
-  String get imageUploaded => 'مرفوعة';
-
-  @override
   String get makeHeroImage => 'اجعلها الصورة الرئيسية';
 
   @override
@@ -1277,12 +1280,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get removeImage => 'إزالة الصورة';
-
-  @override
-  String get addImage => 'إضافة صورة';
-
-  @override
-  String get imageUploadFailed => 'تعذّر رفع هذه الصورة.';
 
   @override
   String get blockerHeroImage =>

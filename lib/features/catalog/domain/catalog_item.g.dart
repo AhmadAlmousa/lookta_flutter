@@ -25,6 +25,7 @@ _CatalogItem _$CatalogItemFromJson(Map<String, dynamic> json) => _CatalogItem(
   categoryId: json['categoryId'] as String? ?? '',
   imageUrl: json['imageUrl'] as String?,
   imageStoragePath: json['imageStoragePath'] as String?,
+  imageCrop: const MediaCropJsonConverter().fromJson(json['imageCrop']),
   discoveryScore: (json['discoveryScore'] as num?)?.toDouble() ?? 0,
   tags:
       (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
@@ -52,6 +53,7 @@ Map<String, dynamic> _$CatalogItemToJson(_CatalogItem instance) =>
       'categoryId': instance.categoryId,
       'imageUrl': instance.imageUrl,
       'imageStoragePath': instance.imageStoragePath,
+      'imageCrop': const MediaCropJsonConverter().toJson(instance.imageCrop),
       'discoveryScore': instance.discoveryScore,
       'tags': instance.tags,
       'currency': instance.currency,

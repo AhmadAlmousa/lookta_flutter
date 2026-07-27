@@ -1,11 +1,13 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:croppy/croppy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
+import '../../../core/domain/media_crop.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_content_widgets.dart';
 import '../../../shared/widgets/lookta_image.dart';
@@ -150,41 +152,50 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     if (_media.isEmpty) SubmissionBlocker.heroImage,
   ];
 
-  /// Picks one image, stores it, and stages it at the end of the gallery.
+  /// Reframes one image, storing only the rectangle the curator chose.
   ///
-  /// The object is uploaded now but only joins the product when the draft is
-  /// saved, which is what makes every gallery change undoable by leaving.
-  Future<void> _addImage() async {
-    final repository = ref.read(curatorRepositoryProvider);
-    if (repository == null) {
+  /// `croppy` also produces a rendered image; it is disposed unused. Lookta
+  /// keeps displaying the provider URL and applies these fractions on load, so
+  /// no new pixels are ever stored. Rotation and mirroring are left out
+  /// deliberately: neither can be expressed as a rectangle, so offering them
+  /// would silently discard the curator's work on save.
+  Future<void> _cropImage(CuratorMedia item) async {
+    final source = item.sourceUrl;
+    if (source == null) {
       return;
     }
-    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (picked == null || !mounted) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final staged = await repository.uploadMedia(
-        productId: _product.id,
-        fileName: picked.name,
-        bytes: await picked.readAsBytes(),
+    final provider = CachedNetworkImageProvider(source);
+    var initial = await CroppableImageData.fromImageProvider(
+      provider,
+      cropPathFn: aabbCropShapeFn,
+    );
+    if (item.crop case final stored?) {
+      initial = initial.copyWithProperCropShape(
+        cropRect: stored.toRect(initial.imageSize),
+        cropShapeFn: aabbCropShapeFn,
       );
-      if (mounted) {
-        setState(() => _media = appendedMedia(_media, staged));
-      }
-    } on AppFailure catch (failure) {
-      if (mounted) {
-        setState(() => _serverDetail = failure.message);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.imageUploadFailed)));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
     }
+    if (!mounted) {
+      return;
+    }
+    final result = await showMaterialImageCropper(
+      context,
+      imageProvider: provider,
+      initialData: initial,
+      enabledTransformations: const [
+        Transformation.panAndScale,
+        Transformation.resize,
+      ],
+    );
+    if (result == null) {
+      return;
+    }
+    result.uiImage.dispose();
+    final crop = MediaCrop.fromRect(
+      result.transformationsData.cropRect,
+      result.transformationsData.imageSize,
+    );
+    setState(() => _media = croppedMedia(_media, item.key, crop));
   }
 
   Future<void> _run(
@@ -297,7 +308,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             onHero: (key) => setState(() => _media = promotedHero(_media, key)),
             onRemove: (key) =>
                 setState(() => _media = removedMedia(_media, key)),
-            onAdd: _addImage,
+            onCrop: _cropImage,
           ),
           const SizedBox(height: 26),
           _RevisionHistory(productId: product.id),
@@ -586,7 +597,7 @@ class _Gallery extends StatelessWidget {
     required this.onMove,
     required this.onHero,
     required this.onRemove,
-    required this.onAdd,
+    required this.onCrop,
   });
 
   final List<CuratorMedia> media;
@@ -594,7 +605,7 @@ class _Gallery extends StatelessWidget {
   final void Function(int from, int to) onMove;
   final ValueChanged<String> onHero;
   final ValueChanged<String> onRemove;
-  final VoidCallback onAdd;
+  final ValueChanged<CuratorMedia> onCrop;
 
   @override
   Widget build(BuildContext context) {
@@ -639,15 +650,8 @@ class _Gallery extends StatelessWidget {
                 onMove: onMove,
                 onHero: onHero,
                 onRemove: onRemove,
+                onCrop: onCrop,
               ),
-          if (editable) ...[
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: Text(context.l10n.addImage),
-            ),
-          ],
         ],
       ),
     );
@@ -663,6 +667,7 @@ class _MediaRow extends StatelessWidget {
     required this.onMove,
     required this.onHero,
     required this.onRemove,
+    required this.onCrop,
     super.key,
   });
 
@@ -673,12 +678,13 @@ class _MediaRow extends StatelessWidget {
   final void Function(int from, int to) onMove;
   final ValueChanged<String> onHero;
   final ValueChanged<String> onRemove;
+  final ValueChanged<CuratorMedia> onCrop;
 
   @override
   Widget build(BuildContext context) {
-    final origin = item.isUpload
-        ? context.l10n.imageUploaded
-        : context.l10n.imageFromSource;
+    final framing = item.crop == null
+        ? context.l10n.imageFullFrame
+        : context.l10n.imageCropped;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -687,16 +693,17 @@ class _MediaRow extends StatelessWidget {
           SizedBox(
             width: 84,
             height: 84,
-            // A signature can fail while the row itself is perfectly valid, so
-            // a missing preview reads as unavailable rather than as no image.
-            child: item.previewUrl == null
+            // The thumbnail applies the stored crop, so the row shows the
+            // framing the catalogue will publish rather than the raw image.
+            child: item.sourceUrl == null
                 ? const LooktaSkeleton(width: 84, height: 84)
                 : LooktaImage.network(
-                    item.previewUrl!,
+                    item.sourceUrl!,
                     semanticLabel: context.l10n.imagePosition(
                       position + 1,
                       total,
                     ),
+                    crop: item.crop,
                     borderRadius: BorderRadius.circular(14),
                   ),
           ),
@@ -709,9 +716,9 @@ class _MediaRow extends StatelessWidget {
                   // Stated in words so the hero is not signalled by position
                   // or colour alone.
                   item.isHero
-                      ? '${context.l10n.heroImage} · $origin'
+                      ? '${context.l10n.heroImage} · $framing'
                       : '${context.l10n.imagePosition(position + 1, total)} · '
-                            '$origin',
+                            '$framing',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 if (editable) ...[
@@ -737,6 +744,11 @@ class _MediaRow extends StatelessWidget {
                         onPressed: item.isHero ? null : () => onHero(item.key),
                         icon: const Icon(Icons.star_outline_rounded),
                         tooltip: context.l10n.makeHeroImage,
+                      ),
+                      IconButton(
+                        onPressed: () => onCrop(item),
+                        icon: const Icon(Icons.crop_rotate_outlined),
+                        tooltip: context.l10n.cropImage,
                       ),
                       IconButton(
                         onPressed: () => onRemove(item.key),

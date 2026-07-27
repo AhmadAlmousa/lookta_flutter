@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lookta/core/domain/media_crop.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
 
 CuratorMedia _source(String id, {bool isHero = false, int sortOrder = 0}) =>
@@ -9,8 +10,7 @@ CuratorMedia _source(String id, {bool isHero = false, int sortOrder = 0}) =>
       sourceUrl: 'https://example.com/$id.jpg',
     );
 
-CuratorMedia _upload(String path) =>
-    CuratorMedia(isHero: false, sortOrder: 0, storagePath: 'product/$path.jpg');
+const _halfFrame = MediaCrop(left: 0.1, top: 0.2, width: 0.5, height: 0.5);
 
 void main() {
   group('normalizedMedia', () {
@@ -102,44 +102,48 @@ void main() {
     });
   });
 
-  group('appendedMedia', () {
-    test('a staged upload keyed by its storage path joins the end', () {
-      final gallery = appendedMedia([
-        _source('a', isHero: true),
-      ], _upload('one'));
+  group('croppedMedia', () {
+    test('only the named image is reframed', () {
+      final gallery = croppedMedia(
+        [_source('a', isHero: true), _source('b')],
+        'b',
+        _halfFrame,
+      );
 
-      expect(gallery.last.key, 'product/one.jpg');
-      expect(gallery.last.isUpload, isTrue);
-      expect(gallery.heroFlags, [true, false]);
+      expect(gallery.first.crop, isNull);
+      expect(gallery.last.crop, _halfFrame);
     });
 
-    test('the first image of an empty gallery becomes the hero', () {
-      final gallery = appendedMedia(const [], _upload('one'));
+    test('a null crop restores the whole image', () {
+      final cropped = croppedMedia([_source('a')], 'a', _halfFrame);
 
-      expect(gallery.single.isHero, isTrue);
+      expect(croppedMedia(cropped, 'a', null).single.crop, isNull);
     });
   });
 
   group('mediaPatch', () {
-    test('a saved image is identified and a staged upload is not', () {
-      final patch = mediaPatch(
-        appendedMedia([_source('a', isHero: true)], _upload('one')),
-      );
+    test('an uncropped image sends an empty crop, not a null', () {
+      // The RPC replaces `crop_metadata` from this key, so an absent framing
+      // has to be an empty object or an undone crop would survive the save.
+      final patch = mediaPatch([
+        _source('a', isHero: true),
+        _source('b').copyWith(crop: (value: _halfFrame)),
+      ]);
 
       expect(patch, [
         {
           'id': 'a',
           'source_url': 'https://example.com/a.jpg',
-          'storage_path': null,
           'sort_order': 0,
           'is_hero': true,
+          'crop': <String, double>{},
         },
         {
-          'id': null,
-          'source_url': null,
-          'storage_path': 'product/one.jpg',
+          'id': 'b',
+          'source_url': 'https://example.com/b.jpg',
           'sort_order': 1,
           'is_hero': false,
+          'crop': {'x': 0.1, 'y': 0.2, 'width': 0.5, 'height': 0.5},
         },
       ]);
     });

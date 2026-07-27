@@ -75,6 +75,7 @@ as $$
     'discovery_score', product.discovery_score,
     'hero_image_url', hero.source_url,
     'hero_storage_path', hero.storage_path,
+    'hero_crop', hero.crop_metadata,
     'tags', coalesce(tag.items, '[]'::jsonb)
   )
   from public.products product
@@ -90,7 +91,7 @@ as $$
    and fx.quote_currency = p_currency_code
    and fx.expires_at > now()
   left join lateral (
-    select media.source_url, media.storage_path
+    select media.source_url, media.storage_path, media.crop_metadata
     from public.product_media media
     where media.product_id = product.id
     order by media.is_hero desc, media.sort_order, media.id

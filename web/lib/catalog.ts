@@ -13,11 +13,13 @@ export interface PublicProduct {
   curator_rating: number | null
   hero_image_url?: string | null
   hero_storage_path?: string | null
+  hero_crop?: unknown
   media?: Array<{
     id: string
     url: string
     storage_path?: string | null
     is_hero: boolean
+    crop?: unknown
   }>
   curator?: { id: string; display_name: string; avatar_url?: string | null }
   category?: { id: string; slug: string; name: string }

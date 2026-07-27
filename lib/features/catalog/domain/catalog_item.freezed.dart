@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CatalogItem {
 
- String get id; String get slug; String get titleAr; String get titleEn; String get noteAr; String get noteEn; String get categoryAr; String get categoryEn; int? get priceMinorUnits; int? get positiveFeedback; int? get thirtyDayOrders;@CuratorRatingJsonConverter() CuratorRating? get curatorRating; String get categoryId; String? get imageUrl; String? get imageStoragePath; double get discoveryScore; List<String> get tags; String get currency;
+ String get id; String get slug; String get titleAr; String get titleEn; String get noteAr; String get noteEn; String get categoryAr; String get categoryEn; int? get priceMinorUnits; int? get positiveFeedback; int? get thirtyDayOrders;@CuratorRatingJsonConverter() CuratorRating? get curatorRating; String get categoryId; String? get imageUrl; String? get imageStoragePath;@MediaCropJsonConverter() MediaCrop? get imageCrop; double get discoveryScore; List<String> get tags; String get currency;
 /// Create a copy of CatalogItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $CatalogItemCopyWith<CatalogItem> get copyWith => _$CatalogItemCopyWithImpl<Cata
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogItem&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.titleAr, titleAr) || other.titleAr == titleAr)&&(identical(other.titleEn, titleEn) || other.titleEn == titleEn)&&(identical(other.noteAr, noteAr) || other.noteAr == noteAr)&&(identical(other.noteEn, noteEn) || other.noteEn == noteEn)&&(identical(other.categoryAr, categoryAr) || other.categoryAr == categoryAr)&&(identical(other.categoryEn, categoryEn) || other.categoryEn == categoryEn)&&(identical(other.priceMinorUnits, priceMinorUnits) || other.priceMinorUnits == priceMinorUnits)&&(identical(other.positiveFeedback, positiveFeedback) || other.positiveFeedback == positiveFeedback)&&(identical(other.thirtyDayOrders, thirtyDayOrders) || other.thirtyDayOrders == thirtyDayOrders)&&(identical(other.curatorRating, curatorRating) || other.curatorRating == curatorRating)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.imageStoragePath, imageStoragePath) || other.imageStoragePath == imageStoragePath)&&(identical(other.discoveryScore, discoveryScore) || other.discoveryScore == discoveryScore)&&const DeepCollectionEquality().equals(other.tags, tags)&&(identical(other.currency, currency) || other.currency == currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogItem&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.titleAr, titleAr) || other.titleAr == titleAr)&&(identical(other.titleEn, titleEn) || other.titleEn == titleEn)&&(identical(other.noteAr, noteAr) || other.noteAr == noteAr)&&(identical(other.noteEn, noteEn) || other.noteEn == noteEn)&&(identical(other.categoryAr, categoryAr) || other.categoryAr == categoryAr)&&(identical(other.categoryEn, categoryEn) || other.categoryEn == categoryEn)&&(identical(other.priceMinorUnits, priceMinorUnits) || other.priceMinorUnits == priceMinorUnits)&&(identical(other.positiveFeedback, positiveFeedback) || other.positiveFeedback == positiveFeedback)&&(identical(other.thirtyDayOrders, thirtyDayOrders) || other.thirtyDayOrders == thirtyDayOrders)&&(identical(other.curatorRating, curatorRating) || other.curatorRating == curatorRating)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.imageStoragePath, imageStoragePath) || other.imageStoragePath == imageStoragePath)&&(identical(other.imageCrop, imageCrop) || other.imageCrop == imageCrop)&&(identical(other.discoveryScore, discoveryScore) || other.discoveryScore == discoveryScore)&&const DeepCollectionEquality().equals(other.tags, tags)&&(identical(other.currency, currency) || other.currency == currency));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,slug,titleAr,titleEn,noteAr,noteEn,categoryAr,categoryEn,priceMinorUnits,positiveFeedback,thirtyDayOrders,curatorRating,categoryId,imageUrl,imageStoragePath,discoveryScore,const DeepCollectionEquality().hash(tags),currency);
+int get hashCode => Object.hashAll([runtimeType,id,slug,titleAr,titleEn,noteAr,noteEn,categoryAr,categoryEn,priceMinorUnits,positiveFeedback,thirtyDayOrders,curatorRating,categoryId,imageUrl,imageStoragePath,imageCrop,discoveryScore,const DeepCollectionEquality().hash(tags),currency]);
 
 @override
 String toString() {
-  return 'CatalogItem(id: $id, slug: $slug, titleAr: $titleAr, titleEn: $titleEn, noteAr: $noteAr, noteEn: $noteEn, categoryAr: $categoryAr, categoryEn: $categoryEn, priceMinorUnits: $priceMinorUnits, positiveFeedback: $positiveFeedback, thirtyDayOrders: $thirtyDayOrders, curatorRating: $curatorRating, categoryId: $categoryId, imageUrl: $imageUrl, imageStoragePath: $imageStoragePath, discoveryScore: $discoveryScore, tags: $tags, currency: $currency)';
+  return 'CatalogItem(id: $id, slug: $slug, titleAr: $titleAr, titleEn: $titleEn, noteAr: $noteAr, noteEn: $noteEn, categoryAr: $categoryAr, categoryEn: $categoryEn, priceMinorUnits: $priceMinorUnits, positiveFeedback: $positiveFeedback, thirtyDayOrders: $thirtyDayOrders, curatorRating: $curatorRating, categoryId: $categoryId, imageUrl: $imageUrl, imageStoragePath: $imageStoragePath, imageCrop: $imageCrop, discoveryScore: $discoveryScore, tags: $tags, currency: $currency)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $CatalogItemCopyWith<$Res>  {
   factory $CatalogItemCopyWith(CatalogItem value, $Res Function(CatalogItem) _then) = _$CatalogItemCopyWithImpl;
 @useResult
 $Res call({
- String id, String slug, String titleAr, String titleEn, String noteAr, String noteEn, String categoryAr, String categoryEn, int? priceMinorUnits, int? positiveFeedback, int? thirtyDayOrders,@CuratorRatingJsonConverter() CuratorRating? curatorRating, String categoryId, String? imageUrl, String? imageStoragePath, double discoveryScore, List<String> tags, String currency
+ String id, String slug, String titleAr, String titleEn, String noteAr, String noteEn, String categoryAr, String categoryEn, int? priceMinorUnits, int? positiveFeedback, int? thirtyDayOrders,@CuratorRatingJsonConverter() CuratorRating? curatorRating, String categoryId, String? imageUrl, String? imageStoragePath,@MediaCropJsonConverter() MediaCrop? imageCrop, double discoveryScore, List<String> tags, String currency
 });
 
 
@@ -65,7 +65,7 @@ class _$CatalogItemCopyWithImpl<$Res>
 
 /// Create a copy of CatalogItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? titleAr = null,Object? titleEn = null,Object? noteAr = null,Object? noteEn = null,Object? categoryAr = null,Object? categoryEn = null,Object? priceMinorUnits = freezed,Object? positiveFeedback = freezed,Object? thirtyDayOrders = freezed,Object? curatorRating = freezed,Object? categoryId = null,Object? imageUrl = freezed,Object? imageStoragePath = freezed,Object? discoveryScore = null,Object? tags = null,Object? currency = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? titleAr = null,Object? titleEn = null,Object? noteAr = null,Object? noteEn = null,Object? categoryAr = null,Object? categoryEn = null,Object? priceMinorUnits = freezed,Object? positiveFeedback = freezed,Object? thirtyDayOrders = freezed,Object? curatorRating = freezed,Object? categoryId = null,Object? imageUrl = freezed,Object? imageStoragePath = freezed,Object? imageCrop = freezed,Object? discoveryScore = null,Object? tags = null,Object? currency = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
@@ -82,7 +82,8 @@ as int?,curatorRating: freezed == curatorRating ? _self.curatorRating : curatorR
 as CuratorRating?,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,imageStoragePath: freezed == imageStoragePath ? _self.imageStoragePath : imageStoragePath // ignore: cast_nullable_to_non_nullable
-as String?,discoveryScore: null == discoveryScore ? _self.discoveryScore : discoveryScore // ignore: cast_nullable_to_non_nullable
+as String?,imageCrop: freezed == imageCrop ? _self.imageCrop : imageCrop // ignore: cast_nullable_to_non_nullable
+as MediaCrop?,discoveryScore: null == discoveryScore ? _self.discoveryScore : discoveryScore // ignore: cast_nullable_to_non_nullable
 as double,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
 as List<String>,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,
@@ -170,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String slug,  String titleAr,  String titleEn,  String noteAr,  String noteEn,  String categoryAr,  String categoryEn,  int? priceMinorUnits,  int? positiveFeedback,  int? thirtyDayOrders, @CuratorRatingJsonConverter()  CuratorRating? curatorRating,  String categoryId,  String? imageUrl,  String? imageStoragePath,  double discoveryScore,  List<String> tags,  String currency)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String slug,  String titleAr,  String titleEn,  String noteAr,  String noteEn,  String categoryAr,  String categoryEn,  int? priceMinorUnits,  int? positiveFeedback,  int? thirtyDayOrders, @CuratorRatingJsonConverter()  CuratorRating? curatorRating,  String categoryId,  String? imageUrl,  String? imageStoragePath, @MediaCropJsonConverter()  MediaCrop? imageCrop,  double discoveryScore,  List<String> tags,  String currency)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CatalogItem() when $default != null:
-return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_that.noteEn,_that.categoryAr,_that.categoryEn,_that.priceMinorUnits,_that.positiveFeedback,_that.thirtyDayOrders,_that.curatorRating,_that.categoryId,_that.imageUrl,_that.imageStoragePath,_that.discoveryScore,_that.tags,_that.currency);case _:
+return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_that.noteEn,_that.categoryAr,_that.categoryEn,_that.priceMinorUnits,_that.positiveFeedback,_that.thirtyDayOrders,_that.curatorRating,_that.categoryId,_that.imageUrl,_that.imageStoragePath,_that.imageCrop,_that.discoveryScore,_that.tags,_that.currency);case _:
   return orElse();
 
 }
@@ -191,10 +192,10 @@ return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String slug,  String titleAr,  String titleEn,  String noteAr,  String noteEn,  String categoryAr,  String categoryEn,  int? priceMinorUnits,  int? positiveFeedback,  int? thirtyDayOrders, @CuratorRatingJsonConverter()  CuratorRating? curatorRating,  String categoryId,  String? imageUrl,  String? imageStoragePath,  double discoveryScore,  List<String> tags,  String currency)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String slug,  String titleAr,  String titleEn,  String noteAr,  String noteEn,  String categoryAr,  String categoryEn,  int? priceMinorUnits,  int? positiveFeedback,  int? thirtyDayOrders, @CuratorRatingJsonConverter()  CuratorRating? curatorRating,  String categoryId,  String? imageUrl,  String? imageStoragePath, @MediaCropJsonConverter()  MediaCrop? imageCrop,  double discoveryScore,  List<String> tags,  String currency)  $default,) {final _that = this;
 switch (_that) {
 case _CatalogItem():
-return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_that.noteEn,_that.categoryAr,_that.categoryEn,_that.priceMinorUnits,_that.positiveFeedback,_that.thirtyDayOrders,_that.curatorRating,_that.categoryId,_that.imageUrl,_that.imageStoragePath,_that.discoveryScore,_that.tags,_that.currency);case _:
+return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_that.noteEn,_that.categoryAr,_that.categoryEn,_that.priceMinorUnits,_that.positiveFeedback,_that.thirtyDayOrders,_that.curatorRating,_that.categoryId,_that.imageUrl,_that.imageStoragePath,_that.imageCrop,_that.discoveryScore,_that.tags,_that.currency);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +212,10 @@ return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String slug,  String titleAr,  String titleEn,  String noteAr,  String noteEn,  String categoryAr,  String categoryEn,  int? priceMinorUnits,  int? positiveFeedback,  int? thirtyDayOrders, @CuratorRatingJsonConverter()  CuratorRating? curatorRating,  String categoryId,  String? imageUrl,  String? imageStoragePath,  double discoveryScore,  List<String> tags,  String currency)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String slug,  String titleAr,  String titleEn,  String noteAr,  String noteEn,  String categoryAr,  String categoryEn,  int? priceMinorUnits,  int? positiveFeedback,  int? thirtyDayOrders, @CuratorRatingJsonConverter()  CuratorRating? curatorRating,  String categoryId,  String? imageUrl,  String? imageStoragePath, @MediaCropJsonConverter()  MediaCrop? imageCrop,  double discoveryScore,  List<String> tags,  String currency)?  $default,) {final _that = this;
 switch (_that) {
 case _CatalogItem() when $default != null:
-return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_that.noteEn,_that.categoryAr,_that.categoryEn,_that.priceMinorUnits,_that.positiveFeedback,_that.thirtyDayOrders,_that.curatorRating,_that.categoryId,_that.imageUrl,_that.imageStoragePath,_that.discoveryScore,_that.tags,_that.currency);case _:
+return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_that.noteEn,_that.categoryAr,_that.categoryEn,_that.priceMinorUnits,_that.positiveFeedback,_that.thirtyDayOrders,_that.curatorRating,_that.categoryId,_that.imageUrl,_that.imageStoragePath,_that.imageCrop,_that.discoveryScore,_that.tags,_that.currency);case _:
   return null;
 
 }
@@ -226,7 +227,7 @@ return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_th
 @JsonSerializable()
 
 class _CatalogItem implements CatalogItem {
-  const _CatalogItem({required this.id, required this.slug, required this.titleAr, required this.titleEn, required this.noteAr, required this.noteEn, required this.categoryAr, required this.categoryEn, required this.priceMinorUnits, required this.positiveFeedback, required this.thirtyDayOrders, @CuratorRatingJsonConverter() required this.curatorRating, this.categoryId = '', this.imageUrl, this.imageStoragePath, this.discoveryScore = 0, final  List<String> tags = const <String>[], this.currency = 'SAR'}): _tags = tags;
+  const _CatalogItem({required this.id, required this.slug, required this.titleAr, required this.titleEn, required this.noteAr, required this.noteEn, required this.categoryAr, required this.categoryEn, required this.priceMinorUnits, required this.positiveFeedback, required this.thirtyDayOrders, @CuratorRatingJsonConverter() required this.curatorRating, this.categoryId = '', this.imageUrl, this.imageStoragePath, @MediaCropJsonConverter() this.imageCrop, this.discoveryScore = 0, final  List<String> tags = const <String>[], this.currency = 'SAR'}): _tags = tags;
   factory _CatalogItem.fromJson(Map<String, dynamic> json) => _$CatalogItemFromJson(json);
 
 @override final  String id;
@@ -244,6 +245,7 @@ class _CatalogItem implements CatalogItem {
 @override@JsonKey() final  String categoryId;
 @override final  String? imageUrl;
 @override final  String? imageStoragePath;
+@override@MediaCropJsonConverter() final  MediaCrop? imageCrop;
 @override@JsonKey() final  double discoveryScore;
  final  List<String> _tags;
 @override@JsonKey() List<String> get tags {
@@ -267,16 +269,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogItem&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.titleAr, titleAr) || other.titleAr == titleAr)&&(identical(other.titleEn, titleEn) || other.titleEn == titleEn)&&(identical(other.noteAr, noteAr) || other.noteAr == noteAr)&&(identical(other.noteEn, noteEn) || other.noteEn == noteEn)&&(identical(other.categoryAr, categoryAr) || other.categoryAr == categoryAr)&&(identical(other.categoryEn, categoryEn) || other.categoryEn == categoryEn)&&(identical(other.priceMinorUnits, priceMinorUnits) || other.priceMinorUnits == priceMinorUnits)&&(identical(other.positiveFeedback, positiveFeedback) || other.positiveFeedback == positiveFeedback)&&(identical(other.thirtyDayOrders, thirtyDayOrders) || other.thirtyDayOrders == thirtyDayOrders)&&(identical(other.curatorRating, curatorRating) || other.curatorRating == curatorRating)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.imageStoragePath, imageStoragePath) || other.imageStoragePath == imageStoragePath)&&(identical(other.discoveryScore, discoveryScore) || other.discoveryScore == discoveryScore)&&const DeepCollectionEquality().equals(other._tags, _tags)&&(identical(other.currency, currency) || other.currency == currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogItem&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.titleAr, titleAr) || other.titleAr == titleAr)&&(identical(other.titleEn, titleEn) || other.titleEn == titleEn)&&(identical(other.noteAr, noteAr) || other.noteAr == noteAr)&&(identical(other.noteEn, noteEn) || other.noteEn == noteEn)&&(identical(other.categoryAr, categoryAr) || other.categoryAr == categoryAr)&&(identical(other.categoryEn, categoryEn) || other.categoryEn == categoryEn)&&(identical(other.priceMinorUnits, priceMinorUnits) || other.priceMinorUnits == priceMinorUnits)&&(identical(other.positiveFeedback, positiveFeedback) || other.positiveFeedback == positiveFeedback)&&(identical(other.thirtyDayOrders, thirtyDayOrders) || other.thirtyDayOrders == thirtyDayOrders)&&(identical(other.curatorRating, curatorRating) || other.curatorRating == curatorRating)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.imageStoragePath, imageStoragePath) || other.imageStoragePath == imageStoragePath)&&(identical(other.imageCrop, imageCrop) || other.imageCrop == imageCrop)&&(identical(other.discoveryScore, discoveryScore) || other.discoveryScore == discoveryScore)&&const DeepCollectionEquality().equals(other._tags, _tags)&&(identical(other.currency, currency) || other.currency == currency));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,slug,titleAr,titleEn,noteAr,noteEn,categoryAr,categoryEn,priceMinorUnits,positiveFeedback,thirtyDayOrders,curatorRating,categoryId,imageUrl,imageStoragePath,discoveryScore,const DeepCollectionEquality().hash(_tags),currency);
+int get hashCode => Object.hashAll([runtimeType,id,slug,titleAr,titleEn,noteAr,noteEn,categoryAr,categoryEn,priceMinorUnits,positiveFeedback,thirtyDayOrders,curatorRating,categoryId,imageUrl,imageStoragePath,imageCrop,discoveryScore,const DeepCollectionEquality().hash(_tags),currency]);
 
 @override
 String toString() {
-  return 'CatalogItem(id: $id, slug: $slug, titleAr: $titleAr, titleEn: $titleEn, noteAr: $noteAr, noteEn: $noteEn, categoryAr: $categoryAr, categoryEn: $categoryEn, priceMinorUnits: $priceMinorUnits, positiveFeedback: $positiveFeedback, thirtyDayOrders: $thirtyDayOrders, curatorRating: $curatorRating, categoryId: $categoryId, imageUrl: $imageUrl, imageStoragePath: $imageStoragePath, discoveryScore: $discoveryScore, tags: $tags, currency: $currency)';
+  return 'CatalogItem(id: $id, slug: $slug, titleAr: $titleAr, titleEn: $titleEn, noteAr: $noteAr, noteEn: $noteEn, categoryAr: $categoryAr, categoryEn: $categoryEn, priceMinorUnits: $priceMinorUnits, positiveFeedback: $positiveFeedback, thirtyDayOrders: $thirtyDayOrders, curatorRating: $curatorRating, categoryId: $categoryId, imageUrl: $imageUrl, imageStoragePath: $imageStoragePath, imageCrop: $imageCrop, discoveryScore: $discoveryScore, tags: $tags, currency: $currency)';
 }
 
 
@@ -287,7 +289,7 @@ abstract mixin class _$CatalogItemCopyWith<$Res> implements $CatalogItemCopyWith
   factory _$CatalogItemCopyWith(_CatalogItem value, $Res Function(_CatalogItem) _then) = __$CatalogItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String slug, String titleAr, String titleEn, String noteAr, String noteEn, String categoryAr, String categoryEn, int? priceMinorUnits, int? positiveFeedback, int? thirtyDayOrders,@CuratorRatingJsonConverter() CuratorRating? curatorRating, String categoryId, String? imageUrl, String? imageStoragePath, double discoveryScore, List<String> tags, String currency
+ String id, String slug, String titleAr, String titleEn, String noteAr, String noteEn, String categoryAr, String categoryEn, int? priceMinorUnits, int? positiveFeedback, int? thirtyDayOrders,@CuratorRatingJsonConverter() CuratorRating? curatorRating, String categoryId, String? imageUrl, String? imageStoragePath,@MediaCropJsonConverter() MediaCrop? imageCrop, double discoveryScore, List<String> tags, String currency
 });
 
 
@@ -304,7 +306,7 @@ class __$CatalogItemCopyWithImpl<$Res>
 
 /// Create a copy of CatalogItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? slug = null,Object? titleAr = null,Object? titleEn = null,Object? noteAr = null,Object? noteEn = null,Object? categoryAr = null,Object? categoryEn = null,Object? priceMinorUnits = freezed,Object? positiveFeedback = freezed,Object? thirtyDayOrders = freezed,Object? curatorRating = freezed,Object? categoryId = null,Object? imageUrl = freezed,Object? imageStoragePath = freezed,Object? discoveryScore = null,Object? tags = null,Object? currency = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? slug = null,Object? titleAr = null,Object? titleEn = null,Object? noteAr = null,Object? noteEn = null,Object? categoryAr = null,Object? categoryEn = null,Object? priceMinorUnits = freezed,Object? positiveFeedback = freezed,Object? thirtyDayOrders = freezed,Object? curatorRating = freezed,Object? categoryId = null,Object? imageUrl = freezed,Object? imageStoragePath = freezed,Object? imageCrop = freezed,Object? discoveryScore = null,Object? tags = null,Object? currency = null,}) {
   return _then(_CatalogItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
@@ -321,7 +323,8 @@ as int?,curatorRating: freezed == curatorRating ? _self.curatorRating : curatorR
 as CuratorRating?,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,imageStoragePath: freezed == imageStoragePath ? _self.imageStoragePath : imageStoragePath // ignore: cast_nullable_to_non_nullable
-as String?,discoveryScore: null == discoveryScore ? _self.discoveryScore : discoveryScore // ignore: cast_nullable_to_non_nullable
+as String?,imageCrop: freezed == imageCrop ? _self.imageCrop : imageCrop // ignore: cast_nullable_to_non_nullable
+as MediaCrop?,discoveryScore: null == discoveryScore ? _self.discoveryScore : discoveryScore // ignore: cast_nullable_to_non_nullable
 as double,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
 as List<String>,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,

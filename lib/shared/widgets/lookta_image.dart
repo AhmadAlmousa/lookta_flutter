@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme/lookta_tokens.dart';
+import '../../core/domain/media_crop.dart';
 import '../../l10n/l10n.dart';
 import 'lookta_state_widgets.dart';
 
@@ -15,7 +16,8 @@ class LooktaImage extends StatelessWidget {
     this.alignment = Alignment.center,
     this.borderRadius = BorderRadius.zero,
     super.key,
-  }) : _sourceKind = _LooktaImageSource.asset;
+  }) : _sourceKind = _LooktaImageSource.asset,
+       crop = null;
 
   /// Creates a cached network image.
   const LooktaImage.network(
@@ -24,6 +26,7 @@ class LooktaImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.alignment = Alignment.center,
     this.borderRadius = BorderRadius.zero,
+    this.crop,
     super.key,
   }) : _sourceKind = _LooktaImageSource.network;
 
@@ -41,6 +44,12 @@ class LooktaImage extends StatelessWidget {
 
   /// Image clipping radius.
   final BorderRadiusGeometry borderRadius;
+
+  /// Curator framing applied at render time, when one was recorded.
+  ///
+  /// The provider image is never re-encoded, so the crop is a clip over the
+  /// original pixels rather than a different file.
+  final MediaCrop? crop;
 
   final _LooktaImageSource _sourceKind;
 
@@ -69,8 +78,46 @@ class LooktaImage extends StatelessWidget {
       image: true,
       label: semanticLabel,
       child: ExcludeSemantics(
-        child: ClipRRect(borderRadius: borderRadius, child: image),
+        child: ClipRRect(
+          borderRadius: borderRadius,
+          child: crop == null ? image : _Cropped(crop: crop!, child: image),
+        ),
       ),
+    );
+  }
+}
+
+/// Shows only [crop] of its child, scaled to fill the available box.
+///
+/// The child is laid out larger than the box in inverse proportion to the
+/// crop, then positioned so the requested region lands inside it. Nothing is
+/// re-encoded; this is a clip over the original image.
+class _Cropped extends StatelessWidget {
+  const _Cropped({required this.crop, required this.child});
+
+  final MediaCrop crop;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // An unbounded axis has no window to crop against, so the image is
+        // shown whole rather than sized from infinity.
+        if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight) {
+          return child;
+        }
+        final width = constraints.maxWidth / crop.width;
+        final height = constraints.maxHeight / crop.height;
+        return ClipRect(
+          child: OverflowBox(
+            maxWidth: width,
+            maxHeight: height,
+            alignment: crop.alignment,
+            child: SizedBox(width: width, height: height, child: child),
+          ),
+        );
+      },
     );
   }
 }

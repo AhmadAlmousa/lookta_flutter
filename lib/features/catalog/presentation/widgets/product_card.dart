@@ -248,6 +248,7 @@ class _ProductImage extends StatelessWidget {
                 product.imageUrl!,
                 semanticLabel: product.title(languageCode),
                 fit: BoxFit.cover,
+                crop: product.imageCrop,
                 borderRadius: BorderRadius.circular(
                   context.lookta.cardRadius - 1,
                 ),
