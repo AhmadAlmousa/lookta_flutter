@@ -35,6 +35,14 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byKey(const ValueKey('product-sticky-action')), findsOneWidget);
 
+    // Scaffold offers a bottom bar the full screen height, so a bar that takes
+    // all of it lands at the top and hides the page behind its own blur.
+    final action = tester.getRect(
+      find.byKey(const ValueKey('product-sticky-action')),
+    );
+    expect(action.bottom, 844);
+    expect(action.height, lessThan(422));
+
     // Scoped to the identity column: the related rail renders its own cards,
     // which legitimately repeat these labels.
     final details = find.byKey(const ValueKey('product-details'));

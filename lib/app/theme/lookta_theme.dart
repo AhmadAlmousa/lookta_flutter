@@ -77,35 +77,40 @@ abstract final class LooktaTheme {
       splashColor: coral.withValues(alpha: 0.12),
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      // Alexandria has a tall x-height, so every role reads about a step
+      // larger than it measures. The ramp below is the Material scale trimmed
+      // by roughly an eighth, including the two roles Material would
+      // otherwise size from its own geometry.
       textTheme: textTheme.copyWith(
         displayLarge: textTheme.displayLarge?.copyWith(
-          fontSize: 50,
+          fontSize: 44,
           height: 0.98,
           fontWeight: FontWeight.w700,
-          letterSpacing: -2.2,
+          letterSpacing: -2,
         ),
         headlineLarge: textTheme.headlineLarge?.copyWith(
-          fontSize: 31,
+          fontSize: 27,
           height: 1.08,
           fontWeight: FontWeight.w700,
-          letterSpacing: -1.1,
+          letterSpacing: -1,
         ),
+        headlineMedium: textTheme.headlineMedium?.copyWith(fontSize: 25),
         headlineSmall: textTheme.headlineSmall?.copyWith(
-          fontSize: 22,
+          fontSize: 19,
           fontWeight: FontWeight.w700,
           height: 1.18,
         ),
-        titleLarge: textTheme.titleLarge?.copyWith(fontSize: 20),
-        titleMedium: textTheme.titleMedium?.copyWith(fontSize: 15, height: 1.3),
+        titleLarge: textTheme.titleLarge?.copyWith(fontSize: 18),
+        titleMedium: textTheme.titleMedium?.copyWith(fontSize: 14, height: 1.3),
         titleSmall: textTheme.titleSmall?.copyWith(
-          fontSize: 13,
+          fontSize: 12,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
-        bodyLarge: textTheme.bodyLarge?.copyWith(fontSize: 15, height: 1.55),
-        bodyMedium: textTheme.bodyMedium?.copyWith(fontSize: 13, height: 1.5),
-        bodySmall: textTheme.bodySmall?.copyWith(fontSize: 12, height: 1.4),
+        bodyLarge: textTheme.bodyLarge?.copyWith(fontSize: 14, height: 1.55),
+        bodyMedium: textTheme.bodyMedium?.copyWith(fontSize: 12, height: 1.5),
+        bodySmall: textTheme.bodySmall?.copyWith(fontSize: 11, height: 1.4),
         labelLarge: textTheme.labelLarge?.copyWith(
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
         ),
       ),

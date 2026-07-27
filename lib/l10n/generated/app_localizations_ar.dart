@@ -30,7 +30,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navigationMenu => 'التنقل الرئيسي';
 
   @override
-  String get searchHint => 'ابحث في المختارات، لا في ممرٍ لا ينتهي';
+  String get searchHint => 'ابحث في لقطة';
 
   @override
   String get heroEyebrow => 'مختارات لُقطة';
@@ -578,7 +578,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get externalVideoNote =>
-      'يعمل هذا الفيديو على AliExpress وليس داخل لوكتا.';
+      'يعمل هذا الفيديو على AliExpress وليس داخل لقطة.';
 
   @override
   String soldBy(String shop) {
@@ -719,7 +719,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accessSignInRequiredBody =>
-      'هذا القسم مخصص للمساهمين المسجّلين في لوكتا.';
+      'هذا القسم مخصص للمساهمين المسجّلين في لقطة.';
 
   @override
   String get accessForbiddenTitle => 'لا تملك صلاحية الوصول';
@@ -795,7 +795,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authErrorValidation => 'يرجى مراجعة البيانات التي أدخلتها.';
 
   @override
-  String get authErrorNetwork => 'تعذّر الوصول إلى لوكتا. تحقق من اتصالك.';
+  String get authErrorNetwork => 'تعذّر الوصول إلى لقطة. تحقق من اتصالك.';
 
   @override
   String get authErrorUnknown => 'حدث خطأ ما. حاول مرة أخرى.';
@@ -833,7 +833,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get setPasswordSuccessBody =>
-      'يمكنك متابعة استخدام لوكتا بكلمة المرور الجديدة.';
+      'يمكنك متابعة استخدام لقطة بكلمة المرور الجديدة.';
 
   @override
   String get continueAction => 'متابعة';
@@ -909,7 +909,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get savedSearchesEmptyBody =>
-      'احفظ بحثًا من شاشة البحث وستراقبه لوكتا بحثًا عن منتجات جديدة.';
+      'احفظ بحثًا من شاشة البحث وستراقبه لقطة بحثًا عن منتجات جديدة.';
 
   @override
   String get savedSearchesLoadFailed => 'تعذّر تحميل عمليات البحث المحفوظة.';

@@ -21,7 +21,7 @@ export async function generateMetadata({
   return {
     metadataBase: siteUrl(),
     title: {
-      default: locale === 'ar' ? 'لوكتا — مختارات محسوبة' : 'Lookta — considered finds',
+      default: locale === 'ar' ? 'لقطة — مختارات محسوبة' : 'Lookta — considered finds',
       template: `%s · Lookta`,
     },
     description: copy.journal,

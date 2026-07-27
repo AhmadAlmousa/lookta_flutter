@@ -198,7 +198,32 @@ The following specification contracts have no implementation yet:
 
 ### Latest verification
 
-**29 July 2026 (latest) — Phase 7 curator discovery and bulk import**
+**28 July 2026 (latest) — reported interface defects**
+
+- **Product detail was unusable on a phone.** The sticky action bar wrapped its
+  content in a plain `Center`. `Scaffold` lays a bottom bar out against the
+  full screen height, and `Align` with no height factor fills a bounded
+  constraint, so the bar measured the whole 844pt viewport, sat at offset zero,
+  and covered the page with its own `BackdropFilter` and translucent surface.
+  The buttons appeared floating mid-screen over a blurred layer with no visible
+  app bar or content. Fixed with `heightFactor: 1`; the detail widget test now
+  asserts the bar reaches the bottom edge and takes under half the screen, and
+  fails at exactly 844 without the factor.
+- The search placeholder is now `Find Lookta` / `ابحث في لقطة`. The previous
+  editorial sentence forced the field to wrap.
+- Arabic renders the product name as **لقطة**, not the transliteration لوكتا,
+  across `app_ar.arb` and the four web strings.
+- The type ramp is trimmed by roughly an eighth. `TextTheme.apply` with a font
+  size factor cannot do this: `ThemeData.textTheme` carries null sizes until
+  Material localizes its geometry, so the sizes are set per role, including
+  `headlineMedium`, which previously came from that geometry and would
+  otherwise have outgrown `headlineLarge`.
+- Search filters gained a `RangeSlider` bound to the minimum and maximum price
+  fields, so either can drive the other. Its range comes from the loaded
+  results and widens as more pages arrive; with no price spread there is no
+  slider rather than a fabricated range.
+
+**29 July 2026 — Phase 7 curator discovery and bulk import**
 
 - New `supabase/functions/ali-discover`, the first of the three missing Edge
   Functions to land. It calls `aliexpress.affiliate.product.query`, the only

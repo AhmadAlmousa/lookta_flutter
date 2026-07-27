@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,8 +12,24 @@ import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../../engagement/presentation/save_search_dialog.dart';
 import '../../application/discovery_providers.dart';
+import '../../domain/catalog_item.dart';
 import '../../domain/discovery_models.dart';
 import '../widgets/product_grid.dart';
+
+/// Lowest and highest loaded result prices, in whole display-currency units.
+///
+/// Only loaded pages are considered, so the range widens as more results
+/// arrive. Returns null when the results carry no spread to slide across,
+/// which is what keeps the slider from offering a range it cannot represent.
+({double minimum, double maximum})? _priceBounds(List<CatalogItem> items) {
+  final prices = items.map((item) => item.priceMinorUnits).nonNulls;
+  if (prices.isEmpty) {
+    return null;
+  }
+  final minimum = (prices.reduce(math.min) / 100).floorToDouble();
+  final maximum = (prices.reduce(math.max) / 100).ceilToDouble();
+  return maximum > minimum ? (minimum: minimum, maximum: maximum) : null;
+}
 
 /// Dedicated paged, filterable, and state-restoring catalog search route.
 class SearchPage extends ConsumerStatefulWidget {
@@ -166,6 +183,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                         child: _FilterControls(
                           filters: state.filters,
                           categories: categories,
+                          priceBounds: _priceBounds(state.items),
                           onApply: _applyFilters,
                         ),
                       ),
@@ -250,6 +268,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           child: _FilterControls(
             filters: state.filters,
             categories: categories,
+            priceBounds: _priceBounds(state.items),
             showHeading: true,
             onApply: (value) => Navigator.of(context).pop(value),
           ),
@@ -527,12 +546,17 @@ class _FilterControls extends StatefulWidget {
   const _FilterControls({
     required this.filters,
     required this.categories,
+    required this.priceBounds,
     required this.onApply,
     this.showHeading = false,
   });
 
   final CatalogFilters filters;
   final List<DiscoveryCategory> categories;
+
+  /// Slider range taken from the current results, absent when there is none.
+  final ({double minimum, double maximum})? priceBounds;
+
   final ValueChanged<CatalogFilters> onApply;
   final bool showHeading;
 
@@ -573,6 +597,7 @@ class _FilterControlsState extends State<_FilterControls> {
 
   @override
   Widget build(BuildContext context) {
+    final bounds = widget.priceBounds;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -651,6 +676,7 @@ class _FilterControlsState extends State<_FilterControls> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: context.l10n.minimumPrice,
                   ),
@@ -663,6 +689,7 @@ class _FilterControlsState extends State<_FilterControls> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: context.l10n.maximumPrice,
                   ),
@@ -670,6 +697,24 @@ class _FilterControlsState extends State<_FilterControls> {
               ),
             ],
           ),
+          if (bounds != null)
+            RangeSlider(
+              min: bounds.minimum,
+              max: bounds.maximum,
+              divisions: math.max(
+                1,
+                math.min(100, (bounds.maximum - bounds.minimum).round()),
+              ),
+              values: _priceRange(bounds),
+              labels: RangeLabels(
+                '${_priceRange(bounds).start.round()}',
+                '${_priceRange(bounds).end.round()}',
+              ),
+              onChanged: (values) => setState(() {
+                _minimumPrice.text = '${values.start.round()}';
+                _maximumPrice.text = '${values.end.round()}';
+              }),
+            ),
           const SizedBox(height: 18),
           Text(
             context.l10n.minimumCuratorRating,
@@ -747,6 +792,20 @@ class _FilterControlsState extends State<_FilterControls> {
   double? _price(String value) {
     final parsed = double.tryParse(value.trim());
     return parsed != null && parsed >= 0 ? parsed : null;
+  }
+
+  /// Slider position derived from the typed fields, so both stay in step.
+  ///
+  /// A field left empty or out of range reads as the corresponding bound
+  /// rather than as a filter the shopper never asked for.
+  RangeValues _priceRange(({double minimum, double maximum}) bounds) {
+    final start = (_price(_minimumPrice.text) ?? bounds.minimum)
+        .clamp(bounds.minimum, bounds.maximum)
+        .toDouble();
+    final end = (_price(_maximumPrice.text) ?? bounds.maximum)
+        .clamp(start, bounds.maximum)
+        .toDouble();
+    return RangeValues(start, end);
   }
 
   CatalogFilters get _selectedFilters => CatalogFilters(

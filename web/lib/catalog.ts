@@ -57,7 +57,7 @@ const demoProducts: Record<Locale, PublicProduct[]> = {
       ],
       curator: {
         id: '3a34346f-0b98-414b-9874-d3ad745fbc27',
-        display_name: 'فريق لوكتا',
+        display_name: 'فريق لقطة',
       },
       category: {
         id: 'dcae97a2-34fc-4b78-a830-02f8365a7fe2',

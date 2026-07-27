@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +68,42 @@ void main() {
     expect(find.text('Sort'), findsOneWidget);
     expect(find.text('Price range'), findsOneWidget);
     expect(find.byKey(const ValueKey('product-grid')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the price slider spans the results and fills the fields', (
+    tester,
+  ) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    await tester.binding.setSurfaceSize(const Size(1400, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _SearchHarness(
+        initialLocation: '/search',
+        database: database,
+        mediaSize: const Size(1400, 1000),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final prices =
+        ProviderScope.containerOf(tester.element(find.byType(SearchPage)))
+            .read(catalogSearchControllerProvider)
+            .items
+            .map((item) => item.priceMinorUnits)
+            .nonNulls;
+    final slider = tester.widget<RangeSlider>(find.byType(RangeSlider));
+    expect(slider.min, (prices.reduce(min) / 100).floorToDouble());
+    expect(slider.max, (prices.reduce(max) / 100).ceilToDouble());
+    expect(slider.values, RangeValues(slider.min, slider.max));
+
+    slider.onChanged!(RangeValues(slider.min + 1, slider.max - 1));
+    await tester.pump();
+
+    expect(find.text('${(slider.min + 1).round()}'), findsOneWidget);
+    expect(find.text('${(slider.max - 1).round()}'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

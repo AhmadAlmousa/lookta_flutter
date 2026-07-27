@@ -30,7 +30,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navigationMenu => 'Primary navigation';
 
   @override
-  String get searchHint => 'Search the edit, not the endless aisle';
+  String get searchHint => 'Find Lookta';
 
   @override
   String get heroEyebrow => 'THE LOOKTA EDIT';

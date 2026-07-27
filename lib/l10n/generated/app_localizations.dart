@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search the edit, not the endless aisle'**
+  /// **'Find Lookta'**
   String get searchHint;
 
   /// No description provided for @heroEyebrow.

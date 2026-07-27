@@ -529,7 +529,10 @@ class _StickyProductAction extends ConsumerWidget {
           elevation: 0,
           child: SafeArea(
             top: false,
+            // Scaffold lays a bottom bar out against the full screen height, so
+            // an unfactored Center would stretch this bar over the whole page.
             child: Center(
+              heightFactor: 1,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1120),
                 child: Padding(
