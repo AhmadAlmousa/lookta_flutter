@@ -4,6 +4,23 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/navigation/internal_destination.dart';
 import '../../features/account/presentation/profile_page.dart';
+import '../../features/admin/presentation/admin_dashboard.dart';
+import '../../features/admin/presentation/admin_products_page.dart';
+import '../../features/admin/presentation/admin_settings_page.dart';
+import '../../features/admin/presentation/admin_users_page.dart';
+import '../../features/admin/presentation/audit_page.dart';
+import '../../features/admin/presentation/broadcasts_page.dart';
+import '../../features/admin/presentation/catalog_categories_page.dart';
+import '../../features/admin/presentation/catalog_collections_page.dart';
+import '../../features/admin/presentation/catalog_tags_page.dart';
+import '../../features/admin/presentation/catalog_templates_page.dart';
+import '../../features/admin/presentation/curator_metrics_page.dart';
+import '../../features/admin/presentation/homepage_sections_page.dart';
+import '../../features/admin/presentation/media_health_page.dart';
+import '../../features/admin/presentation/product_review_page.dart';
+import '../../features/admin/presentation/review_queue_page.dart';
+import '../../features/admin/presentation/source_categories_page.dart';
+import '../../features/admin/presentation/template_fields_page.dart';
 import '../../features/auth/presentation/auth_page.dart';
 import '../../features/auth/presentation/role_gate.dart';
 import '../../features/auth/presentation/set_password_page.dart';
@@ -14,6 +31,7 @@ import '../../features/catalog/presentation/pages/home_page.dart';
 import '../../features/catalog/presentation/pages/likes_page.dart';
 import '../../features/catalog/presentation/pages/product_detail_page.dart';
 import '../../features/catalog/presentation/pages/search_page.dart';
+import '../../features/curator/domain/curator_models.dart';
 import '../../features/curator/presentation/campaign_editor_page.dart';
 import '../../features/curator/presentation/campaigns_list_page.dart';
 import '../../features/curator/presentation/curator_dashboard.dart';
@@ -248,22 +266,99 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/admin',
-        builder: (context, state) => _guarded(
-          state,
-          RoleRequirement.administrator,
-          const RoleWorkspacePage(role: WorkspaceRole.administrator),
-        ),
+        builder: (context, state) => _admin(state, 'dashboard'),
         routes: [
           GoRoute(
-            path: ':section',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.administrator,
-              RoleWorkspacePage(
-                role: WorkspaceRole.administrator,
-                activeDestination: state.pathParameters['section'],
+            path: 'review',
+            builder: (context, state) => _admin(state, 'review'),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => _guarded(
+                  state,
+                  RoleRequirement.administrator,
+                  ProductReviewPage(
+                    productId: state.pathParameters['id'] ?? '',
+                  ),
+                ),
               ),
-            ),
+            ],
+          ),
+          GoRoute(
+            path: 'products',
+            builder: (context, state) => _admin(state, 'products'),
+          ),
+          GoRoute(
+            path: 'categories',
+            builder: (context, state) => _admin(state, 'categories'),
+          ),
+          GoRoute(
+            path: 'templates',
+            builder: (context, state) => _admin(state, 'templates'),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => _guarded(
+                  state,
+                  RoleRequirement.administrator,
+                  TemplateFieldsPage(
+                    templateId: state.pathParameters['id'] ?? '',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'tags',
+            builder: (context, state) => _admin(state, 'tags'),
+          ),
+          GoRoute(
+            path: 'collections',
+            builder: (context, state) => _admin(state, 'collections'),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => _guarded(
+                  state,
+                  RoleRequirement.administrator,
+                  CollectionEditorPage(
+                    collectionId: state.pathParameters['id'] ?? '',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'homepage',
+            builder: (context, state) => _admin(state, 'homepage'),
+          ),
+          GoRoute(
+            path: 'source-categories',
+            builder: (context, state) => _admin(state, 'source-categories'),
+          ),
+          GoRoute(
+            path: 'media-health',
+            builder: (context, state) => _admin(state, 'media-health'),
+          ),
+          GoRoute(
+            path: 'curator-metrics',
+            builder: (context, state) => _admin(state, 'curator-metrics'),
+          ),
+          GoRoute(
+            path: 'users',
+            builder: (context, state) => _admin(state, 'users'),
+          ),
+          GoRoute(
+            path: 'broadcasts',
+            builder: (context, state) => _admin(state, 'broadcasts'),
+          ),
+          GoRoute(
+            path: 'audit',
+            builder: (context, state) => _admin(state, 'audit'),
+          ),
+          GoRoute(
+            path: 'settings',
+            builder: (context, state) => _admin(state, 'settings'),
           ),
         ],
       ),
@@ -274,6 +369,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// Wraps one administrator module in the shared workspace shell.
+///
+/// The shell renders its own grouped navigation, so the destination name is
+/// passed rather than the widget deciding which entry is highlighted.
+Widget _admin(GoRouterState state, String section) {
+  final child = switch (section) {
+    'review' => const ReviewQueuePage(),
+    'products' => AdminProductsPage(
+      initialStatus: ProductWorkflowStatus.values
+          .where(
+            (status) => status.wireName == state.uri.queryParameters['status'],
+          )
+          .firstOrNull,
+    ),
+    'categories' => const CatalogCategoriesPage(),
+    'templates' => const CatalogTemplatesPage(),
+    'tags' => const CatalogTagsPage(),
+    'collections' => const CatalogCollectionsPage(),
+    'homepage' => const HomepageSectionsPage(),
+    'source-categories' => const SourceCategoriesPage(),
+    'media-health' => const MediaHealthPage(),
+    'curator-metrics' => const CuratorMetricsPage(),
+    'users' => const AdminUsersPage(),
+    'broadcasts' => const BroadcastsPage(),
+    'audit' => const AuditPage(),
+    'settings' => const AdminSettingsPage(),
+    _ => const AdminDashboard(),
+  };
+  return _guarded(
+    state,
+    RoleRequirement.administrator,
+    RoleWorkspacePage(
+      role: WorkspaceRole.administrator,
+      activeDestination: section,
+      child: child,
+    ),
+  );
+}
 
 /// Wraps a protected destination so its role is checked before it renders.
 ///

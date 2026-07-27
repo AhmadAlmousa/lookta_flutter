@@ -210,10 +210,32 @@ class _DestinationList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prefix = role == WorkspaceRole.curator ? '/curator' : '/admin';
+    // The administrator list is long and its destinations sound alike, so it
+    // is grouped. The curator list carries no group names and renders flat.
+    final headings = <int>{};
+    var lastGroup = '';
+    for (final (index, destination) in destinations.indexed) {
+      if (destination.group.isNotEmpty && destination.group != lastGroup) {
+        headings.add(index);
+        lastGroup = destination.group;
+      }
+    }
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        for (final destination in destinations)
+        for (final (index, destination) in destinations.indexed) ...[
+          if (headings.contains(index))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
+              child: Text(
+                destination.group.toUpperCase(),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w800,
+                  color: context.lookta.mutedInk,
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(bottom: 5),
             child: ListTile(
@@ -223,6 +245,8 @@ class _DestinationList extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               leading: Icon(destination.icon),
+              // Labels stay visible at every width: the destinations are too
+              // numerous and too similar for icons alone to identify them.
               title: Text(destination.label),
               onTap: () {
                 final path = destination.path == 'dashboard'
@@ -232,17 +256,26 @@ class _DestinationList extends StatelessWidget {
               },
             ),
           ),
+        ],
       ],
     );
   }
 }
 
 class _WorkspaceDestination {
-  const _WorkspaceDestination(this.path, this.label, this.icon);
+  const _WorkspaceDestination(
+    this.path,
+    this.label,
+    this.icon, {
+    this.group = '',
+  });
 
   final String path;
   final String label;
   final IconData icon;
+
+  /// Navigation group heading, or empty for an ungrouped list.
+  final String group;
 }
 
 const _curatorDestinations = [
@@ -267,20 +300,85 @@ const _adminDestinations = [
     'dashboard',
     'Dashboard',
     Icons.space_dashboard_outlined,
+    group: 'Overview',
   ),
-  _WorkspaceDestination('products', 'Products', Icons.inventory_2_outlined),
-  _WorkspaceDestination('review', 'Product review', Icons.fact_check_outlined),
-  _WorkspaceDestination('media-health', 'Media health', Icons.image_search),
-  _WorkspaceDestination('categories', 'Categories', Icons.category_outlined),
-  _WorkspaceDestination('templates', 'Templates', Icons.view_quilt_outlined),
+  _WorkspaceDestination(
+    'review',
+    'Review queue',
+    Icons.fact_check_outlined,
+    group: 'Overview',
+  ),
+  _WorkspaceDestination(
+    'products',
+    'Products',
+    Icons.inventory_2_outlined,
+    group: 'Catalog',
+  ),
+  _WorkspaceDestination(
+    'categories',
+    'Categories',
+    Icons.category_outlined,
+    group: 'Catalog',
+  ),
+  _WorkspaceDestination(
+    'templates',
+    'Templates',
+    Icons.view_quilt_outlined,
+    group: 'Catalog',
+  ),
+  _WorkspaceDestination('tags', 'Tags', Icons.sell_outlined, group: 'Catalog'),
   _WorkspaceDestination(
     'collections',
     'Collections',
     Icons.collections_outlined,
+    group: 'Catalog',
   ),
-  _WorkspaceDestination('analytics', 'Analytics', Icons.insights_outlined),
-  _WorkspaceDestination('users', 'Users', Icons.group_outlined),
-  _WorkspaceDestination('earnings', 'Earnings', Icons.payments_outlined),
-  _WorkspaceDestination('broadcasts', 'Broadcasts', Icons.notifications_active),
-  _WorkspaceDestination('settings', 'Settings', Icons.tune_rounded),
+  _WorkspaceDestination(
+    'homepage',
+    'Homepage sections',
+    Icons.dashboard_customize_outlined,
+    group: 'Catalog',
+  ),
+  _WorkspaceDestination(
+    'source-categories',
+    'Source mapping',
+    Icons.alt_route_outlined,
+    group: 'Catalog',
+  ),
+  _WorkspaceDestination(
+    'media-health',
+    'Media health',
+    Icons.image_search,
+    group: 'Catalog',
+  ),
+  _WorkspaceDestination(
+    'curator-metrics',
+    'Curator metrics',
+    Icons.insights_outlined,
+    group: 'Intelligence',
+  ),
+  _WorkspaceDestination(
+    'users',
+    'Users',
+    Icons.group_outlined,
+    group: 'People',
+  ),
+  _WorkspaceDestination(
+    'broadcasts',
+    'Broadcasts',
+    Icons.notifications_active,
+    group: 'People',
+  ),
+  _WorkspaceDestination(
+    'audit',
+    'Audit history',
+    Icons.history_toggle_off,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
+    'settings',
+    'Settings',
+    Icons.tune_rounded,
+    group: 'App global settings',
+  ),
 ];

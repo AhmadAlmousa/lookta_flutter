@@ -1530,4 +1530,979 @@ class AppLocalizationsEn extends AppLocalizations {
   String pageNumber(int value) {
     return 'Page $value';
   }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get hide => 'Hide';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get hidden => 'Hidden';
+
+  @override
+  String get rescan => 'Scan again';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get notYetMeasured => 'Not measured yet';
+
+  @override
+  String get unnamedAccount => 'Unnamed account';
+
+  @override
+  String get thisIsYou => 'This is you';
+
+  @override
+  String get accountDisabled => 'Disabled';
+
+  @override
+  String get activate => 'Activate';
+
+  @override
+  String get deactivate => 'Deactivate';
+
+  @override
+  String get navCategories => 'Categories';
+
+  @override
+  String get navTemplates => 'Templates';
+
+  @override
+  String get navTags => 'Tags';
+
+  @override
+  String get navCollections => 'Collections';
+
+  @override
+  String get navHomepageSections => 'Homepage sections';
+
+  @override
+  String get navSourceMapping => 'Source mapping';
+
+  @override
+  String get navMediaHealth => 'Media health';
+
+  @override
+  String get navCuratorMetrics => 'Curator metrics';
+
+  @override
+  String get navUsers => 'Users';
+
+  @override
+  String get navBroadcasts => 'Broadcasts';
+
+  @override
+  String get navAudit => 'Audit history';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get adminDashboardTitle => 'Catalogue overview';
+
+  @override
+  String get adminDashboardBody =>
+      'Everything waiting on a decision, and every gap that stops the catalogue working as intended.';
+
+  @override
+  String get governanceGapsTitle => 'Needs attention';
+
+  @override
+  String get governanceGapsNone => 'No governance gaps right now.';
+
+  @override
+  String get catalogueShapeTitle => 'Catalogue shape';
+
+  @override
+  String get gapCategoryWithoutTemplate => 'Categories with no active template';
+
+  @override
+  String get gapApprovedWithoutHero => 'Published products with no hero image';
+
+  @override
+  String get gapUnmappedSourceCategories => 'Unmapped source categories';
+
+  @override
+  String get gapUnacknowledgedAlerts => 'Unacknowledged affiliate alerts';
+
+  @override
+  String get gapDriftedProducts => 'Products whose source values moved';
+
+  @override
+  String get gapFailedJobs => 'Failed scheduled runs';
+
+  @override
+  String get gapDisabledAccounts => 'Disabled accounts';
+
+  @override
+  String oldestPendingWait(int hours) {
+    return 'The longest-waiting submission has been pending $hours hours.';
+  }
+
+  @override
+  String get reviewQueueTitle => 'Review queue';
+
+  @override
+  String get reviewQueueBody =>
+      'Submissions waiting on a decision, longest wait first.';
+
+  @override
+  String get reviewQueueEmptyTitle => 'Nothing to review';
+
+  @override
+  String get reviewQueueEmptyBody => 'Every submission has been decided.';
+
+  @override
+  String reviewQueueMore(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String waitingForHours(int hours) {
+    return 'waiting ${hours}h';
+  }
+
+  @override
+  String get productReviewTitle => 'Product review';
+
+  @override
+  String reviewRevision(int revision) {
+    return 'Revision $revision';
+  }
+
+  @override
+  String get reviewIdentityTitle => 'Identity and source';
+
+  @override
+  String get reviewCurator => 'Curator';
+
+  @override
+  String get reviewCategory => 'Category';
+
+  @override
+  String get reviewSubmittedAt => 'Submitted';
+
+  @override
+  String get reviewApprovedAt => 'Published';
+
+  @override
+  String get reviewRejectedAt => 'Returned';
+
+  @override
+  String get reviewSlug => 'Slug';
+
+  @override
+  String get reviewSourceProduct => 'Source product';
+
+  @override
+  String get reviewSeller => 'Seller';
+
+  @override
+  String get reviewNoSource => 'No source address';
+
+  @override
+  String get reviewLastFeedback => 'Last feedback';
+
+  @override
+  String get reviewGalleryTitle => 'Gallery';
+
+  @override
+  String get reviewGalleryEmpty => 'This product has no images.';
+
+  @override
+  String reviewGalleryImage(int index) {
+    return 'Product image $index';
+  }
+
+  @override
+  String get reviewHeroImage => 'Hero';
+
+  @override
+  String get reviewMissingTitle => 'Missing content';
+
+  @override
+  String get reviewMissingBody =>
+      'Advisory only. The database already refuses a submission missing the description, the rationale, a hero image, or a required specification.';
+
+  @override
+  String get missingDescription => 'Description';
+
+  @override
+  String get missingEditorialReason => 'Editorial rationale';
+
+  @override
+  String get missingMedia => 'Images';
+
+  @override
+  String get missingPros => 'Pros';
+
+  @override
+  String get missingCons => 'Cons';
+
+  @override
+  String get missingUseCases => 'Use cases';
+
+  @override
+  String get missingPrice => 'Price';
+
+  @override
+  String get missingPositiveFeedback => 'Positive feedback';
+
+  @override
+  String get missingOrders => 'Orders · 30 days';
+
+  @override
+  String get missingCuratorRating => 'Curator rating';
+
+  @override
+  String get reviewEditorialTitle => 'Editorial';
+
+  @override
+  String get reviewRationale => 'Why it made the edit';
+
+  @override
+  String get reviewPros => 'Pros';
+
+  @override
+  String get reviewCons => 'Cons';
+
+  @override
+  String get reviewUseCases => 'Use cases';
+
+  @override
+  String get reviewSignalsTitle => 'Source signals';
+
+  @override
+  String get reviewPrice => 'Price';
+
+  @override
+  String get signalPositiveFeedback => 'Positive feedback';
+
+  @override
+  String get signalOrders30d => 'Orders · 30 days';
+
+  @override
+  String get reviewSpecificationsTitle => 'Specifications';
+
+  @override
+  String get reviewRatingTitle => 'Curator rating';
+
+  @override
+  String reviewCuratorRating(String value) {
+    return 'Curator submitted $value';
+  }
+
+  @override
+  String get reviewOverriddenBadge => 'Administrator override';
+
+  @override
+  String get reviewRationaleLabel => 'Rationale';
+
+  @override
+  String get reviewRationaleHelp =>
+      'Recorded in the audit history. Required even when clearing an override.';
+
+  @override
+  String get reviewSaveOverride => 'Save override';
+
+  @override
+  String get reviewClearOverride => 'Clear override';
+
+  @override
+  String get reviewOverrideSaved => 'Rating recorded.';
+
+  @override
+  String get reviewDecisionsTitle => 'Decision';
+
+  @override
+  String get reviewNoteLabel => 'Note to the curator';
+
+  @override
+  String get reviewNoteHelp => 'Required when returning a product.';
+
+  @override
+  String get reviewNoteRequired =>
+      'A note is required before returning a product.';
+
+  @override
+  String get reviewApprove => 'Approve and publish';
+
+  @override
+  String get reviewApproveConfirm =>
+      'This publishes the product to the public catalogue immediately.';
+
+  @override
+  String get reviewReject => 'Return to curator';
+
+  @override
+  String get reviewRejectConfirm =>
+      'The curator sees your note and can repair and resubmit.';
+
+  @override
+  String get reviewUnpublish => 'Unpublish';
+
+  @override
+  String get reviewUnpublishConfirm =>
+      'The product leaves the public catalogue. Nothing is deleted and it can be published again.';
+
+  @override
+  String get reviewRepublish => 'Publish again';
+
+  @override
+  String get reviewRepublishConfirm =>
+      'The product returns to the public catalogue.';
+
+  @override
+  String get reviewEditDirectly => 'Edit directly';
+
+  @override
+  String get reviewDelete => 'Delete';
+
+  @override
+  String get reviewDeleteConfirm =>
+      'Deleting is permanent. A product with click history cannot be deleted; unpublish it instead.';
+
+  @override
+  String get reviewDecisionRecorded => 'Decision recorded.';
+
+  @override
+  String get adminProductsTitle => 'Products';
+
+  @override
+  String get adminProductsBody =>
+      'Every product in the catalogue, whoever curated it.';
+
+  @override
+  String get adminProductsSearch => 'Search by title, curator, or slug';
+
+  @override
+  String get adminProductsEmptyTitle => 'No products';
+
+  @override
+  String get adminProductsEmptyBody => 'Nothing matches this filter.';
+
+  @override
+  String get driftBadge => 'Source values moved';
+
+  @override
+  String get pinProduct => 'Pin in discovery';
+
+  @override
+  String get unpinProduct => 'Unpin';
+
+  @override
+  String bulkSelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String bulkCapped(int limit) {
+    return 'Only the first $limit will be acted on.';
+  }
+
+  @override
+  String get bulkNoteHelp =>
+      'Used for every product being returned in this batch.';
+
+  @override
+  String get bulkClear => 'Clear selection';
+
+  @override
+  String bulkConfirmBody(int count) {
+    return 'This applies to $count products, one at a time. Anything the server refuses is reported separately.';
+  }
+
+  @override
+  String get bulkReportTitle => 'Batch result';
+
+  @override
+  String bulkTotals(int applied, int refused) {
+    return 'Applied $applied · Refused $refused';
+  }
+
+  @override
+  String get categoriesBody =>
+      'The editorial hierarchy every product is filed under.';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get deleteCategory => 'Delete category';
+
+  @override
+  String get deleteCategoryConfirm =>
+      'The server refuses this while any product, template, or subcategory still depends on it.';
+
+  @override
+  String get noParent => 'No parent';
+
+  @override
+  String get tagsBody =>
+      'The shared vocabulary curators assign from but cannot add to.';
+
+  @override
+  String get tagsEmptyTitle => 'No tags';
+
+  @override
+  String get tagsEmptyBody => 'Curators can only assign tags that exist here.';
+
+  @override
+  String get addTag => 'Add tag';
+
+  @override
+  String get editTag => 'Edit tag';
+
+  @override
+  String get deleteTag => 'Delete tag';
+
+  @override
+  String deleteTagConfirm(int count) {
+    return 'This removes the tag from $count products as well.';
+  }
+
+  @override
+  String tagProductCount(int count) {
+    return '$count products';
+  }
+
+  @override
+  String get slugHelp =>
+      'A slug is a public filter value; changing it changes a shared URL.';
+
+  @override
+  String get templatesBody =>
+      'One template is live per category, and a draft adopts it automatically. There is no template picker for curators.';
+
+  @override
+  String get templatesEmptyTitle => 'No templates';
+
+  @override
+  String get templatesEmptyBody =>
+      'Without a template a category’s drafts cannot be submitted.';
+
+  @override
+  String get addTemplate => 'Add template';
+
+  @override
+  String get deleteTemplate => 'Delete template';
+
+  @override
+  String get deleteTemplateConfirm =>
+      'This deletes its fields too. Archive it instead to keep the history.';
+
+  @override
+  String templateVersion(int version) {
+    return 'v$version';
+  }
+
+  @override
+  String templateFieldCount(int count) {
+    return '$count fields';
+  }
+
+  @override
+  String get templateLive => 'Live';
+
+  @override
+  String get templateInactive => 'Inactive';
+
+  @override
+  String get templateArchived => 'Archived';
+
+  @override
+  String get templateActivate => 'Make live';
+
+  @override
+  String get templateActivateConfirm =>
+      'The category’s current live template stands down. Existing drafts re-adopt this one on their next save.';
+
+  @override
+  String get templateArchive => 'Archive';
+
+  @override
+  String get templateArchiveConfirm =>
+      'New drafts stop adopting it. The category is left with no live template until another is made live.';
+
+  @override
+  String get templateFields => 'Fields';
+
+  @override
+  String templateFieldsBody(String category) {
+    return 'Fields for $category. These are what make two products comparable.';
+  }
+
+  @override
+  String get templateCoverageTitle => 'Categories with no live template';
+
+  @override
+  String get templateCoverageBody =>
+      'A draft in one of these can be created but never submitted.';
+
+  @override
+  String get addField => 'Add field';
+
+  @override
+  String get editField => 'Edit field';
+
+  @override
+  String get deleteField => 'Delete field';
+
+  @override
+  String get deleteFieldConfirm =>
+      'The server refuses this while any product still answers the field.';
+
+  @override
+  String get fieldsEmptyTitle => 'No fields yet';
+
+  @override
+  String get fieldsEmptyBody =>
+      'A template with no fields adds nothing to the editor.';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldTitle => 'Title';
+
+  @override
+  String get fieldBody => 'Body';
+
+  @override
+  String get fieldSlug => 'Slug';
+
+  @override
+  String get fieldEmoji => 'Emoji';
+
+  @override
+  String get fieldSortOrder => 'Sort order';
+
+  @override
+  String get fieldParent => 'Parent category';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldCollection => 'Collection';
+
+  @override
+  String get fieldLabel => 'Label';
+
+  @override
+  String get fieldKey => 'Key';
+
+  @override
+  String get fieldKeyHelp =>
+      'Stable and lowercase. It cannot change once products answer it.';
+
+  @override
+  String get fieldType => 'Type';
+
+  @override
+  String get fieldOptions => 'Options';
+
+  @override
+  String get fieldOptionsHelp => 'One per line.';
+
+  @override
+  String get fieldPlaceholder => 'Placeholder';
+
+  @override
+  String get fieldUnit => 'Unit';
+
+  @override
+  String get fieldRequired => 'Required';
+
+  @override
+  String get fieldRequiredHelp =>
+      'Submission is blocked until the curator answers it.';
+
+  @override
+  String get fieldFilterable => 'Filterable';
+
+  @override
+  String get fieldCritical => 'Critical';
+
+  @override
+  String get fieldRole => 'Role';
+
+  @override
+  String get fieldProductLimit => 'Product count';
+
+  @override
+  String get fieldProductLimitHelp => 'Between 1 and 24.';
+
+  @override
+  String get fieldAudience => 'Audience';
+
+  @override
+  String get fieldDelivery => 'Delivery';
+
+  @override
+  String get fieldInternalPath => 'Internal link';
+
+  @override
+  String get fieldInternalPathHelp =>
+      'Optional. Must be a path inside Lookta, such as /product/example.';
+
+  @override
+  String get fieldInternalPathInvalid => 'Only internal paths are allowed.';
+
+  @override
+  String sortOrderShort(int value) {
+    return 'order $value';
+  }
+
+  @override
+  String get collectionsBody =>
+      'Editorial groupings a shopper can browse as one destination.';
+
+  @override
+  String get collectionsEmptyTitle => 'No collections';
+
+  @override
+  String get collectionsEmptyBody =>
+      'A collection groups approved products under one public page.';
+
+  @override
+  String get addCollection => 'Add collection';
+
+  @override
+  String get deleteCollection => 'Delete collection';
+
+  @override
+  String deleteCollectionConfirm(int count) {
+    return 'This removes $count products from the collection. The products themselves are untouched.';
+  }
+
+  @override
+  String collectionMemberCount(int count) {
+    return '$count products';
+  }
+
+  @override
+  String get collectionMembersTitle => 'Members';
+
+  @override
+  String get collectionNoMembers => 'No products in this collection yet.';
+
+  @override
+  String collectionMemberHidden(String status) {
+    return 'Not public: $status';
+  }
+
+  @override
+  String get collectionAddTitle => 'Add a product';
+
+  @override
+  String get collectionSearchApproved => 'Search approved products';
+
+  @override
+  String get homepageSectionsBody =>
+      'The public Home is composed of the active sections below, in order.';
+
+  @override
+  String get homepageEmptyTitle => 'No sections';
+
+  @override
+  String get homepageEmptyBody =>
+      'Add a section to control what the public Home shows.';
+
+  @override
+  String get homepageFallbackTitle => 'Trending fallback';
+
+  @override
+  String get homepageFallbackBody =>
+      'With no active section the public Home falls back to trending products, so it is never empty.';
+
+  @override
+  String get addSection => 'Add section';
+
+  @override
+  String get editSection => 'Edit section';
+
+  @override
+  String get deleteSection => 'Delete section';
+
+  @override
+  String get deleteSectionConfirm => 'The public Home stops showing it.';
+
+  @override
+  String sectionProductLimit(int count) {
+    return '$count products';
+  }
+
+  @override
+  String get sectionIncomplete => 'missing its reference';
+
+  @override
+  String get sourceMappingBody =>
+      'A mapping suggests a destination during import. It never changes a category a curator already chose.';
+
+  @override
+  String get sourceMappingEmptyTitle => 'Nothing observed yet';
+
+  @override
+  String get sourceMappingEmptyBody =>
+      'Rows appear here as the importer sees AliExpress categories.';
+
+  @override
+  String get mappedTo => 'Mapped to';
+
+  @override
+  String get unmapped => 'Unmapped';
+
+  @override
+  String lastSeen(String day) {
+    return 'last seen $day';
+  }
+
+  @override
+  String get mediaHealthBody =>
+      'Finds broken gallery references. Nothing is removed during a scan, and cleanup re-checks every reference on the server first.';
+
+  @override
+  String get mediaScanStart => 'Start scan';
+
+  @override
+  String get mediaScanIdleTitle => 'No scan yet';
+
+  @override
+  String get mediaScanIdleBody =>
+      'A scan probes published products’ images a page at a time.';
+
+  @override
+  String get mediaScanSummaryTitle => 'This page';
+
+  @override
+  String get mediaChecked => 'Checked';
+
+  @override
+  String get mediaHealthy => 'Healthy';
+
+  @override
+  String get mediaMissing => 'Missing';
+
+  @override
+  String get mediaNeedsReview => 'Needs review';
+
+  @override
+  String get mediaCleanupTitle => 'Clean up references';
+
+  @override
+  String mediaCleanupSelected(int count) {
+    return '$count references selected. Only definitely missing ones can be selected.';
+  }
+
+  @override
+  String get mediaCleanupStart => 'Clean up';
+
+  @override
+  String mediaCleanupImpact(int count) {
+    return 'You are about to remove $count image references. A published product that loses its last image is unpublished automatically.';
+  }
+
+  @override
+  String get mediaCleanupConfirmTitle => 'Start cleanup';
+
+  @override
+  String get mediaCleanupConfirmBody =>
+      'The server re-checks every reference first and skips any that has recovered.';
+
+  @override
+  String get mediaCleanupReportTitle => 'Cleanup result';
+
+  @override
+  String mediaCleanupTotals(int removed, int recovered, int products) {
+    return 'Removed $removed · Recovered and skipped $recovered · Products changed $products';
+  }
+
+  @override
+  String mediaCleanupUnpublished(int count) {
+    return '$count products lost their last image and were unpublished:';
+  }
+
+  @override
+  String get curatorMetricsBody =>
+      'Product totals and approval ratio per curator.';
+
+  @override
+  String get curatorMetricsLimitsTitle => 'What this covers';
+
+  @override
+  String get curatorMetricsLimitsBody =>
+      'Counted from the product list itself. Views, saves, and outbound taps need the curator statistics functions, which are not built yet.';
+
+  @override
+  String get curatorMetricsEmptyTitle => 'No curators yet';
+
+  @override
+  String get curatorMetricsEmptyBody =>
+      'Metrics appear once a curator owns a product.';
+
+  @override
+  String get approvalRatio => 'Approval ratio';
+
+  @override
+  String get usersBody =>
+      'Roles and account state. Every change is applied by the backend and recorded in the audit history.';
+
+  @override
+  String get usersEmptyTitle => 'No accounts';
+
+  @override
+  String get usersEmptyBody =>
+      'Accounts appear here after their first sign-in.';
+
+  @override
+  String get changeRole => 'Change role';
+
+  @override
+  String changeRoleConfirm(String name, String role) {
+    return '$name becomes $role. This takes effect in the backend, not just in this interface.';
+  }
+
+  @override
+  String deactivateConfirm(String name) {
+    return '$name loses access immediately and their protected navigation is removed.';
+  }
+
+  @override
+  String activateConfirm(String name) {
+    return '$name regains access with their existing role.';
+  }
+
+  @override
+  String get editDisplayName => 'Edit name';
+
+  @override
+  String get recoveryLink => 'Recovery link';
+
+  @override
+  String get recoveryLinkHelp =>
+      'Single use and short lived. Anyone holding it can set the password.';
+
+  @override
+  String get broadcastsBody =>
+      'Notifications sent to a whole audience at once.';
+
+  @override
+  String get broadcastComposeTitle => 'Compose';
+
+  @override
+  String get broadcastQueue => 'Queue broadcast';
+
+  @override
+  String get broadcastQueueNote =>
+      'Broadcasts enter a queue and are dispatched by the backend.';
+
+  @override
+  String broadcastQueueConfirm(String audience) {
+    return 'This will be sent to $audience.';
+  }
+
+  @override
+  String get broadcastQueued => 'Broadcast queued.';
+
+  @override
+  String get broadcastHistoryTitle => 'History';
+
+  @override
+  String get broadcastHistoryEmpty => 'No broadcasts yet.';
+
+  @override
+  String broadcastRecipients(int count) {
+    return '$count recipients';
+  }
+
+  @override
+  String get broadcastNotSent => 'Not sent';
+
+  @override
+  String get audienceEveryone => 'Everyone';
+
+  @override
+  String get audienceShoppers => 'Shoppers';
+
+  @override
+  String get audienceCurators => 'Curators';
+
+  @override
+  String get deliveryInApp => 'In-app';
+
+  @override
+  String get deliveryDevice => 'Device';
+
+  @override
+  String get deliveryBoth => 'Both';
+
+  @override
+  String get settingsBody =>
+      'Interface and localization defaults for every reader.';
+
+  @override
+  String get settingsCoreTitle => 'Core';
+
+  @override
+  String get settingsSupportedLanguages => 'Supported languages';
+
+  @override
+  String get settingsLanguageRemovalNote =>
+      'Removing a language stops the editors offering it. Translations already stored are kept.';
+
+  @override
+  String get settingsDefaultLanguage => 'Default language';
+
+  @override
+  String get settingsDefaultTheme => 'Default appearance';
+
+  @override
+  String get settingsMonitoringTitle => 'Monitoring';
+
+  @override
+  String settingsDigestHours(int hours) {
+    return 'Saved-search digest every $hours hours';
+  }
+
+  @override
+  String get settingsSaved => 'Settings saved.';
+
+  @override
+  String get auditBody =>
+      'What the database accepted, written by the workflow functions themselves.';
+
+  @override
+  String get auditEmptyTitle => 'Nothing recorded';
+
+  @override
+  String get auditEmptyBody =>
+      'Administrator actions appear here as they happen.';
+
+  @override
+  String get auditUnknownActor => 'Deleted account';
 }

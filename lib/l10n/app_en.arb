@@ -794,5 +794,522 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "close": "Close",
+  "add": "Add",
+  "remove": "Remove",
+  "hide": "Hide",
+  "show": "Show",
+  "hidden": "Hidden",
+  "rescan": "Scan again",
+  "continueLabel": "Continue",
+  "notYetMeasured": "Not measured yet",
+  "unnamedAccount": "Unnamed account",
+  "thisIsYou": "This is you",
+  "accountDisabled": "Disabled",
+  "activate": "Activate",
+  "deactivate": "Deactivate",
+  "navCategories": "Categories",
+  "navTemplates": "Templates",
+  "navTags": "Tags",
+  "navCollections": "Collections",
+  "navHomepageSections": "Homepage sections",
+  "navSourceMapping": "Source mapping",
+  "navMediaHealth": "Media health",
+  "navCuratorMetrics": "Curator metrics",
+  "navUsers": "Users",
+  "navBroadcasts": "Broadcasts",
+  "navAudit": "Audit history",
+  "navSettings": "Settings",
+  "adminDashboardTitle": "Catalogue overview",
+  "adminDashboardBody": "Everything waiting on a decision, and every gap that stops the catalogue working as intended.",
+  "governanceGapsTitle": "Needs attention",
+  "governanceGapsNone": "No governance gaps right now.",
+  "catalogueShapeTitle": "Catalogue shape",
+  "gapCategoryWithoutTemplate": "Categories with no active template",
+  "gapApprovedWithoutHero": "Published products with no hero image",
+  "gapUnmappedSourceCategories": "Unmapped source categories",
+  "gapUnacknowledgedAlerts": "Unacknowledged affiliate alerts",
+  "gapDriftedProducts": "Products whose source values moved",
+  "gapFailedJobs": "Failed scheduled runs",
+  "gapDisabledAccounts": "Disabled accounts",
+  "oldestPendingWait": "The longest-waiting submission has been pending {hours} hours.",
+  "@oldestPendingWait": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewQueueTitle": "Review queue",
+  "reviewQueueBody": "Submissions waiting on a decision, longest wait first.",
+  "reviewQueueEmptyTitle": "Nothing to review",
+  "reviewQueueEmptyBody": "Every submission has been decided.",
+  "reviewQueueMore": "Show {count} more",
+  "@reviewQueueMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingForHours": "waiting {hours}h",
+  "@waitingForHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "productReviewTitle": "Product review",
+  "reviewRevision": "Revision {revision}",
+  "@reviewRevision": {
+    "placeholders": {
+      "revision": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewIdentityTitle": "Identity and source",
+  "reviewCurator": "Curator",
+  "reviewCategory": "Category",
+  "reviewSubmittedAt": "Submitted",
+  "reviewApprovedAt": "Published",
+  "reviewRejectedAt": "Returned",
+  "reviewSlug": "Slug",
+  "reviewSourceProduct": "Source product",
+  "reviewSeller": "Seller",
+  "reviewNoSource": "No source address",
+  "reviewLastFeedback": "Last feedback",
+  "reviewGalleryTitle": "Gallery",
+  "reviewGalleryEmpty": "This product has no images.",
+  "reviewGalleryImage": "Product image {index}",
+  "@reviewGalleryImage": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewHeroImage": "Hero",
+  "reviewMissingTitle": "Missing content",
+  "reviewMissingBody": "Advisory only. The database already refuses a submission missing the description, the rationale, a hero image, or a required specification.",
+  "missingDescription": "Description",
+  "missingEditorialReason": "Editorial rationale",
+  "missingMedia": "Images",
+  "missingPros": "Pros",
+  "missingCons": "Cons",
+  "missingUseCases": "Use cases",
+  "missingPrice": "Price",
+  "missingPositiveFeedback": "Positive feedback",
+  "missingOrders": "Orders · 30 days",
+  "missingCuratorRating": "Curator rating",
+  "reviewEditorialTitle": "Editorial",
+  "reviewRationale": "Why it made the edit",
+  "reviewPros": "Pros",
+  "reviewCons": "Cons",
+  "reviewUseCases": "Use cases",
+  "reviewSignalsTitle": "Source signals",
+  "reviewPrice": "Price",
+  "signalPositiveFeedback": "Positive feedback",
+  "signalOrders30d": "Orders · 30 days",
+  "reviewSpecificationsTitle": "Specifications",
+  "reviewRatingTitle": "Curator rating",
+  "reviewCuratorRating": "Curator submitted {value}",
+  "@reviewCuratorRating": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOverriddenBadge": "Administrator override",
+  "reviewRationaleLabel": "Rationale",
+  "reviewRationaleHelp": "Recorded in the audit history. Required even when clearing an override.",
+  "reviewSaveOverride": "Save override",
+  "reviewClearOverride": "Clear override",
+  "reviewOverrideSaved": "Rating recorded.",
+  "reviewDecisionsTitle": "Decision",
+  "reviewNoteLabel": "Note to the curator",
+  "reviewNoteHelp": "Required when returning a product.",
+  "reviewNoteRequired": "A note is required before returning a product.",
+  "reviewApprove": "Approve and publish",
+  "reviewApproveConfirm": "This publishes the product to the public catalogue immediately.",
+  "reviewReject": "Return to curator",
+  "reviewRejectConfirm": "The curator sees your note and can repair and resubmit.",
+  "reviewUnpublish": "Unpublish",
+  "reviewUnpublishConfirm": "The product leaves the public catalogue. Nothing is deleted and it can be published again.",
+  "reviewRepublish": "Publish again",
+  "reviewRepublishConfirm": "The product returns to the public catalogue.",
+  "reviewEditDirectly": "Edit directly",
+  "reviewDelete": "Delete",
+  "reviewDeleteConfirm": "Deleting is permanent. A product with click history cannot be deleted; unpublish it instead.",
+  "reviewDecisionRecorded": "Decision recorded.",
+  "adminProductsTitle": "Products",
+  "adminProductsBody": "Every product in the catalogue, whoever curated it.",
+  "adminProductsSearch": "Search by title, curator, or slug",
+  "adminProductsEmptyTitle": "No products",
+  "adminProductsEmptyBody": "Nothing matches this filter.",
+  "driftBadge": "Source values moved",
+  "pinProduct": "Pin in discovery",
+  "unpinProduct": "Unpin",
+  "bulkSelected": "{count} selected",
+  "@bulkSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCapped": "Only the first {limit} will be acted on.",
+  "@bulkCapped": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkNoteHelp": "Used for every product being returned in this batch.",
+  "bulkClear": "Clear selection",
+  "bulkConfirmBody": "This applies to {count} products, one at a time. Anything the server refuses is reported separately.",
+  "@bulkConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkReportTitle": "Batch result",
+  "bulkTotals": "Applied {applied} · Refused {refused}",
+  "@bulkTotals": {
+    "placeholders": {
+      "applied": {
+        "type": "int"
+      },
+      "refused": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesBody": "The editorial hierarchy every product is filed under.",
+  "addCategory": "Add category",
+  "editCategory": "Edit category",
+  "deleteCategory": "Delete category",
+  "deleteCategoryConfirm": "The server refuses this while any product, template, or subcategory still depends on it.",
+  "noParent": "No parent",
+  "tagsBody": "The shared vocabulary curators assign from but cannot add to.",
+  "tagsEmptyTitle": "No tags",
+  "tagsEmptyBody": "Curators can only assign tags that exist here.",
+  "addTag": "Add tag",
+  "editTag": "Edit tag",
+  "deleteTag": "Delete tag",
+  "deleteTagConfirm": "This removes the tag from {count} products as well.",
+  "@deleteTagConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagProductCount": "{count} products",
+  "@tagProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "slugHelp": "A slug is a public filter value; changing it changes a shared URL.",
+  "templatesBody": "One template is live per category, and a draft adopts it automatically. There is no template picker for curators.",
+  "templatesEmptyTitle": "No templates",
+  "templatesEmptyBody": "Without a template a category’s drafts cannot be submitted.",
+  "addTemplate": "Add template",
+  "deleteTemplate": "Delete template",
+  "deleteTemplateConfirm": "This deletes its fields too. Archive it instead to keep the history.",
+  "templateVersion": "v{version}",
+  "@templateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "templateFieldCount": "{count} fields",
+  "@templateFieldCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templateLive": "Live",
+  "templateInactive": "Inactive",
+  "templateArchived": "Archived",
+  "templateActivate": "Make live",
+  "templateActivateConfirm": "The category’s current live template stands down. Existing drafts re-adopt this one on their next save.",
+  "templateArchive": "Archive",
+  "templateArchiveConfirm": "New drafts stop adopting it. The category is left with no live template until another is made live.",
+  "templateFields": "Fields",
+  "templateFieldsBody": "Fields for {category}. These are what make two products comparable.",
+  "@templateFieldsBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "templateCoverageTitle": "Categories with no live template",
+  "templateCoverageBody": "A draft in one of these can be created but never submitted.",
+  "addField": "Add field",
+  "editField": "Edit field",
+  "deleteField": "Delete field",
+  "deleteFieldConfirm": "The server refuses this while any product still answers the field.",
+  "fieldsEmptyTitle": "No fields yet",
+  "fieldsEmptyBody": "A template with no fields adds nothing to the editor.",
+  "fieldName": "Name",
+  "fieldTitle": "Title",
+  "fieldBody": "Body",
+  "fieldSlug": "Slug",
+  "fieldEmoji": "Emoji",
+  "fieldSortOrder": "Sort order",
+  "fieldParent": "Parent category",
+  "fieldCategory": "Category",
+  "fieldCollection": "Collection",
+  "fieldLabel": "Label",
+  "fieldKey": "Key",
+  "fieldKeyHelp": "Stable and lowercase. It cannot change once products answer it.",
+  "fieldType": "Type",
+  "fieldOptions": "Options",
+  "fieldOptionsHelp": "One per line.",
+  "fieldPlaceholder": "Placeholder",
+  "fieldUnit": "Unit",
+  "fieldRequired": "Required",
+  "fieldRequiredHelp": "Submission is blocked until the curator answers it.",
+  "fieldFilterable": "Filterable",
+  "fieldCritical": "Critical",
+  "fieldRole": "Role",
+  "fieldProductLimit": "Product count",
+  "fieldProductLimitHelp": "Between 1 and 24.",
+  "fieldAudience": "Audience",
+  "fieldDelivery": "Delivery",
+  "fieldInternalPath": "Internal link",
+  "fieldInternalPathHelp": "Optional. Must be a path inside Lookta, such as /product/example.",
+  "fieldInternalPathInvalid": "Only internal paths are allowed.",
+  "sortOrderShort": "order {value}",
+  "@sortOrderShort": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionsBody": "Editorial groupings a shopper can browse as one destination.",
+  "collectionsEmptyTitle": "No collections",
+  "collectionsEmptyBody": "A collection groups approved products under one public page.",
+  "addCollection": "Add collection",
+  "deleteCollection": "Delete collection",
+  "deleteCollectionConfirm": "This removes {count} products from the collection. The products themselves are untouched.",
+  "@deleteCollectionConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionMemberCount": "{count} products",
+  "@collectionMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionMembersTitle": "Members",
+  "collectionNoMembers": "No products in this collection yet.",
+  "collectionMemberHidden": "Not public: {status}",
+  "@collectionMemberHidden": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "collectionAddTitle": "Add a product",
+  "collectionSearchApproved": "Search approved products",
+  "homepageSectionsBody": "The public Home is composed of the active sections below, in order.",
+  "homepageEmptyTitle": "No sections",
+  "homepageEmptyBody": "Add a section to control what the public Home shows.",
+  "homepageFallbackTitle": "Trending fallback",
+  "homepageFallbackBody": "With no active section the public Home falls back to trending products, so it is never empty.",
+  "addSection": "Add section",
+  "editSection": "Edit section",
+  "deleteSection": "Delete section",
+  "deleteSectionConfirm": "The public Home stops showing it.",
+  "sectionProductLimit": "{count} products",
+  "@sectionProductLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionIncomplete": "missing its reference",
+  "sourceMappingBody": "A mapping suggests a destination during import. It never changes a category a curator already chose.",
+  "sourceMappingEmptyTitle": "Nothing observed yet",
+  "sourceMappingEmptyBody": "Rows appear here as the importer sees AliExpress categories.",
+  "mappedTo": "Mapped to",
+  "unmapped": "Unmapped",
+  "lastSeen": "last seen {day}",
+  "@lastSeen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaHealthBody": "Finds broken gallery references. Nothing is removed during a scan, and cleanup re-checks every reference on the server first.",
+  "mediaScanStart": "Start scan",
+  "mediaScanIdleTitle": "No scan yet",
+  "mediaScanIdleBody": "A scan probes published products’ images a page at a time.",
+  "mediaScanSummaryTitle": "This page",
+  "mediaChecked": "Checked",
+  "mediaHealthy": "Healthy",
+  "mediaMissing": "Missing",
+  "mediaNeedsReview": "Needs review",
+  "mediaCleanupTitle": "Clean up references",
+  "mediaCleanupSelected": "{count} references selected. Only definitely missing ones can be selected.",
+  "@mediaCleanupSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaCleanupStart": "Clean up",
+  "mediaCleanupImpact": "You are about to remove {count} image references. A published product that loses its last image is unpublished automatically.",
+  "@mediaCleanupImpact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaCleanupConfirmTitle": "Start cleanup",
+  "mediaCleanupConfirmBody": "The server re-checks every reference first and skips any that has recovered.",
+  "mediaCleanupReportTitle": "Cleanup result",
+  "mediaCleanupTotals": "Removed {removed} · Recovered and skipped {recovered} · Products changed {products}",
+  "@mediaCleanupTotals": {
+    "placeholders": {
+      "removed": {
+        "type": "int"
+      },
+      "recovered": {
+        "type": "int"
+      },
+      "products": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaCleanupUnpublished": "{count} products lost their last image and were unpublished:",
+  "@mediaCleanupUnpublished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "curatorMetricsBody": "Product totals and approval ratio per curator.",
+  "curatorMetricsLimitsTitle": "What this covers",
+  "curatorMetricsLimitsBody": "Counted from the product list itself. Views, saves, and outbound taps need the curator statistics functions, which are not built yet.",
+  "curatorMetricsEmptyTitle": "No curators yet",
+  "curatorMetricsEmptyBody": "Metrics appear once a curator owns a product.",
+  "approvalRatio": "Approval ratio",
+  "usersBody": "Roles and account state. Every change is applied by the backend and recorded in the audit history.",
+  "usersEmptyTitle": "No accounts",
+  "usersEmptyBody": "Accounts appear here after their first sign-in.",
+  "changeRole": "Change role",
+  "changeRoleConfirm": "{name} becomes {role}. This takes effect in the backend, not just in this interface.",
+  "@changeRoleConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateConfirm": "{name} loses access immediately and their protected navigation is removed.",
+  "@deactivateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activateConfirm": "{name} regains access with their existing role.",
+  "@activateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editDisplayName": "Edit name",
+  "recoveryLink": "Recovery link",
+  "recoveryLinkHelp": "Single use and short lived. Anyone holding it can set the password.",
+  "broadcastsBody": "Notifications sent to a whole audience at once.",
+  "broadcastComposeTitle": "Compose",
+  "broadcastQueue": "Queue broadcast",
+  "broadcastQueueNote": "Broadcasts enter a queue and are dispatched by the backend.",
+  "broadcastQueueConfirm": "This will be sent to {audience}.",
+  "@broadcastQueueConfirm": {
+    "placeholders": {
+      "audience": {
+        "type": "String"
+      }
+    }
+  },
+  "broadcastQueued": "Broadcast queued.",
+  "broadcastHistoryTitle": "History",
+  "broadcastHistoryEmpty": "No broadcasts yet.",
+  "broadcastRecipients": "{count} recipients",
+  "@broadcastRecipients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "broadcastNotSent": "Not sent",
+  "audienceEveryone": "Everyone",
+  "audienceShoppers": "Shoppers",
+  "audienceCurators": "Curators",
+  "deliveryInApp": "In-app",
+  "deliveryDevice": "Device",
+  "deliveryBoth": "Both",
+  "settingsBody": "Interface and localization defaults for every reader.",
+  "settingsCoreTitle": "Core",
+  "settingsSupportedLanguages": "Supported languages",
+  "settingsLanguageRemovalNote": "Removing a language stops the editors offering it. Translations already stored are kept.",
+  "settingsDefaultLanguage": "Default language",
+  "settingsDefaultTheme": "Default appearance",
+  "settingsMonitoringTitle": "Monitoring",
+  "settingsDigestHours": "Saved-search digest every {hours} hours",
+  "@settingsDigestHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSaved": "Settings saved.",
+  "auditBody": "What the database accepted, written by the workflow functions themselves.",
+  "auditEmptyTitle": "Nothing recorded",
+  "auditEmptyBody": "Administrator actions appear here as they happen.",
+  "auditUnknownActor": "Deleted account"
 }

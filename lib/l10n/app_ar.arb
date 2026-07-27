@@ -732,5 +732,522 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cancel": "إلغاء",
+  "delete": "حذف",
+  "edit": "تحرير",
+  "close": "إغلاق",
+  "add": "إضافة",
+  "remove": "إزالة",
+  "hide": "إخفاء",
+  "show": "إظهار",
+  "hidden": "مخفي",
+  "rescan": "إعادة الفحص",
+  "continueLabel": "متابعة",
+  "notYetMeasured": "لم يُقس بعد",
+  "unnamedAccount": "حساب بلا اسم",
+  "thisIsYou": "هذا حسابك",
+  "accountDisabled": "معطّل",
+  "activate": "تفعيل",
+  "deactivate": "تعطيل",
+  "navCategories": "التصنيفات",
+  "navTemplates": "القوالب",
+  "navTags": "الوسوم",
+  "navCollections": "المجموعات",
+  "navHomepageSections": "أقسام الصفحة الرئيسية",
+  "navSourceMapping": "ربط تصنيفات المصدر",
+  "navMediaHealth": "سلامة الصور",
+  "navCuratorMetrics": "مؤشرات المنسّقين",
+  "navUsers": "المستخدمون",
+  "navBroadcasts": "الإشعارات العامة",
+  "navAudit": "سجل الإجراءات",
+  "navSettings": "الإعدادات",
+  "adminDashboardTitle": "نظرة عامة على الكتالوج",
+  "adminDashboardBody": "كل ما ينتظر قرارًا، وكل ثغرة تمنع الكتالوج من العمل كما ينبغي.",
+  "governanceGapsTitle": "يحتاج انتباهًا",
+  "governanceGapsNone": "لا توجد ثغرات في الحوكمة حاليًا.",
+  "catalogueShapeTitle": "بنية الكتالوج",
+  "gapCategoryWithoutTemplate": "تصنيفات بلا قالب نشط",
+  "gapApprovedWithoutHero": "منتجات منشورة بلا صورة رئيسية",
+  "gapUnmappedSourceCategories": "تصنيفات مصدر غير مربوطة",
+  "gapUnacknowledgedAlerts": "تنبيهات عمولة غير مُقرّة",
+  "gapDriftedProducts": "منتجات تغيّرت قيم مصدرها",
+  "gapFailedJobs": "مهام مجدولة فشلت",
+  "gapDisabledAccounts": "حسابات معطّلة",
+  "oldestPendingWait": "أقدم طلب مراجعة ينتظر منذ {hours} ساعة.",
+  "@oldestPendingWait": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewQueueTitle": "قائمة المراجعة",
+  "reviewQueueBody": "طلبات تنتظر قرارًا، الأقدم أولًا.",
+  "reviewQueueEmptyTitle": "لا شيء للمراجعة",
+  "reviewQueueEmptyBody": "تمت مراجعة جميع الطلبات.",
+  "reviewQueueMore": "عرض {count} إضافية",
+  "@reviewQueueMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingForHours": "منتظر {hours} ساعة",
+  "@waitingForHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "productReviewTitle": "مراجعة المنتج",
+  "reviewRevision": "المراجعة رقم {revision}",
+  "@reviewRevision": {
+    "placeholders": {
+      "revision": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewIdentityTitle": "الهوية والمصدر",
+  "reviewCurator": "المنسّق",
+  "reviewCategory": "التصنيف",
+  "reviewSubmittedAt": "أُرسل",
+  "reviewApprovedAt": "نُشر",
+  "reviewRejectedAt": "أُعيد",
+  "reviewSlug": "المعرّف العام",
+  "reviewSourceProduct": "منتج المصدر",
+  "reviewSeller": "البائع",
+  "reviewNoSource": "لا يوجد عنوان مصدر",
+  "reviewLastFeedback": "آخر ملاحظة",
+  "reviewGalleryTitle": "معرض الصور",
+  "reviewGalleryEmpty": "لا توجد صور لهذا المنتج.",
+  "reviewGalleryImage": "صورة المنتج {index}",
+  "@reviewGalleryImage": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewHeroImage": "رئيسية",
+  "reviewMissingTitle": "محتوى ناقص",
+  "reviewMissingBody": "للاسترشاد فقط. قاعدة البيانات ترفض أصلًا أي طلب ينقصه الوصف أو المبرّر أو الصورة الرئيسية أو مواصفة إلزامية.",
+  "missingDescription": "الوصف",
+  "missingEditorialReason": "المبرّر التحريري",
+  "missingMedia": "الصور",
+  "missingPros": "المزايا",
+  "missingCons": "العيوب",
+  "missingUseCases": "حالات الاستخدام",
+  "missingPrice": "السعر",
+  "missingPositiveFeedback": "نسبة التقييم الإيجابي",
+  "missingOrders": "الطلبات · ٣٠ يومًا",
+  "missingCuratorRating": "تقييم المنسّق",
+  "reviewEditorialTitle": "المحتوى التحريري",
+  "reviewRationale": "سبب اختياره",
+  "reviewPros": "المزايا",
+  "reviewCons": "العيوب",
+  "reviewUseCases": "حالات الاستخدام",
+  "reviewSignalsTitle": "مؤشرات المصدر",
+  "reviewPrice": "السعر",
+  "signalPositiveFeedback": "التقييم الإيجابي",
+  "signalOrders30d": "الطلبات · ٣٠ يومًا",
+  "reviewSpecificationsTitle": "المواصفات",
+  "reviewRatingTitle": "تقييم المنسّق",
+  "reviewCuratorRating": "قيّمه المنسّق بـ {value}",
+  "@reviewCuratorRating": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOverriddenBadge": "تعديل إداري",
+  "reviewRationaleLabel": "المبرّر",
+  "reviewRationaleHelp": "يُسجَّل في سجل الإجراءات. مطلوب حتى عند إلغاء التعديل.",
+  "reviewSaveOverride": "حفظ التعديل",
+  "reviewClearOverride": "إلغاء التعديل",
+  "reviewOverrideSaved": "تم تسجيل التقييم.",
+  "reviewDecisionsTitle": "القرار",
+  "reviewNoteLabel": "ملاحظة للمنسّق",
+  "reviewNoteHelp": "مطلوبة عند إعادة المنتج.",
+  "reviewNoteRequired": "لا يمكن إعادة المنتج بدون ملاحظة.",
+  "reviewApprove": "الموافقة والنشر",
+  "reviewApproveConfirm": "سيُنشر المنتج في الكتالوج العام فورًا.",
+  "reviewReject": "إعادة إلى المنسّق",
+  "reviewRejectConfirm": "سيرى المنسّق ملاحظتك ويمكنه التعديل وإعادة الإرسال.",
+  "reviewUnpublish": "إلغاء النشر",
+  "reviewUnpublishConfirm": "سيخرج المنتج من الكتالوج العام. لا يُحذف شيء ويمكن نشره مجددًا.",
+  "reviewRepublish": "إعادة النشر",
+  "reviewRepublishConfirm": "سيعود المنتج إلى الكتالوج العام.",
+  "reviewEditDirectly": "تحرير مباشر",
+  "reviewDelete": "حذف",
+  "reviewDeleteConfirm": "الحذف نهائي. لا يمكن حذف منتج له سجل نقرات؛ ألغِ نشره بدلًا من ذلك.",
+  "reviewDecisionRecorded": "تم تسجيل القرار.",
+  "adminProductsTitle": "المنتجات",
+  "adminProductsBody": "كل منتجات الكتالوج مهما كان منسّقها.",
+  "adminProductsSearch": "ابحث بالعنوان أو المنسّق أو المعرّف",
+  "adminProductsEmptyTitle": "لا توجد منتجات",
+  "adminProductsEmptyBody": "لا شيء يطابق هذا التصفية.",
+  "driftBadge": "تغيّرت قيم المصدر",
+  "pinProduct": "تثبيت في الاكتشاف",
+  "unpinProduct": "إلغاء التثبيت",
+  "bulkSelected": "{count} محدد",
+  "@bulkSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCapped": "سيُنفَّذ الإجراء على أول {limit} فقط.",
+  "@bulkCapped": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkNoteHelp": "تُستخدم لكل منتج يُعاد في هذه الدفعة.",
+  "bulkClear": "إلغاء التحديد",
+  "bulkConfirmBody": "سيُطبَّق هذا على {count} منتجًا، واحدًا تلو الآخر. وكل ما يرفضه الخادم يُذكر على حدة.",
+  "@bulkConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkReportTitle": "نتيجة الدفعة",
+  "bulkTotals": "نُفِّذ {applied} · رُفض {refused}",
+  "@bulkTotals": {
+    "placeholders": {
+      "applied": {
+        "type": "int"
+      },
+      "refused": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesBody": "التسلسل التحريري الذي تُصنَّف تحته كل المنتجات.",
+  "addCategory": "إضافة تصنيف",
+  "editCategory": "تحرير التصنيف",
+  "deleteCategory": "حذف التصنيف",
+  "deleteCategoryConfirm": "يرفض الخادم الحذف ما دام أي منتج أو قالب أو تصنيف فرعي يعتمد عليه.",
+  "noParent": "بدون تصنيف أب",
+  "tagsBody": "المفردات المشتركة التي يختار منها المنسّقون ولا يضيفون إليها.",
+  "tagsEmptyTitle": "لا توجد وسوم",
+  "tagsEmptyBody": "لا يستطيع المنسّقون إسناد وسم غير موجود هنا.",
+  "addTag": "إضافة وسم",
+  "editTag": "تحرير الوسم",
+  "deleteTag": "حذف الوسم",
+  "deleteTagConfirm": "سيُزال الوسم أيضًا من {count} منتجًا.",
+  "@deleteTagConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagProductCount": "{count} منتجًا",
+  "@tagProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "slugHelp": "المعرّف العام قيمة تصفية عامة؛ تغييره يغيّر رابطًا قد يكون مشاركًا.",
+  "templatesBody": "لكل تصنيف قالب نشط واحد تتبنّاه المسودة تلقائيًا. لا يختار المنسّق القالب.",
+  "templatesEmptyTitle": "لا توجد قوالب",
+  "templatesEmptyBody": "بدون قالب لا يمكن إرسال مسودات التصنيف.",
+  "addTemplate": "إضافة قالب",
+  "deleteTemplate": "حذف القالب",
+  "deleteTemplateConfirm": "سيحذف هذا حقوله أيضًا. أرشفه بدلًا من ذلك للحفاظ على السجل.",
+  "templateVersion": "الإصدار {version}",
+  "@templateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "templateFieldCount": "{count} حقلًا",
+  "@templateFieldCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templateLive": "نشط",
+  "templateInactive": "غير نشط",
+  "templateArchived": "مؤرشف",
+  "templateActivate": "تفعيل",
+  "templateActivateConfirm": "سيتوقف القالب النشط الحالي للتصنيف. وستتبنّى المسودات القائمة هذا القالب عند الحفظ التالي.",
+  "templateArchive": "أرشفة",
+  "templateArchiveConfirm": "ستتوقف المسودات الجديدة عن تبنّيه، ويبقى التصنيف بلا قالب نشط حتى تفعيل قالب آخر.",
+  "templateFields": "الحقول",
+  "templateFieldsBody": "حقول {category}. وهي ما يجعل مقارنة منتجين ممكنة.",
+  "@templateFieldsBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "templateCoverageTitle": "تصنيفات بلا قالب نشط",
+  "templateCoverageBody": "يمكن إنشاء مسودة في أيٍّ منها لكن لا يمكن إرسالها أبدًا.",
+  "addField": "إضافة حقل",
+  "editField": "تحرير الحقل",
+  "deleteField": "حذف الحقل",
+  "deleteFieldConfirm": "يرفض الخادم الحذف ما دام أي منتج يجيب على هذا الحقل.",
+  "fieldsEmptyTitle": "لا توجد حقول بعد",
+  "fieldsEmptyBody": "قالب بلا حقول لا يضيف شيئًا إلى المحرّر.",
+  "fieldName": "الاسم",
+  "fieldTitle": "العنوان",
+  "fieldBody": "النص",
+  "fieldSlug": "المعرّف العام",
+  "fieldEmoji": "الرمز التعبيري",
+  "fieldSortOrder": "ترتيب العرض",
+  "fieldParent": "التصنيف الأب",
+  "fieldCategory": "التصنيف",
+  "fieldCollection": "المجموعة",
+  "fieldLabel": "التسمية",
+  "fieldKey": "المفتاح",
+  "fieldKeyHelp": "ثابت وبأحرف صغيرة، ولا يمكن تغييره بعد أن تجيب عليه المنتجات.",
+  "fieldType": "النوع",
+  "fieldOptions": "الخيارات",
+  "fieldOptionsHelp": "خيار في كل سطر.",
+  "fieldPlaceholder": "النص الإرشادي",
+  "fieldUnit": "الوحدة",
+  "fieldRequired": "إلزامي",
+  "fieldRequiredHelp": "يُمنع الإرسال حتى يجيب المنسّق عليه.",
+  "fieldFilterable": "قابل للتصفية",
+  "fieldCritical": "أساسي",
+  "fieldRole": "الدور",
+  "fieldProductLimit": "عدد المنتجات",
+  "fieldProductLimitHelp": "بين ١ و٢٤.",
+  "fieldAudience": "الجمهور",
+  "fieldDelivery": "طريقة التوصيل",
+  "fieldInternalPath": "رابط داخلي",
+  "fieldInternalPathHelp": "اختياري. يجب أن يكون مسارًا داخل لوكتا مثل ‎/product/example.",
+  "fieldInternalPathInvalid": "المسارات الداخلية فقط مسموح بها.",
+  "sortOrderShort": "الترتيب {value}",
+  "@sortOrderShort": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionsBody": "تجميعات تحريرية يتصفّحها المتسوّق كوجهة واحدة.",
+  "collectionsEmptyTitle": "لا توجد مجموعات",
+  "collectionsEmptyBody": "تجمع المجموعة منتجات معتمدة في صفحة عامة واحدة.",
+  "addCollection": "إضافة مجموعة",
+  "deleteCollection": "حذف المجموعة",
+  "deleteCollectionConfirm": "سيُزال {count} منتجًا من المجموعة، دون المساس بالمنتجات نفسها.",
+  "@deleteCollectionConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionMemberCount": "{count} منتجًا",
+  "@collectionMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionMembersTitle": "الأعضاء",
+  "collectionNoMembers": "لا منتجات في هذه المجموعة بعد.",
+  "collectionMemberHidden": "غير ظاهر للعامة: {status}",
+  "@collectionMemberHidden": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "collectionAddTitle": "إضافة منتج",
+  "collectionSearchApproved": "ابحث في المنتجات المعتمدة",
+  "homepageSectionsBody": "تتكوّن الصفحة الرئيسية العامة من الأقسام النشطة أدناه بالترتيب.",
+  "homepageEmptyTitle": "لا توجد أقسام",
+  "homepageEmptyBody": "أضف قسمًا للتحكّم في محتوى الصفحة الرئيسية.",
+  "homepageFallbackTitle": "العرض الاحتياطي",
+  "homepageFallbackBody": "عند غياب أي قسم نشط تعرض الصفحة الرئيسية المنتجات الرائجة، فلا تظهر فارغة أبدًا.",
+  "addSection": "إضافة قسم",
+  "editSection": "تحرير القسم",
+  "deleteSection": "حذف القسم",
+  "deleteSectionConfirm": "ستتوقف الصفحة الرئيسية عن عرضه.",
+  "sectionProductLimit": "{count} منتجًا",
+  "@sectionProductLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionIncomplete": "ينقصه المرجع",
+  "sourceMappingBody": "يقترح الربط وجهة أثناء الاستيراد، ولا يغيّر أبدًا تصنيفًا اختاره المنسّق.",
+  "sourceMappingEmptyTitle": "لم يُرصد شيء بعد",
+  "sourceMappingEmptyBody": "تظهر الصفوف هنا كلما رصد المستورد تصنيفات علي إكسبريس.",
+  "mappedTo": "مربوط بـ",
+  "unmapped": "غير مربوط",
+  "lastSeen": "آخر رصد {day}",
+  "@lastSeen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaHealthBody": "يبحث عن مراجع صور معطوبة. لا يُحذف شيء أثناء الفحص، وتعيد عملية التنظيف فحص كل مرجع على الخادم أولًا.",
+  "mediaScanStart": "بدء الفحص",
+  "mediaScanIdleTitle": "لم يُجرَ فحص بعد",
+  "mediaScanIdleBody": "يفحص المسح صور المنتجات المنشورة صفحة تلو الأخرى.",
+  "mediaScanSummaryTitle": "هذه الصفحة",
+  "mediaChecked": "مفحوص",
+  "mediaHealthy": "سليم",
+  "mediaMissing": "مفقود",
+  "mediaNeedsReview": "يحتاج مراجعة",
+  "mediaCleanupTitle": "تنظيف المراجع",
+  "mediaCleanupSelected": "{count} مرجعًا محددًا. لا يمكن تحديد سوى المفقودة يقينًا.",
+  "@mediaCleanupSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaCleanupStart": "تنظيف",
+  "mediaCleanupImpact": "أنت على وشك إزالة {count} مرجع صورة. وأي منتج منشور يفقد آخر صورة له يُلغى نشره تلقائيًا.",
+  "@mediaCleanupImpact": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaCleanupConfirmTitle": "بدء التنظيف",
+  "mediaCleanupConfirmBody": "يعيد الخادم فحص كل مرجع أولًا ويتجاوز كل ما عاد سليمًا.",
+  "mediaCleanupReportTitle": "نتيجة التنظيف",
+  "mediaCleanupTotals": "أُزيل {removed} · تعافى وتُجوهل {recovered} · منتجات تغيّرت {products}",
+  "@mediaCleanupTotals": {
+    "placeholders": {
+      "removed": {
+        "type": "int"
+      },
+      "recovered": {
+        "type": "int"
+      },
+      "products": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaCleanupUnpublished": "{count} منتجًا فقد آخر صورة له وأُلغي نشره:",
+  "@mediaCleanupUnpublished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "curatorMetricsBody": "إجماليات المنتجات ونسبة الاعتماد لكل منسّق.",
+  "curatorMetricsLimitsTitle": "ما يشمله هذا",
+  "curatorMetricsLimitsBody": "محسوبة من قائمة المنتجات نفسها. أما المشاهدات والحفظ ونقرات الشراء فتحتاج دوال إحصاءات المنسّقين، وهي غير مبنية بعد.",
+  "curatorMetricsEmptyTitle": "لا يوجد منسّقون بعد",
+  "curatorMetricsEmptyBody": "تظهر المؤشرات بمجرد أن يمتلك منسّق منتجًا.",
+  "approvalRatio": "نسبة الاعتماد",
+  "usersBody": "الأدوار وحالة الحساب. كل تغيير ينفّذه الخادم ويُسجَّل في سجل الإجراءات.",
+  "usersEmptyTitle": "لا توجد حسابات",
+  "usersEmptyBody": "تظهر الحسابات هنا بعد أول تسجيل دخول.",
+  "changeRole": "تغيير الدور",
+  "changeRoleConfirm": "سيصبح {name} بدور {role}. يسري هذا في الخادم لا في الواجهة فقط.",
+  "@changeRoleConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateConfirm": "سيفقد {name} صلاحيته فورًا وتُزال قوائمه المحمية.",
+  "@deactivateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activateConfirm": "سيستعيد {name} صلاحيته بدوره الحالي.",
+  "@activateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editDisplayName": "تحرير الاسم",
+  "recoveryLink": "رابط الاستعادة",
+  "recoveryLinkHelp": "صالح لمرة واحدة ولمدة قصيرة. من يحمله يستطيع تعيين كلمة المرور.",
+  "broadcastsBody": "إشعارات تُرسل إلى جمهور كامل دفعة واحدة.",
+  "broadcastComposeTitle": "إنشاء",
+  "broadcastQueue": "إدراج في القائمة",
+  "broadcastQueueNote": "تُدرج الإشعارات في قائمة انتظار ويرسلها الخادم.",
+  "broadcastQueueConfirm": "سيُرسل هذا إلى {audience}.",
+  "@broadcastQueueConfirm": {
+    "placeholders": {
+      "audience": {
+        "type": "String"
+      }
+    }
+  },
+  "broadcastQueued": "أُدرج الإشعار.",
+  "broadcastHistoryTitle": "السجل",
+  "broadcastHistoryEmpty": "لا إشعارات بعد.",
+  "broadcastRecipients": "{count} مستلمًا",
+  "@broadcastRecipients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "broadcastNotSent": "لم يُرسل",
+  "audienceEveryone": "الجميع",
+  "audienceShoppers": "المتسوّقون",
+  "audienceCurators": "المنسّقون",
+  "deliveryInApp": "داخل التطبيق",
+  "deliveryDevice": "إشعار الجهاز",
+  "deliveryBoth": "كلاهما",
+  "settingsBody": "الإعدادات الافتراضية للواجهة واللغة لكل قارئ.",
+  "settingsCoreTitle": "الأساسية",
+  "settingsSupportedLanguages": "اللغات المدعومة",
+  "settingsLanguageRemovalNote": "إزالة لغة توقف عرضها في المحرّرات، وتبقى الترجمات المخزّنة كما هي.",
+  "settingsDefaultLanguage": "اللغة الافتراضية",
+  "settingsDefaultTheme": "المظهر الافتراضي",
+  "settingsMonitoringTitle": "المتابعة",
+  "settingsDigestHours": "ملخّص البحث المحفوظ كل {hours} ساعة",
+  "@settingsDigestHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSaved": "حُفظت الإعدادات.",
+  "auditBody": "ما قبلته قاعدة البيانات، تكتبه دوال سير العمل نفسها.",
+  "auditEmptyTitle": "لا شيء مسجّل",
+  "auditEmptyBody": "تظهر إجراءات المسؤولين هنا فور وقوعها.",
+  "auditUnknownActor": "حساب محذوف"
 }

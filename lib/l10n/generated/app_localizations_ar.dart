@@ -1532,4 +1532,965 @@ class AppLocalizationsAr extends AppLocalizations {
   String pageNumber(int value) {
     return 'صفحة $value';
   }
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get edit => 'تحرير';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get add => 'إضافة';
+
+  @override
+  String get remove => 'إزالة';
+
+  @override
+  String get hide => 'إخفاء';
+
+  @override
+  String get show => 'إظهار';
+
+  @override
+  String get hidden => 'مخفي';
+
+  @override
+  String get rescan => 'إعادة الفحص';
+
+  @override
+  String get continueLabel => 'متابعة';
+
+  @override
+  String get notYetMeasured => 'لم يُقس بعد';
+
+  @override
+  String get unnamedAccount => 'حساب بلا اسم';
+
+  @override
+  String get thisIsYou => 'هذا حسابك';
+
+  @override
+  String get accountDisabled => 'معطّل';
+
+  @override
+  String get activate => 'تفعيل';
+
+  @override
+  String get deactivate => 'تعطيل';
+
+  @override
+  String get navCategories => 'التصنيفات';
+
+  @override
+  String get navTemplates => 'القوالب';
+
+  @override
+  String get navTags => 'الوسوم';
+
+  @override
+  String get navCollections => 'المجموعات';
+
+  @override
+  String get navHomepageSections => 'أقسام الصفحة الرئيسية';
+
+  @override
+  String get navSourceMapping => 'ربط تصنيفات المصدر';
+
+  @override
+  String get navMediaHealth => 'سلامة الصور';
+
+  @override
+  String get navCuratorMetrics => 'مؤشرات المنسّقين';
+
+  @override
+  String get navUsers => 'المستخدمون';
+
+  @override
+  String get navBroadcasts => 'الإشعارات العامة';
+
+  @override
+  String get navAudit => 'سجل الإجراءات';
+
+  @override
+  String get navSettings => 'الإعدادات';
+
+  @override
+  String get adminDashboardTitle => 'نظرة عامة على الكتالوج';
+
+  @override
+  String get adminDashboardBody =>
+      'كل ما ينتظر قرارًا، وكل ثغرة تمنع الكتالوج من العمل كما ينبغي.';
+
+  @override
+  String get governanceGapsTitle => 'يحتاج انتباهًا';
+
+  @override
+  String get governanceGapsNone => 'لا توجد ثغرات في الحوكمة حاليًا.';
+
+  @override
+  String get catalogueShapeTitle => 'بنية الكتالوج';
+
+  @override
+  String get gapCategoryWithoutTemplate => 'تصنيفات بلا قالب نشط';
+
+  @override
+  String get gapApprovedWithoutHero => 'منتجات منشورة بلا صورة رئيسية';
+
+  @override
+  String get gapUnmappedSourceCategories => 'تصنيفات مصدر غير مربوطة';
+
+  @override
+  String get gapUnacknowledgedAlerts => 'تنبيهات عمولة غير مُقرّة';
+
+  @override
+  String get gapDriftedProducts => 'منتجات تغيّرت قيم مصدرها';
+
+  @override
+  String get gapFailedJobs => 'مهام مجدولة فشلت';
+
+  @override
+  String get gapDisabledAccounts => 'حسابات معطّلة';
+
+  @override
+  String oldestPendingWait(int hours) {
+    return 'أقدم طلب مراجعة ينتظر منذ $hours ساعة.';
+  }
+
+  @override
+  String get reviewQueueTitle => 'قائمة المراجعة';
+
+  @override
+  String get reviewQueueBody => 'طلبات تنتظر قرارًا، الأقدم أولًا.';
+
+  @override
+  String get reviewQueueEmptyTitle => 'لا شيء للمراجعة';
+
+  @override
+  String get reviewQueueEmptyBody => 'تمت مراجعة جميع الطلبات.';
+
+  @override
+  String reviewQueueMore(int count) {
+    return 'عرض $count إضافية';
+  }
+
+  @override
+  String waitingForHours(int hours) {
+    return 'منتظر $hours ساعة';
+  }
+
+  @override
+  String get productReviewTitle => 'مراجعة المنتج';
+
+  @override
+  String reviewRevision(int revision) {
+    return 'المراجعة رقم $revision';
+  }
+
+  @override
+  String get reviewIdentityTitle => 'الهوية والمصدر';
+
+  @override
+  String get reviewCurator => 'المنسّق';
+
+  @override
+  String get reviewCategory => 'التصنيف';
+
+  @override
+  String get reviewSubmittedAt => 'أُرسل';
+
+  @override
+  String get reviewApprovedAt => 'نُشر';
+
+  @override
+  String get reviewRejectedAt => 'أُعيد';
+
+  @override
+  String get reviewSlug => 'المعرّف العام';
+
+  @override
+  String get reviewSourceProduct => 'منتج المصدر';
+
+  @override
+  String get reviewSeller => 'البائع';
+
+  @override
+  String get reviewNoSource => 'لا يوجد عنوان مصدر';
+
+  @override
+  String get reviewLastFeedback => 'آخر ملاحظة';
+
+  @override
+  String get reviewGalleryTitle => 'معرض الصور';
+
+  @override
+  String get reviewGalleryEmpty => 'لا توجد صور لهذا المنتج.';
+
+  @override
+  String reviewGalleryImage(int index) {
+    return 'صورة المنتج $index';
+  }
+
+  @override
+  String get reviewHeroImage => 'رئيسية';
+
+  @override
+  String get reviewMissingTitle => 'محتوى ناقص';
+
+  @override
+  String get reviewMissingBody =>
+      'للاسترشاد فقط. قاعدة البيانات ترفض أصلًا أي طلب ينقصه الوصف أو المبرّر أو الصورة الرئيسية أو مواصفة إلزامية.';
+
+  @override
+  String get missingDescription => 'الوصف';
+
+  @override
+  String get missingEditorialReason => 'المبرّر التحريري';
+
+  @override
+  String get missingMedia => 'الصور';
+
+  @override
+  String get missingPros => 'المزايا';
+
+  @override
+  String get missingCons => 'العيوب';
+
+  @override
+  String get missingUseCases => 'حالات الاستخدام';
+
+  @override
+  String get missingPrice => 'السعر';
+
+  @override
+  String get missingPositiveFeedback => 'نسبة التقييم الإيجابي';
+
+  @override
+  String get missingOrders => 'الطلبات · ٣٠ يومًا';
+
+  @override
+  String get missingCuratorRating => 'تقييم المنسّق';
+
+  @override
+  String get reviewEditorialTitle => 'المحتوى التحريري';
+
+  @override
+  String get reviewRationale => 'سبب اختياره';
+
+  @override
+  String get reviewPros => 'المزايا';
+
+  @override
+  String get reviewCons => 'العيوب';
+
+  @override
+  String get reviewUseCases => 'حالات الاستخدام';
+
+  @override
+  String get reviewSignalsTitle => 'مؤشرات المصدر';
+
+  @override
+  String get reviewPrice => 'السعر';
+
+  @override
+  String get signalPositiveFeedback => 'التقييم الإيجابي';
+
+  @override
+  String get signalOrders30d => 'الطلبات · ٣٠ يومًا';
+
+  @override
+  String get reviewSpecificationsTitle => 'المواصفات';
+
+  @override
+  String get reviewRatingTitle => 'تقييم المنسّق';
+
+  @override
+  String reviewCuratorRating(String value) {
+    return 'قيّمه المنسّق بـ $value';
+  }
+
+  @override
+  String get reviewOverriddenBadge => 'تعديل إداري';
+
+  @override
+  String get reviewRationaleLabel => 'المبرّر';
+
+  @override
+  String get reviewRationaleHelp =>
+      'يُسجَّل في سجل الإجراءات. مطلوب حتى عند إلغاء التعديل.';
+
+  @override
+  String get reviewSaveOverride => 'حفظ التعديل';
+
+  @override
+  String get reviewClearOverride => 'إلغاء التعديل';
+
+  @override
+  String get reviewOverrideSaved => 'تم تسجيل التقييم.';
+
+  @override
+  String get reviewDecisionsTitle => 'القرار';
+
+  @override
+  String get reviewNoteLabel => 'ملاحظة للمنسّق';
+
+  @override
+  String get reviewNoteHelp => 'مطلوبة عند إعادة المنتج.';
+
+  @override
+  String get reviewNoteRequired => 'لا يمكن إعادة المنتج بدون ملاحظة.';
+
+  @override
+  String get reviewApprove => 'الموافقة والنشر';
+
+  @override
+  String get reviewApproveConfirm => 'سيُنشر المنتج في الكتالوج العام فورًا.';
+
+  @override
+  String get reviewReject => 'إعادة إلى المنسّق';
+
+  @override
+  String get reviewRejectConfirm =>
+      'سيرى المنسّق ملاحظتك ويمكنه التعديل وإعادة الإرسال.';
+
+  @override
+  String get reviewUnpublish => 'إلغاء النشر';
+
+  @override
+  String get reviewUnpublishConfirm =>
+      'سيخرج المنتج من الكتالوج العام. لا يُحذف شيء ويمكن نشره مجددًا.';
+
+  @override
+  String get reviewRepublish => 'إعادة النشر';
+
+  @override
+  String get reviewRepublishConfirm => 'سيعود المنتج إلى الكتالوج العام.';
+
+  @override
+  String get reviewEditDirectly => 'تحرير مباشر';
+
+  @override
+  String get reviewDelete => 'حذف';
+
+  @override
+  String get reviewDeleteConfirm =>
+      'الحذف نهائي. لا يمكن حذف منتج له سجل نقرات؛ ألغِ نشره بدلًا من ذلك.';
+
+  @override
+  String get reviewDecisionRecorded => 'تم تسجيل القرار.';
+
+  @override
+  String get adminProductsTitle => 'المنتجات';
+
+  @override
+  String get adminProductsBody => 'كل منتجات الكتالوج مهما كان منسّقها.';
+
+  @override
+  String get adminProductsSearch => 'ابحث بالعنوان أو المنسّق أو المعرّف';
+
+  @override
+  String get adminProductsEmptyTitle => 'لا توجد منتجات';
+
+  @override
+  String get adminProductsEmptyBody => 'لا شيء يطابق هذا التصفية.';
+
+  @override
+  String get driftBadge => 'تغيّرت قيم المصدر';
+
+  @override
+  String get pinProduct => 'تثبيت في الاكتشاف';
+
+  @override
+  String get unpinProduct => 'إلغاء التثبيت';
+
+  @override
+  String bulkSelected(int count) {
+    return '$count محدد';
+  }
+
+  @override
+  String bulkCapped(int limit) {
+    return 'سيُنفَّذ الإجراء على أول $limit فقط.';
+  }
+
+  @override
+  String get bulkNoteHelp => 'تُستخدم لكل منتج يُعاد في هذه الدفعة.';
+
+  @override
+  String get bulkClear => 'إلغاء التحديد';
+
+  @override
+  String bulkConfirmBody(int count) {
+    return 'سيُطبَّق هذا على $count منتجًا، واحدًا تلو الآخر. وكل ما يرفضه الخادم يُذكر على حدة.';
+  }
+
+  @override
+  String get bulkReportTitle => 'نتيجة الدفعة';
+
+  @override
+  String bulkTotals(int applied, int refused) {
+    return 'نُفِّذ $applied · رُفض $refused';
+  }
+
+  @override
+  String get categoriesBody =>
+      'التسلسل التحريري الذي تُصنَّف تحته كل المنتجات.';
+
+  @override
+  String get addCategory => 'إضافة تصنيف';
+
+  @override
+  String get editCategory => 'تحرير التصنيف';
+
+  @override
+  String get deleteCategory => 'حذف التصنيف';
+
+  @override
+  String get deleteCategoryConfirm =>
+      'يرفض الخادم الحذف ما دام أي منتج أو قالب أو تصنيف فرعي يعتمد عليه.';
+
+  @override
+  String get noParent => 'بدون تصنيف أب';
+
+  @override
+  String get tagsBody =>
+      'المفردات المشتركة التي يختار منها المنسّقون ولا يضيفون إليها.';
+
+  @override
+  String get tagsEmptyTitle => 'لا توجد وسوم';
+
+  @override
+  String get tagsEmptyBody => 'لا يستطيع المنسّقون إسناد وسم غير موجود هنا.';
+
+  @override
+  String get addTag => 'إضافة وسم';
+
+  @override
+  String get editTag => 'تحرير الوسم';
+
+  @override
+  String get deleteTag => 'حذف الوسم';
+
+  @override
+  String deleteTagConfirm(int count) {
+    return 'سيُزال الوسم أيضًا من $count منتجًا.';
+  }
+
+  @override
+  String tagProductCount(int count) {
+    return '$count منتجًا';
+  }
+
+  @override
+  String get slugHelp =>
+      'المعرّف العام قيمة تصفية عامة؛ تغييره يغيّر رابطًا قد يكون مشاركًا.';
+
+  @override
+  String get templatesBody =>
+      'لكل تصنيف قالب نشط واحد تتبنّاه المسودة تلقائيًا. لا يختار المنسّق القالب.';
+
+  @override
+  String get templatesEmptyTitle => 'لا توجد قوالب';
+
+  @override
+  String get templatesEmptyBody => 'بدون قالب لا يمكن إرسال مسودات التصنيف.';
+
+  @override
+  String get addTemplate => 'إضافة قالب';
+
+  @override
+  String get deleteTemplate => 'حذف القالب';
+
+  @override
+  String get deleteTemplateConfirm =>
+      'سيحذف هذا حقوله أيضًا. أرشفه بدلًا من ذلك للحفاظ على السجل.';
+
+  @override
+  String templateVersion(int version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String templateFieldCount(int count) {
+    return '$count حقلًا';
+  }
+
+  @override
+  String get templateLive => 'نشط';
+
+  @override
+  String get templateInactive => 'غير نشط';
+
+  @override
+  String get templateArchived => 'مؤرشف';
+
+  @override
+  String get templateActivate => 'تفعيل';
+
+  @override
+  String get templateActivateConfirm =>
+      'سيتوقف القالب النشط الحالي للتصنيف. وستتبنّى المسودات القائمة هذا القالب عند الحفظ التالي.';
+
+  @override
+  String get templateArchive => 'أرشفة';
+
+  @override
+  String get templateArchiveConfirm =>
+      'ستتوقف المسودات الجديدة عن تبنّيه، ويبقى التصنيف بلا قالب نشط حتى تفعيل قالب آخر.';
+
+  @override
+  String get templateFields => 'الحقول';
+
+  @override
+  String templateFieldsBody(String category) {
+    return 'حقول $category. وهي ما يجعل مقارنة منتجين ممكنة.';
+  }
+
+  @override
+  String get templateCoverageTitle => 'تصنيفات بلا قالب نشط';
+
+  @override
+  String get templateCoverageBody =>
+      'يمكن إنشاء مسودة في أيٍّ منها لكن لا يمكن إرسالها أبدًا.';
+
+  @override
+  String get addField => 'إضافة حقل';
+
+  @override
+  String get editField => 'تحرير الحقل';
+
+  @override
+  String get deleteField => 'حذف الحقل';
+
+  @override
+  String get deleteFieldConfirm =>
+      'يرفض الخادم الحذف ما دام أي منتج يجيب على هذا الحقل.';
+
+  @override
+  String get fieldsEmptyTitle => 'لا توجد حقول بعد';
+
+  @override
+  String get fieldsEmptyBody => 'قالب بلا حقول لا يضيف شيئًا إلى المحرّر.';
+
+  @override
+  String get fieldName => 'الاسم';
+
+  @override
+  String get fieldTitle => 'العنوان';
+
+  @override
+  String get fieldBody => 'النص';
+
+  @override
+  String get fieldSlug => 'المعرّف العام';
+
+  @override
+  String get fieldEmoji => 'الرمز التعبيري';
+
+  @override
+  String get fieldSortOrder => 'ترتيب العرض';
+
+  @override
+  String get fieldParent => 'التصنيف الأب';
+
+  @override
+  String get fieldCategory => 'التصنيف';
+
+  @override
+  String get fieldCollection => 'المجموعة';
+
+  @override
+  String get fieldLabel => 'التسمية';
+
+  @override
+  String get fieldKey => 'المفتاح';
+
+  @override
+  String get fieldKeyHelp =>
+      'ثابت وبأحرف صغيرة، ولا يمكن تغييره بعد أن تجيب عليه المنتجات.';
+
+  @override
+  String get fieldType => 'النوع';
+
+  @override
+  String get fieldOptions => 'الخيارات';
+
+  @override
+  String get fieldOptionsHelp => 'خيار في كل سطر.';
+
+  @override
+  String get fieldPlaceholder => 'النص الإرشادي';
+
+  @override
+  String get fieldUnit => 'الوحدة';
+
+  @override
+  String get fieldRequired => 'إلزامي';
+
+  @override
+  String get fieldRequiredHelp => 'يُمنع الإرسال حتى يجيب المنسّق عليه.';
+
+  @override
+  String get fieldFilterable => 'قابل للتصفية';
+
+  @override
+  String get fieldCritical => 'أساسي';
+
+  @override
+  String get fieldRole => 'الدور';
+
+  @override
+  String get fieldProductLimit => 'عدد المنتجات';
+
+  @override
+  String get fieldProductLimitHelp => 'بين ١ و٢٤.';
+
+  @override
+  String get fieldAudience => 'الجمهور';
+
+  @override
+  String get fieldDelivery => 'طريقة التوصيل';
+
+  @override
+  String get fieldInternalPath => 'رابط داخلي';
+
+  @override
+  String get fieldInternalPathHelp =>
+      'اختياري. يجب أن يكون مسارًا داخل لوكتا مثل ‎/product/example.';
+
+  @override
+  String get fieldInternalPathInvalid => 'المسارات الداخلية فقط مسموح بها.';
+
+  @override
+  String sortOrderShort(int value) {
+    return 'الترتيب $value';
+  }
+
+  @override
+  String get collectionsBody =>
+      'تجميعات تحريرية يتصفّحها المتسوّق كوجهة واحدة.';
+
+  @override
+  String get collectionsEmptyTitle => 'لا توجد مجموعات';
+
+  @override
+  String get collectionsEmptyBody =>
+      'تجمع المجموعة منتجات معتمدة في صفحة عامة واحدة.';
+
+  @override
+  String get addCollection => 'إضافة مجموعة';
+
+  @override
+  String get deleteCollection => 'حذف المجموعة';
+
+  @override
+  String deleteCollectionConfirm(int count) {
+    return 'سيُزال $count منتجًا من المجموعة، دون المساس بالمنتجات نفسها.';
+  }
+
+  @override
+  String collectionMemberCount(int count) {
+    return '$count منتجًا';
+  }
+
+  @override
+  String get collectionMembersTitle => 'الأعضاء';
+
+  @override
+  String get collectionNoMembers => 'لا منتجات في هذه المجموعة بعد.';
+
+  @override
+  String collectionMemberHidden(String status) {
+    return 'غير ظاهر للعامة: $status';
+  }
+
+  @override
+  String get collectionAddTitle => 'إضافة منتج';
+
+  @override
+  String get collectionSearchApproved => 'ابحث في المنتجات المعتمدة';
+
+  @override
+  String get homepageSectionsBody =>
+      'تتكوّن الصفحة الرئيسية العامة من الأقسام النشطة أدناه بالترتيب.';
+
+  @override
+  String get homepageEmptyTitle => 'لا توجد أقسام';
+
+  @override
+  String get homepageEmptyBody => 'أضف قسمًا للتحكّم في محتوى الصفحة الرئيسية.';
+
+  @override
+  String get homepageFallbackTitle => 'العرض الاحتياطي';
+
+  @override
+  String get homepageFallbackBody =>
+      'عند غياب أي قسم نشط تعرض الصفحة الرئيسية المنتجات الرائجة، فلا تظهر فارغة أبدًا.';
+
+  @override
+  String get addSection => 'إضافة قسم';
+
+  @override
+  String get editSection => 'تحرير القسم';
+
+  @override
+  String get deleteSection => 'حذف القسم';
+
+  @override
+  String get deleteSectionConfirm => 'ستتوقف الصفحة الرئيسية عن عرضه.';
+
+  @override
+  String sectionProductLimit(int count) {
+    return '$count منتجًا';
+  }
+
+  @override
+  String get sectionIncomplete => 'ينقصه المرجع';
+
+  @override
+  String get sourceMappingBody =>
+      'يقترح الربط وجهة أثناء الاستيراد، ولا يغيّر أبدًا تصنيفًا اختاره المنسّق.';
+
+  @override
+  String get sourceMappingEmptyTitle => 'لم يُرصد شيء بعد';
+
+  @override
+  String get sourceMappingEmptyBody =>
+      'تظهر الصفوف هنا كلما رصد المستورد تصنيفات علي إكسبريس.';
+
+  @override
+  String get mappedTo => 'مربوط بـ';
+
+  @override
+  String get unmapped => 'غير مربوط';
+
+  @override
+  String lastSeen(String day) {
+    return 'آخر رصد $day';
+  }
+
+  @override
+  String get mediaHealthBody =>
+      'يبحث عن مراجع صور معطوبة. لا يُحذف شيء أثناء الفحص، وتعيد عملية التنظيف فحص كل مرجع على الخادم أولًا.';
+
+  @override
+  String get mediaScanStart => 'بدء الفحص';
+
+  @override
+  String get mediaScanIdleTitle => 'لم يُجرَ فحص بعد';
+
+  @override
+  String get mediaScanIdleBody =>
+      'يفحص المسح صور المنتجات المنشورة صفحة تلو الأخرى.';
+
+  @override
+  String get mediaScanSummaryTitle => 'هذه الصفحة';
+
+  @override
+  String get mediaChecked => 'مفحوص';
+
+  @override
+  String get mediaHealthy => 'سليم';
+
+  @override
+  String get mediaMissing => 'مفقود';
+
+  @override
+  String get mediaNeedsReview => 'يحتاج مراجعة';
+
+  @override
+  String get mediaCleanupTitle => 'تنظيف المراجع';
+
+  @override
+  String mediaCleanupSelected(int count) {
+    return '$count مرجعًا محددًا. لا يمكن تحديد سوى المفقودة يقينًا.';
+  }
+
+  @override
+  String get mediaCleanupStart => 'تنظيف';
+
+  @override
+  String mediaCleanupImpact(int count) {
+    return 'أنت على وشك إزالة $count مرجع صورة. وأي منتج منشور يفقد آخر صورة له يُلغى نشره تلقائيًا.';
+  }
+
+  @override
+  String get mediaCleanupConfirmTitle => 'بدء التنظيف';
+
+  @override
+  String get mediaCleanupConfirmBody =>
+      'يعيد الخادم فحص كل مرجع أولًا ويتجاوز كل ما عاد سليمًا.';
+
+  @override
+  String get mediaCleanupReportTitle => 'نتيجة التنظيف';
+
+  @override
+  String mediaCleanupTotals(int removed, int recovered, int products) {
+    return 'أُزيل $removed · تعافى وتُجوهل $recovered · منتجات تغيّرت $products';
+  }
+
+  @override
+  String mediaCleanupUnpublished(int count) {
+    return '$count منتجًا فقد آخر صورة له وأُلغي نشره:';
+  }
+
+  @override
+  String get curatorMetricsBody =>
+      'إجماليات المنتجات ونسبة الاعتماد لكل منسّق.';
+
+  @override
+  String get curatorMetricsLimitsTitle => 'ما يشمله هذا';
+
+  @override
+  String get curatorMetricsLimitsBody =>
+      'محسوبة من قائمة المنتجات نفسها. أما المشاهدات والحفظ ونقرات الشراء فتحتاج دوال إحصاءات المنسّقين، وهي غير مبنية بعد.';
+
+  @override
+  String get curatorMetricsEmptyTitle => 'لا يوجد منسّقون بعد';
+
+  @override
+  String get curatorMetricsEmptyBody =>
+      'تظهر المؤشرات بمجرد أن يمتلك منسّق منتجًا.';
+
+  @override
+  String get approvalRatio => 'نسبة الاعتماد';
+
+  @override
+  String get usersBody =>
+      'الأدوار وحالة الحساب. كل تغيير ينفّذه الخادم ويُسجَّل في سجل الإجراءات.';
+
+  @override
+  String get usersEmptyTitle => 'لا توجد حسابات';
+
+  @override
+  String get usersEmptyBody => 'تظهر الحسابات هنا بعد أول تسجيل دخول.';
+
+  @override
+  String get changeRole => 'تغيير الدور';
+
+  @override
+  String changeRoleConfirm(String name, String role) {
+    return 'سيصبح $name بدور $role. يسري هذا في الخادم لا في الواجهة فقط.';
+  }
+
+  @override
+  String deactivateConfirm(String name) {
+    return 'سيفقد $name صلاحيته فورًا وتُزال قوائمه المحمية.';
+  }
+
+  @override
+  String activateConfirm(String name) {
+    return 'سيستعيد $name صلاحيته بدوره الحالي.';
+  }
+
+  @override
+  String get editDisplayName => 'تحرير الاسم';
+
+  @override
+  String get recoveryLink => 'رابط الاستعادة';
+
+  @override
+  String get recoveryLinkHelp =>
+      'صالح لمرة واحدة ولمدة قصيرة. من يحمله يستطيع تعيين كلمة المرور.';
+
+  @override
+  String get broadcastsBody => 'إشعارات تُرسل إلى جمهور كامل دفعة واحدة.';
+
+  @override
+  String get broadcastComposeTitle => 'إنشاء';
+
+  @override
+  String get broadcastQueue => 'إدراج في القائمة';
+
+  @override
+  String get broadcastQueueNote =>
+      'تُدرج الإشعارات في قائمة انتظار ويرسلها الخادم.';
+
+  @override
+  String broadcastQueueConfirm(String audience) {
+    return 'سيُرسل هذا إلى $audience.';
+  }
+
+  @override
+  String get broadcastQueued => 'أُدرج الإشعار.';
+
+  @override
+  String get broadcastHistoryTitle => 'السجل';
+
+  @override
+  String get broadcastHistoryEmpty => 'لا إشعارات بعد.';
+
+  @override
+  String broadcastRecipients(int count) {
+    return '$count مستلمًا';
+  }
+
+  @override
+  String get broadcastNotSent => 'لم يُرسل';
+
+  @override
+  String get audienceEveryone => 'الجميع';
+
+  @override
+  String get audienceShoppers => 'المتسوّقون';
+
+  @override
+  String get audienceCurators => 'المنسّقون';
+
+  @override
+  String get deliveryInApp => 'داخل التطبيق';
+
+  @override
+  String get deliveryDevice => 'إشعار الجهاز';
+
+  @override
+  String get deliveryBoth => 'كلاهما';
+
+  @override
+  String get settingsBody => 'الإعدادات الافتراضية للواجهة واللغة لكل قارئ.';
+
+  @override
+  String get settingsCoreTitle => 'الأساسية';
+
+  @override
+  String get settingsSupportedLanguages => 'اللغات المدعومة';
+
+  @override
+  String get settingsLanguageRemovalNote =>
+      'إزالة لغة توقف عرضها في المحرّرات، وتبقى الترجمات المخزّنة كما هي.';
+
+  @override
+  String get settingsDefaultLanguage => 'اللغة الافتراضية';
+
+  @override
+  String get settingsDefaultTheme => 'المظهر الافتراضي';
+
+  @override
+  String get settingsMonitoringTitle => 'المتابعة';
+
+  @override
+  String settingsDigestHours(int hours) {
+    return 'ملخّص البحث المحفوظ كل $hours ساعة';
+  }
+
+  @override
+  String get settingsSaved => 'حُفظت الإعدادات.';
+
+  @override
+  String get auditBody =>
+      'ما قبلته قاعدة البيانات، تكتبه دوال سير العمل نفسها.';
+
+  @override
+  String get auditEmptyTitle => 'لا شيء مسجّل';
+
+  @override
+  String get auditEmptyBody => 'تظهر إجراءات المسؤولين هنا فور وقوعها.';
+
+  @override
+  String get auditUnknownActor => 'حساب محذوف';
 }

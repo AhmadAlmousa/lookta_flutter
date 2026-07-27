@@ -404,6 +404,9 @@ verify_jwt = true
 [functions.admin-users]
 verify_jwt = true
 
+[functions.media-health]
+verify_jwt = true
+
 # These endpoints perform their own bounded authentication because they also
 # accept publishable or server-secret keys.
 [functions.affiliate-link]

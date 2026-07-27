@@ -51,11 +51,13 @@ not lost.
   transport models. Startup restores safe local state before the main shell;
   authentication reacts to session changes and resumed lifecycle checks.
 - Category, collection, campaign, and curator routes now use localized,
-  paginated public read models with explicit absent-data states; role
-  workspaces are not feature-complete surfaces.
-- Protected role gating, notifications, saved searches, watchlists, following
-  feeds, live market context, affiliate-link launch, Firebase runtime flows,
-  and operational dashboards are not yet wired end to end.
+  paginated public read models with explicit absent-data states. Both role
+  workspaces are real surfaces: Curator Studio runs the draft lifecycle end to
+  end, and the administrator console moderates, governs the catalogue taxonomy,
+  manages accounts, and reads its own audit trail.
+- Following feeds, reviewed AI actions, merchandising analytics, scheduled
+  reports, and AI service settings are not wired end to end; each waits on an
+  RPC or provider surface that does not exist yet.
 - The public web catalogue is intentionally limited; it is not yet a complete
   route-for-route public experience.
 
@@ -80,11 +82,11 @@ Status meanings:
 | 5. Authentication and roles | In progress | Config-aware Supabase auth, reactive session events, sign-in, registration with an explicit email-confirmation state, reset-email request, the five-state password-update screen, sign-out, validated `returnTo`, localized failure mapping, once-only guest merge, shared-URL resume through sign-in, and a `RoleGate` covering signed-out/loading/forbidden/disabled on every curator and administrator route are implemented. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit and widget level. The phase requires `integration_test` coverage of the role transitions and a live reset-callback round trip against a configured project. |
 | 6. Engagement | In progress | Curator follows were already live. The engagement feature now adds owner-scoped read models over the RLS-protected tables, a `/notifications` inbox that marks visible messages read and opens only validated internal paths, an unread bell in both headers, Firebase push-token registration behind an explicit Profile opt-in, `/saved-searches` with save-from-Search plus pause/delete, `/watchlists` with create, product and category rules, confirmed delete, and alert history, and a Watch action on product detail. `process_saved_search_deliveries` and `process_product_watchlists` are deployed and scheduled; a live transaction-scoped run produced exactly one saved-search notification and one price delivery, and no first-run noise. Event queueing, batching, retry, and campaign attribution landed in phase 4. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit, widget, and server level. The phase requires an `integration_test` journey that opens a delivered notification into its validated internal route, and confirmation that saved-search and watchlist state survives restart and auth refresh. Device delivery itself is untested end to end: `notify` has never dispatched to a real token. |
 | 7. Curator Studio | In progress | Gallery staging is live: migrations `20260728110000`/`20260728120000` route the whole gallery through `save_product_draft`, closing the gap that made curator media impossible (`product_media` had no owner write policy at all). The editor moves, re-heroes, removes, and crops images, and refuses a gallery without exactly one hero. **Images are never stored**: provider photographs display from their own URLs and a crop is four fractions in `crop_metadata` applied on load, published by every read model. The draft lifecycle is live end to end: a workload dashboard scoped to the caller's own products, durable atomic draft creation from a validated `ali-ingest` preview, an editor with read-only source evidence, expected-revision conflict handling, rejection feedback, pre-checked submission blockers, and save-then-submit. `My products` filters by status with lifecycle counts, search, and one next action per row. Migration `20260727210000` fixed a defect that made a returned product **impossible to repair**. Templates and structured specifications now work end to end: migration `20260728090000` makes a draft adopt its category's active template and lets `save_product_draft` write validated `product_specs`, and the editor renders one typed input per template field with a required-field blocker. Tags and non-Arabic copy are live: migration `20260729090000` adds validated `tags` and `translations` patch keys, closing the same missing-owner-policy gap media had, and the editor assigns from the administrator-governed vocabulary and writes per-language copy. Arabic now has one source — the product's own columns — after the duplicate `ar` translation rows were removed. Discovery is built: the new `ali-discover` Edge Function searches the permitted `affiliate.product.query` feed, ranks candidates by the commission they pay in the curator's own market, and `/curator/discover` imports up to ten at a time with per-item imported/skipped/failed reporting. The retired Compare destination is removed. | Variants, revision restore/compare, source-category mapping and the hot-product/promotion discovery tabs (provider-refused), campaign metrics and the promotion calendar, and reviewed AI actions. |
-| 8. Administrator | Not started | Responsive workspace navigation and backend user/review primitives exist. | Build moderation, taxonomy/templates/media, merchandising, analytics, operations, broadcasts, user management, settings, and audit views. |
-| 9. Supabase and security | In progress | Declarative schemas, 25 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and eleven Edge Functions exist. All functions pass frozen type checking, formatting, and linting. Generated database types, the nine JSON contracts, and the Dart consumers are reconciled with the current schema. Security advisors report no new warnings. | Migration `20260726200000` grants `service_role` the five check-constraint validators; before it every Edge Function write failed `42501`. A function created by a migration keeps the PUBLIC execute default rather than the declarative revoke, so `20260727181000` restricts the two monitoring processors to `service_role`; check new scheduled RPCs for the same drift. Still to do: missing analytics RPCs, a Docker-backed local reset, and negative role/ownership tests against a running database. |
-| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | `ali-ingest` and `fx-refresh` are corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. Add sync/order functions, remaining schedules, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
+| 8. Administrator | In progress | The console is real. Grouped six-section navigation replaces the placeholder shell, and fourteen surfaces are wired: a dashboard that names governance gaps rather than only counting rows, the review queue, full product review in the specification's evidence order with an audited Curator-rating override, a products list with confirmed bulk approve/return/unpublish/delete reporting each product's own outcome, categories, templates and their fields, tags, collections and membership, homepage composition, source-category mapping, media health with its two-stage cleanup, curator metrics, users, broadcasts, settings, and audit history. **Almost none of this needed new backend**: every administrator table already carries an `*_admin_all` policy and `authenticated` already holds table grants, so governance is PostgREST over row-level security, exactly as the engagement feature reads its owner-scoped tables. Migration `20260730090000` adds only the five things row-level security cannot express, and `media-health` is the twelfth Edge Function. | Merchandising and insights beyond curator counts (product/shop analytics, product history, promotion calendar, earnings, affiliate alerts, snapshot-drift resolution), scheduled reports, AI service settings, and the AI-assisted template draft. Every one of them needs an analytics RPC or provider surface that does not exist yet; they are listed under "Missing backend contracts". |
+| 9. Supabase and security | In progress | Declarative schemas, 26 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. | **A live defect the FX freshness check found: every public price is `null`.** All 56 `fx_rates` rows expired on 27 July at 21:26 UTC and nothing refreshes them — `fx-refresh` is an Edge Function and `pg_cron` runs only the three SQL processors, so it has no schedule. `catalog_search_locale` is `security invoker`, so the `expires_at > now()` policy hides every rate and the conversion falls through to `null`. Scheduling it needs `pg_net` plus the service key in Vault, which is empty; that is Phase 10 work. Also outstanding: the missing analytics RPCs, a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). |
+| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | `ali-ingest` and `fx-refresh` are corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **`fx-refresh` has no schedule and its rates have already expired, so every public price reads `null`** — the first schedule to add, and it needs `pg_net` with the service key in Vault because it is an Edge Function rather than an SQL processor. Add sync/order functions, the remaining schedules, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
 | 11. Public web | In progress | Localized public routes, Supabase reads with fixture fallback, SEO product metadata, trust signals, signed media, and server-generated affiliate actions exist. Type checking and production build pass. | Complete parity/accessibility review, market-context controls, richer product/editorial content, sharing, and configured end-to-end verification. |
-| 12. Quality and release | In progress | Dart analysis and formatting pass; all 197 Flutter tests pass, now covering route guards, the event delivery queue, detail contract parsing, market-preference rules, the curator workflow and campaign models, template-field parsing with its required-specification rule, the gallery staging and crop-geometry rules, tag labelling with the translation patch rules, and the discovery selection cap with its import totals; Deno tests cover the FX peg arithmetic and the discovery ranking rules. The configured development Android build, web type checking/build, and Edge Function checks pass. | Add `integration_test` journeys, live negative RLS/ownership tests, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
+| 12. Quality and release | In progress | Dart analysis and formatting pass; all 239 Flutter tests pass, now also covering the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; Deno tests cover the FX peg arithmetic, the discovery ranking rules, and the media probe's refusal to call anything inconclusive "missing". The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | Add `integration_test` journeys, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
 ### Current blockers and decisions
 
@@ -172,14 +174,38 @@ Status meanings:
    `gcc` is not accepted. The alternative, roughly eighty lines over Flutter's
    built-in `InteractiveViewer`, was considered and declined in favour of
    croppy's interaction. CI configuration in Phase 12 must install `clang`.
+15. **Resolved scope decision, 28 July 2026 — administrator delete is guarded,
+   not free.** `affiliate_clicks`, `collection_products`, and
+   `product_campaign_items` all reference a product `on delete restrict`, so
+   deleting a product that has ever been clicked would destroy outbound
+   attribution. `delete_product` therefore catches the constraint and answers
+   with the reversible alternative rather than cascading. Unpublish is offered
+   beside delete everywhere delete appears. The specification's bulk Delete is
+   built, but on a catalogue with any click history it will refuse — which is
+   the intended behaviour, not a limitation.
+16. **Resolved scope decision, 28 July 2026 — a media reference can only be
+   removed after a server-side recheck.** `resolve_media_health` is granted to
+   `service_role` alone and takes its actor as an argument, so the only caller
+   is the `media-health` Edge Function, which re-probes every selected
+   reference first. A scan never deletes, an inconclusive probe is never
+   selectable, and an approved product that loses its last image is unpublished
+   rather than left as a broken public page. This is the specification's
+   "critical safety requirement" expressed as a grant instead of a convention.
+17. **Known operational gap, 28 July 2026 — `fx-refresh` has no schedule and its
+   rates have expired.** Every `fx_rates` row expired on 27 July at 21:26 UTC,
+   so `catalog_search_locale` returns `null` for every price. The three
+   `pg_cron` entries are all SQL processors; `fx-refresh` is an Edge Function
+   with `auth: "secret"`, so scheduling it needs `pg_net` and the service key in
+   Vault, which currently holds nothing. Tracked as the first Phase 10 schedule
+   to add.
 
 ### Missing backend contracts
 
 The following specification contracts have no implementation yet:
 
 - Edge Functions: `ali-sync` and `ali-orders`.
-  `ali-live`, `ali-promotion`, and `ali-discover` are implemented and
-  deployed.
+  `ali-live`, `ali-promotion`, `ali-discover`, and `media-health` are
+  implemented and deployed.
   `affiliate-event` is **retired scope**: `log_product_event_context` is
   already an anon-granted, idempotency-keyed RPC that does exactly this job,
   and `affiliate-link` separately writes the authoritative `affiliate_clicks`
@@ -189,6 +215,10 @@ The following specification contracts have no implementation yet:
 - Curator/admin RPCs: curator statistics and performance, campaign performance,
   admin analytics/history/confidence, shop analytics,
   affiliate funnel/earnings, opportunity leaderboard, and promotion calendar.
+  These are what keeps the administrator's merchandising and insights group
+  unbuilt; `admin_catalog_overview` covers only the counts the console acts on.
+  `set_product_publication`, `override_curator_rating`, and `delete_product`
+  are implemented.
 - Scheduled RPCs: score recomputation, analytics reports, and
   campaign/broadcast dispatch. `process_saved_search_deliveries` and
   `process_product_watchlists` are implemented and deployed.
@@ -198,7 +228,131 @@ The following specification contracts have no implementation yet:
 
 ### Latest verification
 
-**28 July 2026 (latest) — reported interface defects**
+**28 July 2026 (latest) — Phase 8 administrator console and Phase 9 audit**
+
+- **The console needed almost no backend, and that is the finding.** Every
+  administrator table already carried an `*_admin_all` row-level policy and
+  `authenticated` already held blanket table grants, so categories, tags,
+  templates, template fields, collections and membership, homepage sections,
+  source mapping, broadcasts, settings, and audit history are plain PostgREST
+  reads and writes against row-level security — the same shape the engagement
+  feature uses for its owner-scoped tables. No new policy, no new grant, and no
+  new endpoint was written for any of them.
+- Migration `20260730090000_add_administrator_workflow`, applied to the hosted
+  project, adds only the five things row-level security cannot express:
+  `admin_catalog_overview` (one round trip instead of a dashboard that opens a
+  dozen), `set_product_publication`, `override_curator_rating`,
+  `delete_product`, and `resolve_media_health`. Execute grants are explicit in
+  the migration itself rather than assumed from the declarative schema — the
+  same drift class fixed on 27 July — and were read back from `pg_proc.proacl`
+  after applying.
+- **`review_product` still owns every pending decision.**
+  `set_product_publication` covers only what happens to a product that has
+  already been published once (approved ↔ unpublished, and either back to
+  rejected with a note), so the two paths can never disagree about what is in
+  the queue.
+- **A rating override does not bump `editor_revision`.** That column is the
+  curator's edit-conflict token; bumping it would make an open editor conflict
+  over a field the curator does not write. The rationale is required even when
+  clearing an override, because recording the disagreement is the point of the
+  field.
+- **Delete is guarded rather than freely offered.** `affiliate_clicks`,
+  `collection_products`, and `product_campaign_items` all reference a product
+  with `on delete restrict`, so the RPC catches the refusal and answers with the
+  reversible alternative: unpublish. Verified live against a product carrying
+  click history.
+- **Bulk moderation is sequential and per-product, not one transaction.** A
+  batch where four succeed and one is refused should keep the four, so the
+  client loops, collects each outcome, and names the product that failed and the
+  server's reason — the same shape the curator's bulk import uses. Capped at 25.
+- New `supabase/functions/media-health`, the twelfth Edge Function, deployed as
+  version 1, `ACTIVE`, `verify_jwt = true`, and asserting `administrator` in its
+  own body as well. It probes a bounded page of approved-product image
+  references with `HEAD`, falling back to a one-byte ranged `GET` when a CDN
+  refuses the method, six at a time, only on the approved media hosts. **Only a
+  definite `404` or `410` counts as missing**: a timeout, an unapproved host, or
+  a server error is `needs_review` and cannot be selected for cleanup at all.
+  Cleanup re-probes every selected reference on the server first and skips
+  anything that recovered; `resolve_media_health` then removes the survivors,
+  renumbers gallery order, promotes a new hero if the old one went, and
+  unpublishes an approved product that lost its last image. That RPC is granted
+  to `service_role` **only**, so a reference cannot be removed without the
+  server-side recheck.
+- Live journey inside a rolled-back transaction on `bblputvpaalqekxxican`:
+  approved → unpublished kept its original `approved_at` → republished stamped a
+  fresh one → `approved → pending` refused `23514` → rejecting without a note
+  refused `23514` → an override without a rationale refused `23514` → a rating
+  of 7 refused `22023` → 3.5 stored with `editor_revision` unchanged → deleting
+  a product with click history refused `23503` with the unpublish message →
+  removing one image renumbered the gallery to `0:true,1,2,3,4` → removing the
+  rest unpublished the product. Afterwards the project still held 13 products,
+  77 media rows, and zero audit events.
+- Flutter: new `lib/features/admin` with three domain files, one repository over
+  row-level security plus the five RPCs and the two administrator Edge
+  Functions, seventeen providers, and fourteen surfaces. Grouped navigation
+  (Overview, Catalog, Intelligence, People, Money and moderation, App global
+  settings) replaces the flat placeholder list, and labels stay visible at every
+  width because the destinations are too numerous and too similar for icons
+  alone. `AdminCard` is a `Material` rather than a decorated box so a `ListTile`
+  inside it can still paint its own ink — caught by a widget test, not by eye.
+- Reuse over reinvention: `ProductWorkflowStatus`, `statusLabel`,
+  `statusAccent`, `StatusPill`, `curatorFailureMessage`, `curatorFailureCode`,
+  `CuratorMedia`, `LooktaImage` with its crop, and every `Lookta*` state widget
+  come from the existing curator and shared layers. Direct correction opens the
+  curator editor rather than a second, divergent form, because an administrator
+  already satisfies `private.can_edit_product`.
+- 288 localized strings added to both bundles, Arabic included. Three English
+  strings needed typographic apostrophes: `use-escaping: true` makes a straight
+  quote an ICU escape and `gen-l10n` refuses it.
+- **Phase 9 authorization audit, run against the live database.** Clean on every
+  count: no table without row-level security, none with row-level security but
+  no policy, no update or insert policy missing its `WITH CHECK`, no policy
+  granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on
+  the PUBLIC execute default, no `security definer` function without a pinned
+  `search_path`, and no foreign key without a covering index. The eleven
+  `private` functions reachable by `anon` or `authenticated` are exactly the
+  deliberate grants in `05_policies_and_grants.sql`.
+- **Negative role and ownership tests: 27 attempts, all refused.** A shopper and
+  a second curator each tried to read and update another user's draft product,
+  read another user's saved search, read `audit_events`, call all five
+  administrator RPCs, promote themselves to administrator, and create a
+  catalogue tag; an anonymous reader tried the draft, the audit log, and the
+  overview. Every ownership read returned zero rows and every privileged call
+  raised `42501`. Self-promotion is refused twice over — by the profile update
+  policy and by the `private.protect_profile_authorization` trigger, which also
+  blocked the test's own setup until it acted as an administrator. All inside a
+  rolled-back transaction; row counts were identical afterwards.
+- **Secret isolation verified by scanning, not by assertion.** The 32-character
+  AliExpress app secret and the 84-character Azure translator key appear in none
+  of the 1,760 git-tracked files and in none of the built APK's bytes.
+  `supabase/.env.local` is git-ignored, and `web/` declares only
+  `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- **A live defect the FX freshness check found.** All 56 `fx_rates` rows expired
+  on 27 July at 21:26 UTC, and `catalog_search_locale` now returns `null` for
+  every price — confirmed by calling it. `fx-refresh` has no `pg_cron` entry:
+  the three scheduled jobs are all SQL processors, and scheduling an Edge
+  Function needs `pg_net` with the service key in Vault, which is empty. Not
+  fixed here — it is Phase 10 scope and needs a key this session does not hold.
+- Security advisors report only the accepted "authenticated can execute this
+  `security definer` function" class, now including the four new administrator
+  RPCs. `resolve_media_health` is deliberately absent from that list, which
+  confirms it is unreachable by `authenticated`. One genuinely new item:
+  leaked-password protection is disabled — a console toggle, not code.
+- Every unauthenticated shape at the deployed `media-health` gateway is refused
+  with `401`: no token, a `GET`, the publishable key, and a malformed token all
+  stop before the function body. The body itself still needs a signed-in
+  administrator session, which is the `integration_test` gap in phase 12.
+- `dart analyze`: passed, no issues. `dart format`: applied. `flutter test`:
+  passed, 239 tests (was 197). `deno fmt --check`: 39 files. `deno lint`: 26
+  files. Frozen `deno check`: all twelve functions. `deno test`: 27 across five
+  functions, 7 of them new in `media-health`. Thirteen contract files parse.
+  Configured development Android build (`assembleDevDebug`) passed — the build
+  tree had to be renamed aside first, the NFS behaviour already recorded in
+  `.gitignore`. The web catalogue was not rebuilt: no file under `web/` changed
+  and no read-model shape moved.
+
+**28 July 2026 — reported interface defects**
 
 - **Product detail was unusable on a phone.** The sticky action bar wrapped its
   content in a plain `Center`. `Scaffold` lays a bottom bar out against the
@@ -766,11 +920,16 @@ Permitted methods for app key `521186`, probed directly on 26 July 2026:
 `affiliate.promotion.info.get` (`ali-promotion`) and
 `affiliate.hotproduct.query`.
 
-Still outstanding: `integration_test` journeys, live negative RLS/ownership
-tests, a Docker-backed local reset, release builds, and one real device
-notification delivered through `notify` to a registered push token. The
-deployed `ali-discover` has not been called with a real curator session
-either; its provider hop is verified and its gateway refusals are.
+6. ~~Live negative RLS/ownership tests.~~ **Done 28 July 2026**: 27 attempts by
+   a shopper, a second curator, and an anonymous reader, every one refused,
+   inside a rolled-back transaction.
+
+Still outstanding: `integration_test` journeys, a Docker-backed local reset,
+release builds, and one real device notification delivered through `notify` to a
+registered push token. Neither `ali-discover` nor `media-health` has been called
+with a real signed-in session; their provider hops and gateway refusals are
+verified, their bodies are not. **`fx-refresh` needs a schedule before the
+catalogue can quote a price at all** — see decision 17.
 
 ## Delivery order
 
@@ -997,58 +1156,97 @@ work that landed.
 
 ### 8. Administrator experience
 
-- [ ] Build an administrator shell with grouped, responsive navigation and
-  permission checks on every destination/action.
-- [ ] **Curation:** dashboard, product queue, full product review, approval,
+- [x] Build an administrator shell with grouped, responsive navigation and
+  permission checks on every destination/action. Every `/admin` route is wrapped
+  in `RoleGate`, and row-level security remains the authority behind it.
+- [x] **Curation:** dashboard, product queue, full product review, approval,
   rejection with actionable feedback, publication controls, Curator rating
   override with rationale, automation as non-authoritative assistance, and audit
-  history.
-- [ ] **Catalog governance:** media health, categories, critical templates and
+  history. The missing-content warnings are the advisory automation; reviewed AI
+  policy assistance shares Phase 7's unwired `ai-assist` and is not built.
+- [x] **Catalog governance:** media health, categories, critical templates and
   translated fields, tags, collections, source-category mapping, and homepage
-  sections.
+  sections. Localized field labels are read where they exist; authoring a
+  per-language override for a template field is not built.
 - [ ] **Merchandising and insights:** product analytics, shop analytics,
   product history, promotion calendar, curator metrics, usage statistics,
   earnings, affiliate alerts, and snapshot-drift resolution.
+  Curator metrics are live, counted from the loaded product list. Everything
+  else needs an analytics RPC that does not exist; the surface says so rather
+  than showing a zero that looks like a measurement.
 - [ ] **Operations:** scheduled reports, broadcast notifications, user role/
   status management, interface/localization settings, AI service settings, and
   job/audit visibility.
-- [ ] Preserve the administrator safety flows: confirm bulk/high-impact
+  Broadcasts, user management, interface settings, and audit history are done.
+  Scheduled reports and AI service settings are not: the first needs the report
+  dispatcher, the second needs `private.provider_configs` exposed through an
+  endpoint that never returns a credential.
+- [x] Preserve the administrator safety flows: confirm bulk/high-impact
   actions, prohibit self-role change and self-deactivation, scan media without
   deleting it, recheck references before cleanup, require two confirmations for
   cleanup, and safely unpublish/reject a product that loses its final image.
-- [ ] Make destructive or high-impact changes explicit and reversible where
-  possible; show ownership, timestamps, and server errors.
+- [x] Make destructive or high-impact changes explicit and reversible where
+  possible; show ownership, timestamps, and server errors. Unpublish is offered
+  wherever delete is, and delete is refused outright once a product carries
+  attribution history.
 
 **Exit check:** an administrator can moderate a submission, manage the core
 editorial taxonomy, send a safe broadcast, and inspect resulting audit data.
 
+**Exit check not met:** the moderation, governance, broadcast, and audit paths
+are covered by unit and widget tests and by a live rolled-back transaction
+against the hosted project, but no end-to-end run has been made with a real
+signed-in administrator session. That is the same `integration_test` gap phases
+5 and 6 record.
+
 ### 9. Supabase data, authorization, and server operations
 
-- [ ] Reconcile declarative schemas, migrations, generated database types,
+- [x] Reconcile declarative schemas, migrations, generated database types,
   contracts, Edge Function payloads, and Dart repositories after every change.
+  `database.types.ts` was regenerated after `20260730090000`; the only drift was
+  the five new functions.
 - [ ] Validate all read RPCs and mutations for locale fallback, pagination,
   ownership, role, status transitions, server timestamps, and idempotency.
-- [ ] Preserve backend identities, public slugs, editor revisions, workflow
+  Ownership, role, and status transitions are validated live for every workflow
+  and administrator RPC. Locale fallback, pagination, and idempotency are
+  covered by unit tests but not by a live matrix.
+- [x] Preserve backend identities, public slugs, editor revisions, workflow
   timestamps, and legacy deep links. Give Flutter explicit domain types for
   positive feedback, 30-day order count, Curator rating, money, country,
   currency, and workflow status; tolerate unknown server enum values safely.
-- [ ] Audit RLS on every exposed table, storage object, RPC, view, and
+  Every server enum this build reads defaults an unrecognized value to the
+  safest state, including `MediaHealth`, which defaults to the one state that
+  can never be cleaned up.
+- [x] Audit RLS on every exposed table, storage object, RPC, view, and
   `SECURITY DEFINER` function. Pair update `USING` and `WITH CHECK` policies;
-  ensure public API grants are explicit and least-privilege.
-- [ ] Keep roles in trusted profile/app metadata, never user-editable metadata;
-  revoke/sign out disabled users according to the session policy.
-- [ ] Enforce valid internal paths, external URL allowlists, image/media limits,
+  ensure public API grants are explicit and least-privilege. Run live against
+  the hosted project with no findings; see the 28 July verification entry.
+- [x] Keep roles in trusted profile/app metadata, never user-editable metadata;
+  revoke/sign out disabled users according to the session policy. Verified
+  live: a shopper and a curator both failed to promote themselves, refused by
+  the update policy and again by `private.protect_profile_authorization`.
+- [x] Enforce valid internal paths, external URL allowlists, image/media limits,
   host allowlists, AliExpress domain validation, and provider response bounds.
+  The broadcast composer refuses an external destination before storing it, and
+  `media-health` will not probe a host outside the approved media suffixes.
 - [ ] Add operational health checks for RLS, schema drift, migration order,
   indexes, Edge Function type checking/linting, cron schedules, job failures,
   FX freshness, and provider configuration.
-- [ ] Verify secret isolation: no AliExpress credentials, service-role keys, or
+  Every check was run by hand this pass and one found a live defect (expired
+  FX). None of them runs automatically yet; that is CI work in phase 12.
+- [x] Verify secret isolation: no AliExpress credentials, service-role keys, or
   provider secrets in Flutter, Next.js public environment variables, source,
-  logs, or generated artifacts.
+  logs, or generated artifacts. Verified by scanning all tracked files and the
+  built APK for the two real credential values.
 
 **Exit check:** local reset/migrate produces the expected schema, security
 advisors are clean or explicitly accepted, and role/ownership negative tests
 cannot read or mutate another user's protected data.
+
+**Exit check partly met:** the negative tests pass and the advisors report only
+the accepted `security definer` class plus one console toggle
+(leaked-password protection). The Docker-backed local reset is still unrun, so
+"local reset/migrate produces the expected schema" is unverified.
 
 ### 10. External integrations and scheduled work
 

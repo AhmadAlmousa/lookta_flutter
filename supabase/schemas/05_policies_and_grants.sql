@@ -1358,6 +1358,24 @@ grant execute on function public.set_campaign_status(
   public.campaign_status
 )
 to authenticated;
+grant execute on function public.admin_catalog_overview()
+to authenticated;
+grant execute on function public.set_product_publication(
+  uuid,
+  public.product_status,
+  text
+)
+to authenticated;
+grant execute on function public.override_curator_rating(uuid, numeric, text)
+to authenticated;
+grant execute on function public.delete_product(uuid)
+to authenticated;
+-- Not granted to `authenticated`: a media reference may only be removed after
+-- the server has re-probed it, so `media-health` is the only caller.
+revoke all on function public.resolve_media_health(uuid[], uuid)
+from public, anon, authenticated;
+grant execute on function public.resolve_media_health(uuid[], uuid)
+to service_role;
 grant execute on function public.merge_guest_saved_products(uuid[])
 to authenticated;
 grant execute on function public.set_product_saved(uuid, boolean)

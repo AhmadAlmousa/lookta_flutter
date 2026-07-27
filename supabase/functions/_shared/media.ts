@@ -5,7 +5,7 @@ const mediaSuffixes = [
   ".aliexpress-media.com",
 ];
 
-function approvedMediaUrl(value: string): URL {
+export function approvedMediaUrl(value: string): URL {
   let url: URL;
   try {
     url = new URL(value);

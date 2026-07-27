@@ -1,0 +1,871 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/domain/app_failure.dart';
+import '../../../core/transport/media_health_contract.dart';
+import '../../curator/data/curator_repository.dart';
+import '../../curator/domain/curator_models.dart';
+import '../domain/admin_models.dart';
+import '../domain/catalog_governance_models.dart';
+import '../domain/operations_models.dart';
+
+/// Reads and mutates the whole catalogue on behalf of an administrator.
+///
+/// Every administrator table already carries an `*_admin_all` row-level policy
+/// and `authenticated` already holds table grants, so ordinary governance is
+/// PostgREST against row-level security — the same shape the engagement
+/// feature uses for its owner-scoped tables. Only the five things row-level
+/// security cannot express go through a `security definer` RPC: a status
+/// transition, an audited rating override, a guarded delete, the dashboard
+/// round trip, and the media cleanup that must follow a server recheck.
+class AdminRepository {
+  /// Creates a repository over the authenticated public client.
+  const AdminRepository(this._client, {required this.actorId});
+
+  /// Most products one workspace list loads at once.
+  static const productLimit = 300;
+
+  /// Most audit entries one page shows.
+  static const auditLimit = 100;
+
+  /// Products a single bulk action may touch.
+  ///
+  /// The same cap the curator's bulk import uses: a batch a person can still
+  /// read back before confirming it.
+  static const bulkLimit = 25;
+
+  final SupabaseClient _client;
+
+  /// Signed-in administrator, used to refuse self-authorization changes early.
+  final String actorId;
+
+  static const _productColumns =
+      'id, slug, status, title_ar, owner_id, category_id, curator_rating, '
+      'admin_rating_override, price_amount, price_currency, '
+      'is_discovery_pinned, snapshot_has_drift, submitted_at, updated_at, '
+      'profiles!products_owner_id_fkey(display_name), '
+      'categories(default_name)';
+
+  // --- Moderation -----------------------------------------------------------
+
+  /// Loads the dashboard counts in one round trip.
+  Future<AdminOverview> fetchOverview() {
+    return _guard(() async {
+      final json = await _client.rpc<Map<String, Object?>>(
+        'admin_catalog_overview',
+      );
+      return AdminOverview.fromJson(json);
+    });
+  }
+
+  /// Loads catalogue products, most recently changed first.
+  Future<List<AdminProduct>> fetchProducts({ProductWorkflowStatus? status}) {
+    return _guard(() async {
+      var query = _client.from('products').select(_productColumns);
+      if (status != null && status != ProductWorkflowStatus.unknown) {
+        query = query.eq('status', status.wireName);
+      }
+      final rows = await query
+          .order('updated_at', ascending: false)
+          .limit(productLimit);
+      return rows.map(AdminProduct.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Loads submissions awaiting a decision, longest wait first.
+  Future<List<AdminProduct>> fetchReviewQueue() {
+    return _guard(() async {
+      final rows = await _client
+          .from('products')
+          .select(_productColumns)
+          .eq('status', 'pending')
+          .order('submitted_at')
+          .limit(productLimit);
+      return rows.map(AdminProduct.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Loads one product for review.
+  Future<AdminProduct> fetchProduct(String productId) {
+    return _guard(() async {
+      final row = await _client
+          .from('products')
+          .select(_productColumns)
+          .eq('id', productId)
+          .single();
+      return AdminProduct.fromRow(row);
+    });
+  }
+
+  /// Loads one product with every field a review decision rests on.
+  Future<AdminProductDetail> fetchProductDetail(String productId) {
+    return _guard(() async {
+      final row = await _client
+          .from('products')
+          .select(
+            '*, profiles!products_owner_id_fkey(display_name), '
+            'categories(default_name)',
+          )
+          .eq('id', productId)
+          .single();
+      return AdminProductDetail.fromRow(row);
+    });
+  }
+
+  /// Loads a product's answered specifications with their template labels.
+  Future<List<ReviewedSpec>> fetchSpecs(String productId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('product_specs')
+          .select(
+            'canonical_value, '
+            'template_fields(default_label, unit, is_critical, sort_order)',
+          )
+          .eq('product_id', productId);
+      return rows.map(ReviewedSpec.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Loads a product's gallery in display order, hero first.
+  Future<List<CuratorMedia>> fetchMedia(String productId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('product_media')
+          .select('id, source_url, sort_order, is_hero, crop_metadata')
+          .eq('product_id', productId)
+          .order('is_hero', ascending: false)
+          .order('sort_order');
+      return rows.map(CuratorMedia.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Approves or rejects a pending submission.
+  Future<AdminProduct> reviewProduct({
+    required String productId,
+    required bool approve,
+    String? rejectionNote,
+  }) {
+    return _guard(() async {
+      await _client.rpc<Object?>(
+        'review_product',
+        params: <String, Object?>{
+          'p_product_id': productId,
+          'p_decision': approve ? 'approve' : 'reject',
+          'p_rejection_note': rejectionNote,
+        },
+      );
+      return fetchProduct(productId);
+    });
+  }
+
+  /// Withdraws, republishes, or returns an already-published product.
+  Future<AdminProduct> setPublication({
+    required String productId,
+    required ProductWorkflowStatus status,
+    String? note,
+  }) {
+    return _guard(() async {
+      await _client.rpc<Object?>(
+        'set_product_publication',
+        params: <String, Object?>{
+          'p_product_id': productId,
+          'p_status': status.wireName,
+          'p_note': note,
+        },
+      );
+      return fetchProduct(productId);
+    });
+  }
+
+  /// Records an administrator's own evaluation, with the rationale behind it.
+  ///
+  /// Passing a null [rating] clears the override; the rationale is still
+  /// required, because the audit trail is the point of the field.
+  Future<AdminProduct> overrideRating({
+    required String productId,
+    required double? rating,
+    required String rationale,
+  }) {
+    return _guard(() async {
+      await _client.rpc<Object?>(
+        'override_curator_rating',
+        params: <String, Object?>{
+          'p_product_id': productId,
+          'p_rating': rating,
+          'p_rationale': rationale,
+        },
+      );
+      return fetchProduct(productId);
+    });
+  }
+
+  /// Pins or unpins a product in discovery.
+  Future<void> setPinned({required String productId, required bool pinned}) {
+    return _guard(() async {
+      await _client
+          .from('products')
+          .update(<String, Object?>{'is_discovery_pinned': pinned})
+          .eq('id', productId);
+    });
+  }
+
+  /// Deletes a product, which the server refuses once it carries history.
+  Future<void> deleteProduct(String productId) {
+    return _guard(() async {
+      await _client.rpc<Object?>(
+        'delete_product',
+        params: <String, Object?>{'p_product_id': productId},
+      );
+    });
+  }
+
+  /// Applies one moderation action across [products], reporting each outcome.
+  ///
+  /// Deliberately sequential and per-product rather than one transaction: a
+  /// batch where four succeed and one is refused should keep the four, and the
+  /// administrator needs to see which one failed and why.
+  Future<List<BulkOutcome>> applyBulk(
+    List<AdminProduct> products,
+    Future<void> Function(AdminProduct product) action,
+  ) async {
+    final outcomes = <BulkOutcome>[];
+    for (final product in products.take(bulkLimit)) {
+      try {
+        await action(product);
+        outcomes.add(
+          BulkOutcome(
+            productId: product.id,
+            title: product.titleAr,
+            succeeded: true,
+          ),
+        );
+      } on AppFailure catch (failure) {
+        outcomes.add(
+          BulkOutcome(
+            productId: product.id,
+            title: product.titleAr,
+            succeeded: false,
+            reason: failure.message,
+          ),
+        );
+      }
+    }
+    return List.unmodifiable(outcomes);
+  }
+
+  // --- Catalogue governance -------------------------------------------------
+
+  /// Loads every category, including hidden ones.
+  Future<List<CatalogCategory>> fetchCategories() {
+    return _guard(() async {
+      final rows = await _client
+          .from('categories')
+          .select(
+            'id, parent_id, slug, default_name, emoji, sort_order, '
+            'is_visible',
+          )
+          .order('sort_order')
+          .order('default_name');
+      return rows.map(CatalogCategory.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Creates a category.
+  Future<void> createCategory({
+    required String name,
+    required String slug,
+    String? parentId,
+    String? emoji,
+    int sortOrder = 0,
+  }) {
+    return _guard(() async {
+      await _client.from('categories').insert(<String, Object?>{
+        'default_name': name,
+        'slug': slug,
+        'parent_id': parentId,
+        'emoji': emoji,
+        'sort_order': sortOrder,
+      });
+    });
+  }
+
+  /// Saves a category's editable fields.
+  Future<void> updateCategory(String categoryId, Map<String, Object?> patch) {
+    return _guard(() async {
+      await _client.from('categories').update(patch).eq('id', categoryId);
+    });
+  }
+
+  /// Deletes a category, which the server refuses while anything depends on it.
+  Future<void> deleteCategory(String categoryId) {
+    return _guard(() async {
+      await _client.from('categories').delete().eq('id', categoryId);
+    });
+  }
+
+  /// Loads the tag vocabulary with the number of products carrying each tag.
+  Future<List<CatalogTag>> fetchTags() {
+    return _guard(() async {
+      final rows = await _client
+          .from('tags')
+          .select(
+            'id, slug, default_name, translations, '
+            'product_tags(count)',
+          )
+          .order('slug');
+      return rows.map(CatalogTag.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Creates a tag.
+  Future<void> createTag({
+    required String name,
+    required String slug,
+    Map<String, String> translations = const {},
+  }) {
+    return _guard(() async {
+      await _client.from('tags').insert(<String, Object?>{
+        'default_name': name,
+        'slug': slug,
+        'translations': translations,
+      });
+    });
+  }
+
+  /// Saves a tag's name, slug, or translations.
+  Future<void> updateTag(String tagId, Map<String, Object?> patch) {
+    return _guard(() async {
+      await _client.from('tags').update(patch).eq('id', tagId);
+    });
+  }
+
+  /// Deletes a tag, cascading its product assignments.
+  Future<void> deleteTag(String tagId) {
+    return _guard(() async {
+      await _client.from('tags').delete().eq('id', tagId);
+    });
+  }
+
+  /// Loads every template with its category and field count.
+  Future<List<CatalogTemplate>> fetchTemplates() {
+    return _guard(() async {
+      final rows = await _client
+          .from('templates')
+          .select(
+            'id, category_id, default_name, version, is_active, '
+            'archived_at, categories(default_name), template_fields(count)',
+          )
+          .order('default_name');
+      return rows.map(CatalogTemplate.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Creates a template for a category at the next free version.
+  ///
+  /// `templates_one_active_per_category_idx` allows exactly one live template
+  /// per category, so a new template starts inactive and is activated
+  /// deliberately once its fields exist.
+  Future<void> createTemplate({
+    required String categoryId,
+    required String name,
+  }) {
+    return _guard(() async {
+      final existing = await _client
+          .from('templates')
+          .select('version')
+          .eq('category_id', categoryId)
+          .order('version', ascending: false)
+          .limit(1);
+      final nextVersion = existing.isEmpty
+          ? 1
+          : ((existing.first['version'] as num?)?.toInt() ?? 0) + 1;
+      await _client.from('templates').insert(<String, Object?>{
+        'category_id': categoryId,
+        'default_name': name,
+        'version': nextVersion,
+        'is_active': false,
+      });
+    });
+  }
+
+  /// Makes one template the live template for its category.
+  ///
+  /// The previous live template is stood down first, because the partial
+  /// unique index refuses two active templates on one category.
+  Future<void> activateTemplate({
+    required String templateId,
+    required String categoryId,
+  }) {
+    return _guard(() async {
+      await _client
+          .from('templates')
+          .update(<String, Object?>{'is_active': false})
+          .eq('category_id', categoryId)
+          .neq('id', templateId);
+      await _client
+          .from('templates')
+          .update(<String, Object?>{'is_active': true, 'archived_at': null})
+          .eq('id', templateId);
+    });
+  }
+
+  /// Archives a template so no new draft adopts it.
+  Future<void> archiveTemplate(String templateId) {
+    return _guard(() async {
+      await _client
+          .from('templates')
+          .update(<String, Object?>{
+            'is_active': false,
+            'archived_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', templateId);
+    });
+  }
+
+  /// Deletes a template, cascading its fields.
+  Future<void> deleteTemplate(String templateId) {
+    return _guard(() async {
+      await _client.from('templates').delete().eq('id', templateId);
+    });
+  }
+
+  /// Loads one template's fields in display order.
+  Future<List<CatalogTemplateField>> fetchTemplateFields(String templateId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('template_fields')
+          .select(
+            'id, template_id, field_key, default_label, '
+            'default_placeholder, field_type, canonical_options, unit, '
+            'is_required, is_filterable, is_critical, sort_order',
+          )
+          .eq('template_id', templateId)
+          .order('sort_order');
+      return rows.map(CatalogTemplateField.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Creates or replaces one template field.
+  Future<void> saveTemplateField({
+    String? fieldId,
+    required String templateId,
+    required Map<String, Object?> patch,
+  }) {
+    return _guard(() async {
+      if (fieldId == null) {
+        await _client.from('template_fields').insert(<String, Object?>{
+          'template_id': templateId,
+          ...patch,
+        });
+      } else {
+        await _client.from('template_fields').update(patch).eq('id', fieldId);
+      }
+    });
+  }
+
+  /// Deletes one template field.
+  ///
+  /// `product_specs.field_id` references it with `on delete restrict`, so the
+  /// server refuses while any product still answers the field.
+  Future<void> deleteTemplateField(String fieldId) {
+    return _guard(() async {
+      await _client.from('template_fields').delete().eq('id', fieldId);
+    });
+  }
+
+  /// Loads every collection with its membership count.
+  Future<List<CatalogCollection>> fetchCollections() {
+    return _guard(() async {
+      final rows = await _client
+          .from('collections')
+          .select(
+            'id, slug, default_title, default_description, is_active, '
+            'starts_at, ends_at, collection_products(count)',
+          )
+          .order('default_title');
+      return rows.map(CatalogCollection.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Creates a collection owned by the acting administrator.
+  Future<void> createCollection({required String title, required String slug}) {
+    return _guard(() async {
+      await _client.from('collections').insert(<String, Object?>{
+        'default_title': title,
+        'slug': slug,
+        'created_by': actorId,
+      });
+    });
+  }
+
+  /// Saves a collection's editable fields.
+  Future<void> updateCollection(
+    String collectionId,
+    Map<String, Object?> patch,
+  ) {
+    return _guard(() async {
+      await _client.from('collections').update(patch).eq('id', collectionId);
+    });
+  }
+
+  /// Deletes a collection, cascading its membership rows.
+  Future<void> deleteCollection(String collectionId) {
+    return _guard(() async {
+      await _client.from('collections').delete().eq('id', collectionId);
+    });
+  }
+
+  /// Loads a collection's members in display order.
+  Future<List<CollectionMember>> fetchCollectionMembers(String collectionId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('collection_products')
+          .select('product_id, sort_order, products(title_ar, status)')
+          .eq('collection_id', collectionId)
+          .order('sort_order');
+      return rows.map(CollectionMember.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Adds one product to a collection.
+  Future<void> addCollectionMember({
+    required String collectionId,
+    required String productId,
+    required int sortOrder,
+  }) {
+    return _guard(() async {
+      await _client.from('collection_products').insert(<String, Object?>{
+        'collection_id': collectionId,
+        'product_id': productId,
+        'sort_order': sortOrder,
+      });
+    });
+  }
+
+  /// Removes one product from a collection.
+  Future<void> removeCollectionMember({
+    required String collectionId,
+    required String productId,
+  }) {
+    return _guard(() async {
+      await _client
+          .from('collection_products')
+          .delete()
+          .eq('collection_id', collectionId)
+          .eq('product_id', productId);
+    });
+  }
+
+  /// Searches approved products by Arabic title, for collection membership.
+  Future<List<AdminProduct>> searchApprovedProducts(String query) {
+    return _guard(() async {
+      final needle = query.trim();
+      if (needle.isEmpty) return const <AdminProduct>[];
+      final rows = await _client
+          .from('products')
+          .select(_productColumns)
+          .eq('status', 'approved')
+          .ilike('title_ar', '%$needle%')
+          .limit(20);
+      return rows.map(AdminProduct.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Loads every homepage section in composition order.
+  Future<List<HomepageSection>> fetchHomepageSections() {
+    return _guard(() async {
+      final rows = await _client
+          .from('homepage_sections')
+          .select(
+            'id, section_type, default_title, category_id, '
+            'collection_id, product_limit, sort_order, is_active',
+          )
+          .order('sort_order');
+      return rows.map(HomepageSection.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Creates a homepage section.
+  Future<void> createHomepageSection(Map<String, Object?> values) {
+    return _guard(() async {
+      await _client.from('homepage_sections').insert(values);
+    });
+  }
+
+  /// Saves a homepage section's editable fields.
+  Future<void> updateHomepageSection(
+    String sectionId,
+    Map<String, Object?> patch,
+  ) {
+    return _guard(() async {
+      await _client.from('homepage_sections').update(patch).eq('id', sectionId);
+    });
+  }
+
+  /// Deletes a homepage section.
+  Future<void> deleteHomepageSection(String sectionId) {
+    return _guard(() async {
+      await _client.from('homepage_sections').delete().eq('id', sectionId);
+    });
+  }
+
+  /// Loads AliExpress source categories, unmapped ones first.
+  Future<List<SourceCategoryMapping>> fetchSourceCategories() {
+    return _guard(() async {
+      final rows = await _client
+          .from('ali_source_categories')
+          .select(
+            'id, source_category_id, source_name, category_id, '
+            'last_seen_at',
+          )
+          .order('category_id', nullsFirst: true)
+          .order('source_name');
+      return rows.map(SourceCategoryMapping.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Maps one source category to a Lookta category, or clears the mapping.
+  ///
+  /// A mapping only suggests a destination during import; it never changes the
+  /// editorial category a curator already chose.
+  Future<void> mapSourceCategory({
+    required int id,
+    required String? categoryId,
+  }) {
+    return _guard(() async {
+      await _client
+          .from('ali_source_categories')
+          .update(<String, Object?>{'category_id': categoryId})
+          .eq('id', id);
+    });
+  }
+
+  // --- Media health ---------------------------------------------------------
+
+  /// Probes one page of approved-product gallery references.
+  Future<MediaHealthScan> scanMedia({int offset = 0, int limit = 20}) {
+    return _invokeMediaHealth(<String, Object?>{
+      'action': 'scan',
+      'offset': offset,
+      'limit': limit,
+    }, MediaHealthScan.fromJson);
+  }
+
+  /// Re-probes [mediaIds] and removes only those still definitively missing.
+  Future<MediaHealthCleanup> cleanUpMedia(List<String> mediaIds) {
+    return _invokeMediaHealth(<String, Object?>{
+      'action': 'cleanup',
+      'media_ids': mediaIds,
+    }, MediaHealthCleanup.fromJson);
+  }
+
+  // --- People and operations ------------------------------------------------
+
+  /// Loads every account, administrators first.
+  Future<List<AdminUser>> fetchUsers() {
+    return _guard(() async {
+      final rows = await _client
+          .from('profiles')
+          .select('id, display_name, role, is_active, bio, created_at')
+          .order('role')
+          .order('display_name');
+      return rows.map(AdminUser.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Changes an account's role, status, or profile through `admin-users`.
+  ///
+  /// Role and status are never written from the client: the Edge Function
+  /// holds the service role, refuses a self-authorization change, and records
+  /// an audit event. This check only avoids sending a request the server would
+  /// refuse anyway.
+  Future<void> administerUser({
+    required String userId,
+    required String action,
+    Map<String, Object?> values = const {},
+  }) {
+    if (userId == actorId && (action == 'set_role' || action == 'set_active')) {
+      throw const AppFailure(
+        code: AppFailureCode.forbidden,
+        message: 'An administrator cannot change their own authorization.',
+      );
+    }
+    return _invokeFunction('admin-users', <String, Object?>{
+      'action': action,
+      'user_id': userId,
+      ...values,
+    });
+  }
+
+  /// Generates a one-time password-recovery link for an account.
+  Future<String?> generateRecoveryLink(String userId) async {
+    final data = await _invokeFunction('admin-users', <String, Object?>{
+      'action': 'recovery_link',
+      'user_id': userId,
+    });
+    final result = data['result'];
+    return result is Map<Object?, Object?>
+        ? result['recovery_link'] as String?
+        : null;
+  }
+
+  /// Loads broadcasts, most recently composed first.
+  Future<List<Broadcast>> fetchBroadcasts() {
+    return _guard(() async {
+      final rows = await _client
+          .from('notification_campaigns')
+          .select(
+            'id, title, body, internal_path, audience, delivery, '
+            'status, recipient_count, created_at, sent_at',
+          )
+          .order('created_at', ascending: false)
+          .limit(50);
+      return rows.map(Broadcast.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Queues a broadcast for the backend dispatcher.
+  Future<void> queueBroadcast({
+    required String title,
+    required String body,
+    required BroadcastAudience audience,
+    required BroadcastDelivery delivery,
+    String? internalPath,
+  }) {
+    return _guard(() async {
+      await _client.from('notification_campaigns').insert(<String, Object?>{
+        'title': title,
+        'body': body,
+        'internal_path': internalPath,
+        'audience': audience.wireName,
+        'delivery': delivery.wireName,
+        'created_by': actorId,
+      });
+    });
+  }
+
+  /// Loads the interface and localization settings row.
+  Future<InterfaceSettings> fetchSettings() {
+    return _guard(() async {
+      final row = await _client
+          .from('app_settings')
+          .select(
+            'supported_languages, default_language, default_theme, '
+            'saved_search_default_digest_hours, updated_at',
+          )
+          .eq('singleton', true)
+          .maybeSingle();
+      return row == null
+          ? const InterfaceSettings(
+              supportedLanguages: ['ar', 'en'],
+              defaultLanguage: 'ar',
+              defaultTheme: 'system',
+              savedSearchDigestHours: 24,
+            )
+          : InterfaceSettings.fromRow(row);
+    });
+  }
+
+  /// Saves the interface and localization settings row.
+  Future<void> saveSettings(InterfaceSettings settings) {
+    return _guard(() async {
+      await _client.from('app_settings').upsert(<String, Object?>{
+        'singleton': true,
+        ...settings.toPatch(),
+        'updated_by': actorId,
+      });
+    });
+  }
+
+  /// Loads recent administrator actions, most recent first.
+  Future<List<AuditEvent>> fetchAuditEvents({String? entityType}) {
+    return _guard(() async {
+      var query = _client
+          .from('audit_events')
+          .select(
+            'id, action, entity_type, entity_id, created_at, '
+            'profiles(display_name)',
+          );
+      if (entityType != null) {
+        query = query.eq('entity_type', entityType);
+      }
+      final rows = await query
+          .order('created_at', ascending: false)
+          .limit(auditLimit);
+      return rows.map(AuditEvent.fromRow).toList(growable: false);
+    });
+  }
+
+  // --- Transport ------------------------------------------------------------
+
+  Future<T> _invokeMediaHealth<T>(
+    Map<String, Object?> body,
+    T Function(Object? json) parse,
+  ) async {
+    final data = await _invokeFunction('media-health', body);
+    try {
+      return parse(data);
+    } on FormatException catch (error) {
+      throw AppFailure(
+        code: AppFailureCode.unavailable,
+        message: 'The backend returned an invalid media-health result.',
+        cause: error,
+      );
+    }
+  }
+
+  Future<Map<String, Object?>> _invokeFunction(
+    String name,
+    Map<String, Object?> body,
+  ) async {
+    final FunctionResponse response;
+    try {
+      response = await _client.functions.invoke(name, body: body);
+    } on FunctionException catch (error) {
+      throw _functionFailure(error.status, error.details);
+    }
+    final data = response.data;
+    if (data is Map<Object?, Object?> &&
+        data['error'] is Map<Object?, Object?>) {
+      throw _functionFailure(response.status, data);
+    }
+    return data is Map<Object?, Object?>
+        ? <String, Object?>{
+            for (final entry in data.entries)
+              if (entry.key is String) entry.key! as String: entry.value,
+          }
+        : const <String, Object?>{};
+  }
+
+  AppFailure _functionFailure(int status, Object? details) {
+    final error = details is Map<Object?, Object?> ? details['error'] : null;
+    final message = error is Map<Object?, Object?> && error['message'] is String
+        ? error['message']! as String
+        : 'The request could not be completed.';
+    return AppFailure(
+      code: switch (status) {
+        401 => AppFailureCode.unauthorized,
+        403 => AppFailureCode.forbidden,
+        404 => AppFailureCode.notFound,
+        400 || 409 || 413 || 415 || 422 => AppFailureCode.validation,
+        _ => AppFailureCode.unavailable,
+      },
+      message: message,
+      retryable: status >= 500,
+    );
+  }
+
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on PostgrestException catch (error) {
+      throw AppFailure(
+        // The same mapping the curator workspace uses; the administrator RPCs
+        // raise the same deliberate codes.
+        code: curatorFailureCode(error.code),
+        message: error.message,
+        retryable: error.code == '40001',
+        cause: error,
+      );
+    }
+  }
+}

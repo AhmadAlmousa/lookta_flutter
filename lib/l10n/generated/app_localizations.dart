@@ -2695,6 +2695,1734 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {value}'**
   String pageNumber(int value);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hide;
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get show;
+
+  /// No description provided for @hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hidden;
+
+  /// No description provided for @rescan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get rescan;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @notYetMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured yet'**
+  String get notYetMeasured;
+
+  /// No description provided for @unnamedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed account'**
+  String get unnamedAccount;
+
+  /// No description provided for @thisIsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'This is you'**
+  String get thisIsYou;
+
+  /// No description provided for @accountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get accountDisabled;
+
+  /// No description provided for @activate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get activate;
+
+  /// No description provided for @deactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get deactivate;
+
+  /// No description provided for @navCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get navCategories;
+
+  /// No description provided for @navTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get navTemplates;
+
+  /// No description provided for @navTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get navTags;
+
+  /// No description provided for @navCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get navCollections;
+
+  /// No description provided for @navHomepageSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Homepage sections'**
+  String get navHomepageSections;
+
+  /// No description provided for @navSourceMapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Source mapping'**
+  String get navSourceMapping;
+
+  /// No description provided for @navMediaHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Media health'**
+  String get navMediaHealth;
+
+  /// No description provided for @navCuratorMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator metrics'**
+  String get navCuratorMetrics;
+
+  /// No description provided for @navUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get navUsers;
+
+  /// No description provided for @navBroadcasts.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcasts'**
+  String get navBroadcasts;
+
+  /// No description provided for @navAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit history'**
+  String get navAudit;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @adminDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue overview'**
+  String get adminDashboardTitle;
+
+  /// No description provided for @adminDashboardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything waiting on a decision, and every gap that stops the catalogue working as intended.'**
+  String get adminDashboardBody;
+
+  /// No description provided for @governanceGapsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get governanceGapsTitle;
+
+  /// No description provided for @governanceGapsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No governance gaps right now.'**
+  String get governanceGapsNone;
+
+  /// No description provided for @catalogueShapeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue shape'**
+  String get catalogueShapeTitle;
+
+  /// No description provided for @gapCategoryWithoutTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories with no active template'**
+  String get gapCategoryWithoutTemplate;
+
+  /// No description provided for @gapApprovedWithoutHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Published products with no hero image'**
+  String get gapApprovedWithoutHero;
+
+  /// No description provided for @gapUnmappedSourceCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmapped source categories'**
+  String get gapUnmappedSourceCategories;
+
+  /// No description provided for @gapUnacknowledgedAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Unacknowledged affiliate alerts'**
+  String get gapUnacknowledgedAlerts;
+
+  /// No description provided for @gapDriftedProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products whose source values moved'**
+  String get gapDriftedProducts;
+
+  /// No description provided for @gapFailedJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed scheduled runs'**
+  String get gapFailedJobs;
+
+  /// No description provided for @gapDisabledAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled accounts'**
+  String get gapDisabledAccounts;
+
+  /// No description provided for @oldestPendingWait.
+  ///
+  /// In en, this message translates to:
+  /// **'The longest-waiting submission has been pending {hours} hours.'**
+  String oldestPendingWait(int hours);
+
+  /// No description provided for @reviewQueueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review queue'**
+  String get reviewQueueTitle;
+
+  /// No description provided for @reviewQueueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions waiting on a decision, longest wait first.'**
+  String get reviewQueueBody;
+
+  /// No description provided for @reviewQueueEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review'**
+  String get reviewQueueEmptyTitle;
+
+  /// No description provided for @reviewQueueEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every submission has been decided.'**
+  String get reviewQueueEmptyBody;
+
+  /// No description provided for @reviewQueueMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} more'**
+  String reviewQueueMore(int count);
+
+  /// No description provided for @waitingForHours.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting {hours}h'**
+  String waitingForHours(int hours);
+
+  /// No description provided for @productReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product review'**
+  String get productReviewTitle;
+
+  /// No description provided for @reviewRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision {revision}'**
+  String reviewRevision(int revision);
+
+  /// No description provided for @reviewIdentityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity and source'**
+  String get reviewIdentityTitle;
+
+  /// No description provided for @reviewCurator.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator'**
+  String get reviewCurator;
+
+  /// No description provided for @reviewCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get reviewCategory;
+
+  /// No description provided for @reviewSubmittedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get reviewSubmittedAt;
+
+  /// No description provided for @reviewApprovedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get reviewApprovedAt;
+
+  /// No description provided for @reviewRejectedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get reviewRejectedAt;
+
+  /// No description provided for @reviewSlug.
+  ///
+  /// In en, this message translates to:
+  /// **'Slug'**
+  String get reviewSlug;
+
+  /// No description provided for @reviewSourceProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Source product'**
+  String get reviewSourceProduct;
+
+  /// No description provided for @reviewSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get reviewSeller;
+
+  /// No description provided for @reviewNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'No source address'**
+  String get reviewNoSource;
+
+  /// No description provided for @reviewLastFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Last feedback'**
+  String get reviewLastFeedback;
+
+  /// No description provided for @reviewGalleryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get reviewGalleryTitle;
+
+  /// No description provided for @reviewGalleryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has no images.'**
+  String get reviewGalleryEmpty;
+
+  /// No description provided for @reviewGalleryImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Product image {index}'**
+  String reviewGalleryImage(int index);
+
+  /// No description provided for @reviewHeroImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hero'**
+  String get reviewHeroImage;
+
+  /// No description provided for @reviewMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing content'**
+  String get reviewMissingTitle;
+
+  /// No description provided for @reviewMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisory only. The database already refuses a submission missing the description, the rationale, a hero image, or a required specification.'**
+  String get reviewMissingBody;
+
+  /// No description provided for @missingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get missingDescription;
+
+  /// No description provided for @missingEditorialReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Editorial rationale'**
+  String get missingEditorialReason;
+
+  /// No description provided for @missingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get missingMedia;
+
+  /// No description provided for @missingPros.
+  ///
+  /// In en, this message translates to:
+  /// **'Pros'**
+  String get missingPros;
+
+  /// No description provided for @missingCons.
+  ///
+  /// In en, this message translates to:
+  /// **'Cons'**
+  String get missingCons;
+
+  /// No description provided for @missingUseCases.
+  ///
+  /// In en, this message translates to:
+  /// **'Use cases'**
+  String get missingUseCases;
+
+  /// No description provided for @missingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get missingPrice;
+
+  /// No description provided for @missingPositiveFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive feedback'**
+  String get missingPositiveFeedback;
+
+  /// No description provided for @missingOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders · 30 days'**
+  String get missingOrders;
+
+  /// No description provided for @missingCuratorRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator rating'**
+  String get missingCuratorRating;
+
+  /// No description provided for @reviewEditorialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Editorial'**
+  String get reviewEditorialTitle;
+
+  /// No description provided for @reviewRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it made the edit'**
+  String get reviewRationale;
+
+  /// No description provided for @reviewPros.
+  ///
+  /// In en, this message translates to:
+  /// **'Pros'**
+  String get reviewPros;
+
+  /// No description provided for @reviewCons.
+  ///
+  /// In en, this message translates to:
+  /// **'Cons'**
+  String get reviewCons;
+
+  /// No description provided for @reviewUseCases.
+  ///
+  /// In en, this message translates to:
+  /// **'Use cases'**
+  String get reviewUseCases;
+
+  /// No description provided for @reviewSignalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Source signals'**
+  String get reviewSignalsTitle;
+
+  /// No description provided for @reviewPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get reviewPrice;
+
+  /// No description provided for @signalPositiveFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive feedback'**
+  String get signalPositiveFeedback;
+
+  /// No description provided for @signalOrders30d.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders · 30 days'**
+  String get signalOrders30d;
+
+  /// No description provided for @reviewSpecificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get reviewSpecificationsTitle;
+
+  /// No description provided for @reviewRatingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator rating'**
+  String get reviewRatingTitle;
+
+  /// No description provided for @reviewCuratorRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator submitted {value}'**
+  String reviewCuratorRating(String value);
+
+  /// No description provided for @reviewOverriddenBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator override'**
+  String get reviewOverriddenBadge;
+
+  /// No description provided for @reviewRationaleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rationale'**
+  String get reviewRationaleLabel;
+
+  /// No description provided for @reviewRationaleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded in the audit history. Required even when clearing an override.'**
+  String get reviewRationaleHelp;
+
+  /// No description provided for @reviewSaveOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Save override'**
+  String get reviewSaveOverride;
+
+  /// No description provided for @reviewClearOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear override'**
+  String get reviewClearOverride;
+
+  /// No description provided for @reviewOverrideSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating recorded.'**
+  String get reviewOverrideSaved;
+
+  /// No description provided for @reviewDecisionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get reviewDecisionsTitle;
+
+  /// No description provided for @reviewNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the curator'**
+  String get reviewNoteLabel;
+
+  /// No description provided for @reviewNoteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Required when returning a product.'**
+  String get reviewNoteHelp;
+
+  /// No description provided for @reviewNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A note is required before returning a product.'**
+  String get reviewNoteRequired;
+
+  /// No description provided for @reviewApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and publish'**
+  String get reviewApprove;
+
+  /// No description provided for @reviewApproveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This publishes the product to the public catalogue immediately.'**
+  String get reviewApproveConfirm;
+
+  /// No description provided for @reviewReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to curator'**
+  String get reviewReject;
+
+  /// No description provided for @reviewRejectConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The curator sees your note and can repair and resubmit.'**
+  String get reviewRejectConfirm;
+
+  /// No description provided for @reviewUnpublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublish'**
+  String get reviewUnpublish;
+
+  /// No description provided for @reviewUnpublishConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The product leaves the public catalogue. Nothing is deleted and it can be published again.'**
+  String get reviewUnpublishConfirm;
+
+  /// No description provided for @reviewRepublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish again'**
+  String get reviewRepublish;
+
+  /// No description provided for @reviewRepublishConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The product returns to the public catalogue.'**
+  String get reviewRepublishConfirm;
+
+  /// No description provided for @reviewEditDirectly.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit directly'**
+  String get reviewEditDirectly;
+
+  /// No description provided for @reviewDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get reviewDelete;
+
+  /// No description provided for @reviewDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting is permanent. A product with click history cannot be deleted; unpublish it instead.'**
+  String get reviewDeleteConfirm;
+
+  /// No description provided for @reviewDecisionRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision recorded.'**
+  String get reviewDecisionRecorded;
+
+  /// No description provided for @adminProductsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get adminProductsTitle;
+
+  /// No description provided for @adminProductsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every product in the catalogue, whoever curated it.'**
+  String get adminProductsBody;
+
+  /// No description provided for @adminProductsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title, curator, or slug'**
+  String get adminProductsSearch;
+
+  /// No description provided for @adminProductsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No products'**
+  String get adminProductsEmptyTitle;
+
+  /// No description provided for @adminProductsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches this filter.'**
+  String get adminProductsEmptyBody;
+
+  /// No description provided for @driftBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Source values moved'**
+  String get driftBadge;
+
+  /// No description provided for @pinProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin in discovery'**
+  String get pinProduct;
+
+  /// No description provided for @unpinProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get unpinProduct;
+
+  /// No description provided for @bulkSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String bulkSelected(int count);
+
+  /// No description provided for @bulkCapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {limit} will be acted on.'**
+  String bulkCapped(int limit);
+
+  /// No description provided for @bulkNoteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for every product being returned in this batch.'**
+  String get bulkNoteHelp;
+
+  /// No description provided for @bulkClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get bulkClear;
+
+  /// No description provided for @bulkConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This applies to {count} products, one at a time. Anything the server refuses is reported separately.'**
+  String bulkConfirmBody(int count);
+
+  /// No description provided for @bulkReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch result'**
+  String get bulkReportTitle;
+
+  /// No description provided for @bulkTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {applied} · Refused {refused}'**
+  String bulkTotals(int applied, int refused);
+
+  /// No description provided for @categoriesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The editorial hierarchy every product is filed under.'**
+  String get categoriesBody;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @editCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get editCategory;
+
+  /// No description provided for @deleteCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category'**
+  String get deleteCategory;
+
+  /// No description provided for @deleteCategoryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refuses this while any product, template, or subcategory still depends on it.'**
+  String get deleteCategoryConfirm;
+
+  /// No description provided for @noParent.
+  ///
+  /// In en, this message translates to:
+  /// **'No parent'**
+  String get noParent;
+
+  /// No description provided for @tagsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The shared vocabulary curators assign from but cannot add to.'**
+  String get tagsBody;
+
+  /// No description provided for @tagsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get tagsEmptyTitle;
+
+  /// No description provided for @tagsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Curators can only assign tags that exist here.'**
+  String get tagsEmptyBody;
+
+  /// No description provided for @addTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get addTag;
+
+  /// No description provided for @editTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tag'**
+  String get editTag;
+
+  /// No description provided for @deleteTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag'**
+  String get deleteTag;
+
+  /// No description provided for @deleteTagConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the tag from {count} products as well.'**
+  String deleteTagConfirm(int count);
+
+  /// No description provided for @tagProductCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String tagProductCount(int count);
+
+  /// No description provided for @slugHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A slug is a public filter value; changing it changes a shared URL.'**
+  String get slugHelp;
+
+  /// No description provided for @templatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One template is live per category, and a draft adopts it automatically. There is no template picker for curators.'**
+  String get templatesBody;
+
+  /// No description provided for @templatesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No templates'**
+  String get templatesEmptyTitle;
+
+  /// No description provided for @templatesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a template a category’s drafts cannot be submitted.'**
+  String get templatesEmptyBody;
+
+  /// No description provided for @addTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add template'**
+  String get addTemplate;
+
+  /// No description provided for @deleteTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template'**
+  String get deleteTemplate;
+
+  /// No description provided for @deleteTemplateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes its fields too. Archive it instead to keep the history.'**
+  String get deleteTemplateConfirm;
+
+  /// No description provided for @templateVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'v{version}'**
+  String templateVersion(int version);
+
+  /// No description provided for @templateFieldCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} fields'**
+  String templateFieldCount(int count);
+
+  /// No description provided for @templateLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get templateLive;
+
+  /// No description provided for @templateInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get templateInactive;
+
+  /// No description provided for @templateArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get templateArchived;
+
+  /// No description provided for @templateActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Make live'**
+  String get templateActivate;
+
+  /// No description provided for @templateActivateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The category’s current live template stands down. Existing drafts re-adopt this one on their next save.'**
+  String get templateActivateConfirm;
+
+  /// No description provided for @templateArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get templateArchive;
+
+  /// No description provided for @templateArchiveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'New drafts stop adopting it. The category is left with no live template until another is made live.'**
+  String get templateArchiveConfirm;
+
+  /// No description provided for @templateFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields'**
+  String get templateFields;
+
+  /// No description provided for @templateFieldsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields for {category}. These are what make two products comparable.'**
+  String templateFieldsBody(String category);
+
+  /// No description provided for @templateCoverageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories with no live template'**
+  String get templateCoverageTitle;
+
+  /// No description provided for @templateCoverageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A draft in one of these can be created but never submitted.'**
+  String get templateCoverageBody;
+
+  /// No description provided for @addField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add field'**
+  String get addField;
+
+  /// No description provided for @editField.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit field'**
+  String get editField;
+
+  /// No description provided for @deleteField.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete field'**
+  String get deleteField;
+
+  /// No description provided for @deleteFieldConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refuses this while any product still answers the field.'**
+  String get deleteFieldConfirm;
+
+  /// No description provided for @fieldsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No fields yet'**
+  String get fieldsEmptyTitle;
+
+  /// No description provided for @fieldsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A template with no fields adds nothing to the editor.'**
+  String get fieldsEmptyBody;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// No description provided for @fieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get fieldTitle;
+
+  /// No description provided for @fieldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get fieldBody;
+
+  /// No description provided for @fieldSlug.
+  ///
+  /// In en, this message translates to:
+  /// **'Slug'**
+  String get fieldSlug;
+
+  /// No description provided for @fieldEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get fieldEmoji;
+
+  /// No description provided for @fieldSortOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort order'**
+  String get fieldSortOrder;
+
+  /// No description provided for @fieldParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent category'**
+  String get fieldParent;
+
+  /// No description provided for @fieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get fieldCategory;
+
+  /// No description provided for @fieldCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get fieldCollection;
+
+  /// No description provided for @fieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get fieldLabel;
+
+  /// No description provided for @fieldKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get fieldKey;
+
+  /// No description provided for @fieldKeyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable and lowercase. It cannot change once products answer it.'**
+  String get fieldKeyHelp;
+
+  /// No description provided for @fieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fieldType;
+
+  /// No description provided for @fieldOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get fieldOptions;
+
+  /// No description provided for @fieldOptionsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line.'**
+  String get fieldOptionsHelp;
+
+  /// No description provided for @fieldPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder'**
+  String get fieldPlaceholder;
+
+  /// No description provided for @fieldUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get fieldUnit;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get fieldRequired;
+
+  /// No description provided for @fieldRequiredHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission is blocked until the curator answers it.'**
+  String get fieldRequiredHelp;
+
+  /// No description provided for @fieldFilterable.
+  ///
+  /// In en, this message translates to:
+  /// **'Filterable'**
+  String get fieldFilterable;
+
+  /// No description provided for @fieldCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get fieldCritical;
+
+  /// No description provided for @fieldRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get fieldRole;
+
+  /// No description provided for @fieldProductLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Product count'**
+  String get fieldProductLimit;
+
+  /// No description provided for @fieldProductLimitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Between 1 and 24.'**
+  String get fieldProductLimitHelp;
+
+  /// No description provided for @fieldAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Audience'**
+  String get fieldAudience;
+
+  /// No description provided for @fieldDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get fieldDelivery;
+
+  /// No description provided for @fieldInternalPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal link'**
+  String get fieldInternalPath;
+
+  /// No description provided for @fieldInternalPathHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Must be a path inside Lookta, such as /product/example.'**
+  String get fieldInternalPathHelp;
+
+  /// No description provided for @fieldInternalPathInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only internal paths are allowed.'**
+  String get fieldInternalPathInvalid;
+
+  /// No description provided for @sortOrderShort.
+  ///
+  /// In en, this message translates to:
+  /// **'order {value}'**
+  String sortOrderShort(int value);
+
+  /// No description provided for @collectionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Editorial groupings a shopper can browse as one destination.'**
+  String get collectionsBody;
+
+  /// No description provided for @collectionsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No collections'**
+  String get collectionsEmptyTitle;
+
+  /// No description provided for @collectionsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A collection groups approved products under one public page.'**
+  String get collectionsEmptyBody;
+
+  /// No description provided for @addCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add collection'**
+  String get addCollection;
+
+  /// No description provided for @deleteCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete collection'**
+  String get deleteCollection;
+
+  /// No description provided for @deleteCollectionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes {count} products from the collection. The products themselves are untouched.'**
+  String deleteCollectionConfirm(int count);
+
+  /// No description provided for @collectionMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String collectionMemberCount(int count);
+
+  /// No description provided for @collectionMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get collectionMembersTitle;
+
+  /// No description provided for @collectionNoMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No products in this collection yet.'**
+  String get collectionNoMembers;
+
+  /// No description provided for @collectionMemberHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Not public: {status}'**
+  String collectionMemberHidden(String status);
+
+  /// No description provided for @collectionAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a product'**
+  String get collectionAddTitle;
+
+  /// No description provided for @collectionSearchApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Search approved products'**
+  String get collectionSearchApproved;
+
+  /// No description provided for @homepageSectionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The public Home is composed of the active sections below, in order.'**
+  String get homepageSectionsBody;
+
+  /// No description provided for @homepageEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No sections'**
+  String get homepageEmptyTitle;
+
+  /// No description provided for @homepageEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a section to control what the public Home shows.'**
+  String get homepageEmptyBody;
+
+  /// No description provided for @homepageFallbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending fallback'**
+  String get homepageFallbackTitle;
+
+  /// No description provided for @homepageFallbackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With no active section the public Home falls back to trending products, so it is never empty.'**
+  String get homepageFallbackBody;
+
+  /// No description provided for @addSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add section'**
+  String get addSection;
+
+  /// No description provided for @editSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit section'**
+  String get editSection;
+
+  /// No description provided for @deleteSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete section'**
+  String get deleteSection;
+
+  /// No description provided for @deleteSectionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The public Home stops showing it.'**
+  String get deleteSectionConfirm;
+
+  /// No description provided for @sectionProductLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String sectionProductLimit(int count);
+
+  /// No description provided for @sectionIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'missing its reference'**
+  String get sectionIncomplete;
+
+  /// No description provided for @sourceMappingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A mapping suggests a destination during import. It never changes a category a curator already chose.'**
+  String get sourceMappingBody;
+
+  /// No description provided for @sourceMappingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing observed yet'**
+  String get sourceMappingEmptyTitle;
+
+  /// No description provided for @sourceMappingEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows appear here as the importer sees AliExpress categories.'**
+  String get sourceMappingEmptyBody;
+
+  /// No description provided for @mappedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Mapped to'**
+  String get mappedTo;
+
+  /// No description provided for @unmapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmapped'**
+  String get unmapped;
+
+  /// No description provided for @lastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen {day}'**
+  String lastSeen(String day);
+
+  /// No description provided for @mediaHealthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds broken gallery references. Nothing is removed during a scan, and cleanup re-checks every reference on the server first.'**
+  String get mediaHealthBody;
+
+  /// No description provided for @mediaScanStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start scan'**
+  String get mediaScanStart;
+
+  /// No description provided for @mediaScanIdleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No scan yet'**
+  String get mediaScanIdleTitle;
+
+  /// No description provided for @mediaScanIdleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A scan probes published products’ images a page at a time.'**
+  String get mediaScanIdleBody;
+
+  /// No description provided for @mediaScanSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This page'**
+  String get mediaScanSummaryTitle;
+
+  /// No description provided for @mediaChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get mediaChecked;
+
+  /// No description provided for @mediaHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy'**
+  String get mediaHealthy;
+
+  /// No description provided for @mediaMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get mediaMissing;
+
+  /// No description provided for @mediaNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get mediaNeedsReview;
+
+  /// No description provided for @mediaCleanupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean up references'**
+  String get mediaCleanupTitle;
+
+  /// No description provided for @mediaCleanupSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} references selected. Only definitely missing ones can be selected.'**
+  String mediaCleanupSelected(int count);
+
+  /// No description provided for @mediaCleanupStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean up'**
+  String get mediaCleanupStart;
+
+  /// No description provided for @mediaCleanupImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'You are about to remove {count} image references. A published product that loses its last image is unpublished automatically.'**
+  String mediaCleanupImpact(int count);
+
+  /// No description provided for @mediaCleanupConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start cleanup'**
+  String get mediaCleanupConfirmTitle;
+
+  /// No description provided for @mediaCleanupConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server re-checks every reference first and skips any that has recovered.'**
+  String get mediaCleanupConfirmBody;
+
+  /// No description provided for @mediaCleanupReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleanup result'**
+  String get mediaCleanupReportTitle;
+
+  /// No description provided for @mediaCleanupTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {removed} · Recovered and skipped {recovered} · Products changed {products}'**
+  String mediaCleanupTotals(int removed, int recovered, int products);
+
+  /// No description provided for @mediaCleanupUnpublished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products lost their last image and were unpublished:'**
+  String mediaCleanupUnpublished(int count);
+
+  /// No description provided for @curatorMetricsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Product totals and approval ratio per curator.'**
+  String get curatorMetricsBody;
+
+  /// No description provided for @curatorMetricsLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What this covers'**
+  String get curatorMetricsLimitsTitle;
+
+  /// No description provided for @curatorMetricsLimitsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted from the product list itself. Views, saves, and outbound taps need the curator statistics functions, which are not built yet.'**
+  String get curatorMetricsLimitsBody;
+
+  /// No description provided for @curatorMetricsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No curators yet'**
+  String get curatorMetricsEmptyTitle;
+
+  /// No description provided for @curatorMetricsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Metrics appear once a curator owns a product.'**
+  String get curatorMetricsEmptyBody;
+
+  /// No description provided for @approvalRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval ratio'**
+  String get approvalRatio;
+
+  /// No description provided for @usersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles and account state. Every change is applied by the backend and recorded in the audit history.'**
+  String get usersBody;
+
+  /// No description provided for @usersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts'**
+  String get usersEmptyTitle;
+
+  /// No description provided for @usersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts appear here after their first sign-in.'**
+  String get usersEmptyBody;
+
+  /// No description provided for @changeRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get changeRole;
+
+  /// No description provided for @changeRoleConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} becomes {role}. This takes effect in the backend, not just in this interface.'**
+  String changeRoleConfirm(String name, String role);
+
+  /// No description provided for @deactivateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} loses access immediately and their protected navigation is removed.'**
+  String deactivateConfirm(String name);
+
+  /// No description provided for @activateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} regains access with their existing role.'**
+  String activateConfirm(String name);
+
+  /// No description provided for @editDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name'**
+  String get editDisplayName;
+
+  /// No description provided for @recoveryLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery link'**
+  String get recoveryLink;
+
+  /// No description provided for @recoveryLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Single use and short lived. Anyone holding it can set the password.'**
+  String get recoveryLinkHelp;
+
+  /// No description provided for @broadcastsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications sent to a whole audience at once.'**
+  String get broadcastsBody;
+
+  /// No description provided for @broadcastComposeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose'**
+  String get broadcastComposeTitle;
+
+  /// No description provided for @broadcastQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue broadcast'**
+  String get broadcastQueue;
+
+  /// No description provided for @broadcastQueueNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcasts enter a queue and are dispatched by the backend.'**
+  String get broadcastQueueNote;
+
+  /// No description provided for @broadcastQueueConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This will be sent to {audience}.'**
+  String broadcastQueueConfirm(String audience);
+
+  /// No description provided for @broadcastQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast queued.'**
+  String get broadcastQueued;
+
+  /// No description provided for @broadcastHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get broadcastHistoryTitle;
+
+  /// No description provided for @broadcastHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No broadcasts yet.'**
+  String get broadcastHistoryEmpty;
+
+  /// No description provided for @broadcastRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} recipients'**
+  String broadcastRecipients(int count);
+
+  /// No description provided for @broadcastNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get broadcastNotSent;
+
+  /// No description provided for @audienceEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get audienceEveryone;
+
+  /// No description provided for @audienceShoppers.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoppers'**
+  String get audienceShoppers;
+
+  /// No description provided for @audienceCurators.
+  ///
+  /// In en, this message translates to:
+  /// **'Curators'**
+  String get audienceCurators;
+
+  /// No description provided for @deliveryInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app'**
+  String get deliveryInApp;
+
+  /// No description provided for @deliveryDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get deliveryDevice;
+
+  /// No description provided for @deliveryBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get deliveryBoth;
+
+  /// No description provided for @settingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface and localization defaults for every reader.'**
+  String get settingsBody;
+
+  /// No description provided for @settingsCoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get settingsCoreTitle;
+
+  /// No description provided for @settingsSupportedLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported languages'**
+  String get settingsSupportedLanguages;
+
+  /// No description provided for @settingsLanguageRemovalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing a language stops the editors offering it. Translations already stored are kept.'**
+  String get settingsLanguageRemovalNote;
+
+  /// No description provided for @settingsDefaultLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Default language'**
+  String get settingsDefaultLanguage;
+
+  /// No description provided for @settingsDefaultTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Default appearance'**
+  String get settingsDefaultTheme;
+
+  /// No description provided for @settingsMonitoringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring'**
+  String get settingsMonitoringTitle;
+
+  /// No description provided for @settingsDigestHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved-search digest every {hours} hours'**
+  String settingsDigestHours(int hours);
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved.'**
+  String get settingsSaved;
+
+  /// No description provided for @auditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What the database accepted, written by the workflow functions themselves.'**
+  String get auditBody;
+
+  /// No description provided for @auditEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded'**
+  String get auditEmptyTitle;
+
+  /// No description provided for @auditEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator actions appear here as they happen.'**
+  String get auditEmptyBody;
+
+  /// No description provided for @auditUnknownActor.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted account'**
+  String get auditUnknownActor;
 }
 
 class _AppLocalizationsDelegate

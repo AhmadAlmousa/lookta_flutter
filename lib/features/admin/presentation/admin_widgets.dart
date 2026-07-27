@@ -1,0 +1,356 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/domain/app_failure.dart';
+import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_page.dart';
+import '../../../shared/widgets/lookta_state_widgets.dart';
+import '../../curator/presentation/curator_widgets.dart';
+import '../domain/admin_models.dart';
+
+/// Renders one asynchronous administrator read with its three other states.
+///
+/// Every governance surface loads a list the same way, so the skeleton, the
+/// retry, and the "nothing here yet" wording live in one place instead of
+/// fifteen.
+class AdminAsync<T> extends StatelessWidget {
+  /// Creates an asynchronous section.
+  const AdminAsync({
+    required this.value,
+    required this.onRetry,
+    required this.builder,
+    super.key,
+  });
+
+  /// Current state of the read.
+  final AsyncValue<T> value;
+
+  /// Reloads the read.
+  final VoidCallback onRetry;
+
+  /// Builds the loaded content.
+  final Widget Function(BuildContext context, T value) builder;
+
+  @override
+  Widget build(BuildContext context) => switch (value) {
+    AsyncData(:final value) => builder(context, value),
+    AsyncError(:final error) => LooktaInlineError(
+      message: curatorFailureMessage(context, error),
+      onRetry: onRetry,
+    ),
+    _ => const Column(
+      children: [
+        LooktaSkeleton(height: 56),
+        SizedBox(height: 12),
+        LooktaSkeleton(height: 140),
+      ],
+    ),
+  };
+}
+
+/// One administrator page: a scrollable, width-limited column with a heading.
+class AdminPage extends StatelessWidget {
+  /// Creates an administrator page body.
+  const AdminPage({
+    required this.title,
+    required this.child,
+    this.description,
+    this.onRefresh,
+    this.action,
+    super.key,
+  });
+
+  /// Heading shown above the content.
+  final String title;
+
+  /// One line explaining what the surface is for.
+  final String? description;
+
+  /// Primary action shown beside the heading.
+  final Widget? action;
+
+  /// Pull-to-refresh handler.
+  final Future<void> Function()? onRefresh;
+
+  /// Page content.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: LooktaPage(
+        maxWidth: 980,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineLarge,
+                  ),
+                ),
+                ?action,
+              ],
+            ),
+            if (description case final text?) ...[
+              const SizedBox(height: 8),
+              Text(
+                text,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: context.lookta.mutedInk,
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
+            child,
+          ],
+        ),
+      ),
+    );
+    return onRefresh == null
+        ? body
+        : RefreshIndicator(onRefresh: onRefresh!, child: body);
+  }
+}
+
+/// A titled card grouping related governance rows.
+class AdminCard extends StatelessWidget {
+  /// Creates a card.
+  const AdminCard({required this.child, this.title, super.key});
+
+  /// Optional heading.
+  final String? title;
+
+  /// Card content.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The card is a Material rather than a decorated box so a ListTile inside
+    // it can still paint its own background and ink.
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: context.lookta.deepShadow,
+      ),
+      child: Material(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title case final text?) ...[
+                Text(text, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 14),
+              ],
+              child,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Asks for confirmation before a change a person cannot simply undo.
+///
+/// Returns `false` when dismissed, so a stray tap outside the dialog can never
+/// read as consent.
+Future<bool> confirmAction(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirmLabel,
+  bool isDestructive = false,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          style: isDestructive
+              ? FilledButton.styleFrom(backgroundColor: context.lookta.danger)
+              : null,
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
+}
+
+/// Runs one administrator mutation, reporting the server's own refusal.
+///
+/// Returns whether it succeeded, so a caller can close a form only when the
+/// change actually landed.
+///
+/// [refresh] invalidates whatever the change made stale. It is a callback
+/// rather than a list of providers because Riverpod does not export the
+/// supertype that a provider and a provider family share.
+Future<bool> runAdminAction(
+  BuildContext context,
+  WidgetRef ref,
+  Future<void> Function() action, {
+  void Function()? refresh,
+  String? successMessage,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await action();
+  } on AppFailure catch (failure) {
+    if (!context.mounted) return false;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(curatorFailureMessage(context, failure)),
+        // The server's message is deliberate, operator-facing English text, so
+        // it is shown as the detail rather than replacing the localized line.
+        showCloseIcon: true,
+        duration: const Duration(seconds: 6),
+      ),
+    );
+    return false;
+  }
+  refresh?.call();
+  if (context.mounted && successMessage != null) {
+    messenger.showSnackBar(SnackBar(content: Text(successMessage)));
+  }
+  return true;
+}
+
+/// Reports what a bulk run did, product by product.
+class BulkReport extends StatelessWidget {
+  /// Creates a bulk report.
+  const BulkReport({required this.outcomes, super.key});
+
+  /// One entry per product the run touched.
+  final List<BulkOutcome> outcomes;
+
+  @override
+  Widget build(BuildContext context) {
+    if (outcomes.isEmpty) return const SizedBox.shrink();
+    return AdminCard(
+      title: context.l10n.bulkReportTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.bulkTotals(outcomes.applied, outcomes.refused),
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 10),
+          for (final outcome in outcomes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    outcome.succeeded ? Icons.check_circle : Icons.error,
+                    size: 18,
+                    color: outcome.succeeded
+                        ? context.lookta.success
+                        : context.lookta.danger,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      outcome.reason == null
+                          ? outcome.title
+                          : '${outcome.title} — ${outcome.reason}',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A labelled figure with an accent stripe, used across the dashboard.
+class AdminMetric extends StatelessWidget {
+  /// Creates a metric tile.
+  const AdminMetric({
+    required this.label,
+    required this.value,
+    required this.accent,
+    this.onTap,
+    this.emphasis = false,
+    super.key,
+  });
+
+  /// What the figure counts.
+  final String label;
+
+  /// The figure itself.
+  final String value;
+
+  /// Accent stripe colour, always paired with [label].
+  final Color accent;
+
+  /// Opens the surface where the figure is acted on.
+  final VoidCallback? onTap;
+
+  /// Whether this figure is the one demanding attention.
+  final bool emphasis;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: onTap != null,
+      label: '$label: $value',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Container(
+          width: 210,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardTheme.color,
+            borderRadius: BorderRadius.circular(22),
+            border: emphasis
+                ? Border.all(color: accent.withValues(alpha: 0.7), width: 2)
+                : null,
+            boxShadow: context.lookta.deepShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 32,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: accent,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(value, style: Theme.of(context).textTheme.headlineLarge),
+              const SizedBox(height: 6),
+              Text(label, style: Theme.of(context).textTheme.bodyMedium),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

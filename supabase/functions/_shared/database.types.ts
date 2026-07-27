@@ -2511,6 +2511,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_catalog_overview: { Args: never; Returns: Json };
       campaign_public_locale: {
         Args: {
           p_campaign_slug: string;
@@ -2621,6 +2622,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      delete_product: { Args: { p_product_id: string }; Returns: undefined };
       home_sections_locale: {
         Args: { p_currency_code?: string; p_language_code?: string };
         Returns: Json;
@@ -2641,6 +2643,50 @@ export type Database = {
       merge_guest_saved_products: {
         Args: { p_product_ids: string[] };
         Returns: number;
+      };
+      override_curator_rating: {
+        Args: { p_product_id: string; p_rating: number; p_rationale: string };
+        Returns: {
+          admin_rating_override: number | null;
+          admin_rating_reason: string | null;
+          ali_product_id: string;
+          approved_at: string | null;
+          category_id: string;
+          cons: Json;
+          created_at: string;
+          curator_rating: number | null;
+          description_ar: string;
+          discovery_score: number;
+          editor_revision: number;
+          editorial_reason_ar: string;
+          id: string;
+          is_discovery_pinned: boolean;
+          orders_30d: number | null;
+          owner_id: string;
+          positive_feedback_percent: number | null;
+          price_amount: number | null;
+          price_currency: string | null;
+          pros: Json;
+          rejected_at: string | null;
+          rejection_note: string | null;
+          slug: string;
+          snapshot_has_drift: boolean;
+          source_category: string | null;
+          source_shop_name: string | null;
+          source_url: string;
+          status: Database["public"]["Enums"]["product_status"];
+          submitted_at: string | null;
+          template_id: string | null;
+          title_ar: string;
+          updated_at: string;
+          use_cases: Json;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "products";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       process_product_campaign_schedule: { Args: never; Returns: number };
       process_product_watchlists: { Args: never; Returns: number };
@@ -2672,6 +2718,10 @@ export type Database = {
           p_limit?: number;
           p_product_id: string;
         };
+        Returns: Json;
+      };
+      resolve_media_health: {
+        Args: { p_actor_id: string; p_media_ids: string[] };
         Returns: Json;
       };
       review_product: {
@@ -2809,6 +2859,54 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "product_campaigns";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_product_publication: {
+        Args: {
+          p_note?: string;
+          p_product_id: string;
+          p_status: Database["public"]["Enums"]["product_status"];
+        };
+        Returns: {
+          admin_rating_override: number | null;
+          admin_rating_reason: string | null;
+          ali_product_id: string;
+          approved_at: string | null;
+          category_id: string;
+          cons: Json;
+          created_at: string;
+          curator_rating: number | null;
+          description_ar: string;
+          discovery_score: number;
+          editor_revision: number;
+          editorial_reason_ar: string;
+          id: string;
+          is_discovery_pinned: boolean;
+          orders_30d: number | null;
+          owner_id: string;
+          positive_feedback_percent: number | null;
+          price_amount: number | null;
+          price_currency: string | null;
+          pros: Json;
+          rejected_at: string | null;
+          rejection_note: string | null;
+          slug: string;
+          snapshot_has_drift: boolean;
+          source_category: string | null;
+          source_shop_name: string | null;
+          source_url: string;
+          status: Database["public"]["Enums"]["product_status"];
+          submitted_at: string | null;
+          template_id: string | null;
+          title_ar: string;
+          updated_at: string;
+          use_cases: Json;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "products";
           isOneToOne: true;
           isSetofReturn: false;
         };
