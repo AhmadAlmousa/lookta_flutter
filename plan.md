@@ -258,6 +258,13 @@ The following specification contracts have no implementation yet:
   tests covering envelope reading, the built destination, the relevant-market
   rate, derived discounts, and the ranking rules. Configured development
   Android build (`assembleDevDebug`) passed.
+- A device APK built with a bare `flutter build apk --debug --flavor dev`
+  reached the sign-in screen and answered every attempt with the network
+  failure copy. It carried no `--dart-define-from-file`, so `hasSupabase` was
+  false and `authRepositoryProvider` served `DemoAuthRepository`: a
+  configuration gap that reads as a connectivity fault. Always build device
+  APKs with `scripts/build-dev-apk.sh`; the configured artifact is
+  `app-arm64-v8a-dev-debug.apk`, never `app-dev-debug.apk`.
 
 **29 July 2026 — Phase 7 tags and non-Arabic catalogue copy**
 
