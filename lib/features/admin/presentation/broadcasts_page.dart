@@ -86,6 +86,7 @@ class _BroadcastsPageState extends ConsumerState<BroadcastsPage> {
                     SizedBox(
                       width: 220,
                       child: DropdownButtonFormField<BroadcastAudience>(
+                        isExpanded: true,
                         initialValue: _audience,
                         decoration: InputDecoration(
                           labelText: context.l10n.fieldAudience,
@@ -104,6 +105,7 @@ class _BroadcastsPageState extends ConsumerState<BroadcastsPage> {
                     SizedBox(
                       width: 220,
                       child: DropdownButtonFormField<BroadcastDelivery>(
+                        isExpanded: true,
                         initialValue: _delivery,
                         decoration: InputDecoration(
                           labelText: context.l10n.fieldDelivery,

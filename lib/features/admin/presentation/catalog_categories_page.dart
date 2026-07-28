@@ -265,6 +265,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _parentId,
               decoration: InputDecoration(labelText: context.l10n.fieldParent),
               items: [

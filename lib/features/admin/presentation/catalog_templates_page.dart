@@ -246,6 +246,7 @@ Future<void> _create(
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: categoryId,
               decoration: InputDecoration(
                 labelText: context.l10n.fieldCategory,

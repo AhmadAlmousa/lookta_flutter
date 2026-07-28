@@ -28,16 +28,17 @@ void main() {
     return app;
   }
 
-  testWidgets('a signed-out visitor is asked to sign in, never shown the page', (
-    tester,
-  ) async {
-    final app = await AppHarness.start(tester);
+  testWidgets(
+    'a signed-out visitor is asked to sign in, never shown the page',
+    (tester) async {
+      final app = await AppHarness.start(tester);
 
-    await app.openDeepLink('/curator');
+      await app.openDeepLink('/curator');
 
-    expect(find.text(app.l10n.accessSignInRequiredTitle), findsOneWidget);
-    expect(find.text(app.l10n.myProducts), findsNothing);
-  });
+      expect(find.text(app.l10n.accessSignInRequiredTitle), findsOneWidget);
+      expect(find.text(app.l10n.myProducts), findsNothing);
+    },
+  );
 
   testWidgets('a shopper who reaches a curator route is refused', (
     tester,

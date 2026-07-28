@@ -229,6 +229,7 @@ class _SectionDialogState extends State<_SectionDialog> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: HomepageSection.types.contains(_type)
                   ? _type
                   : 'product_grid',
@@ -241,6 +242,7 @@ class _SectionDialogState extends State<_SectionDialog> {
             ),
             if (HomepageSection.needsCategory(_type))
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _categoryId,
                 decoration: InputDecoration(
                   labelText: context.l10n.fieldCategory,
@@ -256,6 +258,7 @@ class _SectionDialogState extends State<_SectionDialog> {
               ),
             if (HomepageSection.needsCollection(_type))
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _collectionId,
                 decoration: InputDecoration(
                   labelText: context.l10n.fieldCollection,

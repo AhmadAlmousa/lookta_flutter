@@ -222,6 +222,7 @@ class _FieldDialogState extends State<_FieldDialog> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: CatalogTemplateField.authorableTypes.contains(_type)
                   ? _type
                   : 'text',

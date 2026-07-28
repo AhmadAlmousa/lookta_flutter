@@ -501,9 +501,9 @@ class FakeAdminRepository implements AdminRepository {
 
   @override
   Future<List<SourceCategoryMapping>> fetchSourceCategories() async =>
-      sourceCategories.map(SourceCategoryMapping.fromRow).toList(
-        growable: false,
-      );
+      sourceCategories
+          .map(SourceCategoryMapping.fromRow)
+          .toList(growable: false);
 
   @override
   Future<void> mapSourceCategory({
@@ -512,9 +512,9 @@ class FakeAdminRepository implements AdminRepository {
   }) async {
     _record('source_category.map', '$id');
     sourceCategories
-        .where((row) => row['id'] == id)
-        .firstOrNull
-        ?['category_id'] = categoryId;
+            .where((row) => row['id'] == id)
+            .firstOrNull?['category_id'] =
+        categoryId;
   }
 
   @override

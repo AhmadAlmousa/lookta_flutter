@@ -174,6 +174,24 @@ class AppHarness {
     }
   }
 
+  /// Scrolls [finder] into view and taps it.
+  ///
+  /// The console surfaces are longer than the test viewport, so a plain tap
+  /// silently misses a control that is only below the fold — a false failure
+  /// that says nothing about the product.
+  Future<void> tap(Finder finder) async {
+    if (finder.evaluate().isNotEmpty &&
+        find
+            .ancestor(of: finder, matching: find.byType(Scrollable))
+            .evaluate()
+            .isNotEmpty) {
+      await tester.ensureVisible(finder);
+      await settle();
+    }
+    await tester.tap(finder);
+    await settle();
+  }
+
   /// The router's current location.
   String get location => GoRouter.of(_context).state.uri.toString();
 

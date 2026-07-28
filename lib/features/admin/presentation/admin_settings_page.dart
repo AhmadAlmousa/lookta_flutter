@@ -82,6 +82,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue:
                     _draft.supportedLanguages.contains(_draft.defaultLanguage)
                     ? _draft.defaultLanguage
@@ -101,6 +102,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _draft.defaultTheme,
                 decoration: InputDecoration(
                   labelText: context.l10n.settingsDefaultTheme,

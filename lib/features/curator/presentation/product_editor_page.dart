@@ -1095,6 +1095,7 @@ class _SpecificationField extends StatelessWidget {
       onChanged: (text) => onChanged(num.tryParse(text.trim())),
     ),
     TemplateFieldType.boolean => DropdownButtonFormField<bool>(
+      isExpanded: true,
       initialValue: value is bool ? value! as bool : null,
       decoration: _decoration(context),
       items: [
