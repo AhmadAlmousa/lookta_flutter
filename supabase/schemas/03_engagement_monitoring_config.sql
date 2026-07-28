@@ -306,6 +306,21 @@ comment on table public.app_config is
 
 create index app_config_updated_by_idx on public.app_config (updated_by);
 
+create table private.fx_refresh_state (
+  singleton boolean primary key default true check (singleton),
+  request_id bigint,
+  requested_at timestamptz
+);
+
+comment on table private.fx_refresh_state is
+  'The in-flight pg_net request for reference rates. pg_net answers after '
+  'commit, so a run collects the previous run''s response and then asks '
+  'again.';
+
+insert into private.fx_refresh_state (singleton)
+values (true)
+on conflict (singleton) do nothing;
+
 create table private.provider_configs (
   provider_kind text primary key,
   provider_name text not null,

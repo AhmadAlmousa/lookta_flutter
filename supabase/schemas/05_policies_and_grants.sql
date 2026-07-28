@@ -1390,3 +1390,7 @@ revoke all on function public.process_product_watchlists()
 from public, anon, authenticated;
 grant execute on function public.process_product_watchlists()
 to service_role;
+revoke all on function public.process_fx_refresh()
+from public, anon, authenticated;
+grant execute on function public.process_fx_refresh()
+to service_role;

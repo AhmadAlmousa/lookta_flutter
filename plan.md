@@ -83,8 +83,8 @@ Status meanings:
 | 6. Engagement | In progress | Curator follows were already live. The engagement feature now adds owner-scoped read models over the RLS-protected tables, a `/notifications` inbox that marks visible messages read and opens only validated internal paths, an unread bell in both headers, Firebase push-token registration behind an explicit Profile opt-in, `/saved-searches` with save-from-Search plus pause/delete, `/watchlists` with create, product and category rules, confirmed delete, and alert history, and a Watch action on product detail. `process_saved_search_deliveries` and `process_product_watchlists` are deployed and scheduled; a live transaction-scoped run produced exactly one saved-search notification and one price delivery, and no first-run noise. Event queueing, batching, retry, and campaign attribution landed in phase 4. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit, widget, and server level. The phase requires an `integration_test` journey that opens a delivered notification into its validated internal route, and confirmation that saved-search and watchlist state survives restart and auth refresh. Device delivery itself is untested end to end: `notify` has never dispatched to a real token. |
 | 7. Curator Studio | In progress | Gallery staging is live: migrations `20260728110000`/`20260728120000` route the whole gallery through `save_product_draft`, closing the gap that made curator media impossible (`product_media` had no owner write policy at all). The editor moves, re-heroes, removes, and crops images, and refuses a gallery without exactly one hero. **Images are never stored**: provider photographs display from their own URLs and a crop is four fractions in `crop_metadata` applied on load, published by every read model. The draft lifecycle is live end to end: a workload dashboard scoped to the caller's own products, durable atomic draft creation from a validated `ali-ingest` preview, an editor with read-only source evidence, expected-revision conflict handling, rejection feedback, pre-checked submission blockers, and save-then-submit. `My products` filters by status with lifecycle counts, search, and one next action per row. Migration `20260727210000` fixed a defect that made a returned product **impossible to repair**. Templates and structured specifications now work end to end: migration `20260728090000` makes a draft adopt its category's active template and lets `save_product_draft` write validated `product_specs`, and the editor renders one typed input per template field with a required-field blocker. Tags and non-Arabic copy are live: migration `20260729090000` adds validated `tags` and `translations` patch keys, closing the same missing-owner-policy gap media had, and the editor assigns from the administrator-governed vocabulary and writes per-language copy. Arabic now has one source — the product's own columns — after the duplicate `ar` translation rows were removed. Discovery is built: the new `ali-discover` Edge Function searches the permitted `affiliate.product.query` feed, ranks candidates by the commission they pay in the curator's own market, and `/curator/discover` imports up to ten at a time with per-item imported/skipped/failed reporting. The retired Compare destination is removed. | Variants, revision restore/compare, source-category mapping and the hot-product/promotion discovery tabs (provider-refused), campaign metrics and the promotion calendar, and reviewed AI actions. |
 | 8. Administrator | In progress | The console is real. Grouped six-section navigation replaces the placeholder shell, and fourteen surfaces are wired: a dashboard that names governance gaps rather than only counting rows, the review queue, full product review in the specification's evidence order with an audited Curator-rating override, a products list with confirmed bulk approve/return/unpublish/delete reporting each product's own outcome, categories, templates and their fields, tags, collections and membership, homepage composition, source-category mapping, media health with its two-stage cleanup, curator metrics, users, broadcasts, settings, and audit history. **Almost none of this needed new backend**: every administrator table already carries an `*_admin_all` policy and `authenticated` already holds table grants, so governance is PostgREST over row-level security, exactly as the engagement feature reads its owner-scoped tables. Migration `20260730090000` adds only the five things row-level security cannot express, and `media-health` is the twelfth Edge Function. | Merchandising and insights beyond curator counts (product/shop analytics, product history, promotion calendar, earnings, affiliate alerts, snapshot-drift resolution), scheduled reports, AI service settings, and the AI-assisted template draft. Every one of them needs an analytics RPC or provider surface that does not exist yet; they are listed under "Missing backend contracts". |
-| 9. Supabase and security | In progress | Declarative schemas, 26 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. | **A live defect the FX freshness check found: every Flutter display-currency price is `null`.** All 56 `fx_rates` rows expired on 27 July at 21:26 UTC and nothing refreshes them — `fx-refresh` is an Edge Function and `pg_cron` runs only the three SQL processors, so it has no schedule. `catalog_search_locale` is `security invoker`, so the `expires_at > now()` policy hides every rate and the conversion falls through to `null`. **The public web catalogue is unaffected**: `search_products_locale`/`product_detail_locale` return each product's own frozen price with no `fx_rates` join. Scheduling `fx-refresh` needs `pg_net` plus the service key in Vault, which is empty; that is Phase 10 work. Also outstanding: the missing analytics RPCs, a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). |
-| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes. | `ali-ingest` and `fx-refresh` are corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **`fx-refresh` has no schedule and its rates have already expired, so Flutter's display-currency price reads `null`** (the public web catalogue reads a different, unconverted RPC and is unaffected) — the first schedule to add, and it needs `pg_net` with the service key in Vault because it is an Edge Function rather than an SQL processor. Add sync/order functions, the remaining schedules, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
+| 9. Supabase and security | In progress | Declarative schemas, 26 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. The FX freshness defect is **fixed**: all 56 `fx_rates` rows had expired on 27 July and nothing refreshed them, so `catalog_search_locale` returned `null` for every price; `public.process_fx_refresh()` now republishes them hourly and a live anonymous read returns a price for all twelve items in SAR, AED, USD, and EUR. Still outstanding: the missing analytics RPCs, a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). |
+| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes, and `process_fx_refresh` republishes all 56 currency pairs hourly. | `ali-ingest` is corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **The FX schedule is live.** The expired-rate defect could not be fixed by scheduling `fx-refresh` — an Edge Function needs the service key in Vault, and Vault is empty — so the refresh moved into SQL as `public.process_fx_refresh()`, which needs no credential at all: the GCC quotes are central-bank pegs and frankfurter.dev is key-free. pg_net answers after commit, so it collects the previous run's response, publishes, then dispatches the next request; the pegs publish unconditionally, so a provider outage cannot leave the primary market unconverted. The Edge Function is superseded and recommended for retirement (decision 18). Add sync/order functions, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
 | 11. Public web | In progress | Localized public routes, Supabase reads with fixture fallback, SEO product metadata, trust signals, signed media, and server-generated affiliate actions exist. Type checking and production build pass. | Complete parity/accessibility review, market-context controls, richer product/editorial content, sharing, and configured end-to-end verification. |
 | 12. Quality and release | In progress | Dart analysis and formatting pass; all 239 Flutter tests pass, now also covering the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; Deno tests cover the FX peg arithmetic, the discovery ranking rules, and the media probe's refusal to call anything inconclusive "missing". The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | Add `integration_test` journeys, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
@@ -181,29 +181,36 @@ one: it checked the specific failure classes this project has already hit
 (missing `WITH CHECK`, PUBLIC grants, anon writes, unpinned `search_path`) plus
 the negative-ownership scenarios that matter for this product's roles. It is
 not a substitute for a fuzzing pass or a third-party review, and it did not
-check every RPC's behavior under concurrent access. The FX expiry finding is
-the most consequential thing this pass surfaced: it is a silent, live,
-customer-facing defect (every price is null) that nothing currently alerts on.
-Remaining: schedule `fx-refresh` (Phase 10 item, needs the service key in
-Vault), the missing analytics RPCs, a Docker-backed local reset, and enabling
-leaked-password protection in the Auth console.
+check every RPC's behavior under concurrent access. The FX expiry finding was
+the most consequential thing this pass surfaced — a silent, live,
+customer-facing defect (every price null) that nothing alerted on — and it is
+now fixed, but the "nothing alerted on it" half is not: no check would catch
+the same class of expiry in `product_live_cache` or a stalled processor.
+Remaining: the missing analytics RPCs, a Docker-backed local reset, freshness
+alerting, and enabling leaked-password protection in the Auth console.
 
-**Phase 10 — Integrations and jobs.** The FX schedule gap deserves to jump the
-queue ahead of `ali-sync`/`ali-orders`: it is not a missing feature, it is an
-already-shipped feature that has silently stopped working. Everything else in
-this phase is additive; this one is a regression sitting live right now.
-Remaining: schedule `fx-refresh` via `pg_net` once the service key is in Vault,
-`ali-sync`, `ali-orders`, remaining schedules, durable job reporting,
-retry/backoff, and replay procedures.
+**Phase 10 — Integrations and jobs.** The FX schedule gap jumped the queue
+ahead of `ali-sync`/`ali-orders`, because it was not a missing feature but an
+already-shipped feature that had silently stopped working. The lesson worth
+keeping is that the blocker was never the cron line: it was that the refresh
+had been built as an Edge Function, and this project cannot schedule an Edge
+Function at all while Vault is empty. Rewriting it as an SQL processor deleted
+the credential requirement instead of satisfying it — the pegs are constants
+and frankfurter.dev takes no key — which is why it shipped in one session with
+no secret provisioning. **Any future job that needs only public data or
+in-database state belongs in SQL for the same reason.** Remaining: `ali-sync`,
+`ali-orders`, remaining schedules, durable job reporting, retry/backoff, and
+replay procedures.
 
 **Phase 11 — Public web.** Untouched this session. Checked whether the Phase 9
 FX-expiry defect reaches it: `web/lib/catalog.ts` calls only
 `search_products_locale` and `product_detail_locale`, and neither joins
 `fx_rates` — they return the product's own frozen `price_amount`/
-`price_currency` directly. Only Flutter's `catalog_search_locale` converts
-through `fx_rates`, so the web catalogue's prices are unaffected by the expiry;
-this is a Flutter-only, display-currency-conversion defect, not a
-catalogue-wide one. Remaining: parity/accessibility review, market-context
+`price_currency` directly. Only Flutter's `catalog_search_locale` converted
+through `fx_rates`, so the web catalogue's prices were never affected; it was a
+Flutter-only, display-currency-conversion defect, not a catalogue-wide one.
+That asymmetry is itself the gap: the web catalogue cannot quote a shopper's
+currency at all. Remaining: parity/accessibility review, market-context
 controls, richer product/editorial content, sharing, and configured
 end-to-end verification.
 
@@ -324,17 +331,30 @@ observability, release configuration, rollback, and runbooks.
    selectable, and an approved product that loses its last image is unpublished
    rather than left as a broken public page. This is the specification's
    "critical safety requirement" expressed as a grant instead of a convention.
-17. **Known operational gap, 28 July 2026 — `fx-refresh` has no schedule and its
-   rates have expired.** Every `fx_rates` row expired on 27 July at 21:26 UTC,
+17. **Resolved, 31 July 2026 — the refresh moved into SQL and every price is
+   converted again.** Every `fx_rates` row had expired on 27 July at 21:26 UTC,
    so `catalog_search_locale` — the Flutter app's display-currency-converting
-   read — returns `null` for every price. **The public web catalogue is not
-   affected**: `search_products_locale` and `product_detail_locale`, the only
-   two RPCs `web/lib/catalog.ts` calls, return each product's own frozen
-   `price_amount`/`price_currency` directly with no `fx_rates` join. The three
-   `pg_cron` entries are all SQL processors; `fx-refresh` is an Edge Function
-   with `auth: "secret"`, so scheduling it needs `pg_net` and the service key in
-   Vault, which currently holds nothing. Tracked as the first Phase 10 schedule
-   to add.
+   read — returned `null` for every price. The public web catalogue was never
+   affected: `search_products_locale` and `product_detail_locale`, the only two
+   RPCs `web/lib/catalog.ts` calls, return each product's own frozen
+   `price_amount`/`price_currency` directly with no `fx_rates` join. The cause
+   was structural, not a missed cron entry: `fx-refresh` is an Edge Function
+   with `auth: "secret"`, so scheduling it needs the service key in Vault, and
+   this project's Vault is empty. `public.process_fx_refresh()` removes the
+   credential from the problem entirely — the GCC quotes are central-bank pegs
+   and frankfurter.dev needs no API key — so it schedules like the other three
+   processors (`lookta-fx-refresh`, hourly at `:20`). Rates live 26 hours, so a
+   full day of failed runs cannot expire them.
+18. **Recommended retirement, awaiting confirmation — the `fx-refresh` Edge
+   Function is superseded.** `process_fx_refresh()` publishes the same 56 pairs
+   from the same two sources, so the function is now unscheduled and uncalled;
+   its only repo reference is `[functions.fx-refresh] verify_jwt = false` in
+   `supabase/config.toml`. It was left in place rather than deleted because
+   removing a deployed function is outward-facing and the working rules require
+   a recorded scope decision first. The only cost of keeping it is one
+   duplicated copy of the peg constants, which change about once a decade.
+   Deleting it means removing `supabase/functions/fx-refresh/`, its
+   `index_test.ts`, the `config.toml` stanza, and the deployed function.
 
 ### Missing backend contracts
 
@@ -357,15 +377,58 @@ The following specification contracts have no implementation yet:
   `set_product_publication`, `override_curator_rating`, and `delete_product`
   are implemented.
 - Scheduled RPCs: score recomputation, analytics reports, and
-  campaign/broadcast dispatch. `process_saved_search_deliveries` and
-  `process_product_watchlists` are implemented and deployed.
-- Scheduled jobs other than campaign transitions, saved searches, and
-  watchlists: catalog sync, scoring, affiliate orders, device-notification
-  dispatch, broadcasts, and reports.
+  campaign/broadcast dispatch. `process_saved_search_deliveries`,
+  `process_product_watchlists`, and `process_fx_refresh` are implemented and
+  deployed.
+- Scheduled jobs other than campaign transitions, saved searches, watchlists,
+  and FX refresh: catalog sync, scoring, affiliate orders,
+  device-notification dispatch, broadcasts, and reports.
 
 ### Latest verification
 
-**28 July 2026 (latest) — Phase 8 administrator console and Phase 9 audit**
+**31 July 2026 (latest) — Phase 10 FX refresh, the one live regression**
+
+- **The defect was structural, not a missing cron line.** All 56 `fx_rates`
+  rows expired on 27 July at 21:26 UTC. `fx_rates_fresh_read` is
+  `using (expires_at > now() or private.is_administrator())` and
+  `catalog_search_locale` is `security invoker`, so an expired table is an
+  *empty* table to a shopper and every converted price fell through to `null`.
+  Confirmed live before the fix: `fresh = 0, total = 56`.
+- The obvious fix — schedule the existing `fx-refresh` Edge Function — is not
+  available. Calling an Edge Function from `pg_cron` means `pg_net` plus the
+  service key read from Vault, and this project's Vault is empty; the only
+  local secrets file holds the AliExpress and Azure keys, not a service role
+  key. Installing the synchronous `http` extension was rejected instead of
+  worked around: it defaults to PUBLIC execute and adds an SSRF surface, which
+  would break two of the audit rules Phase 9 just verified clean.
+- **So the refresh moved into SQL, where it needs no credential at all.**
+  `public.process_fx_refresh()` publishes the GCC pegs from constants and reads
+  only EUR/GBP from frankfurter.dev, which is key-free. It therefore schedules
+  exactly like the other three processors — no Vault, no secret, no Edge
+  Function invocation. The pegs are written unconditionally, so a provider
+  outage can degrade EUR/GBP but can never leave the primary GCC market
+  unconverted.
+- pg_net is asynchronous: `net.http_get` returns an id and the response lands
+  in `net._http_response` only after commit. The processor is two-phase across
+  invocations — collect the previous run's answer, publish, dispatch the next
+  request — with the in-flight id in a single-row `private.fx_refresh_state`.
+  Verified in that order live: run one wrote **30** rows (pegs only, no
+  response yet), run two wrote **56**.
+- Verified after applying: `fresh = 56, total = 56`, 26 rows sourced
+  `frankfurter.dev` and 30 `central_bank_peg`; `cron.job` lists
+  `lookta-fx-refresh` at `20 * * * *`, active; execute is granted to
+  `service_role` and `postgres` only. The end-to-end check that matters ran
+  **as `anon`**: `catalog_search_locale` returned a non-null price for all
+  twelve seeded products in SAR, AED, USD, and EUR.
+- The dry run was done first, inside a transaction seeded with a real
+  provider response and rolled back, so the logic was proven before anything
+  was applied.
+- `supabase/functions/fx-refresh/index.ts` is **kept but marked superseded**.
+  Deleting a deployed function is outward-facing and the working rules require
+  a recorded scope decision first, so the recommendation is written up as
+  decision 18 for the user to confirm.
+
+**28 July 2026 — Phase 8 administrator console and Phase 9 audit**
 
 - **The console needed almost no backend, and that is the finding.** Every
   administrator table already carried an `*_admin_all` row-level policy and
@@ -1061,12 +1124,18 @@ Permitted methods for app key `521186`, probed directly on 26 July 2026:
    a shopper, a second curator, and an anonymous reader, every one refused,
    inside a rolled-back transaction.
 
+7. ~~A schedule that keeps `fx_rates` fresh.~~ **Done 31 July 2026**:
+   `public.process_fx_refresh()` is applied and scheduled as `lookta-fx-refresh`
+   (hourly at `:20`). Two live runs published 30 peg rows then all 56 pairs;
+   `fx_rates` reports `fresh = 56, total = 56`, and `catalog_search_locale`
+   called **as `anon`** returned a non-null price for all twelve seeded products
+   in SAR, AED, USD, and EUR. See decision 17.
+
 Still outstanding: `integration_test` journeys, a Docker-backed local reset,
 release builds, and one real device notification delivered through `notify` to a
 registered push token. Neither `ali-discover` nor `media-health` has been called
 with a real signed-in session; their provider hops and gateway refusals are
-verified, their bodies are not. **`fx-refresh` needs a schedule before the
-catalogue can quote a price at all** — see decision 17.
+verified, their bodies are not.
 
 ## Delivery order
 

@@ -1,3 +1,8 @@
+/// Superseded and unscheduled. `public.process_fx_refresh()` now publishes
+/// these rates on a pg_cron schedule, because scheduling an Edge Function
+/// needs the service key in Vault and this project's Vault is empty. Kept as a
+/// manual fallback until the retirement is confirmed; see plan.md decision 18.
+
 import { withSupabase } from "@supabase/server";
 
 import type { Database } from "../_shared/database.types.ts";
