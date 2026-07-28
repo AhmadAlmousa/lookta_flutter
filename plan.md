@@ -626,6 +626,35 @@ release configuration, rollback, and runbooks.
    the concatenated string and passes no `method` at all. The existing signer
    cannot be reused for either token call, and getting it wrong produces an
    opaque signature rejection rather than a useful error.
+28. **Resolved, 28 July 2026 — "verified inside a rolled-back transaction" and
+   "shipped" are different claims, and this log had been treating them as one.**
+   Deploying decision 27's migration triggered `supabase db push`, which
+   refused: 20 local migration files had never reached the remote database,
+   starting at `20260726090000`, six days earlier. `curator_metrics`,
+   `set_campaign_status`, the administrator workflow functions, the wave-1
+   analytics reads, and the live fix for the 31 July product-404 defect were
+   all still absent from the database the app was actually running against —
+   every one of them had only ever been exercised inside a transaction that
+   was then rolled back, per this project's own stated verification habit, and
+   never actually pushed. That habit is sound for *checking* a migration; it
+   was silently doing double duty as evidence that the migration had *shipped*,
+   which it had not. Nothing in this log distinguished the two claims before
+   today, so earlier "Verified" rows for phases whose evidence is a
+   rolled-back-transaction check are worth re-confirming against `supabase
+   migration list` before being relied on, not re-trusted by default.
+
+   The 20 files were applied for real, one at a time in chronological order,
+   each verified against the live database before being marked applied, rather
+   than following `db pull`'s own suggested repair — which would have marked
+   all 20, including the not-yet-applied one this session was trying to ship,
+   as already done without ever running them, permanently hiding them from
+   every future `db push`. `supabase db push --dry-run` now reports `upToDate:
+   true`.
+
+   **Going forward: after writing a migration file, run `supabase db push`
+   before calling the phase that motivated it done.** The rolled-back-transaction
+   check stays valuable for catching a defect before it reaches production; it
+   has never been evidence that production has the fix.
 
 ### Missing backend contracts
 
@@ -773,8 +802,8 @@ permissions.
 | ID | Gap | Lands in | Needs first | Shape |
 |---|---|---|---|---|
 | D0 | Probe matrix | nothing shipped | the first grant | Cheap answers that decide every row below: does `target_currency` quote **SAR and AED natively** (decision 11); do `logistics_info_dto.delivery_time` and `ae_store_info.store_country_code` populate for a GCC destination; what does a product not sold to SA answer — the documented `Item is not allowed to this country`, or an empty result. Then two for decision 27: the application's status with both token lifetimes, and **whether `/auth/token/refresh` returns the same refresh token or rotates it, and whether the old one still works** — that single answer decides whether L3 is safe to build at all |
-| D1 | ~~Shared DS client~~ | **Built 28 July 2026.** `_shared/aliexpress_ds.ts`, migration `20260801090000`, `ali-ds-grant`, and a Provider-connections card on `/admin/settings` | — | `signedAliExpressRequest` was left alone and a second client written, because the two token calls need a *third* signing rule again: system interfaces prepend the API path, which the affiliate signer does not do. Exactly one grant, held by one operations account. **There is no public callback**: an administrator pastes the code over their own authenticated session, which removes the `state` nonce, the redirect handling, and every unauthenticated surface that would have touched a credential |
-| D2 | ~~Live logistics~~ | **Built 28 July 2026.** `_shared/ds_logistics.ts`; `ali-live` merges it | — | **it augments rather than replaces.** `productdetail.get` stays the price, tax and eligibility source untouched; Dropshipping fills only the four fields decision 10 left null. No grant, a refusal, or an outage each leave those four null and the function behaves exactly as before, so this could ship before the application was ever connected. Two DS calls per cache miss — product detail for the lead time, dispatch country and a SKU, then freight for the real fee — which the existing 24-hour cache makes once a day per product/country/currency, not once a view |
+| D1 | ~~Shared DS client~~ | **Built and deployed 28 July 2026.** `_shared/aliexpress_ds.ts`, migration `20260801090000` (live), `ali-ds-grant` (`ACTIVE`), and a Provider-connections card on `/admin/settings` | an administrator sets the two DS secrets and pastes an authorization code | `signedAliExpressRequest` was left alone and a second client written, because the two token calls need a *third* signing rule again: system interfaces prepend the API path, which the affiliate signer does not do. Exactly one grant, held by one operations account. **There is no public callback**: an administrator pastes the code over their own authenticated session, which removes the `state` nonce, the redirect handling, and every unauthenticated surface that would have touched a credential |
+| D2 | ~~Live logistics~~ | **Built and deployed 28 July 2026.** `_shared/ds_logistics.ts`; `ali-live` merges it, redeployed and `ACTIVE` | D1's connection | **it augments rather than replaces.** `productdetail.get` stays the price, tax and eligibility source untouched; Dropshipping fills only the four fields decision 10 left null. No grant, a refusal, or an outage each leave those four null, which is exactly the state it is in right now — deployed but inert until D1 has a grant. Two DS calls per cache miss — product detail for the lead time, dispatch country and a SKU, then freight for the real fee — which the existing 24-hour cache makes once a day per product/country/currency, not once a view |
 | D3 | Market badges | `market_badges` RPC; badges on the existing card | D2 | decision 19's payload, now obtainable. Reads `product_live_cache`, which D2 already fills — so this is a read model over data that exists rather than a second provider call per card |
 | D4 | Rich ingest | `ali-ingest` → `AliIngestPreview` → `createDraft`; raw payload into `ali_product_snapshots.source_payload` | D1 | variants (C11), the property table, images, video, store ratings, dispatch country. Properties are read-only source evidence beside the template inputs — decision 25 and the assessment both refuse writing them into `product_specs` by name, because `field_id` points at a governed template field. **The seller description is parked by the product owner, 28 July 2026**: `detail`/`mobile_detail` land in `source_payload` because the whole payload does, but nothing parses, sanitizes, displays or publishes them, and the eligibility question in decision 25 stops gating this row while that holds |
 | D5 | Better drift | `ali-sync` (A2) reads DS | D1, A2 | DS turns drift from "price moved" into "delisted", "out of stock", "no longer ships to SA" — the alerts that actually matter for a curated catalogue, and the ones a shopper notices first. Fold into A2 rather than sequencing after it |
@@ -789,7 +818,7 @@ Ordered by value per unit of work, respecting dependencies.
 |---|---|---|
 | ~~0~~ | ~~C8, C7, C6, S3, C4~~ | **Done 31 July 2026.** Filed as UI-only against endpoints that already existed; three of the five were not. C6 needed a policy, C8's proposed split was impossible, and C7 needed a constraint. Each note above records why. |
 | ~~1~~ | ~~A7, C2, A11, S2~~ | **Done 31 July 2026.** Four RPCs over `product_events`, `page_events`, and `curator_follows`; they did have real data on day one |
-| 2 | ~~D1, D2~~ + D3 | **D1 and D2 built 28 July 2026**, without waiting for D0. Every question the probe was meant to answer was designed around instead: the requested currency is trusted only as far as the reply's own currency field, absent logistics fields stay null and start working the day they populate, token lifetimes are read from the reply rather than assumed, and whatever refresh token comes back is what gets stored. D0 is now a diagnostic, not a gate. D3 remains, and reads the cache D2 fills |
+| 2 | ~~D1, D2~~ + D3 | **D1 and D2 built and deployed 28 July 2026**, without waiting for D0. Every question the probe was meant to answer was designed around instead: the requested currency is trusted only as far as the reply's own currency field, absent logistics fields stay null and start working the day they populate, token lifetimes are read from the reply rather than assumed, and whatever refresh token comes back is what gets stored. D0 is now a diagnostic, not a gate, and fires automatically on the first product view once D1 has a grant. **Only remaining step: an administrator sets the DS secrets and connects.** D3 remains, and reads the cache D2 fills |
 | 3 | C1, A12, A13, A14 | The AI surfaces. All three functions are deployed; this is client work. C1 is the highest-value curator feature, but needs a configured key, so A12 may have to lead — confirm whether one is provisioned. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
 | 4 | **D4, C11** | Rich ingest and the variants it carries. C9 shipped ahead of this wave: the mapping needed a writer, and `ali-ingest` was already the one call every import passes through |
 | 5 | A1, A2 + **D5**, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide |
@@ -802,7 +831,50 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**28 July 2026 (latest) — C9, and the two DS test files that never ran**
+**28 July 2026 (latest) — the Dropshipping grant is live, and so is six days of
+backlog it was blocked behind**
+
+- **`db push` refused outright, and the reason mattered more than the fix.**
+  Pushing migration `20260801090000` surfaced 19 remote migration versions with
+  no local file and 20 local files the remote had never seen — starting at
+  `20260726090000`, six days before this session. The project's own habit of
+  exercising every migration inside a rolled-back transaction before writing
+  its file (visible throughout this log) had been mistaken for the migration
+  actually shipping. It had not: `curator_metrics`, `set_campaign_status`, the
+  administrator workflow functions, the wave-1 analytics reads, and the live
+  fix for the 31 July product-404 defect were all still absent from the
+  database an administrator was actually using. **Live verification and a live
+  push are two different claims, and only the rollback habit had been checked
+  for.**
+- **The fix was not `db pull`'s own suggestion.** Its repair path would have
+  marked all 20 pending migrations — including this session's own — as
+  already applied without ever running them, which would have silently frozen
+  the schema at its 26 July state forever: no future `db push` would ever see
+  them as pending again. Declined. Instead each of the 20 files was applied for
+  real, in chronological order, verified against the live database, and only
+  then marked applied — the same discipline the CLI's bookkeeping demands,
+  just done in the right order. `migration repair --status reverted` also
+  cleaned up 18 further phantom entries the apply tool itself generated during
+  this pass, so a future push starts clean: `db push --dry-run` now reports
+  `upToDate: true` with zero pending migrations.
+- **One of the six days of backlog was a live customer-facing defect, now
+  actually fixed rather than only rolled back.** `20260731105000` — the
+  product-detail 404 for products with a private curator — was applied for
+  real in this pass. Every public product page had been carrying that bug in
+  production since 31 July regardless of what this log recorded as verified.
+- **`ali-live` and `ali-ds-grant` are deployed and `ACTIVE`.** D2's logistics
+  merge is live in the same function that already serves every product-detail
+  market read, with no client change; D1's grant client is behind a new
+  function only an administrator's session can reach. Confirmed via
+  `list_edge_functions`, not inferred from a successful deploy command.
+- **Not done, and not claimed:** the Dropshipping application secrets
+  (`ALIEXPRESS_DS_APP_KEY`/`ALIEXPRESS_DS_APP_SECRET`) are not set, so no grant
+  exists yet and every DS call still returns null exactly as before this
+  session — decision 27's L1/L2 have nothing to refresh or watch until an
+  administrator connects one. D0 remains unrun for the same reason: the first
+  real call happens the moment a grant exists, not before.
+
+**28 July 2026 — C9, and the two DS test files that never ran**
 
 - **The `_shared` tests were silently not running.** The previous entry's two
   new modules import `@supabase/supabase-js`, and `_shared` had no `deno.json`
@@ -871,10 +943,13 @@ Ordered by value per unit of work, respecting dependencies.
   can buy at.
 - 14 Deno tests over the two new modules, 281 Flutter tests, clean
   `flutter analyze` and `dart format`, clean `deno check`/`deno fmt`.
-- **Not done, and not claimed:** nothing is deployed and the migration is not
-  applied. The application has never been connected, so no DS call has been
-  made against the live gateway and D0 remains unrun — every parser here is
-  tested against the documented envelope, not an observed one.
+- **Not done, and not claimed, at the time this entry was written:** nothing
+  deployed, migration not applied. **Superseded the same day** — see the entry
+  above, written after the migration backlog this one was blocked behind was
+  discovered and cleared. The application still has never been connected, so
+  no DS call has been made against the live gateway and D0 remains unrun —
+  every parser here is tested against the documented envelope, not an observed
+  one.
 
 **31 July 2026 — a misreport in the shared media guard**
 
