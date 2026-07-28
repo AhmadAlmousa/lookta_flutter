@@ -238,3 +238,65 @@ class InterfaceSettings {
     'saved_search_default_digest_hours': savedSearchDigestHours,
   };
 }
+
+/// Whether a provider application is authorized, and for how much longer.
+///
+/// Read from `provider_grant_status`, which deliberately cannot return the
+/// token itself: an administrator needs to know that a connection exists and
+/// when it dies, never what it is.
+class ProviderGrant {
+  /// Creates a grant status row.
+  const ProviderGrant({
+    required this.kind,
+    required this.name,
+    required this.isConnected,
+    this.account,
+    this.accessExpiresAt,
+    this.refreshExpiresAt,
+  });
+
+  /// Reads one row of the status function.
+  factory ProviderGrant.fromRow(Map<String, Object?> row) {
+    DateTime? time(String key) {
+      final value = row[key];
+      return value is String ? DateTime.tryParse(value)?.toLocal() : null;
+    }
+
+    return ProviderGrant(
+      kind: row['provider_kind'] as String? ?? '',
+      name: row['provider_name'] as String? ?? '',
+      isConnected: row['is_connected'] as bool? ?? false,
+      account: row['connected_account'] as String?,
+      accessExpiresAt: time('access_expires_at'),
+      refreshExpiresAt: time('refresh_expires_at'),
+    );
+  }
+
+  /// Stable provider identifier, such as `aliexpress_ds`.
+  final String kind;
+
+  /// Human-readable provider name.
+  final String name;
+
+  /// Whether a stored authorization exists.
+  final bool isConnected;
+
+  /// Provider-side account the authorization belongs to.
+  final String? account;
+
+  /// When the access token stops working.
+  final DateTime? accessExpiresAt;
+
+  /// When the refresh token stops working, after which only a person can
+  /// restore the connection.
+  final DateTime? refreshExpiresAt;
+
+  /// Whether the connection can no longer renew itself.
+  ///
+  /// The refresh deadline is the one that matters: an expired access token
+  /// renews on the next call, an expired refresh token cannot.
+  bool get needsReconnect =>
+      isConnected &&
+      refreshExpiresAt != null &&
+      !refreshExpiresAt!.isAfter(DateTime.now());
+}

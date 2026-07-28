@@ -1364,6 +1364,30 @@
     }
   },
   "settingsSaved": "Settings saved.",
+  "settingsProvidersTitle": "Provider connections",
+  "settingsProviderConnected": "Connected as {account}",
+  "@settingsProviderConnected": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsProviderNotConnected": "Not connected. Shipping cost, delivery estimates and dispatch country are unavailable until it is.",
+  "settingsProviderExpires": "Access ends {date}",
+  "@settingsProviderExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsProviderExpired": "The connection has expired.",
+  "settingsProviderCodeLabel": "Authorization code",
+  "settingsProviderCodeHelp": "Open the authorization page as the operations account, then paste the code from the address bar.",
+  "settingsProviderConnect": "Connect",
+  "settingsProviderReconnect": "Reconnect",
+  "settingsProviderConnectedNow": "Provider connected.",
   "auditBody": "What the database accepted, written by the workflow functions themselves.",
   "auditEmptyTitle": "Nothing recorded",
   "auditEmptyBody": "Administrator actions appear here as they happen.",

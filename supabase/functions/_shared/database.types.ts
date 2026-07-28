@@ -2711,6 +2711,10 @@ export type Database = {
         Args: { p_language_code?: string; p_product_ids: string[] };
         Returns: Json;
       };
+      read_provider_grant: {
+        Args: { p_provider_kind: string };
+        Returns: Json;
+      };
       related_products_locale: {
         Args: {
           p_currency_code?: string;
@@ -2967,6 +2971,16 @@ export type Database = {
           p_offset?: number;
         };
         Returns: Json;
+      };
+      write_provider_grant: {
+        Args: {
+          p_access_expires_at: string | null;
+          p_connected_account?: string | null;
+          p_provider_kind: string;
+          p_refresh_expires_at: string | null;
+          p_tokens: Json;
+        };
+        Returns: undefined;
       };
     };
     Enums: {

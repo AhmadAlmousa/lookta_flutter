@@ -2644,6 +2644,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSaved => 'حُفظت الإعدادات.';
 
   @override
+  String get settingsProvidersTitle => 'Provider connections';
+
+  @override
+  String settingsProviderConnected(String account) {
+    return 'Connected as $account';
+  }
+
+  @override
+  String get settingsProviderNotConnected =>
+      'Not connected. Shipping cost, delivery estimates and dispatch country are unavailable until it is.';
+
+  @override
+  String settingsProviderExpires(String date) {
+    return 'Access ends $date';
+  }
+
+  @override
+  String get settingsProviderExpired => 'The connection has expired.';
+
+  @override
+  String get settingsProviderCodeLabel => 'Authorization code';
+
+  @override
+  String get settingsProviderCodeHelp =>
+      'Open the authorization page as the operations account, then paste the code from the address bar.';
+
+  @override
+  String get settingsProviderConnect => 'Connect';
+
+  @override
+  String get settingsProviderReconnect => 'Reconnect';
+
+  @override
+  String get settingsProviderConnectedNow => 'Provider connected.';
+
+  @override
   String get auditBody =>
       'ما قبلته قاعدة البيانات، تكتبه دوال سير العمل نفسها.';
 

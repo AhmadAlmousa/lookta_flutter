@@ -618,6 +618,35 @@ class FakeAdminRepository implements AdminRepository {
     _record('settings.save', settings.defaultLanguage);
   }
 
+  /// `provider_grant_status` rows, unconnected until a journey connects one.
+  final List<Map<String, Object?>> providerGrants = <Map<String, Object?>>[
+    <String, Object?>{
+      'provider_kind': 'aliexpress_ds',
+      'provider_name': 'AliExpress Dropshipping',
+      'is_connected': false,
+    },
+  ];
+
+  @override
+  Future<List<ProviderGrant>> fetchProviderGrants() async {
+    return providerGrants.map(ProviderGrant.fromRow).toList(growable: false);
+  }
+
+  @override
+  Future<String?> connectProviderGrant(String code) async {
+    _record('provider.connect', code);
+    providerGrants[0] = <String, Object?>{
+      ...providerGrants[0],
+      'is_connected': true,
+      'connected_account': 'operations@example.com',
+      'refresh_expires_at': DateTime.now()
+          .toUtc()
+          .add(const Duration(days: 30))
+          .toIso8601String(),
+    };
+    return 'operations@example.com';
+  }
+
   @override
   Future<List<CuratorMetrics>> fetchCuratorMetrics({int days = 30}) async {
     return CuratorMetrics.of(await fetchProducts());

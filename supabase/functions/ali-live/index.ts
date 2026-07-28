@@ -1,10 +1,12 @@
 import { withSupabase } from "@supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "../_shared/database.types.ts";
 import {
   findProviderValue,
   signedAliExpressRequest,
 } from "../_shared/aliexpress.ts";
+import { readLogistics } from "../_shared/ds_logistics.ts";
 import {
   errorResponse,
   HttpError,
@@ -94,11 +96,12 @@ function stringFrom(value: unknown): string | null {
 
 /// Reads the product record out of a `productdetail.get` reply.
 ///
-/// ponytail: this method carries no shipping cost, delivery estimate or
-/// dispatch country — those stay null and the delivery module says so. App key
-/// `521186` is not entitled to `product.sku.detail.get`, which does carry
-/// them; if that entitlement is ever granted, restore the SKU reader rather
-/// than bolting logistics onto this one.
+/// This method is the price, tax and eligibility source and stays exactly
+/// that. It carries no shipping cost, delivery estimate or dispatch country,
+/// so those still come back null here — the Dropshipping application fills
+/// them afterwards (decision 25). Deliberately *not* repointed at
+/// `ds.product.get`: decision 26 keeps money and eligibility on the affiliate
+/// side, and this parser is proven against the live gateway.
 export function normalizeMarket(
   result: Record<string, unknown>,
   quoteCurrency: string,
@@ -149,6 +152,30 @@ export function normalizeMarket(
 
 function convert(value: number | null, rate: number): number | null {
   return value === null ? null : Math.round(value * rate * 100) / 100;
+}
+
+/// Converts one amount, reporting null when no live rate exists.
+///
+/// Shipping arrives in the carrier's own currency, which is not necessarily the
+/// currency the price came back in, so it cannot ride the price conversion.
+/// A missing rate drops the figure rather than showing a number in a currency
+/// the page does not label.
+async function convertAmount(
+  client: SupabaseClient<Database>,
+  amount: number | null,
+  from: string | null,
+  to: string,
+): Promise<number | null> {
+  if (amount === null || from === null) return null;
+  if (from === to) return amount;
+  const { data } = await client
+    .from("fx_rates")
+    .select("rate")
+    .eq("base_currency", from)
+    .eq("quote_currency", to)
+    .gt("expires_at", new Date().toISOString())
+    .maybeSingle();
+  return data?.rate ? convert(amount, data.rate) : null;
 }
 
 export default {
@@ -226,6 +253,41 @@ export default {
               currency_code: currency,
             };
           }
+        }
+
+        // Shipping, delivery and dispatch country come from the Dropshipping
+        // application, which is the only one entitled to them. It augments
+        // rather than replaces: if it is not connected, refuses, or fails, all
+        // four fields stay null and this function behaves exactly as it did
+        // before. Both calls sit behind the same 24-hour cache as the price,
+        // so a product/country/currency costs them once a day, not once a view.
+        if (displayed.is_available) {
+          const { logistics, isSoldHere } = await readLogistics(
+            context.supabaseAdmin,
+            {
+              productId: product.ali_product_id,
+              country,
+              currency,
+              language: providerLanguages.has(language) ? language : "EN",
+            },
+          );
+          displayed = {
+            ...displayed,
+            shipping_amount: await convertAmount(
+              context.supabaseAdmin,
+              logistics.shipping_amount,
+              logistics.shipping_currency,
+              displayed.currency_code,
+            ),
+            delivery_min_days: logistics.delivery_min_days,
+            delivery_max_days: logistics.delivery_max_days,
+            ship_from_country: logistics.ship_from_country,
+            // The affiliate feed answers "is this promotable"; only this one
+            // answers "will they ship it here". A product the provider refuses
+            // to sell to this destination is unavailable even though the
+            // affiliate record still exists.
+            is_available: isSoldHere,
+          };
         }
 
         // The frozen curator snapshot is admin-only, so the price-drop

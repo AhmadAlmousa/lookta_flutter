@@ -776,6 +776,32 @@ class AdminRepository {
     });
   }
 
+  /// Loads which provider applications are authorized, and until when.
+  ///
+  /// `provider_grant_status` checks the administrator role itself and returns
+  /// no token, so this is a plain read rather than an Edge Function call.
+  Future<List<ProviderGrant>> fetchProviderGrants() {
+    return _guard(() async {
+      final rows = await _client.rpc<List<Object?>>('provider_grant_status');
+      return rows
+          .whereType<Map<String, Object?>>()
+          .map(ProviderGrant.fromRow)
+          .toList(growable: false);
+    });
+  }
+
+  /// Exchanges a pasted AliExpress authorization code for the stored grant.
+  ///
+  /// The code goes to the server and the token never comes back: only the
+  /// account it belongs to, so the administrator can confirm they authorized
+  /// the operations account and not their own.
+  Future<String?> connectProviderGrant(String code) async {
+    final data = await _invokeFunction('ali-ds-grant', <String, Object?>{
+      'code': code,
+    });
+    return data['connected_account'] as String?;
+  }
+
   /// Loads per-curator productivity and reach over a trailing window.
   ///
   /// The reach figures cannot be counted from the product list: `product_events`

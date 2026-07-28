@@ -4682,6 +4682,66 @@ abstract class AppLocalizations {
   /// **'Settings saved.'**
   String get settingsSaved;
 
+  /// No description provided for @settingsProvidersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider connections'**
+  String get settingsProvidersTitle;
+
+  /// No description provided for @settingsProviderConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected as {account}'**
+  String settingsProviderConnected(String account);
+
+  /// No description provided for @settingsProviderNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected. Shipping cost, delivery estimates and dispatch country are unavailable until it is.'**
+  String get settingsProviderNotConnected;
+
+  /// No description provided for @settingsProviderExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Access ends {date}'**
+  String settingsProviderExpires(String date);
+
+  /// No description provided for @settingsProviderExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection has expired.'**
+  String get settingsProviderExpired;
+
+  /// No description provided for @settingsProviderCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorization code'**
+  String get settingsProviderCodeLabel;
+
+  /// No description provided for @settingsProviderCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the authorization page as the operations account, then paste the code from the address bar.'**
+  String get settingsProviderCodeHelp;
+
+  /// No description provided for @settingsProviderConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get settingsProviderConnect;
+
+  /// No description provided for @settingsProviderReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get settingsProviderReconnect;
+
+  /// No description provided for @settingsProviderConnectedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider connected.'**
+  String get settingsProviderConnectedNow;
+
   /// No description provided for @auditBody.
   ///
   /// In en, this message translates to:

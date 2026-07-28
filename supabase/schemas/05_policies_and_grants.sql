@@ -1427,3 +1427,22 @@ revoke all on function public.process_fx_refresh()
 from public, anon, authenticated;
 grant execute on function public.process_fx_refresh()
 to service_role;
+revoke all on function public.read_provider_grant(text)
+from public, anon, authenticated;
+grant execute on function public.read_provider_grant(text) to service_role;
+
+revoke all on function public.write_provider_grant(
+  text, jsonb, timestamptz, timestamptz, text
+) from public, anon, authenticated;
+grant execute on function public.write_provider_grant(
+  text, jsonb, timestamptz, timestamptz, text
+) to service_role;
+
+revoke all on function public.provider_grant_status() from public, anon;
+grant execute on function public.provider_grant_status()
+to authenticated, service_role;
+
+revoke all on function public.process_provider_grant_alerts()
+from public, anon, authenticated;
+grant execute on function public.process_provider_grant_alerts()
+to service_role;

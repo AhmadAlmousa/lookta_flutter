@@ -329,12 +329,22 @@ create table private.provider_configs (
   fallback_model_name text,
   vault_secret_id uuid,
   is_enabled boolean not null default false,
+  connected_account text,
+  connected_at timestamptz,
+  access_expires_at timestamptz,
+  refresh_expires_at timestamptz,
   updated_by uuid references public.profiles (id) on delete set null,
   updated_at timestamptz not null default now()
 );
 
 comment on column private.provider_configs.vault_secret_id is
   'Reference to Supabase Vault only; plaintext credentials are forbidden.';
+comment on column private.provider_configs.connected_account is
+  'Provider-side account the grant belongs to, shown to an administrator so '
+  'a reconnection can be recognised as the same operations account.';
+comment on column private.provider_configs.refresh_expires_at is
+  'When the refresh token dies. Plain text on purpose: the alert processor '
+  'watches this without reading the secret.';
 
 create index provider_configs_updated_by_idx
   on private.provider_configs (updated_by);

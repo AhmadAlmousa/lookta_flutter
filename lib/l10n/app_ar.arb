@@ -1302,6 +1302,30 @@
     }
   },
   "settingsSaved": "حُفظت الإعدادات.",
+  "settingsProvidersTitle": "اتصالات المزوّدين",
+  "settingsProviderConnected": "متصل باسم {account}",
+  "@settingsProviderConnected": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsProviderNotConnected": "غير متصل. تكلفة الشحن ومدة التوصيل وبلد الإرسال غير متاحة حتى يتم الاتصال.",
+  "settingsProviderExpires": "ينتهي الوصول في {date}",
+  "@settingsProviderExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsProviderExpired": "انتهت صلاحية الاتصال.",
+  "settingsProviderCodeLabel": "رمز التفويض",
+  "settingsProviderCodeHelp": "افتح صفحة التفويض بحساب التشغيل، ثم الصق الرمز من شريط العنوان.",
+  "settingsProviderConnect": "اتصال",
+  "settingsProviderReconnect": "إعادة الاتصال",
+  "settingsProviderConnectedNow": "تم اتصال المزوّد.",
   "auditBody": "ما قبلته قاعدة البيانات، تكتبه دوال سير العمل نفسها.",
   "auditEmptyTitle": "لا شيء مسجّل",
   "auditEmptyBody": "تظهر إجراءات المسؤولين هنا فور وقوعها.",

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
@@ -148,6 +149,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           icon: const Icon(Icons.save_outlined),
           label: Text(context.l10n.save),
         ),
+        const _ProviderConnectionsCard(),
       ],
     );
   }
@@ -183,5 +185,126 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
       successMessage: context.l10n.settingsSaved,
     );
     if (mounted) setState(() => _busy = false);
+  }
+}
+
+/// Whether each provider application is authorized, and how to restore one.
+///
+/// This sits beside the interface settings rather than on a page of its own
+/// because it is two facts and one action. What it never shows is a token:
+/// `provider_grant_status` cannot return one, which is why reading state and
+/// replacing it are two different calls.
+class _ProviderConnectionsCard extends ConsumerWidget {
+  const _ProviderConnectionsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final grants = ref.watch(adminProviderGrantsProvider);
+    return AdminCard(
+      title: context.l10n.settingsProvidersTitle,
+      child: AdminAsync<List<ProviderGrant>>(
+        value: grants,
+        onRetry: () => ref.invalidate(adminProviderGrantsProvider),
+        builder: (context, value) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [for (final grant in value) _ProviderRow(grant: grant)],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProviderRow extends ConsumerStatefulWidget {
+  const _ProviderRow({required this.grant});
+
+  final ProviderGrant grant;
+
+  @override
+  ConsumerState<_ProviderRow> createState() => _ProviderRowState();
+}
+
+class _ProviderRowState extends ConsumerState<_ProviderRow> {
+  final _code = TextEditingController();
+  var _busy = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final grant = widget.grant;
+    final muted = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(grant.name, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Text(_status(context), style: muted),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _code,
+            decoration: InputDecoration(
+              labelText: l10n.settingsProviderCodeLabel,
+              helperText: l10n.settingsProviderCodeHelp,
+              helperMaxLines: 3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          FilledButton.tonalIcon(
+            onPressed: _busy ? null : _connect,
+            icon: const Icon(Icons.link_outlined),
+            label: Text(
+              grant.isConnected
+                  ? l10n.settingsProviderReconnect
+                  : l10n.settingsProviderConnect,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _status(BuildContext context) {
+    final l10n = context.l10n;
+    final grant = widget.grant;
+    if (!grant.isConnected) return l10n.settingsProviderNotConnected;
+    if (grant.needsReconnect) return l10n.settingsProviderExpired;
+
+    final account = grant.account;
+    final connected = account == null
+        ? l10n.settingsProviderConnect
+        : l10n.settingsProviderConnected(account);
+    final expires = grant.refreshExpiresAt;
+    if (expires == null) return connected;
+    final locale = Localizations.localeOf(context).toString();
+    final formatted = DateFormat.yMMMd(locale).add_jm().format(expires);
+    return '$connected · ${l10n.settingsProviderExpires(formatted)}';
+  }
+
+  Future<void> _connect() async {
+    final repository = ref.read(adminRepositoryProvider);
+    final code = _code.text.trim();
+    if (repository == null || code.isEmpty) return;
+    setState(() => _busy = true);
+    await runAdminAction(
+      context,
+      ref,
+      () => repository.connectProviderGrant(code),
+      refresh: () => ref.invalidate(adminProviderGrantsProvider),
+      successMessage: context.l10n.settingsProviderConnectedNow,
+    );
+    if (mounted) {
+      _code.clear();
+      setState(() => _busy = false);
+    }
   }
 }

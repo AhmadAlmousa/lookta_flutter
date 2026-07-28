@@ -193,6 +193,13 @@ final adminSettingsProvider = FutureProvider<InterfaceSettings>((ref) async {
   return _require(ref).fetchSettings();
 });
 
+/// Which provider applications are authorized, and until when.
+final adminProviderGrantsProvider = FutureProvider<List<ProviderGrant>>((
+  ref,
+) async {
+  return _require(ref).fetchProviderGrants();
+});
+
 /// Recent administrator actions, most recent first.
 final adminAuditProvider = FutureProvider<List<AuditEvent>>((ref) async {
   return _require(ref).fetchAuditEvents();

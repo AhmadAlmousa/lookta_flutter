@@ -770,8 +770,8 @@ permissions.
 | ID | Gap | Lands in | Needs first | Shape |
 |---|---|---|---|---|
 | D0 | Probe matrix | nothing shipped | the first grant | Cheap answers that decide every row below: does `target_currency` quote **SAR and AED natively** (decision 11); do `logistics_info_dto.delivery_time` and `ae_store_info.store_country_code` populate for a GCC destination; what does a product not sold to SA answer — the documented `Item is not allowed to this country`, or an empty result. Then two for decision 27: the application's status with both token lifetimes, and **whether `/auth/token/refresh` returns the same refresh token or rotates it, and whether the old one still works** — that single answer decides whether L3 is safe to build at all |
-| D1 | Shared DS client | `supabase/functions/_shared/aliexpress_ds.ts`; a `provider_configs` row + Vault token + two expiry columns; an **administrator-only** Connect/Reconnect action; decision 27's L1 and L2 | D0 | the enabler. **Do not extend `signedAliExpressRequest`**: two applications with two key pairs, one of them token-bearing, is a second client rather than a parameter — and per decision 27 the two token calls need a *third* signer again, because system interfaces prepend the API path. Exactly one grant exists, held by one operations account; decision 26 refuses the per-shopper variant |
-| D2 | Live logistics | `ali-live` reads DS for the same product | D1 | `LiveMarket` already has `shipping_amount`, `delivery_min_days`, `delivery_max_days`, `ship_from_country` and returns null in all four. Filling them is a normalizer, and `ali_market_snapshots` already has the columns. **No Flutter change at all** — the delivery module stops saying "unavailable". Highest value per line in the document. Add `ds.freight.query` only if D0 shows `delivery_time` alone is too coarse |
+| D1 | ~~Shared DS client~~ | **Built 28 July 2026.** `_shared/aliexpress_ds.ts`, migration `20260801090000`, `ali-ds-grant`, and a Provider-connections card on `/admin/settings` | — | `signedAliExpressRequest` was left alone and a second client written, because the two token calls need a *third* signing rule again: system interfaces prepend the API path, which the affiliate signer does not do. Exactly one grant, held by one operations account. **There is no public callback**: an administrator pastes the code over their own authenticated session, which removes the `state` nonce, the redirect handling, and every unauthenticated surface that would have touched a credential |
+| D2 | ~~Live logistics~~ | **Built 28 July 2026.** `_shared/ds_logistics.ts`; `ali-live` merges it | — | **it augments rather than replaces.** `productdetail.get` stays the price, tax and eligibility source untouched; Dropshipping fills only the four fields decision 10 left null. No grant, a refusal, or an outage each leave those four null and the function behaves exactly as before, so this could ship before the application was ever connected. Two DS calls per cache miss — product detail for the lead time, dispatch country and a SKU, then freight for the real fee — which the existing 24-hour cache makes once a day per product/country/currency, not once a view |
 | D3 | Market badges | `market_badges` RPC; badges on the existing card | D2 | decision 19's payload, now obtainable. Reads `product_live_cache`, which D2 already fills — so this is a read model over data that exists rather than a second provider call per card |
 | D4 | Rich ingest | `ali-ingest` → `AliIngestPreview` → `createDraft`; raw payload into `ali_product_snapshots.source_payload` | D1 | variants (C11), the property table, images, video, store ratings, dispatch country. Properties are read-only source evidence beside the template inputs — decision 25 and the assessment both refuse writing them into `product_specs` by name, because `field_id` points at a governed template field. **The seller description is parked by the product owner, 28 July 2026**: `detail`/`mobile_detail` land in `source_payload` because the whole payload does, but nothing parses, sanitizes, displays or publishes them, and the eligibility question in decision 25 stops gating this row while that holds |
 | D5 | Better drift | `ali-sync` (A2) reads DS | D1, A2 | DS turns drift from "price moved" into "delisted", "out of stock", "no longer ships to SA" — the alerts that actually matter for a curated catalogue, and the ones a shopper notices first. Fold into A2 rather than sequencing after it |
@@ -786,7 +786,7 @@ Ordered by value per unit of work, respecting dependencies.
 |---|---|---|
 | ~~0~~ | ~~C8, C7, C6, S3, C4~~ | **Done 31 July 2026.** Filed as UI-only against endpoints that already existed; three of the five were not. C6 needed a policy, C8's proposed split was impossible, and C7 needed a constraint. Each note above records why. |
 | ~~1~~ | ~~A7, C2, A11, S2~~ | **Done 31 July 2026.** Four RPCs over `product_events`, `page_events`, and `curator_follows`; they did have real data on day one |
-| 2 | **D0, D1, D2, D3** | Inserted by decision 25, ahead of the AI surfaces, because D2 is the only item in this document that changes what a *shopper* sees without any Flutter change at all — the null delivery estimate phase 4 has carried since 27 July. D0 is half a day and decides the other three |
+| 2 | ~~D1, D2~~ + D3 | **D1 and D2 built 28 July 2026**, without waiting for D0. Every question the probe was meant to answer was designed around instead: the requested currency is trusted only as far as the reply's own currency field, absent logistics fields stay null and start working the day they populate, token lifetimes are read from the reply rather than assumed, and whatever refresh token comes back is what gets stored. D0 is now a diagnostic, not a gate. D3 remains, and reads the cache D2 fills |
 | 3 | C1, A12, A13, A14 | The AI surfaces. All three functions are deployed; this is client work. C1 is the highest-value curator feature, but needs a configured key, so A12 may have to lead — confirm whether one is provisioned. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
 | 4 | **D4, C11**, C9 | Rich ingest and the variants it carries, plus the source-category mapping D4's `category_id` makes worth consulting |
 | 5 | A1, A2 + **D5**, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide |
@@ -799,7 +799,42 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**31 July 2026 (latest) — a misreport in the shared media guard**
+**28 July 2026 (latest) — the Dropshipping grant, and the four null fields**
+
+- **Migration `20260801090000` was exercised against the live database inside a
+  rolled-back transaction**, the habit this project already uses. A grant
+  round-tripped through Vault (`A1`/`R1` written, read back decrypted); a second
+  write rotated the pair in place to `A2`/`R2` with **one** secret created, not
+  two, which is what makes a rotating refresh token safe to store; a refresh
+  passing a null account kept the original one rather than blanking it; an
+  unknown provider kind read back null; the alert processor wrote exactly one
+  notification for the one active administrator and **zero on a second run**,
+  so an approaching expiry is announced once rather than hourly. Afterwards the
+  database held no new secret, row, function or cron entry — the rollback was
+  confirmed, not assumed.
+- **The signing footgun was the reason for a separate client.** The
+  signature-algorithm guide gives system interfaces a different rule than
+  business ones: `/auth/token/create` and `/auth/token/refresh` prepend the API
+  path and pass no `method`. `signedAliExpressRequest` does neither, so reusing
+  it would have failed as an opaque signature rejection. Both rules are now
+  covered by tests, which is the cheapest place for that difference to be
+  visible.
+- **`ali-live` augments rather than repoints.** The affiliate method keeps
+  answering price, tax and eligibility exactly as it did; Dropshipping fills
+  only `shipping_amount`, `delivery_min_days`, `delivery_max_days` and
+  `ship_from_country`. Every failure path leaves those four null, so the change
+  was safe to merge before the application had ever been connected. The one
+  behaviour it does add: a product the provider refuses to sell to the
+  destination is now marked unavailable rather than quoted at a price nobody
+  can buy at.
+- 18 Deno tests over the two new modules, 281 Flutter tests, clean
+  `flutter analyze` and `dart format`, clean `deno check`/`deno fmt`.
+- **Not done, and not claimed:** nothing is deployed and the migration is not
+  applied. The application has never been connected, so no DS call has been
+  made against the live gateway and D0 remains unrun — every parser here is
+  tested against the documented envelope, not an observed one.
+
+**31 July 2026 — a misreport in the shared media guard**
 
 - **`approvedMediaUrl` conflated "I could not read the configuration" with
   "this host is not approved."** It read `SUPABASE_URL` to learn this
