@@ -321,6 +321,46 @@ as $$
     and product.status = 'approved';
 $$;
 
+-- Products from the curators the caller follows, newest approval first.
+--
+-- `security invoker`, like every other locale read: `curator_follows` is
+-- owner-scoped by row-level security, so the server decides whose feed this
+-- is and the function never filters by identity itself.
+create or replace function public.following_feed_locale(
+  p_language_code text default 'ar',
+  p_currency_code text default 'SAR',
+  p_limit integer default 12,
+  p_offset integer default 0
+)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select coalesce(
+    jsonb_agg(
+      public.product_card_locale(
+        feed.id,
+        p_language_code,
+        p_currency_code
+      )
+      order by feed.approved_at desc nulls last, feed.id
+    ),
+    '[]'::jsonb
+  )
+  from (
+    select product.id, product.approved_at
+    from public.products product
+    join public.curator_follows follow
+      on follow.curator_id = product.owner_id
+    where product.status = 'approved'
+    order by product.approved_at desc nulls last, product.id
+    limit greatest(coalesce(p_limit, 12), 0)
+    offset greatest(coalesce(p_offset, 0), 0)
+  ) feed;
+$$;
+
 create or replace function public.category_facets_locale(
   p_category_slug text,
   p_language_code text default 'ar',

@@ -1289,6 +1289,13 @@ grant execute on function public.trending_products_locale(
 to anon, authenticated;
 grant execute on function public.saved_products_locale(text, text)
 to authenticated;
+grant execute on function public.following_feed_locale(
+  text,
+  text,
+  integer,
+  integer
+)
+to authenticated;
 grant execute on function public.category_facets_locale(
   text,
   text,
@@ -1359,6 +1366,15 @@ grant execute on function public.set_campaign_status(
 )
 to authenticated;
 grant execute on function public.admin_catalog_overview()
+to authenticated;
+-- The three analytics reads assert their own role inside the function, the
+-- same way `admin_catalog_overview` does: `authenticated` may call them,
+-- and a shopper is refused with `42501` rather than handed empty results.
+grant execute on function public.admin_stats(integer)
+to authenticated;
+grant execute on function public.curator_metrics(integer)
+to authenticated;
+grant execute on function public.curator_product_stats(integer)
 to authenticated;
 grant execute on function public.set_product_publication(
   uuid,
