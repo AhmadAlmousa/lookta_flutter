@@ -166,9 +166,65 @@ void main() {
       expect(patch.map((item) => item['sort_order']), [0, 1]);
     });
   });
+
+  _addedByUrlTests();
 }
 
 extension on Iterable<CuratorMedia> {
   List<bool> get heroFlags =>
       map((item) => item.isHero).toList(growable: false);
+}
+
+void _addedByUrlTests() {
+  group('adding an image by address', () {
+    const approved = 'https://ae01.alicdn.com/kf/added.jpg';
+
+    test('the first image added becomes the hero', () {
+      final gallery = addedMedia(const <CuratorMedia>[], approved);
+
+      expect(gallery, hasLength(1));
+      expect(gallery.single.isHero, isTrue);
+      expect(gallery.single.sourceUrl, approved);
+      // No identifier yet: the row does not exist until the draft is saved.
+      expect(gallery.single.id, isNull);
+    });
+
+    test('a later image joins the end without stealing the hero', () {
+      final gallery = addedMedia(
+        addedMedia(const <CuratorMedia>[], approved),
+        'https://ae01.alicdn.com/kf/second.jpg',
+      );
+
+      expect(gallery, hasLength(2));
+      expect(gallery.first.isHero, isTrue);
+      expect(gallery.last.isHero, isFalse);
+      expect(gallery.last.sortOrder, 1);
+    });
+
+    test('an unapproved host is refused, and so is a dressed-up one', () {
+      for (final hostile in <String>[
+        'http://ae01.alicdn.com/kf/a.jpg',
+        'https://evil.example/a.jpg',
+        'https://user:pass@ae01.alicdn.com/a.jpg',
+        'https://ae01.alicdn.com:8080/a.jpg',
+        'https://ae01.alicdn.com.evil.example/a.jpg',
+        'javascript:alert(1)',
+        '',
+      ]) {
+        expect(isApprovedMediaUrl(hostile), isFalse, reason: hostile);
+        expect(
+          addedMedia(const <CuratorMedia>[], hostile),
+          isEmpty,
+          reason: hostile,
+        );
+      }
+    });
+
+    test('the same address is not added twice', () {
+      final once = addedMedia(const <CuratorMedia>[], approved);
+
+      expect(addedMedia(once, approved), hasLength(1));
+      expect(addedMedia(once, '  $approved  '), hasLength(1));
+    });
+  });
 }

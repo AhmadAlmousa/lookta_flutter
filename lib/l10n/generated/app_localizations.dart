@@ -3044,6 +3044,72 @@ abstract class AppLocalizations {
   /// **'Arabic only, so an English reader sees Arabic.'**
   String get warningNoTranslation;
 
+  /// No description provided for @addImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get addImage;
+
+  /// No description provided for @imageUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Image address'**
+  String get imageUrlLabel;
+
+  /// No description provided for @imageUrlHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A provider image address. Nothing is uploaded — the image is shown from where it already lives.'**
+  String get imageUrlHelp;
+
+  /// No description provided for @imageUrlNotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'That address is not on an approved provider host.'**
+  String get imageUrlNotApproved;
+
+  /// No description provided for @roleActionsAdminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You administer this catalogue'**
+  String get roleActionsAdminTitle;
+
+  /// No description provided for @roleActionsOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is yours'**
+  String get roleActionsOwnerTitle;
+
+  /// No description provided for @roleActionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoppers never see this panel.'**
+  String get roleActionsBody;
+
+  /// No description provided for @openInConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in console'**
+  String get openInConsole;
+
+  /// No description provided for @unpublishConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the product from the public catalogue. It stays in the console and can be published again.'**
+  String get unpublishConfirmBody;
+
+  /// No description provided for @unpublishDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Product unpublished.'**
+  String get unpublishDone;
+
+  /// No description provided for @deleteProductConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting is permanent. A product with recorded outbound taps is refused, and should be unpublished instead.'**
+  String get deleteProductConfirmBody;
+
   /// No description provided for @navCuratorMetrics.
   ///
   /// In en, this message translates to:

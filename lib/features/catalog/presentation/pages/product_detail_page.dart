@@ -23,6 +23,7 @@ import '../widgets/product_content_blocks.dart';
 import '../widgets/product_gallery.dart';
 import '../widgets/product_grid.dart';
 import '../widgets/product_market_modules.dart';
+import '../widgets/product_role_actions.dart';
 
 /// Approved-product detail route with a navigation-free editorial shell.
 class ProductDetailPage extends ConsumerStatefulWidget {
@@ -435,6 +436,7 @@ class _ProductSupplementary extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        ProductRoleActions(product: product),
         ProductHighlights(product: product),
         const SizedBox(height: 26),
         ProductProsAndCons(product: product),

@@ -377,6 +377,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             onRemove: (key) =>
                 setState(() => _media = removedMedia(_media, key)),
             onCrop: _cropImage,
+            onAdd: (url) => setState(() => _media = addedMedia(_media, url)),
           ),
           const SizedBox(height: 26),
           _RevisionHistory(productId: product.id),
@@ -693,6 +694,7 @@ class _Gallery extends StatelessWidget {
     required this.onHero,
     required this.onRemove,
     required this.onCrop,
+    required this.onAdd,
   });
 
   final List<CuratorMedia> media;
@@ -701,6 +703,7 @@ class _Gallery extends StatelessWidget {
   final ValueChanged<String> onHero;
   final ValueChanged<String> onRemove;
   final ValueChanged<CuratorMedia> onCrop;
+  final ValueChanged<String> onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -747,8 +750,81 @@ class _Gallery extends StatelessWidget {
                 onRemove: onRemove,
                 onCrop: onCrop,
               ),
+          if (editable) ...[
+            const SizedBox(height: 14),
+            _AddImageByUrl(onAdd: onAdd),
+          ],
         ],
       ),
+    );
+  }
+}
+
+/// Adds one more provider photograph by pasting its address.
+///
+/// Nothing is uploaded and nothing is re-hosted: the address is stored and
+/// the image is displayed from the provider, exactly as an ingested one is.
+/// The host is checked here so the curator hears about a wrong address
+/// immediately, and again in the database, which is the side that decides.
+class _AddImageByUrl extends StatefulWidget {
+  const _AddImageByUrl({required this.onAdd});
+
+  final ValueChanged<String> onAdd;
+
+  @override
+  State<_AddImageByUrl> createState() => _AddImageByUrlState();
+}
+
+class _AddImageByUrlState extends State<_AddImageByUrl> {
+  final _controller = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final value = _controller.text.trim();
+    if (!isApprovedMediaUrl(value)) {
+      setState(() => _error = context.l10n.imageUrlNotApproved);
+      return;
+    }
+    widget.onAdd(value);
+    _controller.clear();
+    setState(() => _error = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _controller,
+            keyboardType: TextInputType.url,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              labelText: context.l10n.imageUrlLabel,
+              helperText: context.l10n.imageUrlHelp,
+              helperMaxLines: 2,
+              errorText: _error,
+            ),
+            onSubmitted: (_) => _add(),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: FilledButton.tonalIcon(
+            onPressed: _add,
+            icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+            label: Text(context.l10n.addImage),
+          ),
+        ),
+      ],
     );
   }
 }

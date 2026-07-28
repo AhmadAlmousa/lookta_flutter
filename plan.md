@@ -451,12 +451,18 @@ release configuration, rollback, and runbooks.
    product page therefore 404'd for anonymous readers on both surfaces. Migration
    `20260731110000` makes the join outer and returns `curator: null` when the
    profile is invisible; the contract and `ProductDetail.curator` are nullable and
-   both product pages hide the curator card rather than the product. **Pending
-   product decision:** no profile on the hosted project is public, so the live
-   catalogue currently shows no attribution at all and `/curator/:id` 404s.
-   Setting `is_public` on a curator publishes their display name, avatar, and bio
-   on every product they own — an owner's call, not a defect to fix. If curators
-   are meant to be visible by default, the column default should change too.
+   both product pages hide the curator card rather than the product.
+   **Resolved by the product owner, 31 July 2026 — a curator is public by
+   default.** Migration `20260731130000` inverts the `is_public` default and
+   publishes the existing active curator and administrator profiles. Shoppers
+   are untouched: `profiles_public_read` also requires a curator or
+   administrator role, so the new default exposes nothing about them. The
+   consequence is that publishing a product now publishes its author's display
+   name, avatar, and bio unless an administrator hides them — and **there is no
+   surface that does**. `is_public` appears in no Flutter screen, and
+   `profiles_protect_authorization` refuses the change from anyone but an
+   administrator, so the opt-out belongs on `/admin/users` and does not exist
+   yet. That is the one open item this decision creates.
 
 ### Missing backend contracts
 
@@ -679,6 +685,18 @@ Ordered by value per unit of work, respecting dependencies.
 - Reading the market cookie makes every price-bearing route render per request.
   The reads stay cached 45 seconds per market, so the cost is a render, not a
   round trip. Product pages are no longer prerendered at build.
+- **Curator attribution is live, by the product owner's decision.** Migration
+  `20260731130000_publish_curator_profiles_by_default` inverts the `is_public`
+  default and publishes existing active curator and administrator profiles.
+  `profiles_protect_authorization` refuses an `is_public` change unless
+  `private.is_administrator()`, which reads `auth.uid()` and is false inside a
+  migration, so the trigger is disabled for exactly that statement rather than
+  weakened. Dry-run first inside a rolled-back transaction, then applied.
+  Verified live as `anon`: `product_detail_locale` returns its curator,
+  `curator_public` returns the profile with all twelve products, and the served
+  page carries `Curated by progware` linking to `/en/curator/fb946118…`. The
+  sitemap gained the curator route. **Open item:** no screen can hide a profile
+  again — see decision 24.
 - `web/npm run check`: passed. `web/npm test`: 3 passed. `web/npm run build`:
   passed, configured and unconfigured. `dart analyze lib test`: passed.
   `dart format`: no changes. `flutter test test/features/catalog`: 49 passed.

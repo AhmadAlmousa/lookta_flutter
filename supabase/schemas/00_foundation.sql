@@ -103,6 +103,23 @@ as $$
   select value ~ '^[A-Z]{3}$';
 $$;
 
+create or replace function private.is_approved_media_url(p_url text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select
+    p_url is not null
+    and length(p_url) between 12 and 2048
+    -- Anchored, and the authority may hold host characters only: a `@` or a
+    -- `:` would carry credentials or a port past a plain suffix check.
+    and p_url ~* '^https://([a-z0-9-]+\.)+(alicdn|aliexpress-media)\.com(/|$)';
+$$;
+
+comment on function private.is_approved_media_url(text) is
+  'Whether a media address uses an approved provider host over HTTPS.';
+
 create or replace function private.is_country(value text)
 returns boolean
 language sql

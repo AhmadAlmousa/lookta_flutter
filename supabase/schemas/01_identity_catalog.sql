@@ -3,7 +3,9 @@ create table public.profiles (
   display_name text not null default '',
   role public.app_role not null default 'shopper',
   is_active boolean not null default true,
-  is_public boolean not null default false,
+  -- Public by default. `profiles_public_read` still requires a curator or
+  -- administrator role, so this exposes nothing about a shopper.
+  is_public boolean not null default true,
   bio text,
   avatar_url text,
   preferred_language text not null default 'ar'
@@ -226,7 +228,12 @@ create table public.product_media (
   provenance jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   check (num_nonnulls(source_url, storage_path) = 1),
-  check (source_url is null or source_url ~ '^https://'),
+  -- A pasted address is attacker-influenced text the app renders and
+  -- `media-health` fetches server-side, so the host is constrained on the
+  -- column rather than in one write path: `create_product_draft` and
+  -- `save_product_draft` both insert here, and so will anything added later.
+  constraint product_media_source_url_is_approved
+    check (source_url is null or private.is_approved_media_url(source_url)),
   check (
     storage_path is null
     or storage_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9/_-]+\.[A-Za-z0-9]+$'

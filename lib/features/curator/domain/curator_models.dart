@@ -480,6 +480,55 @@ List<CuratorMedia> removedMedia(List<CuratorMedia> media, String key) =>
       media.where((item) => item.key != key).toList(growable: false),
     );
 
+/// Provider hosts a gallery image may be served from.
+///
+/// The same list the `media-health` probe and the database constraint use.
+/// A row outside it could never be probed, so it would sit permanently
+/// inconclusive — and by the cleanup rule an inconclusive reference is never
+/// selectable, so it could never be removed either.
+const approvedMediaHostSuffixes = <String>[
+  '.alicdn.com',
+  '.aliexpress-media.com',
+];
+
+/// Whether [value] is an image address the catalogue will accept.
+///
+/// The server enforces the same rule; this only lets the editor say so before
+/// a round trip. Credentials, a port, and a plain-text scheme are all refused,
+/// because each is a way to dress an unapproved host as an approved one.
+bool isApprovedMediaUrl(String value) {
+  final url = Uri.tryParse(value.trim());
+  if (url == null ||
+      url.scheme.toLowerCase() != 'https' ||
+      url.userInfo.isNotEmpty ||
+      url.hasPort ||
+      url.host.isEmpty) {
+    return false;
+  }
+  final host = url.host.toLowerCase();
+  return approvedMediaHostSuffixes.any(host.endsWith);
+}
+
+/// Appends an image by address, refusing an unapproved host or a duplicate.
+///
+/// Returns the gallery unchanged when the address cannot be added, so the
+/// caller decides what to say about it.
+List<CuratorMedia> addedMedia(List<CuratorMedia> media, String url) {
+  final trimmed = url.trim();
+  if (!isApprovedMediaUrl(trimmed) ||
+      media.any((item) => item.sourceUrl == trimmed)) {
+    return normalizedMedia(media);
+  }
+  return normalizedMedia(<CuratorMedia>[
+    ...media,
+    CuratorMedia(
+      isHero: media.isEmpty,
+      sortOrder: media.length,
+      sourceUrl: trimmed,
+    ),
+  ]);
+}
+
 /// Reframes the image identified by [key]; a null [crop] restores the whole
 /// image.
 List<CuratorMedia> croppedMedia(

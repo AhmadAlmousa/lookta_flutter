@@ -1719,6 +1719,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'Arabic only, so an English reader sees Arabic.';
 
   @override
+  String get addImage => 'Add image';
+
+  @override
+  String get imageUrlLabel => 'Image address';
+
+  @override
+  String get imageUrlHelp =>
+      'A provider image address. Nothing is uploaded — the image is shown from where it already lives.';
+
+  @override
+  String get imageUrlNotApproved =>
+      'That address is not on an approved provider host.';
+
+  @override
+  String get roleActionsAdminTitle => 'You administer this catalogue';
+
+  @override
+  String get roleActionsOwnerTitle => 'This entry is yours';
+
+  @override
+  String get roleActionsBody => 'Shoppers never see this panel.';
+
+  @override
+  String get openInConsole => 'Open in console';
+
+  @override
+  String get unpublishConfirmBody =>
+      'This removes the product from the public catalogue. It stays in the console and can be published again.';
+
+  @override
+  String get unpublishDone => 'Product unpublished.';
+
+  @override
+  String get deleteProductConfirmBody =>
+      'Deleting is permanent. A product with recorded outbound taps is refused, and should be unpublished instead.';
+
+  @override
   String get navCuratorMetrics => 'Curator metrics';
 
   @override

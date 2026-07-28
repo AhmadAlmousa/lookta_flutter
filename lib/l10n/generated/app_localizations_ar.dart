@@ -1716,6 +1716,42 @@ class AppLocalizationsAr extends AppLocalizations {
       'بالعربية فقط، فسيرى القارئ الإنجليزي نصاً عربياً.';
 
   @override
+  String get addImage => 'إضافة صورة';
+
+  @override
+  String get imageUrlLabel => 'عنوان الصورة';
+
+  @override
+  String get imageUrlHelp =>
+      'عنوان صورة من المزوّد. لا يُرفع شيء — تُعرض الصورة من مكانها الأصلي.';
+
+  @override
+  String get imageUrlNotApproved => 'هذا العنوان ليس على مضيف مزوّد معتمد.';
+
+  @override
+  String get roleActionsAdminTitle => 'أنت تدير هذا الكتالوج';
+
+  @override
+  String get roleActionsOwnerTitle => 'هذه المشاركة لك';
+
+  @override
+  String get roleActionsBody => 'لا يرى المتسوّقون هذه اللوحة أبداً.';
+
+  @override
+  String get openInConsole => 'فتح في لوحة الإدارة';
+
+  @override
+  String get unpublishConfirmBody =>
+      'يزيل هذا المنتج من الكتالوج العام. يبقى في لوحة الإدارة ويمكن نشره مجدداً.';
+
+  @override
+  String get unpublishDone => 'أُلغي نشر المنتج.';
+
+  @override
+  String get deleteProductConfirmBody =>
+      'الحذف نهائي. يُرفض حذف منتج له نقرات خارجية مسجّلة، والأولى إلغاء نشره.';
+
+  @override
   String get navCuratorMetrics => 'مؤشرات المنسّقين';
 
   @override
