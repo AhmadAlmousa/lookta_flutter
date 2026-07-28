@@ -56,9 +56,18 @@ void main() {
     });
 
     test('rejects a payload missing a required field', () {
-      final payload = _payload()..remove('curator');
+      final payload = _payload()..remove('category');
 
       check(() => ProductDetail.fromJson(payload)).throws<FormatException>();
+    });
+
+    test('keeps the product when its curator is not publicly readable', () {
+      final payload = _payload()..['curator'] = null;
+
+      final product = ProductDetail.fromJson(payload);
+
+      check(product.curator).isNull();
+      check(product.title).isNotEmpty();
     });
 
     test('rejects a curator rating outside the zero-to-five scale', () {

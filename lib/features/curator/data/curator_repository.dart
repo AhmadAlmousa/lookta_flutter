@@ -418,6 +418,22 @@ class CuratorRepository {
     });
   }
 
+  /// Loads engagement totals for the curator's own products.
+  ///
+  /// `product_events` is readable only by the account that generated the
+  /// event, so this cannot be a table read: the server aggregates and checks
+  /// ownership itself, counting a view, a save, and a click exactly as the
+  /// administrator's catalogue-wide statistics do.
+  Future<CuratorReach> fetchOwnReach({int days = 30}) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'curator_product_stats',
+        params: <String, Object?>{'p_days': days},
+      );
+      return CuratorReach.fromJson(response);
+    });
+  }
+
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();

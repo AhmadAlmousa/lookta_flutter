@@ -358,6 +358,12 @@ const _adminDestinations = [
     group: 'Intelligence',
   ),
   _WorkspaceDestination(
+    'engagement',
+    'Engagement',
+    Icons.query_stats_outlined,
+    group: 'Intelligence',
+  ),
+  _WorkspaceDestination(
     'users',
     'Users',
     Icons.group_outlined,

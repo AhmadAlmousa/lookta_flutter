@@ -6,16 +6,17 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../curator/domain/curator_models.dart';
 import '../../curator/presentation/curator_widgets.dart';
+import '../../engagement/presentation/engagement_widgets.dart';
 import '../application/admin_providers.dart';
 import '../domain/admin_models.dart';
 import 'admin_widgets.dart';
 
-/// Per-curator product totals and approval ratio.
+/// Per-curator product totals, approval ratio, and reach.
 ///
-/// Every figure here is counted from the product list this console already
-/// loads. Views, saves, and outbound taps need the curator statistics RPCs
-/// that do not exist yet, so the page says so rather than showing a zero that
-/// looks like a measurement.
+/// The workflow counts could be derived from the product list this console
+/// already loads, but views, saves, and outbound taps could not: those events
+/// are readable only by the account that generated them. The whole row comes
+/// from `curator_metrics` so both halves are counted the same way.
 class CuratorMetricsPage extends ConsumerWidget {
   /// Creates the curator metrics surface.
   const CuratorMetricsPage({super.key});
@@ -26,17 +27,14 @@ class CuratorMetricsPage extends ConsumerWidget {
     return AdminPage(
       title: context.l10n.navCuratorMetrics,
       description: context.l10n.curatorMetricsBody,
-      onRefresh: () async => ref.invalidate(adminProductsProvider(null)),
+      onRefresh: () async => ref.invalidate(curatorMetricsProvider),
       child: AdminAsync<List<CuratorMetrics>>(
         value: metrics,
-        onRetry: () => ref.invalidate(adminProductsProvider(null)),
+        onRetry: () => ref.invalidate(curatorMetricsProvider),
         builder: (context, value) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AdminCard(
-              title: context.l10n.curatorMetricsLimitsTitle,
-              child: Text(context.l10n.curatorMetricsLimitsBody),
-            ),
+            const AnalyticsWindowPicker(),
             if (value.isEmpty)
               LooktaEmptyState(
                 icon: Icons.insights_outlined,
@@ -60,6 +58,7 @@ class _CuratorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ratio = metrics.approvalRatio;
+    final submitted = metrics.lastSubmittedAt;
     return AdminCard(
       title: metrics.curatorName.isEmpty
           ? context.l10n.unnamedAccount
@@ -88,6 +87,35 @@ class _CuratorCard extends StatelessWidget {
                     : '${(ratio * 100).round()}%',
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 24,
+            runSpacing: 10,
+            children: [
+              _Figure(label: context.l10n.statViews, value: '${metrics.views}'),
+              _Figure(label: context.l10n.statSaves, value: '${metrics.saves}'),
+              _Figure(
+                label: context.l10n.statClicks,
+                value: '${metrics.clicks}',
+                accent: context.lookta.coral,
+              ),
+              _Figure(
+                label: context.l10n.statFollowers,
+                value: '${metrics.followers}',
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            submitted == null
+                ? context.l10n.neverSubmitted
+                : context.l10n.lastSubmittedAt(
+                    relativeTime(context, submitted),
+                  ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
           ),
         ],
       ),

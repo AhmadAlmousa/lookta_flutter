@@ -80,11 +80,45 @@ final adminProductProvider = FutureProvider.family<ProductReviewData, String>((
   return (product: product, media: media, specs: specs);
 });
 
-/// Curator productivity, derived from the products already loaded.
+/// Days of engagement history the analytics surfaces report on.
+final analyticsWindowProvider =
+    NotifierProvider<AnalyticsWindowController, int>(
+      AnalyticsWindowController.new,
+    );
+
+/// Controls the trailing window every analytics surface reports on.
+///
+/// One controller rather than one per surface, so the curator metrics page
+/// and the engagement page can never disagree about the period they cover.
+class AnalyticsWindowController extends Notifier<int> {
+  /// Windows an administrator can choose between.
+  static const options = <int>[7, 30, 90];
+
+  @override
+  int build() => 30;
+
+  /// Selects [days], ignoring a value outside [options].
+  void select(int days) {
+    if (options.contains(days)) {
+      state = days;
+    }
+  }
+}
+
+/// Curator productivity and reach, aggregated by the server.
 final curatorMetricsProvider = FutureProvider<List<CuratorMetrics>>((
   ref,
 ) async {
-  return CuratorMetrics.of(await ref.watch(adminProductsProvider(null).future));
+  return _require(
+    ref,
+  ).fetchCuratorMetrics(days: ref.watch(analyticsWindowProvider));
+});
+
+/// Catalogue-wide engagement over the selected window.
+final engagementStatsProvider = FutureProvider<EngagementStats>((ref) async {
+  return _require(
+    ref,
+  ).fetchEngagementStats(days: ref.watch(analyticsWindowProvider));
 });
 
 /// Every category, including hidden ones.

@@ -152,6 +152,12 @@ class DemoDiscoveryRepository implements DiscoveryRepository {
     );
   }
 
+  /// Always empty: fixtures have no follow graph to draw a feed from.
+  @override
+  Future<List<CatalogItem>> fetchFollowingFeed({int limit = 12}) async {
+    return const <CatalogItem>[];
+  }
+
   @override
   Future<void> setCuratorFollowed(
     String curatorId, {

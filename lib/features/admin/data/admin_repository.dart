@@ -776,6 +776,38 @@ class AdminRepository {
     });
   }
 
+  /// Loads per-curator productivity and reach over a trailing window.
+  ///
+  /// The reach figures cannot be counted from the product list: `product_events`
+  /// is readable only by the account that generated the event, so the server
+  /// aggregates them and checks the administrator role itself.
+  Future<List<CuratorMetrics>> fetchCuratorMetrics({int days = 30}) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'curator_metrics',
+        params: <String, Object?>{'p_days': days},
+      );
+      if (response is! List<Object?>) {
+        return const <CuratorMetrics>[];
+      }
+      return response
+          .whereType<Map<String, Object?>>()
+          .map(CuratorMetrics.fromRow)
+          .toList(growable: false);
+    });
+  }
+
+  /// Loads catalogue-wide engagement totals over a trailing window.
+  Future<EngagementStats> fetchEngagementStats({int days = 30}) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'admin_stats',
+        params: <String, Object?>{'p_days': days},
+      );
+      return EngagementStats.fromJson(response);
+    });
+  }
+
   /// Loads recent administrator actions, most recent first.
   Future<List<AuditEvent>> fetchAuditEvents({String? entityType}) {
     return _guard(() async {

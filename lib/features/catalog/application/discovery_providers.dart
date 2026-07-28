@@ -43,6 +43,19 @@ final homeDiscoveryProvider = FutureProvider<HomeDiscovery>(
   (ref) => ref.watch(discoveryRepositoryProvider).fetchHome(),
 );
 
+/// Approved products by the curators the signed-in shopper follows.
+///
+/// Empty for a guest without asking the server: the read is granted only to
+/// `authenticated`, and a rail nobody can fill is not worth a round trip.
+final followingFeedProvider = FutureProvider<List<catalog_item.CatalogItem>>((
+  ref,
+) async {
+  if (ref.watch(authControllerProvider).asData?.value == null) {
+    return const <catalog_item.CatalogItem>[];
+  }
+  return ref.watch(discoveryRepositoryProvider).fetchFollowingFeed();
+});
+
 /// Keeps device recent searches synchronized with Drift.
 final recentSearchesProvider =
     AsyncNotifierProvider<RecentSearchesController, List<String>>(

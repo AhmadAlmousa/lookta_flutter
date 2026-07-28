@@ -86,6 +86,7 @@ class _HomeDiscoveryContent extends StatelessWidget {
             child: _ResponsiveProductRail(products: section.products),
           ),
         ],
+        const _FollowingRail(),
         const SizedBox(height: 42),
         _PromotionAccent(
           onPressed: () => context.push('/campaign/summer-calm'),
@@ -106,6 +107,33 @@ class _HomeDiscoveryContent extends StatelessWidget {
                   products: discovery.trending,
                   placement: 'home_trending',
                 ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Newest work from the curators this shopper follows.
+///
+/// Renders nothing for a guest and nothing for a shopper who follows nobody:
+/// an empty personal rail is an invitation to a screen the shopper did not
+/// ask for, and the follow action already lives on every curator page.
+class _FollowingRail extends ConsumerWidget {
+  const _FollowingRail();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final products = ref.watch(followingFeedProvider).asData?.value;
+    if (products == null || products.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 42),
+        LooktaSection(
+          title: context.l10n.followingFeedTitle,
+          child: _ResponsiveProductRail(products: products),
         ),
       ],
     );

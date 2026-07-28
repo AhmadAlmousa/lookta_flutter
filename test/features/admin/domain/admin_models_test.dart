@@ -197,4 +197,87 @@ void main() {
       check(outcomes.refused).equals(1);
     });
   });
+
+  group('server analytics parsing', () {
+    test('curator metrics prefer the rate the server computed', () {
+      // The client can only see decided work in the list it loaded; the
+      // server sees every product the curator owns, so its rate wins.
+      final metrics = CuratorMetrics.fromRow(<String, Object?>{
+        'curator_id': 'c1',
+        'curator_name': 'Nada',
+        'is_active': true,
+        'counts': <String, Object?>{'approved': 3, 'rejected': 1, 'draft': 2},
+        'approval_rate': 0.75,
+        'views': 40,
+        'saves': 6,
+        'clicks': 5,
+        'followers': 12,
+        'last_submitted_at': '2026-07-30T10:00:00Z',
+      });
+
+      check(metrics.approvalRatio).equals(0.75);
+      check(metrics.count(ProductWorkflowStatus.approved)).equals(3);
+      check(metrics.count(ProductWorkflowStatus.draft)).equals(2);
+      check(metrics.clicks).equals(5);
+      check(metrics.followers).equals(12);
+      check(metrics.lastSubmittedAt).isNotNull();
+    });
+
+    test('a curator with no decided work has no rate, not a zero', () {
+      final metrics = CuratorMetrics.fromRow(<String, Object?>{
+        'curator_id': 'c2',
+        'curator_name': 'New',
+        'counts': <String, Object?>{'draft': 2},
+        'approval_rate': null,
+      });
+
+      check(metrics.approvalRatio).isNull();
+      check(metrics.views).equals(0);
+    });
+
+    test('engagement nets saves against unsaves and never goes negative', () {
+      final stats = EngagementStats.fromJson(<String, Object?>{
+        'window_days': 7,
+        'product_event_counts': <String, Object?>{
+          'view': 30,
+          'save': 2,
+          'unsave': 9,
+          'outbound_buy_tap': 4,
+        },
+        'page_view_counts': <String, Object?>{'home': 11},
+        'countries': <String, Object?>{'SA': 3, 'AE': 1},
+        'placements': <String, Object?>{'home_trending': 4},
+        'reach': 12,
+        'signed_in_share': 0.25,
+        'top_products': <Object?>[
+          <String, Object?>{
+            'product_id': 'p1',
+            'title_ar': 'مصباح',
+            'owner_name': 'Nada',
+            'views': 30,
+            'saves': 0,
+            'clicks': 4,
+          },
+        ],
+      });
+
+      check(stats.windowDays).equals(7);
+      check(stats.views).equals(30);
+      // More unsaves than saves is a real shape; it is not a negative saving.
+      check(stats.saves).equals(0);
+      check(stats.clicks).equals(4);
+      check(stats.clicksByCountry).deepEquals(<String, int>{'SA': 3, 'AE': 1});
+      check(stats.topProducts).length.equals(1);
+      check(stats.topProducts.first.ownerName).equals('Nada');
+      check(stats.isEmpty).isFalse();
+    });
+
+    test('an unreadable response reads as an empty window, not a crash', () {
+      final stats = EngagementStats.fromJson('unexpected');
+
+      check(stats.isEmpty).isTrue();
+      check(stats.reach).equals(0);
+      check(stats.signedInShare).isNull();
+    });
+  });
 }

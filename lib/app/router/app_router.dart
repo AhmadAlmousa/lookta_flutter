@@ -15,6 +15,7 @@ import '../../features/admin/presentation/catalog_collections_page.dart';
 import '../../features/admin/presentation/catalog_tags_page.dart';
 import '../../features/admin/presentation/catalog_templates_page.dart';
 import '../../features/admin/presentation/curator_metrics_page.dart';
+import '../../features/admin/presentation/engagement_page.dart';
 import '../../features/admin/presentation/homepage_sections_page.dart';
 import '../../features/admin/presentation/media_health_page.dart';
 import '../../features/admin/presentation/product_review_page.dart';
@@ -345,6 +346,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => _admin(state, 'curator-metrics'),
           ),
           GoRoute(
+            path: 'engagement',
+            builder: (context, state) => _admin(state, 'engagement'),
+          ),
+          GoRoute(
             path: 'users',
             builder: (context, state) => _admin(state, 'users'),
           ),
@@ -392,6 +397,7 @@ Widget _admin(GoRouterState state, String section) {
     'source-categories' => const SourceCategoriesPage(),
     'media-health' => const MediaHealthPage(),
     'curator-metrics' => const CuratorMetricsPage(),
+    'engagement' => const EngagementPage(),
     'users' => const AdminUsersPage(),
     'broadcasts' => const BroadcastsPage(),
     'audit' => const AuditPage(),

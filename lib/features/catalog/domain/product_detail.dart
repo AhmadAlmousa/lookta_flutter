@@ -282,7 +282,6 @@ class ProductDetail {
       'title',
       'description',
       'category',
-      'curator',
     };
     final json = ContractValidation.object(value, 'product detail');
     ContractValidation.requireFields(json, requiredFields, 'product detail');
@@ -315,7 +314,9 @@ class ProductDetail {
       curatorRating: rating == null ? null : CuratorRating(rating),
       shopName: ContractValidation.nullableString(json, 'shop_name'),
       category: ProductCategoryRef.fromJson(json['category']),
-      curator: CuratorSummary.fromJson(json['curator']),
+      curator: json['curator'] == null
+          ? null
+          : CuratorSummary.fromJson(json['curator']),
       media: _list(json['media'], ProductMedia.fromJson),
       variants: _list(json['variants'], ProductVariant.fromJson),
       specifications: _list(
@@ -362,8 +363,11 @@ class ProductDetail {
   /// Category this product belongs to.
   final ProductCategoryRef category;
 
-  /// Curator who authored this entry.
-  final CuratorSummary curator;
+  /// Curator who authored this entry, when their profile is public.
+  ///
+  /// Absent when the owner's profile is not publicly readable. The product
+  /// still belongs in the catalogue; only the attribution is withheld.
+  final CuratorSummary? curator;
 
   /// Gallery entries in curator-defined order.
   final List<ProductMedia> media;

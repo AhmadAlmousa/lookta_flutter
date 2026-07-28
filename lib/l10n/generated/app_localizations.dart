@@ -2840,6 +2840,150 @@ abstract class AppLocalizations {
   /// **'Media health'**
   String get navMediaHealth;
 
+  /// No description provided for @navEngagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Engagement'**
+  String get navEngagement;
+
+  /// No description provided for @engagementBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What shoppers did with the catalogue, over a trailing window.'**
+  String get engagementBody;
+
+  /// No description provided for @analyticsWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting period'**
+  String get analyticsWindow;
+
+  /// No description provided for @analyticsWindowDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String analyticsWindowDays(int days);
+
+  /// No description provided for @engagementEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded yet'**
+  String get engagementEmptyTitle;
+
+  /// No description provided for @engagementEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Views, saves, and outbound taps appear here as shoppers browse.'**
+  String get engagementEmptyBody;
+
+  /// No description provided for @statViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Views'**
+  String get statViews;
+
+  /// No description provided for @statSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves'**
+  String get statSaves;
+
+  /// No description provided for @statClicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound taps'**
+  String get statClicks;
+
+  /// No description provided for @statShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares'**
+  String get statShares;
+
+  /// No description provided for @statReach.
+  ///
+  /// In en, this message translates to:
+  /// **'People reached'**
+  String get statReach;
+
+  /// No description provided for @statSignedInShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get statSignedInShare;
+
+  /// No description provided for @statFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get statFollowers;
+
+  /// No description provided for @engagementByCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound taps by country'**
+  String get engagementByCountry;
+
+  /// No description provided for @engagementByPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound taps by placement'**
+  String get engagementByPlacement;
+
+  /// No description provided for @engagementTopProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Busiest products'**
+  String get engagementTopProducts;
+
+  /// No description provided for @engagementNoBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this window.'**
+  String get engagementNoBreakdown;
+
+  /// No description provided for @curatorStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reach'**
+  String get curatorStatsTitle;
+
+  /// No description provided for @curatorStatsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Views, saves, and outbound taps across your approved products.'**
+  String get curatorStatsBody;
+
+  /// No description provided for @curatorStatsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your products have not been seen yet in this period.'**
+  String get curatorStatsEmpty;
+
+  /// No description provided for @lastSubmittedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last submitted {when}'**
+  String lastSubmittedAt(String when);
+
+  /// No description provided for @neverSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Never submitted'**
+  String get neverSubmitted;
+
+  /// No description provided for @followingFeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From creators you follow'**
+  String get followingFeedTitle;
+
+  /// No description provided for @followingFeedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow a curator to see their newest work here.'**
+  String get followingFeedEmpty;
+
   /// No description provided for @navCuratorMetrics.
   ///
   /// In en, this message translates to:

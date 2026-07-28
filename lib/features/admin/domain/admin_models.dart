@@ -602,17 +602,52 @@ enum AppUserRole {
   static const assignable = [shopper, curator, administrator];
 }
 
-/// Curator productivity derived from the products already loaded.
+/// One curator's productivity and reach.
 ///
-/// Every figure here is counted client-side from the administrator's product
-/// list rather than from a statistics RPC, because those RPCs do not exist yet.
+/// The workflow counts can be derived client-side from a product list, and
+/// [CuratorMetrics.of] still does that. Views, saves, clicks, and followers
+/// cannot: `product_events` is readable only by the account that generated
+/// the event, so those figures come from the `curator_metrics` RPC and are
+/// null-free zeros only when the window genuinely holds nothing.
 class CuratorMetrics {
   /// Creates one curator's metrics.
   const CuratorMetrics({
     required this.curatorId,
     required this.curatorName,
     required this.counts,
+    this.isActive = true,
+    this.views = 0,
+    this.saves = 0,
+    this.clicks = 0,
+    this.followers = 0,
+    this.serverApprovalRate,
+    this.lastSubmittedAt,
   });
+
+  /// Reads one `curator_metrics` entry.
+  factory CuratorMetrics.fromRow(Map<String, Object?> row) {
+    final counts = row['counts'];
+    return CuratorMetrics(
+      curatorId: row['curator_id']! as String,
+      curatorName: row['curator_name'] as String? ?? '',
+      isActive: row['is_active'] as bool? ?? true,
+      counts: <ProductWorkflowStatus, int>{
+        for (final status in ProductWorkflowStatus.values)
+          if (status != ProductWorkflowStatus.unknown)
+            status: counts is Map<Object?, Object?>
+                ? (counts[status.wireName] as num?)?.toInt() ?? 0
+                : 0,
+      },
+      views: (row['views'] as num?)?.toInt() ?? 0,
+      saves: (row['saves'] as num?)?.toInt() ?? 0,
+      clicks: (row['clicks'] as num?)?.toInt() ?? 0,
+      followers: (row['followers'] as num?)?.toInt() ?? 0,
+      serverApprovalRate: (row['approval_rate'] as num?)?.toDouble(),
+      lastSubmittedAt: DateTime.tryParse(
+        row['last_submitted_at'] as String? ?? '',
+      )?.toLocal(),
+    );
+  }
 
   /// Groups [products] by owning curator.
   static List<CuratorMetrics> of(Iterable<AdminProduct> products) {
@@ -645,6 +680,27 @@ class CuratorMetrics {
   /// Product totals by workflow status.
   final Map<ProductWorkflowStatus, int> counts;
 
+  /// Whether the account may still sign in and act.
+  final bool isActive;
+
+  /// Product views across this curator's products, in the reporting window.
+  final int views;
+
+  /// Net saves — saves minus unsaves — in the reporting window.
+  final int saves;
+
+  /// Outbound buy taps in the reporting window.
+  final int clicks;
+
+  /// Shoppers following this curator.
+  final int followers;
+
+  /// Approval rate as the server computed it, over all time.
+  final double? serverApprovalRate;
+
+  /// When this curator last submitted anything for review.
+  final DateTime? lastSubmittedAt;
+
   /// Products in [status].
   int count(ProductWorkflowStatus status) => counts[status] ?? 0;
 
@@ -656,8 +712,153 @@ class CuratorMetrics {
   /// Drafts and pending work are excluded deliberately: including them would
   /// penalise a curator for work nobody has reviewed yet.
   double? get approvalRatio {
+    if (serverApprovalRate != null) {
+      return serverApprovalRate;
+    }
     final approved = count(ProductWorkflowStatus.approved);
     final decided = approved + count(ProductWorkflowStatus.rejected);
     return decided == 0 ? null : approved / decided;
   }
+}
+
+/// Catalogue-wide engagement over a trailing window, from `admin_stats`.
+///
+/// Every figure is counted the same way the curator's own statistics are, so
+/// an administrator and a curator never read different numbers for the same
+/// product: a view is a view event, a save is saves minus unsaves floored at
+/// zero, and a click is an outbound buy tap.
+class EngagementStats {
+  /// Creates catalogue engagement totals.
+  const EngagementStats({
+    required this.windowDays,
+    required this.productEventCounts,
+    required this.pageViewCounts,
+    required this.clicksByCountry,
+    required this.clicksByPlacement,
+    required this.topProducts,
+    required this.reach,
+    this.signedInShare,
+  });
+
+  /// Reads one `admin_stats` response.
+  factory EngagementStats.fromJson(Object? value) {
+    final json = value is Map<String, Object?>
+        ? value
+        : const <String, Object?>{};
+    return EngagementStats(
+      windowDays: (json['window_days'] as num?)?.toInt() ?? 30,
+      productEventCounts: _counts(json['product_event_counts']),
+      pageViewCounts: _counts(json['page_view_counts']),
+      clicksByCountry: _counts(json['countries']),
+      clicksByPlacement: _counts(json['placements']),
+      reach: (json['reach'] as num?)?.toInt() ?? 0,
+      signedInShare: (json['signed_in_share'] as num?)?.toDouble(),
+      topProducts: switch (json['top_products']) {
+        final List<Object?> rows => List.unmodifiable(
+          rows.whereType<Map<String, Object?>>().map(ProductEngagement.fromRow),
+        ),
+        _ => const <ProductEngagement>[],
+      },
+    );
+  }
+
+  /// Days the window covers.
+  final int windowDays;
+
+  /// Product event totals keyed by event type.
+  final Map<String, int> productEventCounts;
+
+  /// Page view totals keyed by page kind.
+  final Map<String, int> pageViewCounts;
+
+  /// Outbound taps keyed by shipping country.
+  final Map<String, int> clicksByCountry;
+
+  /// Outbound taps keyed by the placement that produced them.
+  final Map<String, int> clicksByPlacement;
+
+  /// The busiest products in the window, most clicked first.
+  final List<ProductEngagement> topProducts;
+
+  /// Distinct accounts and anonymous sessions that generated an event.
+  final int reach;
+
+  /// Share of product events from signed-in accounts, or null with no events.
+  final double? signedInShare;
+
+  /// Product views in the window.
+  int get views => productEventCounts['view'] ?? 0;
+
+  /// Net saves in the window.
+  int get saves =>
+      ((productEventCounts['save'] ?? 0) - (productEventCounts['unsave'] ?? 0))
+          .clamp(0, 1 << 30);
+
+  /// Outbound buy taps in the window.
+  int get clicks => productEventCounts['outbound_buy_tap'] ?? 0;
+
+  /// Shares in the window.
+  int get shares => productEventCounts['share'] ?? 0;
+
+  /// Whether the window produced nothing at all.
+  bool get isEmpty => productEventCounts.isEmpty && pageViewCounts.isEmpty;
+
+  static Map<String, int> _counts(Object? value) {
+    if (value is! Map<Object?, Object?>) {
+      return const <String, int>{};
+    }
+    return Map.unmodifiable(<String, int>{
+      for (final entry in value.entries)
+        if (entry.key is String && entry.value is num)
+          entry.key! as String: (entry.value! as num).toInt(),
+    });
+  }
+}
+
+/// One product's engagement inside a reporting window.
+class ProductEngagement {
+  /// Creates a product engagement row.
+  const ProductEngagement({
+    required this.productId,
+    required this.title,
+    required this.views,
+    required this.saves,
+    required this.clicks,
+    this.ownerName,
+    this.slug,
+  });
+
+  /// Reads one ranked row from `admin_stats` or `curator_product_stats`.
+  factory ProductEngagement.fromRow(Map<String, Object?> row) {
+    return ProductEngagement(
+      productId: row['product_id']! as String,
+      title: row['title_ar'] as String? ?? '',
+      slug: row['slug'] as String?,
+      ownerName: row['owner_name'] as String?,
+      views: (row['views'] as num?)?.toInt() ?? 0,
+      saves: (row['saves'] as num?)?.toInt() ?? 0,
+      clicks: (row['clicks'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Product identifier.
+  final String productId;
+
+  /// Arabic editorial title.
+  final String title;
+
+  /// Public slug, present on a curator's own statistics.
+  final String? slug;
+
+  /// Owning curator, present on the catalogue-wide statistics.
+  final String? ownerName;
+
+  /// Views in the window.
+  final int views;
+
+  /// Net saves in the window.
+  final int saves;
+
+  /// Outbound buy taps in the window.
+  final int clicks;
 }

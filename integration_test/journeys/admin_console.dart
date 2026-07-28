@@ -24,6 +24,7 @@ void main() {
     '/admin/source-categories',
     '/admin/media-health',
     '/admin/curator-metrics',
+    '/admin/engagement',
     '/admin/users',
     '/admin/broadcasts',
     '/admin/audit',

@@ -40,6 +40,23 @@ final ownedProductsProvider = FutureProvider<List<CuratorProduct>>((ref) async {
       : repository.fetchOwnedProducts();
 });
 
+/// The curator's own engagement totals over the last 30 days.
+///
+/// Returns an empty reach rather than failing when there is no backend, so a
+/// demo build renders the dashboard without the panel instead of an error.
+final curatorReachProvider = FutureProvider<CuratorReach>((ref) async {
+  final repository = ref.watch(curatorRepositoryProvider);
+  return repository == null
+      ? const CuratorReach(
+          windowDays: 30,
+          views: 0,
+          saves: 0,
+          clicks: 0,
+          products: <CuratorProductReach>[],
+        )
+      : repository.fetchOwnReach();
+});
+
 /// Workload counts derived from the already-loaded product list.
 final curatorWorkloadProvider = FutureProvider<CuratorWorkload>((ref) async {
   return CuratorWorkload.of(await ref.watch(ownedProductsProvider.future));

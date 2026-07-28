@@ -619,6 +619,34 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<List<CuratorMetrics>> fetchCuratorMetrics({int days = 30}) async {
+    return CuratorMetrics.of(await fetchProducts());
+  }
+
+  @override
+  Future<EngagementStats> fetchEngagementStats({int days = 30}) async {
+    return EngagementStats.fromJson(<String, Object?>{
+      'window_days': days,
+      'product_event_counts': <String, Object?>{'view': 4, 'save': 1},
+      'page_view_counts': <String, Object?>{'home': 2},
+      'countries': <String, Object?>{'SA': 1},
+      'placements': <String, Object?>{'home_trending': 1},
+      'reach': 3,
+      'signed_in_share': 0.5,
+      'top_products': <Object?>[
+        <String, Object?>{
+          'product_id': products.first['id'],
+          'title_ar': products.first['title_ar'],
+          'owner_name': 'Nadia',
+          'views': 4,
+          'saves': 1,
+          'clicks': 1,
+        },
+      ],
+    });
+  }
+
+  @override
   Future<List<AuditEvent>> fetchAuditEvents({String? entityType}) async {
     return auditEvents
         .where((row) => entityType == null || row['entity_type'] == entityType)

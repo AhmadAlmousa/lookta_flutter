@@ -71,6 +71,7 @@ class CuratorDashboard extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 28),
+              const _Reach(),
               switch (workload) {
                 AsyncData(:final value) => _Workload(workload: value),
                 AsyncError() => LooktaInlineError(
@@ -82,6 +83,64 @@ class CuratorDashboard extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The curator's own engagement, shown only once there is any.
+///
+/// Three zeros would read as a measurement of failure rather than an absence
+/// of data, so a curator whose products have not been seen yet sees nothing
+/// here at all — and neither does a demo build, which has no backend to ask.
+class _Reach extends ConsumerWidget {
+  const _Reach();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reach = ref.watch(curatorReachProvider).asData?.value;
+    if (reach == null || reach.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.curatorStatsTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.curatorStatsBody,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              WorkspaceMetricCard(
+                label: context.l10n.statViews,
+                value: '${reach.views}',
+                accent: context.lookta.mutedInk,
+              ),
+              WorkspaceMetricCard(
+                label: context.l10n.statSaves,
+                value: '${reach.saves}',
+                accent: context.lookta.mutedInk,
+              ),
+              WorkspaceMetricCard(
+                label: context.l10n.statClicks,
+                value: '${reach.clicks}',
+                accent: context.lookta.coral,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

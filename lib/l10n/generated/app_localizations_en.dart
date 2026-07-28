@@ -1604,6 +1604,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMediaHealth => 'Media health';
 
   @override
+  String get navEngagement => 'Engagement';
+
+  @override
+  String get engagementBody =>
+      'What shoppers did with the catalogue, over a trailing window.';
+
+  @override
+  String get analyticsWindow => 'Reporting period';
+
+  @override
+  String analyticsWindowDays(int days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get engagementEmptyTitle => 'Nothing recorded yet';
+
+  @override
+  String get engagementEmptyBody =>
+      'Views, saves, and outbound taps appear here as shoppers browse.';
+
+  @override
+  String get statViews => 'Views';
+
+  @override
+  String get statSaves => 'Saves';
+
+  @override
+  String get statClicks => 'Outbound taps';
+
+  @override
+  String get statShares => 'Shares';
+
+  @override
+  String get statReach => 'People reached';
+
+  @override
+  String get statSignedInShare => 'Signed in';
+
+  @override
+  String get statFollowers => 'Followers';
+
+  @override
+  String get engagementByCountry => 'Outbound taps by country';
+
+  @override
+  String get engagementByPlacement => 'Outbound taps by placement';
+
+  @override
+  String get engagementTopProducts => 'Busiest products';
+
+  @override
+  String get engagementNoBreakdown => 'Nothing in this window.';
+
+  @override
+  String get curatorStatsTitle => 'Your reach';
+
+  @override
+  String get curatorStatsBody =>
+      'Views, saves, and outbound taps across your approved products.';
+
+  @override
+  String get curatorStatsEmpty =>
+      'Your products have not been seen yet in this period.';
+
+  @override
+  String lastSubmittedAt(String when) {
+    return 'Last submitted $when';
+  }
+
+  @override
+  String get neverSubmitted => 'Never submitted';
+
+  @override
+  String get followingFeedTitle => 'From creators you follow';
+
+  @override
+  String get followingFeedEmpty =>
+      'Follow a curator to see their newest work here.';
+
+  @override
   String get navCuratorMetrics => 'Curator metrics';
 
   @override

@@ -7,6 +7,7 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../curator/presentation/curator_widgets.dart';
+import '../application/admin_providers.dart';
 import '../domain/admin_models.dart';
 
 /// Renders one asynchronous administrator read with its three other states.
@@ -351,6 +352,78 @@ class AdminMetric extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Chooses the trailing window every analytics surface reports on.
+///
+/// One control shared by both surfaces, because two pickers would let the
+/// curator metrics and the engagement totals disagree about the period they
+/// cover while both looked authoritative.
+class AnalyticsWindowPicker extends ConsumerWidget {
+  /// Creates the reporting-period picker.
+  const AnalyticsWindowPicker({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(analyticsWindowProvider);
+    return AdminCard(
+      title: context.l10n.analyticsWindow,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final days in AnalyticsWindowController.options)
+            ChoiceChip(
+              selected: selected == days,
+              onSelected: (_) =>
+                  ref.read(analyticsWindowProvider.notifier).select(days),
+              label: Text(context.l10n.analyticsWindowDays(days)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A labelled breakdown of counts, largest first.
+class AdminBreakdown extends StatelessWidget {
+  /// Creates a breakdown card.
+  const AdminBreakdown({required this.title, required this.counts, super.key});
+
+  /// Section heading.
+  final String title;
+
+  /// Counts keyed by whatever the section groups by.
+  final Map<String, int> counts;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return AdminCard(
+      title: title,
+      child: entries.isEmpty
+          ? Text(context.l10n.engagementNoBreakdown)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final entry in entries)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(entry.key)),
+                        Text(
+                          '${entry.value}',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }

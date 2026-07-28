@@ -730,3 +730,104 @@ double? _number(Object? value) => switch (value) {
   final String text => double.tryParse(text),
   _ => null,
 };
+
+/// A curator's own engagement totals over a trailing window.
+///
+/// Counted by `curator_product_stats` the same way the administrator's
+/// `admin_stats` counts them, so the two surfaces can never disagree about
+/// the same product.
+class CuratorReach {
+  /// Creates a curator's reach.
+  const CuratorReach({
+    required this.windowDays,
+    required this.views,
+    required this.saves,
+    required this.clicks,
+    required this.products,
+  });
+
+  /// Reads one `curator_product_stats` response.
+  factory CuratorReach.fromJson(Object? value) {
+    final json = value is Map<String, Object?>
+        ? value
+        : const <String, Object?>{};
+    return CuratorReach(
+      windowDays: (json['window_days'] as num?)?.toInt() ?? 30,
+      views: (json['views'] as num?)?.toInt() ?? 0,
+      saves: (json['saves'] as num?)?.toInt() ?? 0,
+      clicks: (json['clicks'] as num?)?.toInt() ?? 0,
+      products: switch (json['products']) {
+        final List<Object?> rows => List.unmodifiable(
+          rows.whereType<Map<String, Object?>>().map(
+            CuratorProductReach.fromRow,
+          ),
+        ),
+        _ => const <CuratorProductReach>[],
+      },
+    );
+  }
+
+  /// Days the window covers.
+  final int windowDays;
+
+  /// Views across the curator's products.
+  final int views;
+
+  /// Net saves across the curator's products.
+  final int saves;
+
+  /// Outbound buy taps across the curator's products.
+  final int clicks;
+
+  /// Per-product totals, busiest first, excluding products with no activity.
+  final List<CuratorProductReach> products;
+
+  /// Whether the window recorded nothing at all.
+  ///
+  /// The panel hides itself entirely on this, rather than showing three zeros
+  /// that read as a measurement of failure instead of an absence of data.
+  bool get isEmpty => views == 0 && saves == 0 && clicks == 0;
+}
+
+/// One of the curator's products inside a reporting window.
+class CuratorProductReach {
+  /// Creates a per-product reach row.
+  const CuratorProductReach({
+    required this.productId,
+    required this.slug,
+    required this.title,
+    required this.views,
+    required this.saves,
+    required this.clicks,
+  });
+
+  /// Reads one row from `curator_product_stats`.
+  factory CuratorProductReach.fromRow(Map<String, Object?> row) {
+    return CuratorProductReach(
+      productId: row['product_id']! as String,
+      slug: row['slug'] as String? ?? '',
+      title: row['title_ar'] as String? ?? '',
+      views: (row['views'] as num?)?.toInt() ?? 0,
+      saves: (row['saves'] as num?)?.toInt() ?? 0,
+      clicks: (row['clicks'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Product identifier.
+  final String productId;
+
+  /// Public slug.
+  final String slug;
+
+  /// Arabic editorial title.
+  final String title;
+
+  /// Views in the window.
+  final int views;
+
+  /// Net saves in the window.
+  final int saves;
+
+  /// Outbound buy taps in the window.
+  final int clicks;
+}

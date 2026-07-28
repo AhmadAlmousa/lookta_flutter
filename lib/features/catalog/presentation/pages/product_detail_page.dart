@@ -443,8 +443,10 @@ class _ProductSupplementary extends ConsumerWidget {
         const SizedBox(height: 26),
         ProductSpecifications(specifications: product.specifications),
         const SizedBox(height: 26),
-        ProductCuratorCard(curator: product.curator),
-        const SizedBox(height: 30),
+        if (product.curator case final curator?) ...[
+          ProductCuratorCard(curator: curator),
+          const SizedBox(height: 30),
+        ],
         LooktaSection(
           title: context.l10n.relatedTitle,
           child: related.when(

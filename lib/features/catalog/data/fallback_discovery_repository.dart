@@ -1,3 +1,4 @@
+import '../domain/catalog_item.dart';
 import '../domain/discovery_models.dart';
 import 'discovery_repository.dart';
 
@@ -41,6 +42,17 @@ class FallbackDiscoveryRepository implements DiscoveryRepository {
       return await _live.fetchEditorial(key, offset: offset, limit: limit);
     } on Object {
       return _fixture.fetchEditorial(key, offset: offset, limit: limit);
+    }
+  }
+
+  /// The feed is personal, so an outage shows no rail rather than fixtures
+  /// attributed to curators the shopper never followed.
+  @override
+  Future<List<CatalogItem>> fetchFollowingFeed({int limit = 12}) async {
+    try {
+      return await _live.fetchFollowingFeed(limit: limit);
+    } on Object {
+      return const <CatalogItem>[];
     }
   }
 

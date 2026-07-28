@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/foundation/retry_policy.dart';
 import '../../../core/transport/contract_validation.dart';
+import '../domain/catalog_item.dart';
 import '../domain/discovery_models.dart';
 import 'discovery_repository.dart';
 import 'supabase_catalog_repository.dart';
@@ -123,6 +124,16 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
     } on PostgrestException catch (error) {
       throw _failure('The curator follow could not be synchronized.', error);
     }
+  }
+
+  @override
+  Future<List<CatalogItem>> fetchFollowingFeed({int limit = 12}) async {
+    final response = await _rpc('following_feed_locale', <String, Object?>{
+      'p_language_code': languageCode,
+      'p_currency_code': displayCurrency,
+      'p_limit': limit,
+    });
+    return SupabaseCatalogItemMapper.listFromResponse(response);
   }
 
   Future<Object?> _rpc(

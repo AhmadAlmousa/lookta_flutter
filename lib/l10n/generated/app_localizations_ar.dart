@@ -1606,6 +1606,84 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navMediaHealth => 'سلامة الصور';
 
   @override
+  String get navEngagement => 'التفاعل';
+
+  @override
+  String get engagementBody => 'ما فعله المتسوّقون بالكتالوج خلال فترة محدّدة.';
+
+  @override
+  String get analyticsWindow => 'فترة التقرير';
+
+  @override
+  String analyticsWindowDays(int days) {
+    return 'آخر $days يوماً';
+  }
+
+  @override
+  String get engagementEmptyTitle => 'لا شيء مسجّل بعد';
+
+  @override
+  String get engagementEmptyBody =>
+      'تظهر المشاهدات والحفظ والنقرات الخارجية هنا مع تصفّح المتسوّقين.';
+
+  @override
+  String get statViews => 'المشاهدات';
+
+  @override
+  String get statSaves => 'الحفظ';
+
+  @override
+  String get statClicks => 'النقرات الخارجية';
+
+  @override
+  String get statShares => 'المشاركات';
+
+  @override
+  String get statReach => 'الأشخاص';
+
+  @override
+  String get statSignedInShare => 'مسجّلون';
+
+  @override
+  String get statFollowers => 'المتابعون';
+
+  @override
+  String get engagementByCountry => 'النقرات الخارجية حسب الدولة';
+
+  @override
+  String get engagementByPlacement => 'النقرات الخارجية حسب الموضع';
+
+  @override
+  String get engagementTopProducts => 'أكثر المنتجات تفاعلاً';
+
+  @override
+  String get engagementNoBreakdown => 'لا شيء في هذه الفترة.';
+
+  @override
+  String get curatorStatsTitle => 'مدى وصولك';
+
+  @override
+  String get curatorStatsBody =>
+      'المشاهدات والحفظ والنقرات الخارجية عبر منتجاتك المعتمدة.';
+
+  @override
+  String get curatorStatsEmpty => 'لم تُشاهد منتجاتك بعد في هذه الفترة.';
+
+  @override
+  String lastSubmittedAt(String when) {
+    return 'آخر إرسال $when';
+  }
+
+  @override
+  String get neverSubmitted => 'لم يُرسل بعد';
+
+  @override
+  String get followingFeedTitle => 'من منسّقين تتابعهم';
+
+  @override
+  String get followingFeedEmpty => 'تابع منسّقاً لترى أحدث أعماله هنا.';
+
+  @override
   String get navCuratorMetrics => 'مؤشرات المنسّقين';
 
   @override

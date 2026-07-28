@@ -6,6 +6,7 @@ import 'package:lookta/core/database/app_database.dart';
 import 'package:lookta/features/catalog/application/discovery_providers.dart';
 import 'package:lookta/features/catalog/data/demo_catalog_repository.dart';
 import 'package:lookta/features/catalog/data/discovery_repository.dart';
+import 'package:lookta/features/catalog/domain/catalog_item.dart';
 import 'package:lookta/features/catalog/domain/discovery_models.dart';
 
 void main() {
@@ -77,6 +78,10 @@ class _DelayedDiscoveryRepository implements DiscoveryRepository {
   @override
   Future<HomeDiscovery> fetchHome() async =>
       const HomeDiscovery(categories: [], sections: [], trending: []);
+
+  @override
+  Future<List<CatalogItem>> fetchFollowingFeed({int limit = 12}) async =>
+      const <CatalogItem>[];
 
   @override
   Future<EditorialDestination?> fetchEditorial(
