@@ -418,6 +418,30 @@ class CuratorRepository {
     });
   }
 
+  /// Deletes one of the curator's own unpublished drafts.
+  ///
+  /// Row-level security answers a forbidden delete by removing nothing rather
+  /// than by raising, so the deleted rows are read back: without that check a
+  /// refusal would look exactly like a success. A draft that already carries
+  /// outbound attribution is refused by the database itself, because
+  /// `affiliate_clicks` references it `on delete restrict`.
+  Future<void> deleteDraft(String productId) {
+    return _guard(() async {
+      final removed = await _client
+          .from('products')
+          .delete()
+          .eq('id', productId)
+          .eq('owner_id', ownerId)
+          .select('id');
+      if (removed.isEmpty) {
+        throw const AppFailure(
+          code: AppFailureCode.forbidden,
+          message: 'Only your own draft or returned product can be deleted.',
+        );
+      }
+    });
+  }
+
   /// Loads engagement totals for the curator's own products.
   ///
   /// `product_events` is readable only by the account that generated the

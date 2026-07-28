@@ -1685,6 +1685,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Follow a curator to see their newest work here.';
 
   @override
+  String get deleteDraft => 'Delete draft';
+
+  @override
+  String get deleteDraftConfirm =>
+      'This removes the draft and everything staged on it. Approved products are never deletable here.';
+
+  @override
+  String get deleteDraftFailed => 'The draft could not be deleted.';
+
+  @override
+  String get deleteDraftDone => 'Draft deleted.';
+
+  @override
+  String get submitAnywayTitle => 'Submit with these unaddressed?';
+
+  @override
+  String get submitAnyway => 'Submit anyway';
+
+  @override
+  String get submissionWarningsTitle => 'Worth fixing first';
+
+  @override
+  String get warningNoTags =>
+      'No tags assigned, so this appears under no tag filter.';
+
+  @override
+  String get warningSingleImage =>
+      'One image only, so there is nothing to inspect.';
+
+  @override
+  String get warningNoTranslation =>
+      'Arabic only, so an English reader sees Arabic.';
+
+  @override
   String get navCuratorMetrics => 'Curator metrics';
 
   @override

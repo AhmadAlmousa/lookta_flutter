@@ -3,10 +3,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { ProductCard } from '@/components/product-card'
-import { getProducts } from '@/lib/catalog'
+import { getCategories, getProducts } from '@/lib/catalog'
 import { dictionary, isLocale } from '@/lib/i18n'
-
-export const revalidate = 45
+import { market } from '@/lib/market-server'
 
 export const metadata: Metadata = {
   title: 'The folio',
@@ -20,10 +19,14 @@ export default async function HomePage({
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const copy = dictionary(locale)
-  const products = await getProducts(locale)
+  const shopperMarket = await market()
+  const [products, categories] = await Promise.all([
+    getProducts(locale, shopperMarket),
+    getCategories(locale, shopperMarket),
+  ])
 
   return (
-    <main>
+    <main id="content">
       <section className="hero shell">
         <div className="hero-copy">
           <p className="eyebrow">
@@ -50,14 +53,22 @@ export default async function HomePage({
         </figure>
       </section>
 
-      <section className="mood-strip shell" aria-label={locale === 'ar' ? 'أمزجة' : 'Moods'}>
-        <Link href={`/${locale}/category/quiet-desk`}>
-          <span aria-hidden="true">✦</span>
-          {locale === 'ar' ? 'مكتب هادئ' : 'Quiet desk'}
-        </Link>
-        <span>{locale === 'ar' ? 'بيت أخف' : 'Lighter home'}</span>
-        <span>{locale === 'ar' ? 'رفيق الرحلة' : 'Easy travel'}</span>
-      </section>
+      {categories.length ? (
+        <nav
+          className="mood-strip shell"
+          aria-label={locale === 'ar' ? 'التصنيفات' : 'Categories'}
+        >
+          {categories.slice(0, 4).map((category) => (
+            <Link
+              key={category.id}
+              href={`/${locale}/category/${category.slug}`}
+            >
+              <span aria-hidden="true">{category.emoji || '✦'}</span>
+              {category.name}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
 
       <section id="folio" className="folio shell">
         <header className="section-heading">

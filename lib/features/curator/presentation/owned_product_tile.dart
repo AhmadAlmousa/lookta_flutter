@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
+import '../../engagement/presentation/engagement_widgets.dart';
+import '../application/curator_providers.dart';
 import '../domain/curator_models.dart';
 import 'curator_widgets.dart';
 
@@ -90,10 +94,72 @@ class OwnedProductTile extends StatelessWidget {
                   icon: const Icon(Icons.open_in_new_rounded, size: 18),
                   label: Text(context.l10n.viewPublicPage),
                 ),
+              // Only an unpublished draft: a submitted product is the
+              // reviewer's to decide on, and an approved one belongs to the
+              // catalogue. Both are refused by the database as well.
+              if (product.isEditable) _DeleteDraftButton(product: product),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DeleteDraftButton extends ConsumerStatefulWidget {
+  const _DeleteDraftButton({required this.product});
+
+  final CuratorProduct product;
+
+  @override
+  ConsumerState<_DeleteDraftButton> createState() => _DeleteDraftButtonState();
+}
+
+class _DeleteDraftButtonState extends ConsumerState<_DeleteDraftButton> {
+  var _busy = false;
+
+  Future<void> _delete() async {
+    final confirmed = await confirmDestructiveAction(
+      context,
+      title: widget.product.titleAr,
+      message: context.l10n.deleteDraftConfirm,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    final repository = ref.read(curatorRepositoryProvider);
+    if (repository == null) {
+      return;
+    }
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final done = context.l10n.deleteDraftDone;
+    final failed = context.l10n.deleteDraftFailed;
+    try {
+      await repository.deleteDraft(widget.product.id);
+      ref.invalidate(ownedProductsProvider);
+      messenger.showSnackBar(SnackBar(content: Text(done)));
+    } on AppFailure catch (failure) {
+      // The server's own wording is more useful than a generic apology: it
+      // names the reason, including the outbound attribution that makes a
+      // product unremovable.
+      messenger.showSnackBar(
+        SnackBar(content: Text('$failed ${failure.message}')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: _busy ? null : _delete,
+      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+      style: TextButton.styleFrom(foregroundColor: context.lookta.danger),
+      label: Text(context.l10n.deleteDraft),
     );
   }
 }

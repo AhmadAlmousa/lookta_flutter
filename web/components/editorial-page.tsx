@@ -2,33 +2,42 @@ import Link from 'next/link'
 
 import type { Locale } from '@/lib/i18n'
 import { dictionary } from '@/lib/i18n'
-import type { PublicEntity, PublicProduct } from '@/lib/catalog'
+import type { EditorialPageData } from '@/lib/catalog'
 import { ProductCard } from './product-card'
 
 export function EditorialPage({
-  entity,
+  page,
   locale,
-  products,
   eyebrow,
+  campaignId,
 }: {
-  entity: PublicEntity
+  page: EditorialPageData
   locale: Locale
-  products: PublicProduct[]
   eyebrow: string
+  campaignId?: string
 }) {
   const copy = dictionary(locale)
   return (
-    <main>
+    <main id="content">
       <section className="entity-hero shell">
         <p className="eyebrow">{eyebrow}</p>
-        <h1>{entity.title}</h1>
-        <p>{entity.description}</p>
+        <h1>{page.title}</h1>
+        <p>{page.description}</p>
       </section>
-      <section className="folio-grid shell">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} locale={locale} />
-        ))}
-      </section>
+      {page.products.length ? (
+        <section className="folio-grid shell">
+          {page.products.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              locale={locale}
+              campaignId={campaignId}
+            />
+          ))}
+        </section>
+      ) : (
+        <p className="shell empty-edit">{copy.emptyEdit}</p>
+      )}
       <div className="shell back-link">
         <Link href={`/${locale}`}>← {copy.backHome}</Link>
       </div>

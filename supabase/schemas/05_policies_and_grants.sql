@@ -217,6 +217,23 @@ to authenticated
 using (private.is_administrator())
 with check (private.is_administrator());
 
+-- A curator may remove their own draft, and nothing else.
+--
+-- Only `draft` and `rejected` qualify: anything published or awaiting review
+-- is not the curator's alone to destroy. `collection_products`,
+-- `product_campaign_items`, and `affiliate_clicks` still reference a product
+-- `on delete restrict`, so a draft that somehow carries attribution is
+-- refused rather than taking the click history with it.
+create policy "products_owner_delete_unpublished"
+on public.products
+for delete
+to authenticated
+using (
+  owner_id = (select auth.uid())
+  and status in ('draft', 'rejected')
+  and private.current_role() = 'curator'
+);
+
 create policy "product_translations_visible_read"
 on public.product_translations
 for select

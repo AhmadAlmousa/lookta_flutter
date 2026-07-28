@@ -1,24 +1,29 @@
-import { ProductImage } from '../../../../components/product-image'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { DealButton } from '@/components/deal-button'
-import { getProduct, getProductSlugs } from '@/lib/catalog'
-import { dictionary, isLocale, locales } from '@/lib/i18n'
+import { ProductCard } from '@/components/product-card'
+import { ProductImage } from '@/components/product-image'
+import { ShareButton } from '@/components/share-button'
+import { getProduct, getRelatedProducts } from '@/lib/catalog'
+import { dictionary, isLocale } from '@/lib/i18n'
+import { market } from '@/lib/market-server'
 import { siteUrl } from '@/lib/site'
 
 type PageProperties = {
   params: Promise<{ locale: string; slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export const revalidate = 45
+const identifierPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export async function generateStaticParams() {
-  const slugs = await getProductSlugs()
-  return locales.flatMap((locale) =>
-    slugs.map((slug) => ({ locale, slug })),
-  )
+/** The campaign a product was opened from, when it is a plausible one. */
+function campaignFrom(value: string | string[] | undefined): string | undefined {
+  return typeof value === 'string' && identifierPattern.test(value)
+    ? value
+    : undefined
 }
 
 export async function generateMetadata({
@@ -47,13 +52,25 @@ export async function generateMetadata({
   }
 }
 
-export default async function ProductPage({ params }: PageProperties) {
+export default async function ProductPage({
+  params,
+  searchParams,
+}: PageProperties) {
   const { locale, slug } = await params
   if (!isLocale(locale)) notFound()
-  const product = await getProduct(locale, slug)
+  const shopperMarket = await market()
+  const product = await getProduct(locale, slug, shopperMarket)
   if (!product) notFound()
   const copy = dictionary(locale)
+  const campaignId = campaignFrom((await searchParams).campaign)
+  const related = await getRelatedProducts(product.id, locale, shopperMarket)
   const productUrl = new URL(`/${locale}/product/${slug}`, siteUrl()).toString()
+  const highlights = product.use_cases?.length
+    ? product.use_cases
+    : product.pros ?? []
+  // `aggregateRating` is deliberately absent. The Curator rating is Lookta's
+  // own editorial evaluation, not an average of shopper reviews, and
+  // publishing it as one would misdescribe it.
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -62,6 +79,7 @@ export default async function ProductPage({ params }: PageProperties) {
     image: product.media?.map((item) => new URL(item.url, siteUrl()).toString()) ??
       [new URL(product.hero_image_url || '/lookta-folio-hero.png', siteUrl()).toString()],
     url: productUrl,
+    ...(product.shop_name ? { brand: { '@type': 'Brand', name: product.shop_name } } : {}),
     ...(product.price_amount !== null && product.price_currency
       ? {
           offers: {
@@ -75,7 +93,7 @@ export default async function ProductPage({ params }: PageProperties) {
   }
 
   return (
-    <main>
+    <main id="content">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -97,17 +115,26 @@ export default async function ProductPage({ params }: PageProperties) {
           {(product.media?.length
             ? product.media
             : [{ id: 'fallback', url: product.hero_image_url || '/lookta-folio-hero.png' }]
-          ).map((media) => (
-            <ProductImage key={media.id} src={media.url} crop={
-              'crop' in media ? media.crop : null
-            } />
+          ).map((media, index) => (
+            <ProductImage
+              key={media.id}
+              src={media.url}
+              // Only the first image names the product; the rest are further
+              // views of the same thing and repeating the name adds nothing.
+              alt={index === 0 ? product.title : ''}
+              crop={'crop' in media ? media.crop : null}
+            />
           ))}
         </div>
         <div className="product-story">
           <p className="eyebrow">
-            {product.curator
-              ? `${copy.curatedBy} ${product.curator.display_name}`
-              : copy.folio}
+            {product.curator ? (
+              <Link href={`/${locale}/curator/${product.curator.id}`}>
+                {`${copy.curatedBy} ${product.curator.display_name}`}
+              </Link>
+            ) : (
+              copy.folio
+            )}
           </p>
           <h1>{product.title}</h1>
           <p className="product-intro">{product.description}</p>
@@ -129,7 +156,7 @@ export default async function ProductPage({ params }: PageProperties) {
                   : new Intl.NumberFormat(locale).format(product.orders_30d)}
               </dd>
             </div>
-            <div>
+            <div className="curator-signal">
               <dt>{copy.curatorRating}</dt>
               <dd>{product.curator_rating ?? '—'} / 5</dd>
             </div>
@@ -140,9 +167,83 @@ export default async function ProductPage({ params }: PageProperties) {
             <p>{product.editorial_reason || product.description}</p>
           </section>
 
-          <DealButton productId={product.id} locale={locale} />
+          {highlights.length ? (
+            <section className="product-block">
+              <h2>{copy.highlights}</h2>
+              <ul>
+                {highlights.slice(0, 3).map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </section>
+          ) : null}
+
+          {product.pros?.length ? (
+            <section className="product-block">
+              <h2>{copy.prosTitle}</h2>
+              <ul>{product.pros.map((item) => <li key={item}>{item}</li>)}</ul>
+            </section>
+          ) : null}
+
+          {product.cons?.length ? (
+            <section className="product-block">
+              <h2>{copy.consTitle}</h2>
+              <ul>{product.cons.map((item) => <li key={item}>{item}</li>)}</ul>
+            </section>
+          ) : null}
+
+          {product.specifications?.length ? (
+            <section className="product-block">
+              <h2>{copy.specifications}</h2>
+              <dl className="specification-list">
+                {product.specifications.map((item) => (
+                  <div key={item.key}>
+                    <dt>{item.label}</dt>
+                    <dd>
+                      {item.value ?? '—'}
+                      {item.unit ? ` ${item.unit}` : ''}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+
+          {product.tags?.length ? (
+            <section className="product-block">
+              <h2>{copy.tags}</h2>
+              <ul className="tag-row">
+                {product.tags.map((tag) => <li key={tag.slug}>{tag.name}</li>)}
+              </ul>
+            </section>
+          ) : null}
+
+          {product.shop_name ? (
+            <p className="shop-line">
+              {locale === 'ar'
+                ? `يبيعه ${product.shop_name}`
+                : `Sold by ${product.shop_name}`}
+            </p>
+          ) : null}
+
+          <DealButton
+            productId={product.id}
+            locale={locale}
+            market={shopperMarket}
+            campaignId={campaignId}
+          />
+          <ShareButton locale={locale} title={product.title} url={productUrl} />
         </div>
       </article>
+
+      {related.length ? (
+        <section className="related shell">
+          <h2>{copy.relatedTitle}</h2>
+          <div className="folio-grid">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} locale={locale} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </main>
   )
 }

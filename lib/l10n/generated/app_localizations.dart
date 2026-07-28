@@ -2984,6 +2984,66 @@ abstract class AppLocalizations {
   /// **'Follow a curator to see their newest work here.'**
   String get followingFeedEmpty;
 
+  /// No description provided for @deleteDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete draft'**
+  String get deleteDraft;
+
+  /// No description provided for @deleteDraftConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the draft and everything staged on it. Approved products are never deletable here.'**
+  String get deleteDraftConfirm;
+
+  /// No description provided for @deleteDraftFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft could not be deleted.'**
+  String get deleteDraftFailed;
+
+  /// No description provided for @deleteDraftDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft deleted.'**
+  String get deleteDraftDone;
+
+  /// No description provided for @submitAnywayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit with these unaddressed?'**
+  String get submitAnywayTitle;
+
+  /// No description provided for @submitAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit anyway'**
+  String get submitAnyway;
+
+  /// No description provided for @submissionWarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth fixing first'**
+  String get submissionWarningsTitle;
+
+  /// No description provided for @warningNoTags.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags assigned, so this appears under no tag filter.'**
+  String get warningNoTags;
+
+  /// No description provided for @warningSingleImage.
+  ///
+  /// In en, this message translates to:
+  /// **'One image only, so there is nothing to inspect.'**
+  String get warningSingleImage;
+
+  /// No description provided for @warningNoTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic only, so an English reader sees Arabic.'**
+  String get warningNoTranslation;
+
   /// No description provided for @navCuratorMetrics.
   ///
   /// In en, this message translates to:

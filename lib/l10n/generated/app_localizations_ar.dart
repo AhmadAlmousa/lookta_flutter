@@ -1684,6 +1684,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get followingFeedEmpty => 'تابع منسّقاً لترى أحدث أعماله هنا.';
 
   @override
+  String get deleteDraft => 'حذف المسودة';
+
+  @override
+  String get deleteDraftConfirm =>
+      'يحذف هذا المسودة وكل ما جُهّز عليها. المنتجات المعتمدة لا تُحذف من هنا أبداً.';
+
+  @override
+  String get deleteDraftFailed => 'تعذّر حذف المسودة.';
+
+  @override
+  String get deleteDraftDone => 'حُذفت المسودة.';
+
+  @override
+  String get submitAnywayTitle => 'إرسال رغم هذه الملاحظات؟';
+
+  @override
+  String get submitAnyway => 'إرسال على أي حال';
+
+  @override
+  String get submissionWarningsTitle => 'يُستحسن معالجتها أولاً';
+
+  @override
+  String get warningNoTags => 'لا وسوم معيّنة، فلن يظهر تحت أي مرشّح وسم.';
+
+  @override
+  String get warningSingleImage => 'صورة واحدة فقط، فلا شيء يمكن تفحّصه.';
+
+  @override
+  String get warningNoTranslation =>
+      'بالعربية فقط، فسيرى القارئ الإنجليزي نصاً عربياً.';
+
+  @override
   String get navCuratorMetrics => 'مؤشرات المنسّقين';
 
   @override

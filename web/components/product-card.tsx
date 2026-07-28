@@ -18,39 +18,38 @@ export function ProductCard({
   product,
   locale,
   priority = false,
+  campaignId,
 }: {
   product: PublicProduct
   locale: Locale
   priority?: boolean
+  campaignId?: string
 }) {
   const copy = dictionary(locale)
+  const href = campaignId
+    ? `/${locale}/product/${product.slug}?campaign=${campaignId}`
+    : `/${locale}/product/${product.slug}`
   return (
     <article className="product-card">
-      <Link
-        className="product-card-image"
-        href={`/${locale}/product/${product.slug}`}
-        aria-label={product.title}
-      >
+      <Link className="product-card-image" href={href} aria-label={product.title}>
         <img
           alt=""
           src={product.hero_image_url || '/lookta-folio-hero.png'}
           loading={priority ? 'eager' : 'lazy'}
           style={cropImageStyle(readCrop(product.hero_crop))}
         />
-        <span className="folio-number" aria-hidden="true">
-          {product.curator_rating ?? '—'}
-        </span>
       </Link>
       <div className="product-card-copy">
         <div className="product-card-heading">
           <h3>
-            <Link href={`/${locale}/product/${product.slug}`}>
-              {product.title}
-            </Link>
+            <Link href={href}>{product.title}</Link>
           </h3>
           <p className="price">{price(product, locale)}</p>
         </div>
         <p>{product.description}</p>
+        {/* The three signals stay separate and each keeps its own label: a
+            marketplace measure, a marketplace count, and Lookta's own
+            editorial rating are not interchangeable. */}
         <dl className="signal-row">
           <div>
             <dt>{copy.positiveFeedback}</dt>
@@ -66,6 +65,14 @@ export function ProductCard({
               {product.orders_30d === null
                 ? '—'
                 : new Intl.NumberFormat(locale).format(product.orders_30d)}
+            </dd>
+          </div>
+          <div className="curator-signal">
+            <dt>{copy.curatorRating}</dt>
+            <dd>
+              {product.curator_rating === null
+                ? '—'
+                : `${new Intl.NumberFormat(locale).format(product.curator_rating)} / 5`}
             </dd>
           </div>
         </dl>

@@ -175,6 +175,14 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     if (_media.isEmpty) SubmissionBlocker.heroImage,
   ];
 
+  List<SubmissionWarning> get _warnings => submissionWarnings(
+    tagCount: _tagIds.length,
+    imageCount: _media.length,
+    translationCount: _translations.values
+        .where((fields) => fields.read().isWritten)
+        .length,
+  );
+
   /// Reframes one image, storing only the rectangle the curator chose.
   ///
   /// `croppy` also produces a rendered image; it is disposed unused. Lookta
@@ -279,6 +287,42 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   ///
   /// Submitting a stale draft would silently review whatever was last saved,
   /// so the two steps are chained rather than offered as a choice.
+  /// Submits, asking first when the draft carries quality warnings.
+  ///
+  /// The warnings never block: the server accepts every one of them, so
+  /// refusing here would invent a rule the catalogue does not have. Naming
+  /// them once before the reviewer sees them is the whole point.
+  Future<void> _confirmThenSubmit() async {
+    final warnings = _warnings;
+    if (warnings.isNotEmpty) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(context.l10n.submitAnywayTitle),
+          content: Text(
+            warnings
+                .map((why) => submissionWarningMessage(context, why))
+                .join('\n'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(context.l10n.submitAnyway),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true) {
+        return;
+      }
+    }
+    await _submit();
+  }
+
   Future<void> _submit() => _run((repository) async {
     final saved = await repository.saveDraft(
       productId: _product.id,
@@ -295,6 +339,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   Widget build(BuildContext context) {
     final product = _product;
     final blockers = _blockers;
+    final warnings = _warnings;
     return Form(
       key: _formKey,
       child: Column(
@@ -457,6 +502,16 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 body: blockers
                     .map((why) => submissionBlockerMessage(context, why))
                     .join('\n'),
+              )
+            // Only once nothing is actually blocking: a warning shown beside a
+            // blocker reads as a second obstacle rather than as advice.
+            else if (warnings.isNotEmpty)
+              _Callout(
+                accent: context.lookta.mutedInk,
+                title: context.l10n.submissionWarningsTitle,
+                body: warnings
+                    .map((why) => submissionWarningMessage(context, why))
+                    .join('\n'),
               ),
             const SizedBox(height: 16),
             Wrap(
@@ -469,7 +524,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                   label: Text(context.l10n.saveDraftAction),
                 ),
                 OutlinedButton.icon(
-                  onPressed: _busy || blockers.isNotEmpty ? null : _submit,
+                  onPressed: _busy || blockers.isNotEmpty
+                      ? null
+                      : _confirmThenSubmit,
                   icon: const Icon(Icons.outbox_outlined),
                   label: Text(context.l10n.submitForReview),
                 ),

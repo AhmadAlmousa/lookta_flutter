@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { SiteHeader } from '@/components/site-header'
 import { dictionary, isLocale, locales } from '@/lib/i18n'
+import { market } from '@/lib/market-server'
 import { siteUrl } from '@/lib/site'
 import '../globals.css'
 
@@ -51,10 +52,12 @@ export default async function LocaleLayout({
 }>) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
+  const copy = dictionary(locale)
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <body>
-        <SiteHeader locale={locale} />
+        <a className="skip-link" href="#content">{copy.skipToContent}</a>
+        <SiteHeader locale={locale} market={await market()} />
         {children}
         <footer className="site-footer shell">
           <p className="wordmark">

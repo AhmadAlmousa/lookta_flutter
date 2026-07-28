@@ -1,11 +1,12 @@
 import type { Locale } from './i18n'
+import type { Market } from './market'
+import { defaultMarket } from './market'
 
 export interface PublicProduct {
   id: string
   slug: string
   title: string
   description: string
-  editorial_reason?: string
   price_amount: number | null
   price_currency: string | null
   positive_feedback_percent: number | null
@@ -14,6 +15,7 @@ export interface PublicProduct {
   hero_image_url?: string | null
   hero_storage_path?: string | null
   hero_crop?: unknown
+  tags?: Array<{ slug: string; name: string }>
   media?: Array<{
     id: string
     url: string
@@ -21,18 +23,45 @@ export interface PublicProduct {
     is_hero: boolean
     crop?: unknown
   }>
+}
+
+export interface PublicProductDetail extends PublicProduct {
+  editorial_reason?: string | null
+  pros?: string[] | null
+  cons?: string[] | null
+  use_cases?: string[] | null
+  shop_name?: string | null
+  specifications?: Array<{
+    key: string
+    label: string
+    value: string | null
+    unit: string | null
+  }>
   curator?: { id: string; display_name: string; avatar_url?: string | null }
   category?: { id: string; slug: string; name: string }
 }
 
-export interface PublicEntity {
-  id: string
-  slug?: string
+/** The four editorial destinations, in the shape their read models return. */
+export interface EditorialPageData {
+  id?: string
   title: string
   description: string
+  avatar_url?: string | null
+  products: PublicProduct[]
+  total_count: number
 }
 
-const demoProducts: Record<Locale, PublicProduct[]> = {
+export type EditorialKind = 'category' | 'collection' | 'campaign' | 'curator'
+
+interface EntityResponse {
+  id?: string
+  title: string
+  description: string
+  avatar_url?: string | null
+  page: { items: PublicProduct[]; total_count: number }
+}
+
+const demoProducts: Record<Locale, PublicProductDetail[]> = {
   ar: [
     {
       id: '61f8343e-8ffd-4d98-b895-558fcdb83446',
@@ -48,6 +77,9 @@ const demoProducts: Record<Locale, PublicProduct[]> = {
       orders_30d: 842,
       curator_rating: 4.5,
       hero_image_url: '/lookta-folio-hero.png',
+      pros: ['إضاءة لا تُتعب العين', 'مساحة صغيرة على المكتب'],
+      cons: ['لا يميل إلى الخلف'],
+      tags: [{ slug: 'quiet-light', name: 'ضوء هادئ' }],
       media: [
         {
           id: 'hero',
@@ -105,6 +137,9 @@ const demoProducts: Record<Locale, PublicProduct[]> = {
       orders_30d: 842,
       curator_rating: 4.5,
       hero_image_url: '/lookta-folio-hero.png',
+      pros: ['Light that does not tire the eye', 'Keeps its footprint small'],
+      cons: ['The arm does not tilt back'],
+      tags: [{ slug: 'quiet-light', name: 'Quiet light' }],
       media: [
         {
           id: 'hero',
@@ -150,10 +185,28 @@ const demoProducts: Record<Locale, PublicProduct[]> = {
   ],
 }
 
+const demoCategory: Record<Locale, { slug: string; title: string; description: string }> = {
+  ar: {
+    slug: 'quiet-desk',
+    title: 'مكتب هادئ',
+    description: 'أشياء تقلل ضجيج المكتب وتترك مساحة للفكرة.',
+  },
+  en: {
+    slug: 'quiet-desk',
+    title: 'Quiet desk',
+    description: 'Objects that lower the visual noise and leave room to think.',
+  },
+}
+
 function supabaseConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   return url && key ? { url, key } : null
+}
+
+/** Whether this deployment reads a real catalogue rather than the fixtures. */
+export function isConfigured(): boolean {
+  return supabaseConfig() !== null
 }
 
 async function signedMediaUrl(storagePath: string): Promise<string | null> {
@@ -183,7 +236,7 @@ async function signedMediaUrl(storagePath: string): Promise<string | null> {
     : null
 }
 
-async function hydrateMedia(product: PublicProduct): Promise<PublicProduct> {
+async function hydrateMedia<T extends PublicProduct>(product: T): Promise<T> {
   const heroImageUrl = product.hero_image_url ??
     (product.hero_storage_path
       ? await signedMediaUrl(product.hero_storage_path)
@@ -248,31 +301,150 @@ async function rest<T>(
   return await response.json() as T
 }
 
-export async function getProducts(locale: Locale): Promise<PublicProduct[]> {
-  const products = await rpc<PublicProduct[]>('search_products_locale', {
-    p_query: null,
+export async function getProducts(
+  locale: Locale,
+  market: Market = defaultMarket,
+): Promise<PublicProduct[]> {
+  const page = await rpc<{ items: PublicProduct[] }>('catalog_search_locale', {
     p_language_code: locale,
-    p_category_id: null,
-    p_limit: 24,
-    p_before_score: null,
-    p_before_id: null,
+    p_currency_code: market.currency,
+    p_sort: 'trending',
+    p_limit: 12,
+    p_offset: 0,
   })
-  return products?.length
-    ? await Promise.all(products.map(hydrateMedia))
-    : demoProducts[locale]
+  // An authoritative empty catalogue stays empty; the fixtures exist for a
+  // build with no Supabase configuration at all, not to mask a live gap.
+  if (!page) return isConfigured() ? [] : demoProducts[locale]
+  return await Promise.all(page.items.map(hydrateMedia))
+}
+
+export interface PublicCategory {
+  id: string
+  slug: string
+  name: string
+  emoji?: string | null
+  product_count: number
+}
+
+/** Visible categories, for the home page's destinations. */
+export async function getCategories(
+  locale: Locale,
+  market: Market = defaultMarket,
+): Promise<PublicCategory[]> {
+  const sections = await rpc<{ categories: PublicCategory[] }>(
+    'home_sections_locale',
+    { p_language_code: locale, p_currency_code: market.currency },
+  )
+  if (!sections) {
+    return isConfigured()
+      ? []
+      : [{
+          id: 'dcae97a2-34fc-4b78-a830-02f8365a7fe2',
+          slug: demoCategory[locale].slug,
+          name: demoCategory[locale].title,
+          product_count: demoProducts[locale].length,
+        }]
+  }
+  return sections.categories.filter((category) => category.product_count > 0)
 }
 
 export async function getProduct(
   locale: Locale,
   slug: string,
-): Promise<PublicProduct | null> {
-  const product = await rpc<PublicProduct>('product_detail_locale', {
+  market: Market = defaultMarket,
+): Promise<PublicProductDetail | null> {
+  const product = await rpc<PublicProductDetail>('product_detail_locale', {
     p_slug: slug,
     p_language_code: locale,
+    p_currency_code: market.currency,
   })
-  return product
-    ? await hydrateMedia(product)
+  if (product) return await hydrateMedia(product)
+  return isConfigured()
+    ? null
     : demoProducts[locale].find((item) => item.slug === slug) ?? null
+}
+
+export async function getRelatedProducts(
+  productId: string,
+  locale: Locale,
+  market: Market = defaultMarket,
+): Promise<PublicProduct[]> {
+  const items = await rpc<PublicProduct[]>('related_products_locale', {
+    p_product_id: productId,
+    p_language_code: locale,
+    p_currency_code: market.currency,
+    p_limit: 4,
+  })
+  if (!items?.length) return []
+  return await Promise.all(items.map(hydrateMedia))
+}
+
+const editorialReads: Record<EditorialKind, { rpc: string; parameter: string }> = {
+  category: { rpc: 'category_facets_locale', parameter: 'p_category_slug' },
+  collection: { rpc: 'collection_public_locale', parameter: 'p_collection_slug' },
+  campaign: { rpc: 'campaign_public_locale', parameter: 'p_campaign_slug' },
+  curator: { rpc: 'curator_public', parameter: 'p_curator_id' },
+}
+
+/**
+ * One editorial destination and the products that actually belong to it.
+ *
+ * Each kind has its own server read model, which is what applies publication
+ * windows, visibility, and membership — so a scheduled campaign or a private
+ * curator is absent here rather than filtered in the page.
+ */
+export async function getEditorialPage(
+  kind: EditorialKind,
+  key: string,
+  locale: Locale,
+  market: Market = defaultMarket,
+): Promise<EditorialPageData | null> {
+  const read = editorialReads[kind]
+  const entity = await rpc<EntityResponse>(read.rpc, {
+    [read.parameter]: key,
+    p_language_code: locale,
+    p_currency_code: market.currency,
+    p_limit: 24,
+    p_offset: 0,
+  })
+  if (!entity) {
+    return isConfigured() ? null : demoEditorialPage(kind, key, locale)
+  }
+  return {
+    id: entity.id,
+    title: entity.title,
+    description: entity.description,
+    avatar_url: entity.avatar_url,
+    products: await Promise.all(entity.page.items.map(hydrateMedia)),
+    total_count: entity.page.total_count,
+  }
+}
+
+function demoEditorialPage(
+  kind: EditorialKind,
+  key: string,
+  locale: Locale,
+): EditorialPageData | null {
+  if (kind === 'curator') {
+    const curator = demoProducts[locale][0].curator
+    if (!curator || curator.id !== key) return null
+    return {
+      title: curator.display_name,
+      description: locale === 'ar'
+        ? 'مختارات موثقة بعين تحريرية هادئة.'
+        : 'Verified finds, selected with a quieter editorial eye.',
+      products: demoProducts[locale],
+      total_count: demoProducts[locale].length,
+    }
+  }
+  const category = demoCategory[locale]
+  if (kind !== 'category' || key !== category.slug) return null
+  return {
+    title: category.title,
+    description: category.description,
+    products: demoProducts[locale],
+    total_count: demoProducts[locale].length,
+  }
 }
 
 export async function getProductSlugs(): Promise<string[]> {
@@ -288,61 +460,62 @@ export async function getProductSlugs(): Promise<string[]> {
     demoProducts.en.map((product) => product.slug)
 }
 
-export async function getEditorialEntity(
-  kind: 'categories' | 'collections' | 'product_campaigns',
-  locale: Locale,
-  slug: string,
-): Promise<PublicEntity | null> {
-  const select = kind === 'categories'
-    ? 'id,slug,default_name'
-    : 'id,slug,default_title,default_description,translations'
-  const rows = await rest<Array<Record<string, unknown>>>(
-    kind,
-    new URLSearchParams({ select, slug: `eq.${slug}`, limit: '1' }),
-  )
-  const row = rows?.[0]
-  if (!row) {
-    return slug === 'quiet-desk'
-      ? {
-          id: 'dcae97a2-34fc-4b78-a830-02f8365a7fe2',
-          slug,
-          title: locale === 'ar' ? 'مكتب هادئ' : 'Quiet desk',
-          description: locale === 'ar'
-            ? 'أشياء تقلل ضجيج المكتب وتترك مساحة للفكرة.'
-            : 'Objects that lower the visual noise and leave room to think.',
-        }
-      : null
+/**
+ * Public keys for the editorial routes, for the sitemap.
+ *
+ * Row-level security already limits each table to what an anonymous reader
+ * may see; the explicit filters keep an unpublished campaign or a private
+ * curator out of the sitemap even so.
+ */
+export async function getEditorialKeys(
+  kind: EditorialKind,
+): Promise<string[]> {
+  switch (kind) {
+    case 'category': {
+      const rows = await rest<Array<{ slug: string }>>(
+        'categories',
+        new URLSearchParams({
+          select: 'slug',
+          is_visible: 'is.true',
+          limit: '200',
+        }),
+      )
+      return rows?.map((row) => row.slug) ?? [demoCategory.en.slug]
+    }
+    case 'collection': {
+      const rows = await rest<Array<{ slug: string }>>(
+        'collections',
+        new URLSearchParams({
+          select: 'slug',
+          is_active: 'is.true',
+          limit: '200',
+        }),
+      )
+      return rows?.map((row) => row.slug) ?? []
+    }
+    case 'campaign': {
+      const rows = await rest<Array<{ slug: string }>>(
+        'product_campaigns',
+        new URLSearchParams({
+          select: 'slug',
+          status: 'eq.published',
+          limit: '200',
+        }),
+      )
+      return rows?.map((row) => row.slug) ?? []
+    }
+    case 'curator': {
+      const rows = await rest<Array<{ id: string }>>(
+        'profiles',
+        new URLSearchParams({
+          select: 'id',
+          is_public: 'is.true',
+          is_active: 'is.true',
+          role: 'in.(curator,administrator)',
+          limit: '200',
+        }),
+      )
+      return rows?.map((row) => row.id) ?? []
+    }
   }
-  const translations = row.translations as Record<
-    string,
-    { title?: string; description?: string }
-  > | undefined
-  return {
-    id: String(row.id),
-    slug: String(row.slug),
-    title: translations?.[locale]?.title ??
-      String(row.default_title ?? row.default_name ?? ''),
-    description: translations?.[locale]?.description ??
-      String(row.default_description ?? ''),
-  }
-}
-
-export async function getCurator(
-  id: string,
-): Promise<{ id: string; display_name: string; bio: string } | null> {
-  const rows = await rest<
-    Array<{ id: string; display_name: string; bio: string | null }>
-  >(
-    'profiles',
-    new URLSearchParams({
-      select: 'id,display_name,bio',
-      id: `eq.${id}`,
-      limit: '1',
-    }),
-  )
-  return rows?.[0]
-    ? { ...rows[0], bio: rows[0].bio ?? '' }
-    : id === '3a34346f-0b98-414b-9874-d3ad745fbc27'
-      ? { id, display_name: 'Lookta editors', bio: '' }
-      : null
 }

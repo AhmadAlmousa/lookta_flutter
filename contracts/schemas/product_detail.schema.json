@@ -4,7 +4,7 @@
   "title": "Localized product detail",
   "type": "object",
   "additionalProperties": true,
-  "required": ["id", "slug", "title", "description", "category", "curator"],
+  "required": ["id", "slug", "title", "description", "category"],
   "properties": {
     "id": { "type": "string", "format": "uuid" },
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
@@ -39,7 +39,7 @@
       }
     },
     "curator": {
-      "type": "object",
+      "type": ["object", "null"],
       "required": ["id", "display_name"],
       "properties": {
         "id": { "type": "string", "format": "uuid" },

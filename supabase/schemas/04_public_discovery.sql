@@ -854,11 +854,18 @@ as $$
       'name',
         coalesce(category_translation.name, category.default_name)
     ),
-    'curator', jsonb_build_object(
-      'id', owner.id,
-      'display_name', owner.display_name,
-      'avatar_url', owner.avatar_url
-    ),
+    -- Null when the owner's profile is not publicly readable. Attribution is
+    -- the curator's to publish; the product is the catalogue's, so a private
+    -- curator must not take an approved product off the public site with it.
+    'curator',
+      case
+        when owner.id is null then null
+        else jsonb_build_object(
+          'id', owner.id,
+          'display_name', owner.display_name,
+          'avatar_url', owner.avatar_url
+        )
+      end,
     'media', coalesce(media.items, '[]'::jsonb),
     'variants', coalesce(variant.items, '[]'::jsonb),
     'specifications', coalesce(specification.items, '[]'::jsonb),
@@ -866,7 +873,7 @@ as $$
   )
   from public.products product
   join public.categories category on category.id = product.category_id
-  join public.profiles owner on owner.id = product.owner_id
+  left join public.profiles owner on owner.id = product.owner_id
   left join public.product_translations translation
     on translation.product_id = product.id
    and translation.language_code = p_language_code

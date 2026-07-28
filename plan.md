@@ -58,8 +58,10 @@ not lost.
 - Following feeds, reviewed AI actions, merchandising analytics, scheduled
   reports, and AI service settings are not wired end to end; each waits on an
   RPC or provider surface that does not exist yet.
-- The public web catalogue is intentionally limited; it is not yet a complete
-  route-for-route public experience.
+- The public web catalogue covers every destination a shopper can be linked to
+  — product, category, collection, campaign, and curator — in both languages,
+  with market context and verified against the hosted project. It has no search
+  or browse route; those stay in the app.
 
 ## Implementation progress
 
@@ -85,7 +87,7 @@ Status meanings:
 | 8. Administrator | In progress | The console is real. Grouped six-section navigation replaces the placeholder shell, and fourteen surfaces are wired: a dashboard that names governance gaps rather than only counting rows, the review queue, full product review in the specification's evidence order with an audited Curator-rating override, a products list with confirmed bulk approve/return/unpublish/delete reporting each product's own outcome, categories, templates and their fields, tags, collections and membership, homepage composition, source-category mapping, media health with its two-stage cleanup, curator metrics, users, broadcasts, settings, and audit history. **Almost none of this needed new backend**: every administrator table already carries an `*_admin_all` policy and `authenticated` already holds table grants, so governance is PostgREST over row-level security, exactly as the engagement feature reads its owner-scoped tables. Migration `20260730090000` adds only the five things row-level security cannot express, and `media-health` is the twelfth Edge Function. | Merchandising and insights beyond curator counts (A3, A4, A5, A6, A7, A8, A9, A11), scheduled reports (A10), AI service settings (A12) with assisted review (A13) and the AI-assisted template draft (A14), and the manual job triggers (A15). Most need an analytics RPC or provider surface that does not exist yet, but three do not: **A7 needs only its RPC over events already being written**, and A5 and A6 are plain PostgREST over tables A2 fills. A16 is already parity. See "Parity gap backlog" for where each lands. |
 | 9. Supabase and security | In progress | Declarative schemas, 26 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. The FX freshness defect is **fixed**: all 56 `fx_rates` rows had expired on 27 July and nothing refreshed them, so `catalog_search_locale` returned `null` for every price; `public.process_fx_refresh()` now republishes them hourly and a live anonymous read returns a price for all twelve items in SAR, AED, USD, and EUR. Still outstanding: the missing analytics RPCs, a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). |
 | 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes, and `process_fx_refresh` republishes all 56 currency pairs hourly. | `ali-ingest` is corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **The FX schedule is live.** The expired-rate defect could not be fixed by scheduling `fx-refresh` — an Edge Function needs the service key in Vault, and Vault is empty — so the refresh moved into SQL as `public.process_fx_refresh()`, which needs no credential at all: the GCC quotes are central-bank pegs and frankfurter.dev is key-free. pg_net answers after commit, so it collects the previous run's response, publishes, then dispatches the next request; the pegs publish unconditionally, so a provider outage cannot leave the primary market unconverted. The Edge Function is superseded and recommended for retirement (decision 18). Add sync/order functions, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
-| 11. Public web | In progress | Localized public routes, Supabase reads with fixture fallback, SEO product metadata, trust signals, signed media, and server-generated affiliate actions exist. Type checking and production build pass. | Complete parity/accessibility review, market-context controls, richer product/editorial content, sharing, and configured end-to-end verification. |
+| 11. Public web | Verified | Every public route now reads its own destination. Category, collection, campaign, and curator pages call `category_facets_locale`, `collection_public_locale`, `campaign_public_locale`, and `curator_public` instead of showing the whole catalogue on all four, so publication windows, visibility, and membership are applied by the server. Market context is live: a header currency and shipping-country picker writes one validated cookie that every read model and `affiliate-link` receives, so the catalogue quotes SAR, AED, QAR, OMR, BHD, USD, EUR, or GBP. The product page adds highlights, pros, cons, specifications, tags, "Sold by", an internal related rail, a share action on the browser's own share sheet, and a curator link; the campaign identifier travels with each product link so an outbound tap keeps its attribution. Fixtures now appear **only** when there is no Supabase configuration at all, rather than masking a live 404. Accessibility: a skip link, a labelled Curator rating beside the two marketplace signals instead of an unlabelled badge, gallery alt text on the first image only, `lang` on the locale switch. Sitemap covers every editorial route in both languages. **Verified against the hosted project end to end** (see the verification log). | Search and browse have no web route; the campaign identifier is not yet recorded as a web `page_view`; Arabic digit style differs from the app (Latin here, Arabic-Indic there). |
 | 12. Quality and release | In progress | Dart analysis and formatting pass; all 272 Flutter tests pass, including **25 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work also covers now also covering the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; Deno tests cover the FX peg arithmetic, the discovery ranking rules, and the media probe's refusal to call anything inconclusive "missing". The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A curator-authoring journey, a run against configured staging (every journey today runs on the credential-free demo build), CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
 ## Agent feedback and remaining work by phase
@@ -230,17 +232,34 @@ in-database state belongs in SQL for the same reason.** Remaining: `ali-sync`,
 `ali-orders`, remaining schedules, durable job reporting, retry/backoff, and
 replay procedures.
 
-**Phase 11 — Public web.** Untouched this session. Checked whether the Phase 9
-FX-expiry defect reaches it: `web/lib/catalog.ts` calls only
-`search_products_locale` and `product_detail_locale`, and neither joins
-`fx_rates` — they return the product's own frozen `price_amount`/
-`price_currency` directly. Only Flutter's `catalog_search_locale` converted
-through `fx_rates`, so the web catalogue's prices were never affected; it was a
-Flutter-only, display-currency-conversion defect, not a catalogue-wide one.
-That asymmetry is itself the gap: the web catalogue cannot quote a shopper's
-currency at all. Remaining: parity/accessibility review, market-context
-controls, richer product/editorial content, sharing, and configured
-end-to-end verification.
+**Phase 11 — Public web.** The lesson of this pass is that the gap was never
+missing server capability — it was the web reading the wrong things. Every
+destination page called `getProducts()` and rendered the entire catalogue under
+a category, collection, campaign, or curator heading, while four purpose-built
+read models that already apply membership and publication windows sat unused
+and already granted to `anon`. The whole correction is a smaller file than the
+one it replaced. The same reading found a **live customer-facing defect that no
+test could have caught, because both surfaces shared it**: `product_detail_locale`
+inner-joined `public.profiles`, `is_public` defaults to false, and the seeded
+owner was private — so every product page on the public web catalogue answered
+404 and the signed-out app said "unavailable", for all twelve products. That is
+now an outer join with a null curator, so attribution disappears with the
+profile and the product does not.
+
+Two things were deliberately left. The fixtures no longer stand in for a
+configured read that returns nothing: on a configured deployment an absent slug
+is a 404 and an empty catalogue is empty, because a fixture rendered in place of
+live content is worse than an honest empty state. And the market picker makes
+every price-bearing route render per request; the reads stay cached for 45
+seconds per market, which is the right trade for a catalogue whose primary
+audience does not price in the base currency.
+
+Remaining: search and browse have no web route at all (the app's two busiest
+discovery surfaces); the campaign identifier reaches `affiliate-link` but no web
+`page_view` is recorded, so web-side attribution is click-only; and Arabic
+prices render with Latin digits here and Arabic-Indic digits in the app —
+consistent within each surface, but not with each other. Worth one decision
+rather than a fix in either direction.
 
 **Phase 12 — Quality and release.** Test count and coverage breadth have grown
 steadily and every pass adds tests for what it built, which is the right
@@ -426,6 +445,18 @@ release configuration, rollback, and runbooks.
    testable, is deduplicated against the editorial sections in one place instead
    of three, and lets a shopper see why a product is there. The `following_feed`
    RPC is unaffected either way.
+24. **Resolved scope decision, 31 July 2026 — curator attribution is optional,
+   the product is not.** `product_detail_locale` inner-joined `public.profiles`,
+   and `profiles_public_read` requires `is_public`, which defaults to false. Every
+   product page therefore 404'd for anonymous readers on both surfaces. Migration
+   `20260731110000` makes the join outer and returns `curator: null` when the
+   profile is invisible; the contract and `ProductDetail.curator` are nullable and
+   both product pages hide the curator card rather than the product. **Pending
+   product decision:** no profile on the hosted project is public, so the live
+   catalogue currently shows no attribution at all and `/curator/:id` 404s.
+   Setting `is_public` on a curator publishes their display name, avatar, and bio
+   on every product they own — an owner's call, not a defect to fix. If curators
+   are meant to be visible by default, the column default should change too.
 
 ### Missing backend contracts
 
@@ -583,7 +614,80 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**31 July 2026 (latest) — Wave 1 analytics, Phases 7 and 8**
+**31 July 2026 (latest) — Phase 11 web parity, and the 404 it uncovered**
+
+- **Every public product page was returning 404, and had been.**
+  `product_detail_locale` inner-joined `public.profiles`. `profiles_public_read`
+  exposes a profile only when it is active, public, and held by a curator or
+  administrator, and `is_public` **defaults to false** — the seeded owner of all
+  twelve products has it false. So the join dropped the row and the read model
+  answered `null` to every anonymous caller. Confirmed live before the fix: as
+  `anon`, twelve approved products are readable but their owner profile is not,
+  and `product_detail_locale` returned `null` for every slug. The same call is
+  what the signed-out Flutter app makes, so the app's product page was equally
+  dead. Nothing alerted, and no unit or widget test could have: both surfaces
+  mock this boundary.
+- Migration `20260731110000_publish_products_without_a_public_curator`, applied
+  to the hosted project, makes the join outer and returns `curator: null` when
+  the profile is invisible. **Attribution is the curator's to publish; the
+  product is the catalogue's.** `contracts/schemas/product_detail.schema.json`
+  drops `curator` from `required` and accepts null, `ProductDetail.curator` is
+  nullable, and the product page renders the curator card only when there is
+  one. Verified live as `anon` afterwards: the same slug returns its title,
+  six media rows, `Sold by Luxus Store`, `76.95 SAR`, and `75.36 AED` from the
+  same call, with `curator: null`.
+- **The four editorial routes were showing the whole catalogue.** Category,
+  collection, campaign, and curator pages each called `getProducts()` and
+  ignored their own entity, so `/en/category/lighting` listed every product and
+  `/en/curator/:id` listed products that curator never wrote. They now call
+  `category_facets_locale`, `collection_public_locale`, `campaign_public_locale`,
+  and `curator_public` — all four already granted to `anon`, all four already
+  applying visibility, publication windows, and membership. One
+  `getEditorialPage` covers them because all four return the same shape.
+  Verified live: `/en/category/lighting` renders exactly its three products.
+- **Market context is live.** `lib/market.ts` mirrors
+  `MarketPreferences` (the same eight currencies, the same eight destinations,
+  KWD still absent for the reason in decision 8). A header picker of two native
+  selects writes one cookie; `readMarket` refuses anything not on the lists
+  before it can reach an RPC parameter. Verified live: `AED-AE` renders AED
+  prices and puts `AED` in the product's structured data, and a cookie of
+  `XXX-ZZ` falls back to SAR. Three `node --test` cases cover that validation —
+  no test dependency was added, Node runs the TypeScript directly.
+- The product page gained highlights, pros, cons, specifications, tags, "Sold
+  by", the internal related rail, and a share action on `navigator.share` with a
+  clipboard fallback. `aggregateRating` is deliberately **not** in the
+  structured data: the Curator rating is Lookta's own evaluation, not an average
+  of shopper reviews. The card's unlabelled rating badge is gone — the rating is
+  now the third labelled signal beside positive feedback and 30-day orders, with
+  its own accent, per the product guardrail.
+- **Fixtures no longer mask a configured deployment.** Every fallback is gated
+  on there being no Supabase configuration at all. Before, a deleted product or
+  an unknown category slug rendered demo content on a live site. Verified both
+  ways: configured, an unknown slug is 404 and the home page lists the twelve
+  real products; unconfigured, the same build serves three fixtures, its demo
+  category, and a 10-URL sitemap.
+- Sitemap covers products, categories, collections, campaigns, and curators in
+  both languages with reciprocal `alternates`. Live: 34 URLs — twelve products
+  and four categories in two languages, plus both home pages. Collections,
+  campaigns, and curators contribute none because the project has no published
+  collection or campaign, and its only profile is private. Canonical and
+  `languages` metadata now exist on every editorial route, not only on product.
+- Accessibility: a skip link, `lang` on the locale switch, visually hidden
+  labels on both selects, gallery `alt` on the first image only rather than the
+  product name five times, and the three-column signal row collapsing to one on
+  a phone. The new accents use `border-inline-start`, so RTL mirrors.
+- Reading the market cookie makes every price-bearing route render per request.
+  The reads stay cached 45 seconds per market, so the cost is a render, not a
+  round trip. Product pages are no longer prerendered at build.
+- `web/npm run check`: passed. `web/npm test`: 3 passed. `web/npm run build`:
+  passed, configured and unconfigured. `dart analyze lib test`: passed.
+  `dart format`: no changes. `flutter test test/features/catalog`: 49 passed.
+  The full Flutter suite was **not** green at the time of this entry, for an
+  unrelated reason: `test/journeys_test.dart` fails to load because another
+  session's in-flight `AdminRepository` additions are not yet reflected in its
+  fake. Nothing in this pass touches that file.
+
+**31 July 2026 — Wave 1 analytics, Phases 7 and 8**
 
 - **Four RPCs, chosen because they were blocked on nothing.** The plan's own
   dependency table shows most analytics contracts wait on affiliate orders
@@ -1417,11 +1521,24 @@ Permitted methods for app key `521186`, probed directly on 26 July 2026:
    guest/shopper path. They run on the credential-free demo build, so a run
    against configured staging is still outstanding.
 
+9. ~~The public web catalogue against a configured project.~~ **Done 31 July
+   2026**: built and served against `bblputvpaalqekxxican` with only the
+   publishable key, then exercised as an anonymous visitor. Home listed the
+   twelve real products with real category destinations; `/en/category/lighting`
+   listed exactly its three; a product page returned its gallery, shop, related
+   rail, and structured data; an `AED-AE` market cookie converted every price
+   and reached the structured data, and a malformed one fell back to SAR; an
+   unknown slug and an unpublished collection each returned 404; the sitemap
+   listed 34 URLs. The same build unconfigured served its three fixtures. This
+   is what surfaced the `product_detail_locale` 404 defect.
+
 Still outstanding: a run against configured staging, a curator-authoring
 journey, a Docker-backed local reset, release builds, and one real device
 notification delivered through `notify` to a registered push token. Neither `ali-discover` nor `media-health` has been called
 with a real signed-in session; their provider hops and gateway refusals are
-verified, their bodies are not.
+verified, their bodies are not. No profile on the hosted project is public, so
+the web catalogue's curator route and every product's attribution are
+unexercised against real data.
 
 ## Delivery order
 
@@ -1786,18 +1903,30 @@ replayed safely.
 
 ### 11. Web catalogue parity
 
-- [ ] Keep Next.js as a fast public discovery surface with locale routing,
+- [x] Keep Next.js as a fast public discovery surface with locale routing,
   canonical/SEO metadata, sitemap/robots, locale-aware product/category/
-  collection/campaign/curator routes, and robust 404s.
+  collection/campaign/curator routes, and robust 404s. Each of the four
+  editorial routes now reads its own destination through its own public RPC,
+  carries canonical and `languages` metadata, and 404s on an absent or
+  unpublished key. The sitemap covers all five route families in both
+  languages. Search and browse have no web route; they are the app's, and
+  neither is a link a shopper receives.
 - [x] Replace demo-only catalog reads with safe public Supabase read models;
-  retain fixtures when configuration is absent.
-- [ ] Mirror public trust semantics, RTL layout, responsive cards, editorial
-  visual language, product share/deep links, and affiliate boundaries.
+  retain fixtures when configuration is absent. Fixtures now appear **only**
+  when configuration is absent — a configured deployment answers 404 rather
+  than rendering a fixture over a live gap.
+- [x] Mirror public trust semantics, RTL layout, responsive cards, editorial
+  visual language, product share/deep links, and affiliate boundaries. The
+  three signals are separately labelled with the Curator rating visually
+  distinct; the share action uses the browser's own share sheet; the campaign
+  identifier reaches `affiliate-link`, which still generates every destination.
 - [x] Do not duplicate authenticated operations or expose server secrets in
   `NEXT_PUBLIC_` variables; route complex account/operations work to Flutter.
 
 **Exit check:** web builds cleanly and public links resolve to the same content
-and intent as their Flutter counterparts.
+and intent as their Flutter counterparts. **Met, 31 July 2026**, and it was not
+met before: the four editorial routes resolved to the whole catalogue and every
+product link resolved to a 404. Verified against the hosted project.
 
 ### 12. Quality, observability, and release
 

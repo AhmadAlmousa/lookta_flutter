@@ -187,6 +187,37 @@ enum SubmissionBlocker {
   heroImage,
 }
 
+/// A quality problem that does not stop a submission.
+///
+/// Every [SubmissionBlocker] is re-checked and refused by `submit_product`,
+/// so none of them can be overridden — offering "submit anyway" over one
+/// would only produce a `23514` from the server. These are the opposite: the
+/// server accepts them, and a reviewer would rather they had been fixed.
+enum SubmissionWarning {
+  /// No tags assigned, so the product appears under no tag facet.
+  noTags,
+
+  /// A single gallery image, so a shopper has nothing to inspect.
+  singleImage,
+
+  /// No non-Arabic copy, so an English reader sees Arabic.
+  noTranslation,
+}
+
+/// Quality warnings for a draft about to be submitted.
+///
+/// Deliberately not a blocker list: a curator working in one language with a
+/// single provider photograph is making a judgement call, not a mistake.
+List<SubmissionWarning> submissionWarnings({
+  required int tagCount,
+  required int imageCount,
+  required int translationCount,
+}) => <SubmissionWarning>[
+  if (tagCount == 0) SubmissionWarning.noTags,
+  if (imageCount == 1) SubmissionWarning.singleImage,
+  if (translationCount == 0) SubmissionWarning.noTranslation,
+];
+
 /// Kind of value one template field accepts.
 enum TemplateFieldType {
   /// Free Arabic or Latin text.

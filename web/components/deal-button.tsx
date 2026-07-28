@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import type { Locale } from '@/lib/i18n'
 import { dictionary } from '@/lib/i18n'
+import { defaultMarket, type Market } from '@/lib/market'
 
 function anonymousSessionId(): string {
   const key = 'lookta-anonymous-session'
@@ -18,10 +19,12 @@ export function DealButton({
   productId,
   locale,
   campaignId,
+  market = defaultMarket,
 }: {
   productId: string
   locale: Locale
   campaignId?: string
+  market?: Market
 }) {
   const copy = dictionary(locale)
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
@@ -47,8 +50,8 @@ export function DealButton({
           anonymous_session_id: anonymousSessionId(),
           placement: 'web_product_sticky',
           campaign_id: campaignId,
-          country_code: 'SA',
-          currency_code: 'SAR',
+          country_code: market.country,
+          currency_code: market.currency,
         }),
       })
       const payload = await response.json() as {

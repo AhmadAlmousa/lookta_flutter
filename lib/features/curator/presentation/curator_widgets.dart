@@ -96,6 +96,14 @@ class CampaignStatusPill extends StatelessWidget {
 }
 
 /// Localized reason a draft cannot be submitted yet.
+/// Explains one quality warning in the curator's own language.
+String submissionWarningMessage(BuildContext context, SubmissionWarning why) =>
+    switch (why) {
+      SubmissionWarning.noTags => context.l10n.warningNoTags,
+      SubmissionWarning.singleImage => context.l10n.warningSingleImage,
+      SubmissionWarning.noTranslation => context.l10n.warningNoTranslation,
+    };
+
 String submissionBlockerMessage(BuildContext context, SubmissionBlocker why) =>
     switch (why) {
       SubmissionBlocker.description => context.l10n.blockerDescription,
