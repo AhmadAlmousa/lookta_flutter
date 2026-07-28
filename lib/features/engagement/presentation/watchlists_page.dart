@@ -195,120 +195,129 @@ class _WatchlistCard extends ConsumerWidget {
         const <DiscoveryCategory>[];
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: context.lookta.surface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(watchlist.name, style: theme.textTheme.titleMedium),
-              ),
-              Text(
-                watchlist.isActive
-                    ? context.l10n.activeStatus
-                    : context.l10n.pausedStatus,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: watchlist.isActive
-                      ? context.lookta.mutedInk
-                      : context.lookta.coral,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            watchlist.lastCheckedAt == null
-                ? context.l10n.watchlistNeverChecked
-                : context.l10n.observedAt(
-                    relativeTime(context, watchlist.lastCheckedAt!),
+    // The card is a Material rather than a coloured Container because the
+    // rows inside it are tappable: ink painted on the nearest Material would
+    // otherwise be hidden behind the card's own background.
+    return Material(
+      color: context.lookta.surface,
+      borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+          border: Border.all(color: context.lookta.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    watchlist.name,
+                    style: theme.textTheme.titleMedium,
                   ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: context.lookta.mutedInk,
+                ),
+                Text(
+                  watchlist.isActive
+                      ? context.l10n.activeStatus
+                      : context.l10n.pausedStatus,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: watchlist.isActive
+                        ? context.lookta.mutedInk
+                        : context.lookta.coral,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 14),
-          if (items.isEmpty)
+            const SizedBox(height: 6),
             Text(
-              context.l10n.watchlistItemsEmpty,
-              style: theme.textTheme.bodyMedium,
-            )
-          else
-            for (final item in items)
-              _WatchlistItemTile(
-                item: item,
-                product: item.productId == null
-                    ? null
-                    : products[item.productId],
-                categoryName: _categoryName(categories, item.categoryId),
-                onRemove: () => _mutate(
-                  context,
-                  ref,
-                  (repository) => repository.removeWatchlistItem(item.id),
-                ),
+              watchlist.lastCheckedAt == null
+                  ? context.l10n.watchlistNeverChecked
+                  : context.l10n.observedAt(
+                      relativeTime(context, watchlist.lastCheckedAt!),
+                    ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: context.lookta.mutedInk,
               ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              TextButton.icon(
-                onPressed: () => _addWatchedCategory(context, ref, watchlist),
-                icon: const Icon(Icons.category_outlined, size: 18),
-                label: Text(context.l10n.watchlistAddCategory),
-              ),
-              TextButton.icon(
-                onPressed: () => _mutate(
-                  context,
-                  ref,
-                  (repository) => repository.setWatchlistActive(
-                    watchlist.id,
-                    isActive: !watchlist.isActive,
-                  ),
-                ),
-                icon: Icon(
-                  watchlist.isActive
-                      ? Icons.pause_circle_outline
-                      : Icons.play_circle_outline,
-                  size: 18,
-                ),
-                label: Text(
-                  watchlist.isActive
-                      ? context.l10n.pauseAction
-                      : context.l10n.resumeAction,
-                ),
-              ),
-              TextButton.icon(
-                onPressed: () async {
-                  final confirmed = await confirmDestructiveAction(
-                    context,
-                    title: watchlist.name,
-                    message: context.l10n.watchlistDeleteConfirm,
-                  );
-                  if (!confirmed || !context.mounted) {
-                    return;
-                  }
-                  await _mutate(
+            ),
+            const SizedBox(height: 14),
+            if (items.isEmpty)
+              Text(
+                context.l10n.watchlistItemsEmpty,
+                style: theme.textTheme.bodyMedium,
+              )
+            else
+              for (final item in items)
+                _WatchlistItemTile(
+                  item: item,
+                  product: item.productId == null
+                      ? null
+                      : products[item.productId],
+                  categoryName: _categoryName(categories, item.categoryId),
+                  onRemove: () => _mutate(
                     context,
                     ref,
-                    (repository) => repository.deleteWatchlist(watchlist.id),
-                  );
-                },
-                icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: Text(
-                  MaterialLocalizations.of(context).deleteButtonTooltip,
+                    (repository) => repository.removeWatchlistItem(item.id),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                TextButton.icon(
+                  onPressed: () => _addWatchedCategory(context, ref, watchlist),
+                  icon: const Icon(Icons.category_outlined, size: 18),
+                  label: Text(context.l10n.watchlistAddCategory),
+                ),
+                TextButton.icon(
+                  onPressed: () => _mutate(
+                    context,
+                    ref,
+                    (repository) => repository.setWatchlistActive(
+                      watchlist.id,
+                      isActive: !watchlist.isActive,
+                    ),
+                  ),
+                  icon: Icon(
+                    watchlist.isActive
+                        ? Icons.pause_circle_outline
+                        : Icons.play_circle_outline,
+                    size: 18,
+                  ),
+                  label: Text(
+                    watchlist.isActive
+                        ? context.l10n.pauseAction
+                        : context.l10n.resumeAction,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () async {
+                    final confirmed = await confirmDestructiveAction(
+                      context,
+                      title: watchlist.name,
+                      message: context.l10n.watchlistDeleteConfirm,
+                    );
+                    if (!confirmed || !context.mounted) {
+                      return;
+                    }
+                    await _mutate(
+                      context,
+                      ref,
+                      (repository) => repository.deleteWatchlist(watchlist.id),
+                    );
+                  },
+                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  label: Text(
+                    MaterialLocalizations.of(context).deleteButtonTooltip,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

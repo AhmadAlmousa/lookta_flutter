@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import '../integration_test/journeys/engagement.dart' as engagement;
 import '../integration_test/journeys/role_transitions.dart'
     as role_transitions;
 
@@ -12,4 +13,5 @@ import '../integration_test/journeys/role_transitions.dart'
 /// silently cover more than the run everybody else does.
 void main() {
   group('role transitions', role_transitions.main);
+  group('engagement', engagement.main);
 }

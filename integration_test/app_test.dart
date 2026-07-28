@@ -1,5 +1,6 @@
 import 'package:integration_test/integration_test.dart';
 
+import 'journeys/engagement.dart' as engagement;
 import 'journeys/role_transitions.dart' as role_transitions;
 
 /// Runs every journey on a real device or emulator.
@@ -11,4 +12,5 @@ import 'journeys/role_transitions.dart' as role_transitions;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   role_transitions.main();
+  engagement.main();
 }
