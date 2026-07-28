@@ -79,14 +79,14 @@ Status meanings:
 | 2. Design and accessibility | Verified | Complete light/dark Quiet Gallery roles, shared content/state/image controls, four-destination phone navigation, wide menu header, sticky product action, exact adaptive grids, RTL mirroring, reduced-motion behavior, and accessibility tests are implemented. | Keep shared tokens and components synchronized as later feature phases add data states. |
 | 3. Shopper discovery | Verified | Config-aware Home, Explore, retained server search/filter/pagination, real editorial destinations, local and remote saves with guest merge, role-aware Profile, locale/currency/country preferences, canonical routes, and full loading/empty/retry handling are implemented and tested. | Keep the public read models, localized copy, and route state synchronized as product-detail and engagement phases expand them. |
 | 4. Product and outbound | Verified | The complete product page (breadcrumb, gallery carousel with inspection/counter/dots/external-video pills, ambient backdrop, identity, separate trust cards, tag chips, price movement, highlights, pros/cons, variants, template specifications, curator card, internal related rail), currency-aware `product_detail_locale`, independent `ali-live`/`ali-promotion` market modules, the server affiliate action with duplicate-tap suppression and cached-destination fallback, queued event logging, and image sharing are implemented and tested. Every entry surface now names its placement, `campaign_public_locale` publishes the campaign identifier, and detail carries placement, campaign, shipping country, display currency, and live observation time into events, the related rail, and the outbound action. An authoritative withdrawal drops that product's locally cached destinations. | The one-attributable-click assertion **passed live** on 26 July 2026. Owner and administrator product actions are Curator Studio and administrator surfaces, tracked in phases 7 and 8. Shipping cost and delivery estimates stay null until the `sku.detail.get` entitlement is granted; that is a provider limit, not code. |
-| 5. Authentication and roles | In progress | Config-aware Supabase auth, reactive session events, sign-in, registration with an explicit email-confirmation state, reset-email request, the five-state password-update screen, sign-out, validated `returnTo`, localized failure mapping, once-only guest merge, shared-URL resume through sign-in, and a `RoleGate` covering signed-out/loading/forbidden/disabled on every curator and administrator route are implemented. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit and widget level. The phase requires `integration_test` coverage of the role transitions and a live reset-callback round trip against a configured project. |
-| 6. Engagement | In progress | Curator follows were already live. The engagement feature now adds owner-scoped read models over the RLS-protected tables, a `/notifications` inbox that marks visible messages read and opens only validated internal paths, an unread bell in both headers, Firebase push-token registration behind an explicit Profile opt-in, `/saved-searches` with save-from-Search plus pause/delete, `/watchlists` with create, product and category rules, confirmed delete, and alert history, and a Watch action on product detail. `process_saved_search_deliveries` and `process_product_watchlists` are deployed and scheduled; a live transaction-scoped run produced exactly one saved-search notification and one price delivery, and no first-run noise. Event queueing, batching, retry, and campaign attribution landed in phase 4. Every checklist item is complete and covered by unit or widget tests. | **Exit check not met:** the checks are unit, widget, and server level. The phase requires an `integration_test` journey that opens a delivered notification into its validated internal route, and confirmation that saved-search and watchlist state survives restart and auth refresh. Device delivery itself is untested end to end: `notify` has never dispatched to a real token. |
+| 5. Authentication and roles | In progress | Config-aware Supabase auth, reactive session events, sign-in, registration with an explicit email-confirmation state, reset-email request, the five-state password-update screen, sign-out, validated `returnTo`, localized failure mapping, once-only guest merge, shared-URL resume through sign-in, and a `RoleGate` covering signed-out/loading/forbidden/disabled on every curator and administrator route are implemented. Every checklist item is complete and covered by unit or widget tests. | **Exit check met, with one live gap.** Eight whole-app journeys now drive the shipped router and guards: a signed-out visitor, a shopper refused a curator route, the server granting and later revoking a role, a disabled account, sign-out revoking a workspace mid-session, a shared curator link surviving the sign-in round trip with its query intact, and the password form appearing only with a recovery session. Still outstanding: a reset-callback round trip against a configured project, which needs a real email. |
+| 6. Engagement | In progress | Curator follows were already live. The engagement feature now adds owner-scoped read models over the RLS-protected tables, a `/notifications` inbox that marks visible messages read and opens only validated internal paths, an unread bell in both headers, Firebase push-token registration behind an explicit Profile opt-in, `/saved-searches` with save-from-Search plus pause/delete, `/watchlists` with create, product and category rules, confirmed delete, and alert history, and a Watch action on product detail. `process_saved_search_deliveries` and `process_product_watchlists` are deployed and scheduled; a live transaction-scoped run produced exactly one saved-search notification and one price delivery, and no first-run noise. Event queueing, batching, retry, and campaign attribution landed in phase 4. Every checklist item is complete and covered by unit or widget tests. | **Exit check met, with one live gap.** Seven journeys now cover it: a delivered notification opens its validated internal route, an external destination stored on the same row is refused rather than followed, opening the inbox marks its messages read, a tapped device notification navigates while a hostile one does not, and both saved searches and watchlists survive a restart and an authentication refresh. The watchlist journey found a real defect on its first run — tappable rows painting ink behind a coloured card — now fixed. Still outstanding: device delivery end to end, since `notify` has never dispatched to a real token. |
 | 7. Curator Studio | In progress | Gallery staging is live: migrations `20260728110000`/`20260728120000` route the whole gallery through `save_product_draft`, closing the gap that made curator media impossible (`product_media` had no owner write policy at all). The editor moves, re-heroes, removes, and crops images, and refuses a gallery without exactly one hero. **Images are never stored**: provider photographs display from their own URLs and a crop is four fractions in `crop_metadata` applied on load, published by every read model. The draft lifecycle is live end to end: a workload dashboard scoped to the caller's own products, durable atomic draft creation from a validated `ali-ingest` preview, an editor with read-only source evidence, expected-revision conflict handling, rejection feedback, pre-checked submission blockers, and save-then-submit. `My products` filters by status with lifecycle counts, search, and one next action per row. Migration `20260727210000` fixed a defect that made a returned product **impossible to repair**. Templates and structured specifications now work end to end: migration `20260728090000` makes a draft adopt its category's active template and lets `save_product_draft` write validated `product_specs`, and the editor renders one typed input per template field with a required-field blocker. Tags and non-Arabic copy are live: migration `20260729090000` adds validated `tags` and `translations` patch keys, closing the same missing-owner-policy gap media had, and the editor assigns from the administrator-governed vocabulary and writes per-language copy. Arabic now has one source — the product's own columns — after the duplicate `ar` translation rows were removed. Discovery is built: the new `ali-discover` Edge Function searches the permitted `affiliate.product.query` feed, ranks candidates by the commission they pay in the curator's own market, and `/curator/discover` imports up to ten at a time with per-item imported/skipped/failed reporting. The retired Compare destination is removed. | Variants, revision restore/compare, source-category mapping and the hot-product/promotion discovery tabs (provider-refused), campaign metrics and the promotion calendar, and reviewed AI actions. |
 | 8. Administrator | In progress | The console is real. Grouped six-section navigation replaces the placeholder shell, and fourteen surfaces are wired: a dashboard that names governance gaps rather than only counting rows, the review queue, full product review in the specification's evidence order with an audited Curator-rating override, a products list with confirmed bulk approve/return/unpublish/delete reporting each product's own outcome, categories, templates and their fields, tags, collections and membership, homepage composition, source-category mapping, media health with its two-stage cleanup, curator metrics, users, broadcasts, settings, and audit history. **Almost none of this needed new backend**: every administrator table already carries an `*_admin_all` policy and `authenticated` already holds table grants, so governance is PostgREST over row-level security, exactly as the engagement feature reads its owner-scoped tables. Migration `20260730090000` adds only the five things row-level security cannot express, and `media-health` is the twelfth Edge Function. | Merchandising and insights beyond curator counts (product/shop analytics, product history, promotion calendar, earnings, affiliate alerts, snapshot-drift resolution), scheduled reports, AI service settings, and the AI-assisted template draft. Every one of them needs an analytics RPC or provider surface that does not exist yet; they are listed under "Missing backend contracts". |
 | 9. Supabase and security | In progress | Declarative schemas, 26 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. The FX freshness defect is **fixed**: all 56 `fx_rates` rows had expired on 27 July and nothing refreshed them, so `catalog_search_locale` returned `null` for every price; `public.process_fx_refresh()` now republishes them hourly and a live anonymous read returns a price for all twelve items in SAR, AED, USD, and EUR. Still outstanding: the missing analytics RPCs, a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). |
 | 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes, and `process_fx_refresh` republishes all 56 currency pairs hourly. | `ali-ingest` is corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **The FX schedule is live.** The expired-rate defect could not be fixed by scheduling `fx-refresh` — an Edge Function needs the service key in Vault, and Vault is empty — so the refresh moved into SQL as `public.process_fx_refresh()`, which needs no credential at all: the GCC quotes are central-bank pegs and frankfurter.dev is key-free. pg_net answers after commit, so it collects the previous run's response, publishes, then dispatches the next request; the pegs publish unconditionally, so a provider outage cannot leave the primary market unconverted. The Edge Function is superseded and recommended for retirement (decision 18). Add sync/order functions, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
 | 11. Public web | In progress | Localized public routes, Supabase reads with fixture fallback, SEO product metadata, trust signals, signed media, and server-generated affiliate actions exist. Type checking and production build pass. | Complete parity/accessibility review, market-context controls, richer product/editorial content, sharing, and configured end-to-end verification. |
-| 12. Quality and release | In progress | Dart analysis and formatting pass; all 239 Flutter tests pass, now also covering the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; Deno tests cover the FX peg arithmetic, the discovery ranking rules, and the media probe's refusal to call anything inconclusive "missing". The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | Add `integration_test` journeys, CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
+| 12. Quality and release | In progress | Dart analysis and formatting pass; all 264 Flutter tests pass, including **25 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work also covers now also covering the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; Deno tests cover the FX peg arithmetic, the discovery ranking rules, and the media probe's refusal to call anything inconclusive "missing". The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A curator-authoring journey, a run against configured staging (every journey today runs on the credential-free demo build), CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
 ## Agent feedback and remaining work by phase
 
@@ -119,14 +119,15 @@ in tests. Remaining: shipping cost and delivery estimates stay null until
 AliExpress grants the `sku.detail.get` entitlement — a provider limit, not
 something more engineering fixes.
 
-**Phase 5 — Authentication and roles.** Functionally complete and unit/widget
-tested, but every role-transition and reset-callback claim rests on tests, not
-on a real Supabase Auth round trip. This is the first of three phases (5, 6, 8)
-carrying the same `integration_test` gap; worth closing them together rather
-than one at a time, since they likely share fixture and harness setup.
-Remaining: `integration_test` coverage of sign-in/sign-up/reset/role
-transitions, and one live reset-callback round trip against a configured
-project.
+**Phase 5 — Authentication and roles.** The `integration_test` gap is closed,
+and closing it for phases 5, 6 and 8 together was the right call: one harness
+served all three, and the second and third journeys cost a fraction of the
+first. What the journeys do *not* prove is anything about Supabase Auth
+itself — they drive a fake at the `AuthRepository` seam, so what is verified
+is that the app's guards and router respond correctly to a session and a role,
+not that a real token round trip behaves the same. Remaining: one live
+reset-callback round trip against a configured project, which needs a real
+email and cannot be faked.
 
 **Phase 6 — Engagement.** The saved-search and watchlist delivery logic was
 verified with a live transaction-scoped run that produced exactly the expected
@@ -134,9 +135,12 @@ one notification and one delivery — a genuinely useful check, since off-by-one
 delivery bugs are easy to write and easy to miss in a mocked test. The
 unverified edge is real, though: `notify` has never dispatched to an actual
 device token, so device delivery is unproven beyond the code path that would
-send it. Remaining: `integration_test` for opening a delivered notification
-into its validated route, persistence-across-restart confirmation, and one real
-device delivery.
+send it. The journeys now cover the client half — a delivered notification
+opening its validated route, a hostile destination refused, and monitoring
+state surviving restart and auth refresh — and the first watchlist run found a
+real rendering defect, which is the clearest argument yet that widget tests
+were not covering how these surfaces compose. Remaining: one real device
+delivery through `notify` to a registered token.
 
 **Phase 7 — Curator Studio.** The most heavily live-verified phase in the plan
 — nearly every migration in this area was exercised inside a rolled-back
@@ -168,10 +172,18 @@ out — they need RPCs and a credential-safe config surface that do not exist �
 but that also means the specification's Phase 8 exit check ("send a safe
 broadcast" is met; "manage the core editorial taxonomy" is met) cannot be
 called fully done while a third of the specification's operations group is
-still missing. Remaining: merchandising/insights (needs analytics RPCs),
-scheduled reports (needs the report dispatcher), AI service settings (needs a
-credential-safe config endpoint), the AI-assisted template draft, and — before
-any of that — one real manual or `integration_test` pass through the console.
+still missing. **The console pass has now happened**: a journey walks all
+fifteen destinations with a signed-in administrator and asserts none renders
+an error or a placeholder, and separate journeys cover the three surfaces this
+note called out — the review decision, the bulk report, and the destructive
+confirmation. The walk found a layout defect on Broadcasts that no widget test
+had, which is exactly the class of "silently misbehaves outside what a widget
+test happens to assert" this note predicted. One gap the walk also exposed but
+did not fix: the console's navigation labels are hard-coded English, unlike
+every other surface in the app. Remaining: merchandising/insights (needs
+analytics RPCs), scheduled reports (needs the report dispatcher), AI service
+settings (needs a credential-safe config endpoint), the AI-assisted template
+draft, and localizing the workspace navigation.
 
 **Phase 9 — Supabase and security.** The audit is real and ran against the live
 database, not against the declarative schema files, which matters because
@@ -216,17 +228,20 @@ end-to-end verification.
 
 **Phase 12 — Quality and release.** Test count and coverage breadth have grown
 steadily and every pass adds tests for what it built, which is the right
-habit. The structural gap is the same one named in phases 5, 6, and 8:
-`integration_test` coverage does not exist anywhere in this project yet, so
-every claim about a role transition, a delivered notification, or an
-administrator action working end to end rests on unit/widget tests plus manual
-or scripted SQL verification, never on the app actually running against a live
-backend. This is the single largest remaining risk in the plan, more than any
-individual missing feature, because it means a regression in how surfaces wire
-together would not be caught until a person notices it. Remaining: build the
-`integration_test` harness once (it will likely serve phases 5, 6, and 8
-simultaneously), CI, broader Flutter build gates, local Supabase verification,
-observability, release configuration, rollback, and runbooks.
+habit. The structural gap named in phases 5, 6 and 8 is now
+closed: 25 whole-app journeys boot the shipped `LooktaApp` and drive it through
+the router and guards, and they earned their keep immediately by finding three
+defects unit and widget tests had missed. Two honest limits remain. First, the
+journeys replace every remote boundary, so they prove how the app composes, not
+that the backend agrees — the live SQL verification in phases 6 to 10 is still
+the only evidence for that half, and the two halves have never been run
+together. Second, `flutter test` will not run anything under `integration_test/`
+without a device, so the journeys are libraries called from `test/` for the
+real runs; a device run exists as an entry point but has never been executed,
+because this host has no emulator and the project has no desktop or web target.
+Remaining: a curator-authoring journey, a run against configured staging, CI,
+broader Flutter build gates, local Supabase verification, observability,
+release configuration, rollback, and runbooks.
 
 ### Current blockers and decisions
 
@@ -367,15 +382,38 @@ The following specification contracts have no implementation yet:
   already an anon-granted, idempotency-keyed RPC that does exactly this job,
   and `affiliate-link` separately writes the authoritative `affiliate_clicks`
   row. A third write path would create a second source of truth for one tap.
-- Public/read RPCs: `following_feed` and `market_badges`.
-  `related_products_locale` is implemented.
-- Curator/admin RPCs: curator statistics and performance, campaign performance,
-  admin analytics/history/confidence, shop analytics,
-  affiliate funnel/earnings, opportunity leaderboard, and promotion calendar.
+- Public/read RPCs: `following_feed`. `related_products_locale` and
+  `trending_products_locale` are implemented; the second has no *direct* Dart
+  caller only because `home_sections_locale` embeds it, which is how the Browse
+  trending rail is already fed. **`market_badges` is blocked, not missing** —
+  see decision 19.
+- Curator/admin RPCs, by exact name: `admin_analytics_products`,
+  `admin_analytics_countries`, `admin_product_history`,
+  `admin_product_confidence`, `admin_stats`, `shop_analytics`,
+  `affiliate_earnings`, `affiliate_funnel`, `opportunity_leaderboard`,
+  `promotion_expiry_calendar`, `curator_metrics`, `curator_product_stats`,
+  `curator_performance`, `campaign_performance`, and `recompute_scores`.
   These are what keeps the administrator's merchandising and insights group
   unbuilt; `admin_catalog_overview` covers only the counts the console acts on.
   `set_product_publication`, `override_curator_rating`, and `delete_product`
   are implemented.
+- **Every table these RPCs read already exists**: `ali_product_snapshots`,
+  `ali_product_observations`, `ali_market_snapshots`,
+  `ali_product_availability_state`, `affiliate_clicks`, `affiliate_orders`,
+  `affiliate_order_status_history`, `affiliate_order_sync_state`,
+  `affiliate_data_alerts`, `analytics_report_subscriptions`, `product_events`,
+  `page_events`, `job_runs`, and `audit_events`. They are empty because nothing
+  writes to them yet, not because they are absent. No new table is required for
+  anything in the backlog below.
+- **`ai-assist`, `translation`, and `image-edit` are deployed with no Dart
+  caller at all.** Every AI gap is therefore client work plus a contract schema,
+  not new server code. Supported actions: `ai-assist` — `draft_product`,
+  `improve_field`, `generate_pros_cons`, `generate_use_cases`,
+  `suggest_template`, `compare_products` (retired scope, decision 6),
+  `assist_review`, `explain_opportunity`; `translation` — `translate_fields`,
+  `translate_product`, `translate_template`, `generate_ui_strings` (admin),
+  `backfill_catalog` (admin); `image-edit` — takes `product_id`, `source_url`,
+  `instruction` and returns a `storage_path`, which decision 21 covers.
 - Scheduled RPCs: score recomputation, analytics reports, and
   campaign/broadcast dispatch. `process_saved_search_deliveries`,
   `process_product_watchlists`, and `process_fx_refresh` are implemented and
@@ -384,9 +422,157 @@ The following specification contracts have no implementation yet:
   and FX refresh: catalog sync, scoring, affiliate orders,
   device-notification dispatch, broadcasts, and reports.
 
+## Parity gap backlog
+
+`benchmarking_areas_of_improvements.md` is the behaviour specification for every
+item below: what each gap does, where its data comes from, its exact layout, and
+its empty-state copy. It deliberately prescribes no file layout. This section is
+the other half — where each one lands in *this* tree, what it must wait for, and
+in what order — so the two documents never say the same thing twice.
+
+Three rules apply to nearly every row and are stated once here rather than
+thirty times:
+
+- **Amounts arrive as text on purpose.** Several of these RPCs return money as
+  strings to preserve decimal precision. Do not round-trip them through
+  `double`; format from the string.
+- **Currency is per row, never global.** Orders settle in the buyer's currency.
+  Group GMV and commission by currency; never sum across them into one figure.
+- **Empty is a first-class state.** Most of these screens ship before the jobs
+  that fill their tables, so each empty state must name *why* it is empty
+  ("Commissions appear here after the next order pull") rather than render a
+  generic no-data illustration or a zero that reads as a measurement.
+
+Two conventions carry over from the existing phases: every new Edge Function
+call follows `lib/features/operations/data/ali_discover_repository.dart`, and
+every new RPC gets a `contracts/schemas/*.schema.json` plus a strict transport
+model, per the phase 0 rule.
+
+### Tier 1 — shopper
+
+| ID | Gap | Lands in | Needs first | Shape |
+|---|---|---|---|---|
+| S1 | Trending rail on Browse | — | — | **Already built.** `browse_page.dart` renders it with the honest label, empty state, and `browse_trending` placement, fed by `trending_products_locale` through `home_sections_locale`. The only open question is the window: Flutter ranks on `private.outbound_interest_7d`, Expo over 30 days. A parameter, not work. |
+| S2 | "From creators you follow" | `following_feed` RPC; a labelled rail on `home_page.dart` through the existing card pipeline | the RPC | migration, contract, one repo read, one provider, one section |
+| S3 | Owner/administrator actions on product detail | `product_detail_page.dart`, between identity and pros/cons | none — reuses `delete_product`, the admin collection write, and `/curator/edit/:id` | UI only; role must come from the server-resolved `RoleGate` role, never a cached one |
+
+S2 is an **explicit labelled rail**, not Expo's invisible merge into the Home
+pool (decision 23). S3's Remove must reuse the admin products list's existing
+refusal handling: `delete_product` is guarded by decision 15 and answers with
+Unpublish once a product carries click history.
+
+### Tier 2 — administrator
+
+Roughly two thirds of the remaining gap. A1 and A2 have no screen of their own
+but unblock most of the rest.
+
+| ID | Gap | Lands in | Needs first | Shape |
+|---|---|---|---|---|
+| A1 | `ali-orders` ingestion | new `supabase/functions/ali-orders`; writes `affiliate_orders`, `affiliate_order_status_history`, `affiliate_order_sync_state` | decision 22 (triggering) | four cursored status streams, PST-based timestamps, linear backoff. Highest fan-out in the document |
+| A2 | `ali-sync` drift detection | new `supabase/functions/ali-sync`; sets `products.ali_changed`/`ali_change_diff`, appends `ali_product_snapshots`, raises `affiliate_data_alerts` + one notification per administrator | decision 22 | never overwrites the frozen snapshot — that is the whole design |
+| A3 | Earnings and funnel | `affiliate_earnings` + `affiliate_funnel` RPCs; new `/admin/earnings` under "Money and moderation" | A1 | two RPCs, one screen, six stat cards, three ranked lists |
+| A4 | Advanced product analytics | `admin_analytics_products`, `admin_analytics_countries`, `opportunity_leaderboard`, `admin_product_history`, `admin_product_confidence`; `/admin/analytics` + `/admin/analytics/:id` | A2 for growth/history, A1 for attribution | largest single screen here: four view modes, twelve filters, a detail view with price/demand history |
+| A5 | Snapshot drift queue | plain PostgREST on `products where ali_changed`; new `/admin/snapshots`, count badge on the dashboard | A2 | no RPC. Accept copies `to` values into the frozen columns; **must not** bump `editor_revision` (same reasoning as the rating override) |
+| A6 | Affiliate data alerts | plain PostgREST on `affiliate_data_alerts`; new `/admin/affiliate-alerts` | A2 | no RPC. A very small screen |
+| A7 | Engagement statistics | `admin_stats` RPC; new page beside `curator_metrics_page.dart` | **none** | migration, one repo read, one surface. `product_events`/`page_events` are already written today, so this has real data the day it ships — the cheapest useful analytics surface here |
+| A8 | Shop analytics | `shop_analytics` RPC; new `/admin/shop-analytics` | partial — demand and commission columns work without A1 | keep the three commission rates visually distinct, per decision 12 |
+| A9 | Promotion calendar | `promotion_expiry_calendar` RPC; **one screen mounted at both** `/admin/promotion-calendar` and `/curator/promotion-calendar`, RLS scoping each caller | the RPC | decision 9 means GCC sees campaigns, not coupons — say so in the empty state |
+| A10 | Scheduled reports | `analytics_report_subscriptions` (table exists) upsert; new `/admin/reports` | form builds today; content needs A1 | the dispatcher half is a **SQL processor**, not an Edge Function — it needs no credential, so decision 17's lesson applies directly |
+| A11 | Curator performance columns | `curator_metrics` RPC; extend `curator_metrics_page.dart` | the RPC | approval rate is `approved / (approved + rejected)`, already implemented and unit-tested for the overview — reuse it. Saves come from `product_events`, **not** `saved_products`, which is own-only under RLS |
+| A12 | AI service settings | new admin actions on `ai-assist` (it exposes generation only today) or a small dedicated endpoint; new `/admin/ai` | a credential-safe config endpoint | the client may replace a key and see *whether* one is configured; it never receives one back. A key must never transit a client-writable table |
+| A13 | AI-assisted review | `ai-assist` `assist_review`; a panel on `product_review_page.dart` | A12 | **advisory only** — a `block` flag annotates, it must not disable Approve. `review_product` stays the sole owner of every pending transition |
+| A14 | AI-drafted template | `ai-assist` `suggest_template`; `template_fields_page.dart` | A12 | proposals land **staged** and commit through the existing write path, so validation and audit stay in one place |
+| A15 | Manual job triggers | a "Jobs" section on `admin_dashboard.dart` | A1/A2 for two of three | `recompute_scores` must not touch `score_pinned` — that is the promotion override. Append to `job_runs` |
+| A16 | Password reset | — | — | **Already parity.** `generateRecoveryLink` → `admin-users` `recovery_link` returns the link, and the email is on the row that triggered it. Nothing to build |
+
+Admin surfaces belong in `lib/features/admin/{domain,data,presentation}`, one
+page per screen beside the existing fourteen, reusing `AdminCard`, `StatusPill`,
+`runAdminAction`, and `admin_repository.dart`'s `_invokeFunction`/`_guard`.
+Most admin reads need no RPC at all: every admin table carries an `*_admin_all`
+policy and `authenticated` already holds table grants, so only aggregation
+justifies a migration.
+
+### Tier 3 — curator
+
+| ID | Gap | Lands in | Needs first | Shape |
+|---|---|---|---|---|
+| C1 | AI draft and per-field improve | `product_editor_page.dart`; `ai-assist` `draft_product`/`improve_field` | A12 | two contracts, two repo methods, two providers, buttons. AI never writes to the database — output lands in form state and saves through `save_product_draft`. Suggested tags must be intersected against the governed vocabulary, which refuses an unknown id (`22023`). Arabic goes to the product's own columns, everything else through `translations` — `ar` is refused as a translation language |
+| C2 | Curator's own statistics | `curator_product_stats` RPC; a panel on `curator_dashboard.dart` | the RPC only | events already exist. Hidden entirely when all three totals are zero. Must agree with A7 on how a view, save, and click are counted |
+| C3 | Affiliate performance panel | `curator_performance` RPC; a panel on `curator_dashboard.dart` | A1 | the dual own/administrator behaviour belongs inside the RPC's authorisation check, not the client. Label it *modelled* pre-settlement |
+| C4 | Drift banner | `curator_dashboard.dart`; filter the already-loaded owned products on `ali_changed` | A2 for data; **the UI builds now** | ~12 lines, renders nothing until the flag is set. Note the consequence: an administrator resolving A5 clears the curator's banner |
+| C5 | Campaign metrics | `campaign_performance` RPC; a band on `campaign_editor_page.dart` | A1 | the click side is **already recorded correctly** — phase 4 carries the campaign identifier into product events. Only the order side waits |
+| C6 | Delete draft | `curator_repository.dart`, plain delete under owner RLS | none | no RPC. Reuse the admin path's refusal-and-offer-unpublish handling for the `on delete restrict` case |
+| C7 | Add gallery image by URL | `product_editor_page.dart`, beneath the gallery | none | the `media` key already accepts a new entry with a `url` and no `id`; the refusal is specifically about `storage_path`. **Validate against the approved provider media hosts server-side too** — this is a trust boundary, and the media-health probe only checks approved hosts |
+| C8 | "Submit anyway" over warnings | `SubmissionBlocker` in `curator_models.dart` + the editor's blocker panel | none | split the four existing blockers into blockers and warnings and offer the override **only when there are zero blockers**. `submit_product`'s server-side checks are unchanged and stay authoritative |
+| C9 | Bulk import uses source-category mapping | `discover_page.dart` import path; look up `ali_source_categories.mapped_category_id` per product, falling back to the curator's chosen category | none — the table is live and administered | also improves template coverage, since a draft adopts its category's active template |
+| C10 | AI image editing | `image-edit` (deployed) from the editor gallery; **plus a migration** | decision 21, A12 | the most involved curator item; sequence it last. Generated images must be visibly marked, and the function's own `human_fidelity_review_required` must surface as a standing caution |
+| C11 | Variant authoring | — | a product decision | **Do not build** until the provider returns variants or a curator asks to author them by hand. Phase 7 has recommended deciding this explicitly across several passes |
+
+### Delivery waves
+
+Ordered by value per unit of work, respecting dependencies.
+
+| Wave | Items | Why here |
+|---|---|---|
+| 0 | C8, C7, C6, S3, C4 | UI only against endpoints that already exist; several are under a day. **S1 is not listed — it is already built.** |
+| 1 | A7, C2, A11, S2 | Four RPCs over `product_events`, `page_events`, and `curator_follows` — all written today, so these screens have real data on day one |
+| 2 | C1, A12, A13, A14 | The AI surfaces. All three functions are deployed; this is client work. C1 is the highest-value curator feature, but needs a configured key, so A12 may have to lead — confirm whether one is provisioned |
+| 3 | A1, A2, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety |
+| 4 | A3, A5, A6, C3, C5 | Read-only over the tables wave 3 fills |
+| 5 | A4, A8, A9, A10 | The heavy analytics. A4 is the largest single screen here; starting it before wave 3 leaves most of its columns empty |
+| 6 | C10 | Needs the decision 21 migration and A12 |
+| — | C11 | Awaiting a product decision |
+
 ### Latest verification
 
-**31 July 2026 (latest) — Phase 10 FX refresh, the one live regression**
+**31 July 2026 (latest) — Phase 12 whole-app journeys, and Phases 5, 6, 8**
+
+- **Twenty-five journeys now drive the shipped app**, closing the exit check
+  that phases 5, 6 and 8 had each recorded separately. The harness boots the
+  real `LooktaApp` over an in-memory database and replaces only the remote
+  boundaries — auth, account, engagement, administrator, saved products, and
+  device messaging — each at its own repository interface rather than at the
+  provider that reads it, so guards, parsing and failure mapping still run.
+- **`flutter test` refuses to start anything under `integration_test/` without
+  a connected device**, and this project has no desktop or web target. Rather
+  than leave the journeys unrun, they are libraries that two entry points call:
+  `test/journeys_test.dart` under the ordinary binding, which is what CI and
+  every local run execute, and `integration_test/app_test.dart` under the
+  integration binding for a device or emulator. Neither entry point holds test
+  code, so a device run can never quietly cover more than everybody else's.
+- Assertions read the rendered localization bundle rather than English
+  literals. The shipped default language is Arabic, and journeys asserting
+  `'Sign in to continue'` would have been testing a screen no shopper sees.
+- **The journeys found three real defects on their first runs**, which is the
+  argument for them:
+  - the watchlist card was a coloured `Container`, so its tappable rows
+    painted ink behind the card's own background and the framework asserted;
+  - Broadcasts overflowed by 12 pixels because its fixed-width dropdowns had
+    no `isExpanded`, so a long Arabic label could not shrink. Nine dropdowns
+    elsewhere already set it; the eleven that did not now do;
+  - and in the harness itself, Drift's query streams complete on the real
+    event loop, which the test binding's fake clock never advances — so any
+    screen reading local state sat in its loading state forever. Draining real
+    async before settling fixed it, and then surfaced two plugin errors that
+    fake async had been hiding.
+- Coverage by phase: **5** — a signed-out visitor, a shopper refused a curator
+  route, a role granted and later revoked by the server, a disabled account,
+  sign-out revoking a workspace mid-session, a shared curator link surviving
+  sign-in with its query intact, and the password form appearing only with a
+  recovery session. **6** — a delivered notification opening its validated
+  internal route, an external destination on the same row refused, the inbox
+  marking messages read, a tapped device notification navigating while a
+  hostile one does not, and saved searches and watchlists surviving restart and
+  auth refresh. **8** — all fifteen console destinations loading, a partial
+  bulk run reporting each product on its own, a destructive delete doing
+  nothing until confirmed, an approval leaving an audit entry, and an
+  administrator still unable to change their own authorization. **3 and 12** —
+  a guest reaching a product with no account, a search round trip, a shortlist
+  surviving restart, and that shortlist migrating into a new account exactly
+  once, leaving nothing behind locally.
+- 264 tests pass; `dart analyze` and `dart format` are clean.
+
+**31 July 2026 — Phase 10 FX refresh, the one live regression**
 
 - **The defect was structural, not a missing cron line.** All 56 `fx_rates`
   rows expired on 27 July at 21:26 UTC. `fx_rates_fresh_read` is
@@ -1131,9 +1317,14 @@ Permitted methods for app key `521186`, probed directly on 26 July 2026:
    called **as `anon`** returned a non-null price for all twelve seeded products
    in SAR, AED, USD, and EUR. See decision 17.
 
-Still outstanding: `integration_test` journeys, a Docker-backed local reset,
-release builds, and one real device notification delivered through `notify` to a
-registered push token. Neither `ali-discover` nor `media-health` has been called
+8. ~~`integration_test` journeys.~~ **Done 31 July 2026**: 25 journeys across
+   role transitions, engagement, the administrator console, and the
+   guest/shopper path. They run on the credential-free demo build, so a run
+   against configured staging is still outstanding.
+
+Still outstanding: a run against configured staging, a curator-authoring
+journey, a Docker-backed local reset, release builds, and one real device
+notification delivered through `notify` to a registered push token. Neither `ali-discover` nor `media-health` has been called
 with a real signed-in session; their provider hops and gateway refusals are
 verified, their bodies are not.
 
@@ -1399,11 +1590,16 @@ work that landed.
 **Exit check:** an administrator can moderate a submission, manage the core
 editorial taxonomy, send a safe broadcast, and inspect resulting audit data.
 
-**Exit check not met:** the moderation, governance, broadcast, and audit paths
-are covered by unit and widget tests and by a live rolled-back transaction
-against the hosted project, but no end-to-end run has been made with a real
-signed-in administrator session. That is the same `integration_test` gap phases
-5 and 6 record.
+**Exit check met.** Five journeys now run with a signed-in administrator: all
+fifteen console destinations load without an error state or a placeholder, a
+bulk approval where the server refuses one product reports one applied and one
+refused rather than abandoning the batch, a destructive bulk delete changes
+nothing until it is confirmed, an approval from the review queue leaves an
+audit entry, and an administrator still cannot change their own authorization.
+Walking every destination found a real layout defect on Broadcasts — fixed
+along with the ten other dropdowns that shared its cause. The remaining gap is
+not coverage but scope: the merchandising and insights surfaces still need
+analytics RPCs that do not exist.
 
 ### 9. Supabase data, authorization, and server operations
 
@@ -1495,10 +1691,14 @@ and intent as their Flutter counterparts.
   local guest-state merge, mutations, and failure mapping.
 - [ ] Add widget tests for public shell/navigation, RTL, product trust blocks,
   responsive grids, accessibility labels, auth errors, and curator forms.
-- [ ] Add integration tests for the principal guest, shopper, curator, and
+- [x] Add integration tests for the principal guest, shopper, curator, and
   administrator journeys, including live configured staging where safe. Cover
   shared-link resume, search round trip, partial bulk operations, destructive
-  admin safeguards, and role/ownership denial paths.
+  admin safeguards, and role/ownership denial paths. **Twenty-five journeys
+  run in four groups** (role transitions, engagement, administrator console,
+  guest/shopper) over a harness that boots the real `LooktaApp`. Still to do:
+  a curator-authoring journey, and a run against configured staging — every
+  journey today runs on the credential-free demo build.
 - [ ] Run `dart format`, `dart analyze`, `flutter test`, Flutter builds,
   `npm run check`, `npm run build`, frozen Deno checks, Deno formatting/lint,
   schema reset/migration verification, and contract validation in CI. The
