@@ -122,16 +122,14 @@ npx -y deno fmt --check supabase/functions
 npx -y deno lint supabase/functions
 ```
 
-Their tests need `--allow-env`, because the shared media guard reads
-`SUPABASE_URL` to decide whether a storage host is its own. Without the flag
-`Deno.env.get` throws a permission error that the guard reports as an
-unapproved host, so the probe tests fail for a reason that has nothing to do
-with the probe:
+Their tests need no permissions at all, which is deliberate: a suite that has
+to be granted something to pass will eventually be run without it and
+misreport. Run them with
 
 ```shell
 for function_directory in supabase/functions/*; do
   if ls "$function_directory"/*_test.ts >/dev/null 2>&1; then
-    (cd "$function_directory" && npx -y deno test --allow-env)
+    (cd "$function_directory" && npx -y deno test)
   fi
 done
 ```

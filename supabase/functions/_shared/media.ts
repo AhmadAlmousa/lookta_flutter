@@ -5,6 +5,26 @@ const mediaSuffixes = [
   ".aliexpress-media.com",
 ];
 
+/// This deployment's own storage hostname, or an empty string.
+///
+/// Reading the environment can fail — a test runs without `--allow-env`, and
+/// a misconfigured value may not parse. Neither says anything about whether a
+/// provider host is approved, so the failure resolves to "no storage host of
+/// our own" rather than escaping. That is the safe direction: provider images
+/// keep working, and a storage address is refused rather than waved through.
+///
+/// Letting it escape was a real misreport: `probeUrl` catches every throw from
+/// here as `host_not_approved`, so a denied environment read would have marked
+/// every image in the catalogue as living on an unapproved host.
+function storageHostname(): string {
+  try {
+    const configured = Deno.env.get("SUPABASE_URL");
+    return configured ? new URL(configured).hostname : "";
+  } catch {
+    return "";
+  }
+}
+
 export function approvedMediaUrl(value: string): URL {
   let url: URL;
   try {
@@ -13,9 +33,7 @@ export function approvedMediaUrl(value: string): URL {
     throw new HttpError(400, "invalid_media_url", "The media URL is invalid.");
   }
 
-  const supabaseHost = Deno.env.get("SUPABASE_URL")
-    ? new URL(Deno.env.get("SUPABASE_URL")!).hostname
-    : "";
+  const supabaseHost = storageHostname();
   const host = url.hostname.toLowerCase();
   const isAllowed = host === supabaseHost ||
     mediaSuffixes.some((suffix) => host.endsWith(suffix));
