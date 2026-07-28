@@ -71,6 +71,7 @@ class CuratorDashboard extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 28),
+              const _SourceDrift(),
               const _Reach(),
               switch (workload) {
                 AsyncData(:final value) => _Workload(workload: value),
@@ -82,6 +83,57 @@ class CuratorDashboard extends ConsumerWidget {
               },
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Warns when a provider listing has moved away from its frozen snapshot.
+///
+/// Renders nothing today: drift detection does not run yet, so no product
+/// carries the flag. It is built now because the reading side is the cheap
+/// half, and because an administrator resolving the drift clears the banner
+/// without the curator having to do anything.
+class _SourceDrift extends ConsumerWidget {
+  const _SourceDrift();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final drifted =
+        ref
+            .watch(ownedProductsProvider)
+            .asData
+            ?.value
+            .where((product) => product.hasSourceDrift)
+            .length ??
+        0;
+    if (drifted == 0) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: context.lookta.warning.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+          border: Border.all(color: context.lookta.warning),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l10n.sourceDriftTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              context.l10n.sourceDriftBody(drifted),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
         ),
       ),
     );

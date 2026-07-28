@@ -1756,6 +1756,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Deleting is permanent. A product with recorded outbound taps is refused, and should be unpublished instead.';
 
   @override
+  String get sourceDriftTitle => 'The provider listing changed';
+
+  @override
+  String sourceDriftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count of your products no longer match their recorded source. An administrator reviews each change before anything is republished.',
+      one:
+          'One of your products no longer matches its recorded source. An administrator reviews the change before anything is republished.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navCuratorMetrics => 'Curator metrics';
 
   @override

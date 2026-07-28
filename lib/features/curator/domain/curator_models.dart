@@ -73,6 +73,7 @@ class CuratorProduct {
     this.curatorRating,
     this.rejectionNote,
     this.templateId,
+    this.hasSourceDrift = false,
   });
 
   /// Reads one `products` row returned by a table read or a workflow RPC.
@@ -94,6 +95,7 @@ class CuratorProduct {
       categoryId: row['category_id'] as String? ?? '',
       templateId: row['template_id'] as String?,
       rejectionNote: row['rejection_note'] as String?,
+      hasSourceDrift: row['snapshot_has_drift'] as bool? ?? false,
       updatedAt:
           DateTime.tryParse(row['updated_at'] as String? ?? '')?.toLocal() ??
           DateTime.now(),
@@ -105,6 +107,14 @@ class CuratorProduct {
 
   /// Public slug reserved when the draft was created.
   final String slug;
+
+  /// Whether the provider's listing has moved away from the frozen snapshot.
+  ///
+  /// Set by drift detection, which does not run yet, so this is false for
+  /// every product today. The banner that reads it therefore renders nothing
+  /// until the day the job lands — and an administrator resolving the drift
+  /// clears it again.
+  final bool hasSourceDrift;
 
   /// Server-authoritative workflow status.
   final ProductWorkflowStatus status;

@@ -1752,6 +1752,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'الحذف نهائي. يُرفض حذف منتج له نقرات خارجية مسجّلة، والأولى إلغاء نشره.';
 
   @override
+  String get sourceDriftTitle => 'تغيّرت صفحة المزوّد';
+
+  @override
+  String sourceDriftBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count من منتجاتك لم تعد مطابقة لمصدرها المسجّل. يراجع المشرف كل تغيير قبل إعادة نشر أي شيء.',
+      one:
+          'أحد منتجاتك لم يعد مطابقاً لمصدره المسجّل. يراجع المشرف التغيير قبل إعادة نشر أي شيء.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navCuratorMetrics => 'مؤشرات المنسّقين';
 
   @override

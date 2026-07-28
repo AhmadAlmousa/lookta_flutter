@@ -3110,6 +3110,18 @@ abstract class AppLocalizations {
   /// **'Deleting is permanent. A product with recorded outbound taps is refused, and should be unpublished instead.'**
   String get deleteProductConfirmBody;
 
+  /// No description provided for @sourceDriftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider listing changed'**
+  String get sourceDriftTitle;
+
+  /// No description provided for @sourceDriftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One of your products no longer matches its recorded source. An administrator reviews the change before anything is republished.} other{{count} of your products no longer match their recorded source. An administrator reviews each change before anything is republished.}}'**
+  String sourceDriftBody(int count);
+
   /// No description provided for @navCuratorMetrics.
   ///
   /// In en, this message translates to:

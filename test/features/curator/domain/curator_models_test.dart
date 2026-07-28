@@ -253,6 +253,8 @@ void main() {
       expect(patch, isEmpty);
     });
   });
+
+  _sourceDriftTests();
 }
 
 CuratorProduct _product(ProductWorkflowStatus status) => CuratorProduct(
@@ -271,3 +273,33 @@ CuratorProduct _product(ProductWorkflowStatus status) => CuratorProduct(
   categoryId: 'c1',
   updatedAt: DateTime(2026, 7, 27),
 );
+
+void _sourceDriftTests() {
+  group('source drift', () {
+    Map<String, Object?> row({bool? drifted}) => <String, Object?>{
+      'id': 'p1',
+      'slug': 'lamp',
+      'status': 'approved',
+      'title_ar': 'مصباح',
+      'ali_product_id': '1',
+      'source_url': 'https://www.aliexpress.com/item/1.html',
+      'category_id': 'c1',
+      'updated_at': '2026-07-30T10:00:00Z',
+      'snapshot_has_drift': ?drifted,
+    };
+
+    test('a product is not drifted unless the server says so', () {
+      // Drift detection does not run yet, so the absent column has to read as
+      // "no drift" rather than as unknown — the banner keys off exactly this.
+      expect(CuratorProduct.fromRow(row()).hasSourceDrift, isFalse);
+      expect(
+        CuratorProduct.fromRow(row(drifted: false)).hasSourceDrift,
+        isFalse,
+      );
+    });
+
+    test('the flag is carried through when it is set', () {
+      expect(CuratorProduct.fromRow(row(drifted: true)).hasSourceDrift, isTrue);
+    });
+  });
+}
