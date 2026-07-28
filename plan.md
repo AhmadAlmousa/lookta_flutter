@@ -507,18 +507,8 @@ release configuration, rollback, and runbooks.
    **The token is the real engineering problem, not the parsing.** Every DS
    method takes an `access_token` from an OAuth grant, and the documented reply
    gives `expires_in` 86400 with `refresh_expires_in` 172800 while an app is in
-   *test* status. Refreshing needs the DS app secret, so it cannot take decision
-   17's move-into-SQL route, and scheduling an Edge Function still needs the
-   service key in Vault. The answer that needs neither: **refresh on use.** The
-   shared DS client checks the stored expiry before every call and refreshes
-   when it is close, so ordinary traffic keeps the grant alive; the token pair
-   lives in Vault, referenced from `private.provider_configs` by a new
-   `aliexpress_ds` row, which is that table's existing rule rather than a new
-   mechanism. One administrator "Reconnect" action covers the case
-   refresh-on-use cannot: a refresh token that expired while the catalogue sat
-   idle. **Confirm the application's status first** — at two days, a quiet
-   weekend expires the grant, which turns a background detail into a weekly
-   manual step.
+   *test* status, so an unattended grant can die over a weekend. Decision 27
+   settles how it is kept alive.
 
    **Two things stay off, deliberately.** The DS order, payment and tracking
    methods are a marketplace, which the first guardrail forbids; they are out of
@@ -580,6 +570,59 @@ release configuration, rollback, and runbooks.
    connect, of which a login flow would have been a superset. If registration
    friction is the real goal, Supabase's own Google and Apple providers are
    configuration rather than custom code on the authorization boundary.
+27. **Resolved, 28 July 2026 — the DS grant is kept alive by traffic, watched by
+   SQL, and rescued by an administrator. A scheduled refresher is possible but
+   conditional.** Decision 25 named the token as the real work and assumed a
+   scheduled refresh would mean scheduling an Edge Function, which decisions 17
+   and 22 both refused for want of the service key in Vault. **That assumption
+   was wrong**, and checking it against the live database changed the answer:
+
+   - `pgcrypto` 1.3 is installed and `extensions.hmac(base, secret, 'sha256')`
+     returns exactly the uppercase hex the GOP protocol wants — verified against
+     the hosted project, not assumed;
+   - `supabase_vault` 0.3.1 is installed, so `provider_configs.vault_secret_id`
+     finally has somewhere to point;
+   - `pg_net` 0.20.4 and `pg_cron` 1.6.4 already carry four SQL processors.
+
+   Postgres can therefore sign and send an AliExpress request unaided. A
+   scheduled refresh needs **no service key and no Edge Function**, and decision
+   22 stays closed. Three layers, of which only the first two are built now:
+
+   **L1 — refresh on use, in the DS client. Always.** Check the stored expiry
+   before every call, refresh inside the margin, write back. Once D2 lands,
+   `ali-live` calls DS on product-detail views, so a catalogue with traffic
+   keeps its own grant alive. This is primary rather than a convenience for a
+   structural reason: **if the refresh token rotates on use, synchronous refresh
+   is the only safe shape.** `process_fx_refresh` dispatches now and collects
+   next run, which is right for a stale rate and wrong for a credential that
+   consumes itself — a lost response after a spent token leaves no way back but
+   a manual grant.
+
+   **L2 — expiry alerting, as a SQL processor. Always.** `access_expires_at` and
+   `refresh_expires_at` are plain `timestamptz` columns on the `aliexpress_ds`
+   row, not secrets, so nothing reads Vault: a processor notifies every
+   administrator when the refresh token is within a day of death, through the
+   path `process_saved_search_deliveries` already uses. This is decision 17's
+   lesson applied rather than re-learned — the damage there was not the expiry
+   but that **nothing alerted on it**, which phase 9 still carries as open work.
+   A dead provider grant is the same failure class.
+
+   **L3 — a scheduled SQL refresher. Only if D0 finds test-status lifetimes and
+   traffic cannot cover them.** Known-possible now, but it means a **second
+   implementation of the signature algorithm**, in a second language, for a
+   protocol with live footguns. That is not a price to pay on a maybe.
+
+   The administrator Connect/Reconnect action in D1 is the floor under all
+   three.
+
+   **The token endpoints do not sign like the business endpoints.** Per the
+   signature-algorithm guide: a *business* interface passes `method` as a sorted
+   parameter with no path prefix, which is what `signedAliExpressRequest` does
+   today; a *system* interface — `/auth/token/create`, `/auth/token/refresh`,
+   endpoint `https://api-sg.aliexpress.com/rest` — **prepends the API path** to
+   the concatenated string and passes no `method` at all. The existing signer
+   cannot be reused for either token call, and getting it wrong produces an
+   opaque signature rejection rather than a useful error.
 
 ### Missing backend contracts
 
@@ -726,8 +769,8 @@ permissions.
 
 | ID | Gap | Lands in | Needs first | Shape |
 |---|---|---|---|---|
-| D0 | Probe matrix | nothing shipped | the token | Four answers decide the shape of every row below, and all four are cheap: does `target_currency` quote **SAR and AED natively** (decision 11); is `detail` HTML or JSON-with-HTML; do `logistics_info_dto.delivery_time` and `ae_store_info.store_country_code` actually populate for a GCC destination; and what does a product not sold to SA answer — the documented `Item is not allowed to this country`, or an empty result. Record app status and both token lifetimes at the same time |
-| D1 | Shared DS client | `supabase/functions/_shared/aliexpress_ds.ts`; a `provider_configs` row + Vault token; an **administrator-only** Connect/Reconnect action | D0 | the enabler. Signing is the existing HMAC — only `access_token` and refresh-on-use are new, and `/auth/token/refresh` takes just `refresh_token` plus the usual signed common parameters. **Do not extend `signedAliExpressRequest`**: two applications with two key pairs and one of them token-bearing is a second client, not a parameter. Exactly one grant exists, held by one operations account — decision 26 refuses the per-shopper variant |
+| D0 | Probe matrix | nothing shipped | the first grant | Cheap answers that decide every row below: does `target_currency` quote **SAR and AED natively** (decision 11); do `logistics_info_dto.delivery_time` and `ae_store_info.store_country_code` populate for a GCC destination; what does a product not sold to SA answer — the documented `Item is not allowed to this country`, or an empty result. Then two for decision 27: the application's status with both token lifetimes, and **whether `/auth/token/refresh` returns the same refresh token or rotates it, and whether the old one still works** — that single answer decides whether L3 is safe to build at all |
+| D1 | Shared DS client | `supabase/functions/_shared/aliexpress_ds.ts`; a `provider_configs` row + Vault token + two expiry columns; an **administrator-only** Connect/Reconnect action; decision 27's L1 and L2 | D0 | the enabler. **Do not extend `signedAliExpressRequest`**: two applications with two key pairs, one of them token-bearing, is a second client rather than a parameter — and per decision 27 the two token calls need a *third* signer again, because system interfaces prepend the API path. Exactly one grant exists, held by one operations account; decision 26 refuses the per-shopper variant |
 | D2 | Live logistics | `ali-live` reads DS for the same product | D1 | `LiveMarket` already has `shipping_amount`, `delivery_min_days`, `delivery_max_days`, `ship_from_country` and returns null in all four. Filling them is a normalizer, and `ali_market_snapshots` already has the columns. **No Flutter change at all** — the delivery module stops saying "unavailable". Highest value per line in the document. Add `ds.freight.query` only if D0 shows `delivery_time` alone is too coarse |
 | D3 | Market badges | `market_badges` RPC; badges on the existing card | D2 | decision 19's payload, now obtainable. Reads `product_live_cache`, which D2 already fills — so this is a read model over data that exists rather than a second provider call per card |
 | D4 | Rich ingest | `ali-ingest` → `AliIngestPreview` → `createDraft`; raw payload into `ali_product_snapshots.source_payload` | D1 | variants (C11), the property table, images, video, store ratings, dispatch country. Properties are read-only source evidence beside the template inputs — decision 25 and the assessment both refuse writing them into `product_specs` by name, because `field_id` points at a governed template field. **The seller description is parked by the product owner, 28 July 2026**: `detail`/`mobile_detail` land in `source_payload` because the whole payload does, but nothing parses, sanitizes, displays or publishes them, and the eligibility question in decision 25 stops gating this row while that holds |
