@@ -799,7 +799,35 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**31 July 2026 (latest) — Phase 11 web parity, and the 404 it uncovered**
+**31 July 2026 (latest) — a misreport in the shared media guard**
+
+- **`approvedMediaUrl` conflated "I could not read the configuration" with
+  "this host is not approved."** It read `SUPABASE_URL` to learn this
+  deployment's own storage hostname and let any failure from that read escape.
+  `media-health` catches every throw from the guard as `host_not_approved`, so
+  a denied or malformed environment read would have marked **every image in
+  the catalogue** as living on an unapproved host — and by decision 16 an
+  inconclusive reference is never selectable for cleanup, so none of it could
+  have been repaired from the console either.
+- Found by running the Edge Function tests without `--allow-env`, where four
+  media-health probe tests failed for a reason that had nothing to do with the
+  probe. The first instinct was to document the flag; that would have left the
+  production misreport in place and taught CI to grant a permission to make a
+  symptom disappear.
+- The read now resolves to "no storage host of our own" when it fails, which
+  is the safe direction: provider images keep working and a storage address is
+  refused rather than waved through. Three tests in
+  `supabase/functions/_shared/media_test.ts` pin it — a provider host resolves
+  with no permissions at all, the hostile variants are still refused, and the
+  fragment is still dropped.
+- All 30 Deno tests pass with no permission flags, and the README says why
+  that is deliberate rather than incidental.
+- **Both consumers redeployed:** `media-health` is version 2 and `image-edit`
+  version 4, both `ACTIVE` with `verify_jwt` unchanged at `true`. The deployed
+  `_shared/media.ts` was read back to confirm it carries the guard, and an
+  anonymous call still answers `401`.
+
+**31 July 2026 — Phase 11 web parity, and the 404 it uncovered**
 
 - **Every public product page was returning 404, and had been.**
   `product_detail_locale` inner-joined `public.profiles`. `profiles_public_read`
