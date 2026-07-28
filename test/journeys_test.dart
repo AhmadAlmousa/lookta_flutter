@@ -1,0 +1,15 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import '../integration_test/journeys/role_transitions.dart'
+    as role_transitions;
+
+/// Runs the whole-app journeys headless, under the ordinary test binding.
+///
+/// `flutter test integration_test` refuses to start without a connected
+/// device, so the journeys live in libraries that both entry points call:
+/// this one for CI and local runs, and `integration_test/app_test.dart` for a
+/// device or emulator. Keeping them in one place means a device run can never
+/// silently cover more than the run everybody else does.
+void main() {
+  group('role transitions', role_transitions.main);
+}

@@ -1,0 +1,653 @@
+import 'package:lookta/core/domain/app_failure.dart';
+import 'package:lookta/core/transport/media_health_contract.dart';
+import 'package:lookta/features/admin/data/admin_repository.dart';
+import 'package:lookta/features/admin/domain/admin_models.dart';
+import 'package:lookta/features/admin/domain/catalog_governance_models.dart';
+import 'package:lookta/features/admin/domain/operations_models.dart';
+import 'package:lookta/features/curator/domain/curator_models.dart';
+
+/// The catalogue an administrator governs, held in memory as wire rows.
+///
+/// Rows are read back through the same `fromRow` factories the live
+/// repository uses, so the journeys exercise the real parsing rather than
+/// hand-built domain objects that can drift from the server's shape.
+class FakeAdminRepository implements AdminRepository {
+  /// Creates a fake seeded with one pending submission to review.
+  FakeAdminRepository() {
+    addProduct(id: _uuid(1), title: 'Pending lamp', status: 'pending');
+    addProduct(id: _uuid(2), title: 'Approved kettle', status: 'approved');
+  }
+
+  /// Identifier the administrator acts as.
+  @override
+  final String actorId = 'user-admin';
+
+  /// `products` rows.
+  final List<Map<String, Object?>> products = <Map<String, Object?>>[];
+
+  /// `categories` rows.
+  final List<Map<String, Object?>> categories = <Map<String, Object?>>[];
+
+  /// `tags` rows.
+  final List<Map<String, Object?>> tags = <Map<String, Object?>>[];
+
+  /// `product_templates` rows.
+  final List<Map<String, Object?>> templates = <Map<String, Object?>>[];
+
+  /// `template_fields` rows.
+  final List<Map<String, Object?>> templateFields = <Map<String, Object?>>[];
+
+  /// `collections` rows.
+  final List<Map<String, Object?>> collections = <Map<String, Object?>>[];
+
+  /// `homepage_sections` rows.
+  final List<Map<String, Object?>> homepageSections = <Map<String, Object?>>[];
+
+  /// `source_categories` rows.
+  final List<Map<String, Object?>> sourceCategories = <Map<String, Object?>>[];
+
+  /// `profiles` rows.
+  final List<Map<String, Object?>> users = <Map<String, Object?>>[];
+
+  /// `notification_campaigns` rows.
+  final List<Map<String, Object?>> broadcasts = <Map<String, Object?>>[];
+
+  /// `audit_events` rows, newest first.
+  final List<Map<String, Object?>> auditEvents = <Map<String, Object?>>[];
+
+  /// Every mutation this run performed, as `action:identifier`.
+  final List<String> mutations = <String>[];
+
+  /// Product identifiers whose next mutation must fail.
+  ///
+  /// Used to prove a bulk action reports each product's own outcome instead
+  /// of abandoning the batch at the first refusal.
+  final Set<String> refuse = <String>{};
+
+  /// Adds one product row in the shape PostgREST returns.
+  void addProduct({
+    required String id,
+    required String title,
+    required String status,
+    String ownerName = 'Nadia',
+    String categoryName = 'Home',
+  }) {
+    products.add(<String, Object?>{
+      'id': id,
+      'slug': title.toLowerCase().replaceAll(' ', '-'),
+      'status': status,
+      'title_ar': title,
+      'owner_id': 'user-curator',
+      'profiles': <String, Object?>{'display_name': ownerName},
+      'categories': <String, Object?>{'default_name': categoryName},
+      'curator_rating': 4.5,
+      'price_amount': 129.0,
+      'price_currency': 'SAR',
+      'is_discovery_pinned': false,
+      'snapshot_has_drift': false,
+      'submitted_at': DateTime.now().toUtc().toIso8601String(),
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+      'description_ar': 'A description.',
+      'editorial_reason_ar': 'It is genuinely good.',
+      'pros': <String>['Bright'],
+      'cons': <String>['Heavy'],
+      'use_cases': <String>['Desk'],
+      'ali_product_id': '1005001',
+      'source_url': 'https://www.aliexpress.com/item/1005001.html',
+      'editor_revision': 1,
+    });
+  }
+
+  @override
+  Future<AdminOverview> fetchOverview() async {
+    return AdminOverview.fromJson(<String, Object?>{
+      'product_status_counts': <String, Object?>{
+        for (final row in products)
+          row['status']! as String: products
+              .where((other) => other['status'] == row['status'])
+              .length,
+      },
+      'active_role_counts': <String, Object?>{
+        'shopper': 3,
+        'curator': 1,
+        'administrator': 1,
+      },
+      'disabled_account_count': 0,
+      'category_count': categories.length,
+      'tag_count': tags.length,
+      'active_template_count': templates.length,
+      'category_without_template_count': 0,
+      'collection_count': collections.length,
+      'active_homepage_section_count': homepageSections.length,
+      'unmapped_source_category_count': 0,
+      'unacknowledged_alert_count': 0,
+      'drifted_product_count': 0,
+      'queued_broadcast_count': 0,
+      'approved_without_hero_count': 0,
+      'failed_job_count': 0,
+      'oldest_pending_at': null,
+    });
+  }
+
+  @override
+  Future<List<AdminProduct>> fetchProducts({
+    ProductWorkflowStatus? status,
+  }) async {
+    return products
+        .where((row) => status == null || row['status'] == status.wireName)
+        .map(AdminProduct.fromRow)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<AdminProduct>> fetchReviewQueue() =>
+      fetchProducts(status: ProductWorkflowStatus.pending);
+
+  @override
+  Future<AdminProduct> fetchProduct(String productId) async =>
+      AdminProduct.fromRow(_product(productId));
+
+  @override
+  Future<AdminProductDetail> fetchProductDetail(String productId) async =>
+      AdminProductDetail.fromRow(_product(productId));
+
+  @override
+  Future<List<ReviewedSpec>> fetchSpecs(String productId) async {
+    return const <ReviewedSpec>[];
+  }
+
+  @override
+  Future<List<CuratorMedia>> fetchMedia(String productId) async {
+    return <CuratorMedia>[
+      CuratorMedia.fromRow(<String, Object?>{
+        'id': _uuid(90),
+        'is_hero': true,
+        'sort_order': 0,
+        'source_url': 'https://ae01.alicdn.com/kf/hero.jpg',
+        'crop_metadata': null,
+      }),
+    ];
+  }
+
+  @override
+  Future<AdminProduct> reviewProduct({
+    required String productId,
+    required bool approve,
+    String? rejectionNote,
+  }) async {
+    _record('review', productId);
+    _product(productId)['status'] = approve ? 'approved' : 'rejected';
+    return fetchProduct(productId);
+  }
+
+  @override
+  Future<AdminProduct> setPublication({
+    required String productId,
+    required ProductWorkflowStatus status,
+    String? note,
+  }) async {
+    _record('publication', productId);
+    _product(productId)['status'] = status.wireName;
+    return fetchProduct(productId);
+  }
+
+  @override
+  Future<AdminProduct> overrideRating({
+    required String productId,
+    required double? rating,
+    required String rationale,
+  }) async {
+    _record('rating', productId);
+    _product(productId)['admin_rating_override'] = rating;
+    return fetchProduct(productId);
+  }
+
+  @override
+  Future<void> setPinned({
+    required String productId,
+    required bool pinned,
+  }) async {
+    _record('pin', productId);
+    _product(productId)['is_discovery_pinned'] = pinned;
+  }
+
+  @override
+  Future<void> deleteProduct(String productId) async {
+    _record('delete', productId);
+    products.removeWhere((row) => row['id'] == productId);
+  }
+
+  @override
+  Future<List<BulkOutcome>> applyBulk(
+    List<AdminProduct> products,
+    Future<void> Function(AdminProduct product) action,
+  ) async {
+    final outcomes = <BulkOutcome>[];
+    for (final product in products) {
+      try {
+        await action(product);
+        outcomes.add(
+          BulkOutcome(
+            productId: product.id,
+            title: product.titleAr,
+            succeeded: true,
+          ),
+        );
+      } on AppFailure catch (failure) {
+        outcomes.add(
+          BulkOutcome(
+            productId: product.id,
+            title: product.titleAr,
+            succeeded: false,
+            reason: failure.message,
+          ),
+        );
+      }
+    }
+    return outcomes;
+  }
+
+  @override
+  Future<List<CatalogCategory>> fetchCategories() async =>
+      categories.map(CatalogCategory.fromRow).toList(growable: false);
+
+  @override
+  Future<void> createCategory({
+    required String name,
+    required String slug,
+    String? parentId,
+    String? emoji,
+    int sortOrder = 0,
+  }) async {
+    _record('category.create', slug);
+    categories.add(<String, Object?>{
+      'id': _uuid(categories.length + 100),
+      'slug': slug,
+      'default_name': name,
+      'parent_id': parentId,
+      'emoji': emoji,
+      'sort_order': sortOrder,
+      'is_visible': true,
+    });
+  }
+
+  @override
+  Future<void> updateCategory(
+    String categoryId,
+    Map<String, Object?> patch,
+  ) async {
+    _record('category.update', categoryId);
+    _row(categories, categoryId)?.addAll(patch);
+  }
+
+  @override
+  Future<void> deleteCategory(String categoryId) async {
+    _record('category.delete', categoryId);
+    categories.removeWhere((row) => row['id'] == categoryId);
+  }
+
+  @override
+  Future<List<CatalogTag>> fetchTags() async =>
+      tags.map(CatalogTag.fromRow).toList(growable: false);
+
+  @override
+  Future<void> createTag({
+    required String name,
+    required String slug,
+    Map<String, String> translations = const <String, String>{},
+  }) async {
+    _record('tag.create', slug);
+    tags.add(<String, Object?>{
+      'id': _uuid(tags.length + 200),
+      'slug': slug,
+      'default_name': name,
+      'translations': translations,
+    });
+  }
+
+  @override
+  Future<void> updateTag(String tagId, Map<String, Object?> patch) async {
+    _record('tag.update', tagId);
+    _row(tags, tagId)?.addAll(patch);
+  }
+
+  @override
+  Future<void> deleteTag(String tagId) async {
+    _record('tag.delete', tagId);
+    tags.removeWhere((row) => row['id'] == tagId);
+  }
+
+  @override
+  Future<List<CatalogTemplate>> fetchTemplates() async =>
+      templates.map(CatalogTemplate.fromRow).toList(growable: false);
+
+  @override
+  Future<void> createTemplate({
+    required String categoryId,
+    required String name,
+  }) async {
+    _record('template.create', name);
+    templates.add(<String, Object?>{
+      'id': _uuid(templates.length + 300),
+      'category_id': categoryId,
+      'categories': <String, Object?>{'default_name': 'Home'},
+      'default_name': name,
+      'version': 1,
+      'is_active': false,
+    });
+  }
+
+  @override
+  Future<void> activateTemplate({
+    required String templateId,
+    required String categoryId,
+  }) async {
+    _record('template.activate', templateId);
+    for (final row in templates) {
+      if (row['category_id'] == categoryId) {
+        row['is_active'] = row['id'] == templateId;
+      }
+    }
+  }
+
+  @override
+  Future<void> archiveTemplate(String templateId) async {
+    _record('template.archive', templateId);
+    _row(templates, templateId)
+      ?..['is_active'] = false
+      ..['archived_at'] = DateTime.now().toUtc().toIso8601String();
+  }
+
+  @override
+  Future<void> deleteTemplate(String templateId) async {
+    _record('template.delete', templateId);
+    templates.removeWhere((row) => row['id'] == templateId);
+  }
+
+  @override
+  Future<List<CatalogTemplateField>> fetchTemplateFields(
+    String templateId,
+  ) async {
+    return templateFields
+        .where((row) => row['template_id'] == templateId)
+        .map(CatalogTemplateField.fromRow)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> saveTemplateField({
+    String? fieldId,
+    required String templateId,
+    required Map<String, Object?> patch,
+  }) async {
+    _record('template_field.save', '${patch['field_key']}');
+    final existing = fieldId == null ? null : _row(templateFields, fieldId);
+    if (existing != null) {
+      existing.addAll(patch);
+      return;
+    }
+    templateFields.add(<String, Object?>{
+      'id': fieldId ?? _uuid(templateFields.length + 400),
+      'template_id': templateId,
+      ...patch,
+    });
+  }
+
+  @override
+  Future<void> deleteTemplateField(String fieldId) async {
+    _record('template_field.delete', fieldId);
+    templateFields.removeWhere((row) => row['id'] == fieldId);
+  }
+
+  @override
+  Future<List<CatalogCollection>> fetchCollections() async =>
+      collections.map(CatalogCollection.fromRow).toList(growable: false);
+
+  @override
+  Future<void> createCollection({
+    required String title,
+    required String slug,
+  }) async {
+    _record('collection.create', slug);
+    collections.add(<String, Object?>{
+      'id': _uuid(collections.length + 500),
+      'slug': slug,
+      'default_title': title,
+      'default_description': '',
+      'is_active': false,
+    });
+  }
+
+  @override
+  Future<void> updateCollection(
+    String collectionId,
+    Map<String, Object?> patch,
+  ) async {
+    _record('collection.update', collectionId);
+    _row(collections, collectionId)?.addAll(patch);
+  }
+
+  @override
+  Future<void> deleteCollection(String collectionId) async {
+    _record('collection.delete', collectionId);
+    collections.removeWhere((row) => row['id'] == collectionId);
+  }
+
+  @override
+  Future<List<CollectionMember>> fetchCollectionMembers(
+    String collectionId,
+  ) async {
+    return const <CollectionMember>[];
+  }
+
+  @override
+  Future<void> addCollectionMember({
+    required String collectionId,
+    required String productId,
+    required int sortOrder,
+  }) async {
+    _record('collection.add_member', productId);
+  }
+
+  @override
+  Future<void> removeCollectionMember({
+    required String collectionId,
+    required String productId,
+  }) async {
+    _record('collection.remove_member', productId);
+  }
+
+  @override
+  Future<List<AdminProduct>> searchApprovedProducts(String query) async {
+    return products
+        .where(
+          (row) =>
+              row['status'] == 'approved' &&
+              (row['title_ar']! as String).toLowerCase().contains(
+                query.toLowerCase(),
+              ),
+        )
+        .map(AdminProduct.fromRow)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<HomepageSection>> fetchHomepageSections() async =>
+      homepageSections.map(HomepageSection.fromRow).toList(growable: false);
+
+  @override
+  Future<void> createHomepageSection(Map<String, Object?> values) async {
+    _record('homepage.create', '${values['section_type']}');
+    homepageSections.add(<String, Object?>{
+      'id': _uuid(homepageSections.length + 600),
+      ...values,
+    });
+  }
+
+  @override
+  Future<void> updateHomepageSection(
+    String sectionId,
+    Map<String, Object?> patch,
+  ) async {
+    _record('homepage.update', sectionId);
+    _row(homepageSections, sectionId)?.addAll(patch);
+  }
+
+  @override
+  Future<void> deleteHomepageSection(String sectionId) async {
+    _record('homepage.delete', sectionId);
+    homepageSections.removeWhere((row) => row['id'] == sectionId);
+  }
+
+  @override
+  Future<List<SourceCategoryMapping>> fetchSourceCategories() async =>
+      sourceCategories.map(SourceCategoryMapping.fromRow).toList(
+        growable: false,
+      );
+
+  @override
+  Future<void> mapSourceCategory({
+    required int id,
+    required String? categoryId,
+  }) async {
+    _record('source_category.map', '$id');
+    sourceCategories
+        .where((row) => row['id'] == id)
+        .firstOrNull
+        ?['category_id'] = categoryId;
+  }
+
+  @override
+  Future<MediaHealthScan> scanMedia({int offset = 0, int limit = 20}) async {
+    return MediaHealthScan.fromJson(<String, Object?>{
+      'page': <String, Object?>{
+        'offset': offset,
+        'limit': limit,
+        'has_more': false,
+      },
+      'summary': <String, Object?>{
+        'checked': 0,
+        'healthy': 0,
+        'missing': 0,
+        'needs_review': 0,
+      },
+      'items': const <Object?>[],
+    });
+  }
+
+  @override
+  Future<MediaHealthCleanup> cleanUpMedia(List<String> mediaIds) async {
+    _record('media.cleanup', '${mediaIds.length}');
+    return MediaHealthCleanup.fromJson(<String, Object?>{
+      'requested': mediaIds.length,
+      'recovered': mediaIds.length,
+      'removed': 0,
+      'product_ids': const <Object?>[],
+      'unpublished_product_ids': const <Object?>[],
+    });
+  }
+
+  @override
+  Future<List<AdminUser>> fetchUsers() async =>
+      users.map(AdminUser.fromRow).toList(growable: false);
+
+  @override
+  Future<void> administerUser({
+    required String userId,
+    required String action,
+    Map<String, Object?> values = const <String, Object?>{},
+  }) async {
+    if (userId == actorId && (action == 'set_role' || action == 'set_active')) {
+      throw const AppFailure(
+        code: AppFailureCode.forbidden,
+        message: 'An administrator cannot change their own authorization.',
+      );
+    }
+    _record('user.$action', userId);
+    _row(users, userId)?.addAll(values);
+  }
+
+  @override
+  Future<String?> generateRecoveryLink(String userId) async {
+    _record('user.recovery_link', userId);
+    return 'https://lookta.test/reset-password';
+  }
+
+  @override
+  Future<List<Broadcast>> fetchBroadcasts() async =>
+      broadcasts.map(Broadcast.fromRow).toList(growable: false);
+
+  @override
+  Future<void> queueBroadcast({
+    required String title,
+    required String body,
+    required BroadcastAudience audience,
+    required BroadcastDelivery delivery,
+    String? internalPath,
+  }) async {
+    _record('broadcast.queue', title);
+    broadcasts.insert(0, <String, Object?>{
+      'id': _uuid(broadcasts.length + 700),
+      'title': title,
+      'body': body,
+      'internal_path': internalPath,
+      'audience': audience.wireName,
+      'delivery': delivery.wireName,
+      'status': 'queued',
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
+
+  @override
+  Future<InterfaceSettings> fetchSettings() async {
+    return InterfaceSettings.fromRow(<String, Object?>{
+      'supported_languages': <String>['ar', 'en'],
+      'default_language': 'ar',
+      'default_theme': 'system',
+      'saved_search_default_digest_hours': 24,
+    });
+  }
+
+  @override
+  Future<void> saveSettings(InterfaceSettings settings) async {
+    _record('settings.save', settings.defaultLanguage);
+  }
+
+  @override
+  Future<List<AuditEvent>> fetchAuditEvents({String? entityType}) async {
+    return auditEvents
+        .where((row) => entityType == null || row['entity_type'] == entityType)
+        .map(AuditEvent.fromRow)
+        .toList(growable: false);
+  }
+
+  Map<String, Object?> _product(String productId) =>
+      products.firstWhere((row) => row['id'] == productId);
+
+  Map<String, Object?>? _row(List<Map<String, Object?>> rows, String id) =>
+      rows.where((row) => row['id'] == id).firstOrNull;
+
+  void _record(String action, String identifier) {
+    if (refuse.contains(identifier)) {
+      throw AppFailure(
+        code: AppFailureCode.forbidden,
+        message: 'The server refused $action for $identifier.',
+      );
+    }
+    mutations.add('$action:$identifier');
+    auditEvents.insert(0, <String, Object?>{
+      'id': auditEvents.length + 1,
+      'action': action,
+      'entity_type': action.split('.').first,
+      'entity_id': identifier,
+      'profiles': <String, Object?>{'display_name': 'Administrator'},
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
+
+  /// A stable, syntactically valid UUID for [seed].
+  static String _uuid(int seed) {
+    final tail = seed.toRadixString(16).padLeft(12, '0');
+    return '00000000-0000-4000-8000-$tail';
+  }
+}

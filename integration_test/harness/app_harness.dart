@@ -1,0 +1,194 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lookta/app/app_config.dart';
+import 'package:lookta/app/lookta_app.dart';
+import 'package:lookta/core/database/app_database.dart';
+import 'package:lookta/features/account/application/account_providers.dart';
+import 'package:lookta/features/admin/application/admin_providers.dart';
+import 'package:lookta/features/auth/application/auth_controller.dart';
+import 'package:lookta/features/engagement/application/device_notifications.dart';
+import 'package:lookta/features/engagement/application/engagement_providers.dart';
+import 'package:lookta/l10n/generated/app_localizations.dart';
+
+import 'fake_account.dart';
+import 'fake_admin.dart';
+import 'fake_auth.dart';
+import 'fake_engagement.dart';
+import 'fake_push.dart';
+
+export 'fake_account.dart';
+export 'fake_admin.dart';
+export 'fake_auth.dart';
+export 'fake_engagement.dart';
+export 'fake_push.dart';
+
+/// Boots the real application over in-memory backends.
+///
+/// The journeys exercise the shipped widget tree, router, guards, and local
+/// database. Only the remote boundaries are replaced, and each is replaced at
+/// its own repository interface rather than at the provider that reads it, so
+/// the guards, parsing, and failure mapping in between still run for real.
+class AppHarness {
+  AppHarness._({
+    required this.tester,
+    required this.config,
+    required this.database,
+    required this.auth,
+    required this.account,
+    required this.engagement,
+    required this.admin,
+    required this.push,
+  });
+
+  /// A build with no remote credentials.
+  ///
+  /// The delivery order requires every phase to pass on the demo build as
+  /// well as a configured one, so this is the default the journeys run under.
+  static const demoConfig = AppConfig(
+    environmentName: 'integration',
+    siteUrl: 'https://lookta.test',
+    supabaseUrl: '',
+    supabasePublishableKey: '',
+    enableFirebase: false,
+  );
+
+  /// Boots the app and waits for the startup gate to open.
+  static Future<AppHarness> start(
+    WidgetTester tester, {
+    AppConfig config = demoConfig,
+    AppDatabase? database,
+    FakeAuthRepository? auth,
+    FakeAccountRepository? account,
+    FakeEngagementRepository? engagement,
+    FakeAdminRepository? admin,
+    FakePushMessaging? push,
+  }) async {
+    final harness = AppHarness._(
+      tester: tester,
+      config: config,
+      database: database ?? AppDatabase(NativeDatabase.memory()),
+      auth: auth ?? FakeAuthRepository(),
+      account: account ?? FakeAccountRepository(),
+      engagement: engagement ?? FakeEngagementRepository(),
+      admin: admin ?? FakeAdminRepository(),
+      push: push ?? FakePushMessaging(),
+    );
+    addTearDown(harness._dispose);
+    await harness._pump();
+    return harness;
+  }
+
+  /// The driver this journey runs on.
+  final WidgetTester tester;
+
+  /// Public runtime configuration this run booted with.
+  final AppConfig config;
+
+  /// Local database, shared across every restart within one journey.
+  final AppDatabase database;
+
+  /// The session the app restores on boot.
+  final FakeAuthRepository auth;
+
+  /// Server-authoritative role and active state.
+  final FakeAccountRepository account;
+
+  /// Monitoring and messaging state, kept the way a server would keep it.
+  final FakeEngagementRepository engagement;
+
+  /// Catalogue governance state for administrator journeys.
+  final FakeAdminRepository admin;
+
+  /// Device messaging, so a tapped push can be delivered by hand.
+  final FakePushMessaging push;
+
+  Future<void> _pump() async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appConfigProvider.overrideWithValue(config),
+          appDatabaseProvider.overrideWithValue(database),
+          authRepositoryProvider.overrideWithValue(auth),
+          accountRepositoryProvider.overrideWithValue(account),
+          engagementRepositoryProvider.overrideWithValue(engagement),
+          adminRepositoryProvider.overrideWithValue(admin),
+          pushMessagingProvider.overrideWithValue(push),
+        ],
+        child: const LooktaApp(),
+      ),
+    );
+    await settle();
+  }
+
+  /// Tears the app down and boots it again over the same stored state.
+  ///
+  /// This is what "survives a restart" has to mean for a client that keeps
+  /// durable state in its own database and account state on a server: both
+  /// outlive the widget tree, and nothing else may.
+  Future<void> restart() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await _pump();
+  }
+
+  /// Delivers the platform "app resumed" signal.
+  ///
+  /// The root widget rechecks the restored session here, so this is how a
+  /// journey asserts that state survives an authentication refresh.
+  Future<void> resume() async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'flutter/lifecycle',
+      const StringCodec().encodeMessage('AppLifecycleState.resumed'),
+      (_) {},
+    );
+    await settle();
+  }
+
+  /// Opens [location] the way a deep link or a tapped push does.
+  Future<void> openDeepLink(String location) async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'flutter/navigation',
+      const JSONMethodCodec().encodeMethodCall(
+        MethodCall('pushRouteInformation', <String, Object?>{
+          'location': location,
+        }),
+      ),
+      (_) {},
+    );
+    await settle();
+  }
+
+  /// Pumps until nothing is animating, tolerating never-settling surfaces.
+  ///
+  /// Several product surfaces run an ambient animation, so an unbounded
+  /// `pumpAndSettle` times out on screens that are perfectly healthy.
+  Future<void> settle() async {
+    try {
+      await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    } on FlutterError {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+  }
+
+  /// The router's current location.
+  String get location => GoRouter.of(_context).state.uri.toString();
+
+  /// The localized copy the app is actually rendering.
+  ///
+  /// The product's default language is Arabic, so a journey that hard-coded
+  /// English strings would assert against a screen no shopper sees by
+  /// default. Reading the bundle keeps every assertion language-independent.
+  AppLocalizations get l10n => AppLocalizations.of(_context);
+
+  Element get _context => tester.element(find.byType(Navigator).first);
+
+  Future<void> _dispose() async {
+    await push.dispose();
+    await auth.dispose();
+    await database.close();
+  }
+}
