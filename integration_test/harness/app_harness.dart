@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +12,7 @@ import 'package:lookta/core/database/app_database.dart';
 import 'package:lookta/features/account/application/account_providers.dart';
 import 'package:lookta/features/admin/application/admin_providers.dart';
 import 'package:lookta/features/auth/application/auth_controller.dart';
+import 'package:lookta/features/catalog/application/catalog_providers.dart';
 import 'package:lookta/features/engagement/application/device_notifications.dart';
 import 'package:lookta/features/engagement/application/engagement_providers.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
@@ -19,12 +22,14 @@ import 'fake_admin.dart';
 import 'fake_auth.dart';
 import 'fake_engagement.dart';
 import 'fake_push.dart';
+import 'fake_saved_products.dart';
 
 export 'fake_account.dart';
 export 'fake_admin.dart';
 export 'fake_auth.dart';
 export 'fake_engagement.dart';
 export 'fake_push.dart';
+export 'fake_saved_products.dart';
 
 /// Boots the real application over in-memory backends.
 ///
@@ -42,6 +47,7 @@ class AppHarness {
     required this.engagement,
     required this.admin,
     required this.push,
+    required this.savedProducts,
   });
 
   /// A build with no remote credentials.
@@ -66,6 +72,7 @@ class AppHarness {
     FakeEngagementRepository? engagement,
     FakeAdminRepository? admin,
     FakePushMessaging? push,
+    FakeSavedProductsRepository? savedProducts,
   }) async {
     final harness = AppHarness._(
       tester: tester,
@@ -76,10 +83,37 @@ class AppHarness {
       engagement: engagement ?? FakeEngagementRepository(),
       admin: admin ?? FakeAdminRepository(),
       push: push ?? FakePushMessaging(),
+      savedProducts: savedProducts ?? FakeSavedProductsRepository(),
     );
+    _stubPlatformChannels();
     addTearDown(harness._dispose);
     await harness._pump();
     return harness;
+  }
+
+  /// Answers the platform plugins the way a device would.
+  ///
+  /// These are not product behaviour, so leaving them unanswered only
+  /// produces `MissingPluginException`s that say nothing about the app:
+  /// incoming share reports nothing shared, and the storage directories the
+  /// image cache asks for resolve to a scratch directory.
+  static void _stubPlatformChannels() {
+    const share = 'com.shoutsocial.share_handler';
+    final scratch = Directory.systemTemp.createTempSync('lookta_journey');
+    addTearDown(() => scratch.deleteSync(recursive: true));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      ..setMockMethodCallHandler(
+        const MethodChannel(share),
+        (call) async => null,
+      )
+      ..setMockStreamHandler(
+        const EventChannel('$share/sharedMediaStream'),
+        MockStreamHandler.inline(onListen: (arguments, events) {}),
+      )
+      ..setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (call) async => scratch.path,
+      );
   }
 
   /// The driver this journey runs on.
@@ -106,6 +140,9 @@ class AppHarness {
   /// Device messaging, so a tapped push can be delivered by hand.
   final FakePushMessaging push;
 
+  /// The account's own shortlist, once one exists to migrate into.
+  final FakeSavedProductsRepository savedProducts;
+
   Future<void> _pump() async {
     await tester.pumpWidget(
       ProviderScope(
@@ -117,6 +154,7 @@ class AppHarness {
           engagementRepositoryProvider.overrideWithValue(engagement),
           adminRepositoryProvider.overrideWithValue(admin),
           pushMessagingProvider.overrideWithValue(push),
+          savedProductsRepositoryProvider.overrideWithValue(savedProducts),
         ],
         child: const LooktaApp(),
       ),
@@ -164,11 +202,21 @@ class AppHarness {
 
   /// Pumps until nothing is animating, tolerating never-settling surfaces.
   ///
-  /// Several product surfaces run an ambient animation, so an unbounded
-  /// `pumpAndSettle` times out on screens that are perfectly healthy.
+  /// The real event loop is drained first: Drift's query streams complete
+  /// there, and the test binding's fake clock never advances it, so a screen
+  /// reading local state would otherwise sit in its loading state forever.
+  ///
+  /// The settle itself is bounded because several surfaces run an ambient
+  /// animation; an unbounded `pumpAndSettle` hangs on screens that are
+  /// perfectly healthy.
   Future<void> settle() async {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     try {
-      await tester.pumpAndSettle(const Duration(milliseconds: 50));
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 50),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 5),
+      );
     } on FlutterError {
       await tester.pump(const Duration(milliseconds: 400));
     }
@@ -205,6 +253,14 @@ class AppHarness {
   Element get _context => tester.element(find.byType(Navigator).first);
 
   Future<void> _dispose() async {
+    // The image cache schedules a housekeeping sweep ten seconds out. It is
+    // not part of any journey, but a timer still pending when the test ends
+    // fails the test, so it is run out here rather than left to fire.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump(const Duration(seconds: 11));
     await push.dispose();
     await auth.dispose();
     await database.close();

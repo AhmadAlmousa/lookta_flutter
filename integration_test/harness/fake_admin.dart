@@ -156,6 +156,11 @@ class FakeAdminRepository implements AdminRepository {
     return const <ReviewedSpec>[];
   }
 
+  /// One hero reference, deliberately without a source address.
+  ///
+  /// A real URL would start the shared image cache, whose ten-second
+  /// housekeeping timer outlives the test and fails it. The gallery's hero
+  /// rule is what the review journey is checking, not image decoding.
   @override
   Future<List<CuratorMedia>> fetchMedia(String productId) async {
     return <CuratorMedia>[
@@ -163,7 +168,7 @@ class FakeAdminRepository implements AdminRepository {
         'id': _uuid(90),
         'is_hero': true,
         'sort_order': 0,
-        'source_url': 'https://ae01.alicdn.com/kf/hero.jpg',
+        'source_url': null,
         'crop_metadata': null,
       }),
     ];

@@ -3,6 +3,7 @@ import 'package:integration_test/integration_test.dart';
 import 'journeys/admin_console.dart' as admin_console;
 import 'journeys/engagement.dart' as engagement;
 import 'journeys/role_transitions.dart' as role_transitions;
+import 'journeys/shopper.dart' as shopper;
 
 /// Runs every journey on a real device or emulator.
 ///
@@ -15,4 +16,5 @@ void main() {
   role_transitions.main();
   engagement.main();
   admin_console.main();
+  shopper.main();
 }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../integration_test/journeys/admin_console.dart' as admin_console;
 import '../integration_test/journeys/engagement.dart' as engagement;
 import '../integration_test/journeys/role_transitions.dart' as role_transitions;
+import '../integration_test/journeys/shopper.dart' as shopper;
 
 /// Runs the whole-app journeys headless, under the ordinary test binding.
 ///
@@ -15,4 +16,5 @@ void main() {
   group('role transitions', role_transitions.main);
   group('engagement', engagement.main);
   group('admin console', admin_console.main);
+  group('shopper', shopper.main);
 }
