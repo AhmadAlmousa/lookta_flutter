@@ -1964,7 +1964,11 @@ product link resolved to a 404. Verified against the hosted project.
   `npm run check`, `npm run build`, frozen Deno checks, Deno formatting/lint,
   schema reset/migration verification, and contract validation in CI. The
   runner must install `clang`: `croppy` builds a native asset for the host and
-  `flutter test` fails without it. See decision 14.
+  `flutter test` fails without it. See decision 14. Deno tests need
+  `--allow-env`: the shared media guard reads `SUPABASE_URL`, and without the
+  flag `Deno.env.get` throws a permission error the guard reports as an
+  unapproved host — four probe tests fail for a reason unrelated to the probe.
+  The command is in the README.
 - [ ] Instrument structured logs, Crashlytics/performance (when enabled),
   sanitized error reporting, and funnel metrics without leaking secrets or PII.
 - [ ] Complete release checklists for Android flavors, store/privacy copy,

@@ -122,6 +122,20 @@ npx -y deno fmt --check supabase/functions
 npx -y deno lint supabase/functions
 ```
 
+Their tests need `--allow-env`, because the shared media guard reads
+`SUPABASE_URL` to decide whether a storage host is its own. Without the flag
+`Deno.env.get` throws a permission error that the guard reports as an
+unapproved host, so the probe tests fail for a reason that has nothing to do
+with the probe:
+
+```shell
+for function_directory in supabase/functions/*; do
+  if ls "$function_directory"/*_test.ts >/dev/null 2>&1; then
+    (cd "$function_directory" && npx -y deno test --allow-env)
+  fi
+done
+```
+
 The complete product behavior, navigation, backend responsibilities, and parity
 requirements are documented in
 [`references/expo_to_flutter.md`](references/expo_to_flutter.md).
