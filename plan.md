@@ -536,6 +536,50 @@ release configuration, rollback, and runbooks.
    confirmed in writing before D4 puts seller content in front of a shopper,
    because every surface below it would have to be withdrawn if the answer is
    no.
+26. **Resolved product decision, 28 July 2026 — the two applications divide by
+   subject, and AliExpress is not an identity provider.** Two questions, settled
+   together because the second is what tempts you into blurring the first.
+
+   **The division.** AE-Affiliate owns **money and destinations**: commission
+   rates, eligibility, `link.generate`, share links, affiliate orders, and every
+   administrator or curator figure derived from them. AE-Dropshipper owns
+   **what a thing is**: detail, prices, SKUs, variants, colours, images, video,
+   stock, dispatch country, shipping and delivery. A field belongs to exactly
+   one side, and where both could answer, Affiliate wins for anything that
+   decides whether Lookta may promote a product and DS wins for anything a
+   shopper reads. This is the rule decision 25 stated narrowly for eligibility,
+   generalised: `ali-ingest` still gates on `productdetail.get`, `ali-discover`
+   still ranks on affiliate commission, and no DS field ever reaches
+   `affiliate_orders`, a commission figure, or an outbound URL.
+
+   **"Sign in with AliExpress" is declined.** The `/oauth/authorize` flow is
+   OAuth 2.0, but the reference documents no `scope` parameter, no `id_token`,
+   and no userinfo endpoint: `account`, `user_nick` and `havana_id` fall out of
+   `/auth/token/create` as a by-product of a **business API** credential. Four
+   concrete reasons, in the order they bite:
+
+   - It **does not remove the service token**. Guests have no grant, the `web/`
+     catalogue exists precisely to serve signed-out readers (decision 13), and
+     `ali-sync` runs with nobody present. Serving one shopper's product page
+     with another shopper's grant misuses that authorization. One authorized
+     account for server reads is still required, so the trade returns nothing.
+   - The **consent screen is the wrong ask**. It lists the permissions the
+     application receives and there is no scope parameter to narrow them; for a
+     Dropshipping-category application that set includes `ds.order.create`.
+     Asking a shopper to grant order-placing rights in order to browse is a
+     liability on a product whose first guardrail is that it has no checkout.
+   - It **buys nothing at the buy moment**. Outbound is `link.generate` → the
+     browser → AliExpress, where the shopper's own session applies and the
+     grant is irrelevant. Attribution rides `tracking_id`, not shopper identity.
+   - It **has no verified email**, which password reset, `notify`, saved-search
+     delivery and broadcasts all key off, and it would mean a hand-written
+     identity bridge into Supabase Auth plus one expiring credential per
+     shopper.
+
+   The OAuth callback is still written exactly once — as D1's administrator-only
+   connect, of which a login flow would have been a superset. If registration
+   friction is the real goal, Supabase's own Google and Apple providers are
+   configuration rather than custom code on the authorization boundary.
 
 ### Missing backend contracts
 
@@ -683,10 +727,10 @@ permissions.
 | ID | Gap | Lands in | Needs first | Shape |
 |---|---|---|---|---|
 | D0 | Probe matrix | nothing shipped | the token | Four answers decide the shape of every row below, and all four are cheap: does `target_currency` quote **SAR and AED natively** (decision 11); is `detail` HTML or JSON-with-HTML; do `logistics_info_dto.delivery_time` and `ae_store_info.store_country_code` actually populate for a GCC destination; and what does a product not sold to SA answer — the documented `Item is not allowed to this country`, or an empty result. Record app status and both token lifetimes at the same time |
-| D1 | Shared DS client | `supabase/functions/_shared/aliexpress_ds.ts`; a `provider_configs` row + Vault token; an administrator Reconnect action | D0 | the enabler. Signing is the existing HMAC — only `access_token` and refresh-on-use are new. **Do not extend `signedAliExpressRequest`**: two applications with two key pairs and one of them token-bearing is a second client, not a parameter |
+| D1 | Shared DS client | `supabase/functions/_shared/aliexpress_ds.ts`; a `provider_configs` row + Vault token; an **administrator-only** Connect/Reconnect action | D0 | the enabler. Signing is the existing HMAC — only `access_token` and refresh-on-use are new, and `/auth/token/refresh` takes just `refresh_token` plus the usual signed common parameters. **Do not extend `signedAliExpressRequest`**: two applications with two key pairs and one of them token-bearing is a second client, not a parameter. Exactly one grant exists, held by one operations account — decision 26 refuses the per-shopper variant |
 | D2 | Live logistics | `ali-live` reads DS for the same product | D1 | `LiveMarket` already has `shipping_amount`, `delivery_min_days`, `delivery_max_days`, `ship_from_country` and returns null in all four. Filling them is a normalizer, and `ali_market_snapshots` already has the columns. **No Flutter change at all** — the delivery module stops saying "unavailable". Highest value per line in the document. Add `ds.freight.query` only if D0 shows `delivery_time` alone is too coarse |
 | D3 | Market badges | `market_badges` RPC; badges on the existing card | D2 | decision 19's payload, now obtainable. Reads `product_live_cache`, which D2 already fills — so this is a read model over data that exists rather than a second provider call per card |
-| D4 | Rich ingest | `ali-ingest` → `AliIngestPreview` → `createDraft`; raw payload into `ali_product_snapshots.source_payload` | D1, and the eligibility answer | variants (C11), the property table, description **text**, video, store ratings, dispatch country. Properties are read-only source evidence beside the template inputs — decision 25 and the assessment both refuse writing them into `product_specs` by name, because `field_id` points at a governed template field |
+| D4 | Rich ingest | `ali-ingest` → `AliIngestPreview` → `createDraft`; raw payload into `ali_product_snapshots.source_payload` | D1 | variants (C11), the property table, images, video, store ratings, dispatch country. Properties are read-only source evidence beside the template inputs — decision 25 and the assessment both refuse writing them into `product_specs` by name, because `field_id` points at a governed template field. **The seller description is parked by the product owner, 28 July 2026**: `detail`/`mobile_detail` land in `source_payload` because the whole payload does, but nothing parses, sanitizes, displays or publishes them, and the eligibility question in decision 25 stops gating this row while that holds |
 | D5 | Better drift | `ali-sync` (A2) reads DS | D1, A2 | DS turns drift from "price moved" into "delisted", "out of stock", "no longer ships to SA" — the alerts that actually matter for a curated catalogue, and the ones a shopper notices first. Fold into A2 rather than sequencing after it |
 | D6 | AliExpress rating and review count | new columns; product detail | D4, **and a product decision** | `avg_evaluation_rating` and `evaluation_count` are real and unambiguous, and the guardrail forbids overloading `positive_feedback_percent` or `curator_rating`. The open question is not the schema, it is the page: a 4.7-star provider average printed beside a 3.5 Curator rating reads as a contradiction, and the Curator rating is the product. Recommend capturing both, publishing the **count** beside positive feedback, and holding the average until that is decided |
 | — | DS search, wholesale, certifications | — | — | `ds.text.search`/`image.searchV2` are new features, not upgrades, and carry no commission eligibility; wholesale is not this product; `ds.product.specialinfo.get` certifications are a genuine curator-evidence idea worth revisiting after D4 |
