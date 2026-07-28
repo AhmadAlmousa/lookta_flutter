@@ -80,13 +80,13 @@ Status meanings:
 | 1. Application foundation | Verified | Layered feature folders, injected repositories, result/failure/logging primitives, migrated Drift persistence (likes, searches, events, mutations, preferences, cached reads), retry/pagination/idempotency/rollback utilities, reactive auth, and lifecycle-safe startup/deep-link/share restoration are implemented and tested. | Keep the foundation contracts synchronized as later features consume them. |
 | 2. Design and accessibility | Verified | Complete light/dark Quiet Gallery roles, shared content/state/image controls, four-destination phone navigation, wide menu header, sticky product action, exact adaptive grids, RTL mirroring, reduced-motion behavior, and accessibility tests are implemented. | Keep shared tokens and components synchronized as later feature phases add data states. |
 | 3. Shopper discovery | Verified | Config-aware Home, Explore, retained server search/filter/pagination, real editorial destinations, local and remote saves with guest merge, role-aware Profile, locale/currency/country preferences, canonical routes, and full loading/empty/retry handling are implemented and tested. | Keep the public read models, localized copy, and route state synchronized as product-detail and engagement phases expand them. |
-| 4. Product and outbound | Verified | The complete product page (breadcrumb, gallery carousel with inspection/counter/dots/external-video pills, ambient backdrop, identity, separate trust cards, tag chips, price movement, highlights, pros/cons, variants, template specifications, curator card, internal related rail), currency-aware `product_detail_locale`, independent `ali-live`/`ali-promotion` market modules, the server affiliate action with duplicate-tap suppression and cached-destination fallback, queued event logging, and image sharing are implemented and tested. Every entry surface now names its placement, `campaign_public_locale` publishes the campaign identifier, and detail carries placement, campaign, shipping country, display currency, and live observation time into events, the related rail, and the outbound action. An authoritative withdrawal drops that product's locally cached destinations. | The one-attributable-click assertion **passed live** on 26 July 2026. Owner and administrator product actions are Curator Studio and administrator surfaces, tracked in phases 7 and 8. Shipping cost and delivery estimates stay null until the `sku.detail.get` entitlement is granted; that is a provider limit, not code. |
+| 4. Product and outbound | Verified | The complete product page (breadcrumb, gallery carousel with inspection/counter/dots/external-video pills, ambient backdrop, identity, separate trust cards, tag chips, price movement, highlights, pros/cons, variants, template specifications, curator card, internal related rail), currency-aware `product_detail_locale`, independent `ali-live`/`ali-promotion` market modules, the server affiliate action with duplicate-tap suppression and cached-destination fallback, queued event logging, and image sharing are implemented and tested. Every entry surface now names its placement, `campaign_public_locale` publishes the campaign identifier, and detail carries placement, campaign, shipping country, display currency, and live observation time into events, the related rail, and the outbound action. An authoritative withdrawal drops that product's locally cached destinations. | The one-attributable-click assertion **passed live** on 26 July 2026. Owner and administrator product actions are Curator Studio and administrator surfaces, tracked in phases 7 and 8. **The shipping and delivery nulls are no longer a provider limit**: decision 25's Dropshipping application carries dispatch country, delivery time and freight, so D2 reopens this phase's one named limitation as ordinary work. Variants become real in the same move (D4/C11). |
 | 5. Authentication and roles | In progress | Config-aware Supabase auth, reactive session events, sign-in, registration with an explicit email-confirmation state, reset-email request, the five-state password-update screen, sign-out, validated `returnTo`, localized failure mapping, once-only guest merge, shared-URL resume through sign-in, and a `RoleGate` covering signed-out/loading/forbidden/disabled on every curator and administrator route are implemented. Every checklist item is complete and covered by unit or widget tests. | **Exit check met, with one live gap.** Eight whole-app journeys now drive the shipped router and guards: a signed-out visitor, a shopper refused a curator route, the server granting and later revoking a role, a disabled account, sign-out revoking a workspace mid-session, a shared curator link surviving the sign-in round trip with its query intact, and the password form appearing only with a recovery session. Still outstanding: a reset-callback round trip against a configured project, which needs a real email. |
 | 6. Engagement | In progress | Curator follows were already live. The engagement feature now adds owner-scoped read models over the RLS-protected tables, a `/notifications` inbox that marks visible messages read and opens only validated internal paths, an unread bell in both headers, Firebase push-token registration behind an explicit Profile opt-in, `/saved-searches` with save-from-Search plus pause/delete, `/watchlists` with create, product and category rules, confirmed delete, and alert history, and a Watch action on product detail. `process_saved_search_deliveries` and `process_product_watchlists` are deployed and scheduled; a live transaction-scoped run produced exactly one saved-search notification and one price delivery, and no first-run noise. Event queueing, batching, retry, and campaign attribution landed in phase 4. Every checklist item is complete and covered by unit or widget tests. | **Exit check met, with one live gap.** Seven journeys now cover it: a delivered notification opens its validated internal route, an external destination stored on the same row is refused rather than followed, opening the inbox marks its messages read, a tapped device notification navigates while a hostile one does not, and both saved searches and watchlists survive a restart and an authentication refresh. The watchlist journey found a real defect on its first run — tappable rows painting ink behind a coloured card — now fixed. Still outstanding: device delivery end to end, since `notify` has never dispatched to a real token. |
-| 7. Curator Studio | In progress | The dashboard now shows the curator's own reach — views, net saves, and outbound taps across their approved products, from `curator_product_stats`, hidden entirely when the window recorded nothing. Gallery staging is live: migrations `20260728110000`/`20260728120000` route the whole gallery through `save_product_draft`, closing the gap that made curator media impossible (`product_media` had no owner write policy at all). The editor moves, re-heroes, removes, and crops images, and refuses a gallery without exactly one hero. **Images are never stored**: provider photographs display from their own URLs and a crop is four fractions in `crop_metadata` applied on load, published by every read model. The draft lifecycle is live end to end: a workload dashboard scoped to the caller's own products, durable atomic draft creation from a validated `ali-ingest` preview, an editor with read-only source evidence, expected-revision conflict handling, rejection feedback, pre-checked submission blockers, and save-then-submit. `My products` filters by status with lifecycle counts, search, and one next action per row. Migration `20260727210000` fixed a defect that made a returned product **impossible to repair**. Templates and structured specifications now work end to end: migration `20260728090000` makes a draft adopt its category's active template and lets `save_product_draft` write validated `product_specs`, and the editor renders one typed input per template field with a required-field blocker. Tags and non-Arabic copy are live: migration `20260729090000` adds validated `tags` and `translations` patch keys, closing the same missing-owner-policy gap media had, and the editor assigns from the administrator-governed vocabulary and writes per-language copy. Arabic now has one source — the product's own columns — after the duplicate `ar` translation rows were removed. Discovery is built: the new `ali-discover` Edge Function searches the permitted `affiliate.product.query` feed, ranks candidates by the commission they pay in the curator's own market, and `/curator/discover` imports up to ten at a time with per-item imported/skipped/failed reporting. The retired Compare destination is removed. | Variants (C11, awaiting a product decision), source-category mapping (C9), campaign metrics (C5) and the promotion calendar (A9), reviewed AI actions (C1, C10), and the small finishing items C2, C3, C4, C6, C7, C8. Revision restore/compare is **retired** by decision 20 — Expo has no revision interface, so Flutter is ahead here, not behind. The hot-product and promotion discovery tabs stay provider-refused. |
+| 7. Curator Studio | In progress | The dashboard now shows the curator's own reach — views, net saves, and outbound taps across their approved products, from `curator_product_stats`, hidden entirely when the window recorded nothing. Gallery staging is live: migrations `20260728110000`/`20260728120000` route the whole gallery through `save_product_draft`, closing the gap that made curator media impossible (`product_media` had no owner write policy at all). The editor moves, re-heroes, removes, and crops images, and refuses a gallery without exactly one hero. **Images are never stored**: provider photographs display from their own URLs and a crop is four fractions in `crop_metadata` applied on load, published by every read model. The draft lifecycle is live end to end: a workload dashboard scoped to the caller's own products, durable atomic draft creation from a validated `ali-ingest` preview, an editor with read-only source evidence, expected-revision conflict handling, rejection feedback, pre-checked submission blockers, and save-then-submit. `My products` filters by status with lifecycle counts, search, and one next action per row. Migration `20260727210000` fixed a defect that made a returned product **impossible to repair**. Templates and structured specifications now work end to end: migration `20260728090000` makes a draft adopt its category's active template and lets `save_product_draft` write validated `product_specs`, and the editor renders one typed input per template field with a required-field blocker. Tags and non-Arabic copy are live: migration `20260729090000` adds validated `tags` and `translations` patch keys, closing the same missing-owner-policy gap media had, and the editor assigns from the administrator-governed vocabulary and writes per-language copy. Arabic now has one source — the product's own columns — after the duplicate `ar` translation rows were removed. Discovery is built: the new `ali-discover` Edge Function searches the permitted `affiliate.product.query` feed, ranks candidates by the commission they pay in the curator's own market, and `/curator/discover` imports up to ten at a time with per-item imported/skipped/failed reporting. The retired Compare destination is removed. | Variants (C11, **unblocked by decision 25** — the provider returns them now, so what remains is carrying them through the preview and `createDraft`), source-category mapping (C9), campaign metrics (C5) and the promotion calendar (A9), reviewed AI actions (C1, C10), and the small finishing items C2, C3, C4, C6, C7, C8. Revision restore/compare is **retired** by decision 20 — Expo has no revision interface, so Flutter is ahead here, not behind. The hot-product and promotion discovery tabs stay provider-refused. |
 | 8. Administrator | In progress | The console is real. Grouped six-section navigation replaces the placeholder shell, and fourteen surfaces are wired: a dashboard that names governance gaps rather than only counting rows, the review queue, full product review in the specification's evidence order with an audited Curator-rating override, a products list with confirmed bulk approve/return/unpublish/delete reporting each product's own outcome, categories, templates and their fields, tags, collections and membership, homepage composition, source-category mapping, media health with its two-stage cleanup, curator metrics, users, broadcasts, settings, and audit history. **Almost none of this needed new backend**: every administrator table already carries an `*_admin_all` policy and `authenticated` already holds table grants, so governance is PostgREST over row-level security, exactly as the engagement feature reads its owner-scoped tables. Migration `20260730090000` adds only the five things row-level security cannot express, and `media-health` is the twelfth Edge Function. | Merchandising and insights beyond curator counts (A3, A4, A5, A6, A7, A8, A9, A11), scheduled reports (A10), AI service settings (A12) with assisted review (A13) and the AI-assisted template draft (A14), and the manual job triggers (A15). Most need an analytics RPC or provider surface that does not exist yet, but three do not: **A7 needs only its RPC over events already being written**, and A5 and A6 are plain PostgREST over tables A2 fills. A16 is already parity. See "Parity gap backlog" for where each lands. |
 | 9. Supabase and security | In progress | Declarative schemas, 26 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. The FX freshness defect is **fixed**: all 56 `fx_rates` rows had expired on 27 July and nothing refreshed them, so `catalog_search_locale` returned `null` for every price; `public.process_fx_refresh()` now republishes them hourly and a live anonymous read returns a price for all twelve items in SAR, AED, USD, and EUR. Still outstanding: the missing analytics RPCs, a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). |
-| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes, and `process_fx_refresh` republishes all 56 currency pairs hourly. | `ali-ingest` is corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **The FX schedule is live.** The expired-rate defect could not be fixed by scheduling `fx-refresh` — an Edge Function needs the service key in Vault, and Vault is empty — so the refresh moved into SQL as `public.process_fx_refresh()`, which needs no credential at all: the GCC quotes are central-bank pegs and frankfurter.dev is key-free. pg_net answers after commit, so it collects the previous run's response, publishes, then dispatches the next request; the pegs publish unconditionally, so a provider outage cannot leave the primary market unconverted. The Edge Function is superseded and recommended for retirement (decision 18). Add sync/order functions, durable job reporting, retry/backoff, and replay procedures. `ali-live` needs an AliExpress entitlement for `sku.detail.get`. |
+| 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes, and `process_fx_refresh` republishes all 56 currency pairs hourly. | `ali-ingest` is corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **The FX schedule is live.** The expired-rate defect could not be fixed by scheduling `fx-refresh` — an Edge Function needs the service key in Vault, and Vault is empty — so the refresh moved into SQL as `public.process_fx_refresh()`, which needs no credential at all: the GCC quotes are central-bank pegs and frankfurter.dev is key-free. pg_net answers after commit, so it collects the previous run's response, publishes, then dispatches the next request; the pegs publish unconditionally, so a provider outage cannot leave the primary market unconverted. The Edge Function is superseded and recommended for retirement (decision 18). Add sync/order functions, durable job reporting, retry/backoff, and replay procedures. **`ali-live`'s missing entitlement is answered from the other side**: decision 25 acquires a Dropshipping application rather than `sku.detail.get`, which adds a second credential pair and an OAuth token to this phase's secret set — see D1. |
 | 11. Public web | Verified | Every public route now reads its own destination. Category, collection, campaign, and curator pages call `category_facets_locale`, `collection_public_locale`, `campaign_public_locale`, and `curator_public` instead of showing the whole catalogue on all four, so publication windows, visibility, and membership are applied by the server. Market context is live: a header currency and shipping-country picker writes one validated cookie that every read model and `affiliate-link` receives, so the catalogue quotes SAR, AED, QAR, OMR, BHD, USD, EUR, or GBP. The product page adds highlights, pros, cons, specifications, tags, "Sold by", an internal related rail, a share action on the browser's own share sheet, and a curator link; the campaign identifier travels with each product link so an outbound tap keeps its attribution. Fixtures now appear **only** when there is no Supabase configuration at all, rather than masking a live 404. Accessibility: a skip link, a labelled Curator rating beside the two marketplace signals instead of an unlabelled badge, gallery alt text on the first image only, `lang` on the locale switch. Sitemap covers every editorial route in both languages. **Verified against the hosted project end to end** (see the verification log). | Search and browse have no web route; the campaign identifier is not yet recorded as a web `page_view`; Arabic digit style differs from the app (Latin here, Arabic-Indic there). |
 | 12. Quality and release | In progress | Dart analysis and formatting pass; all 281 Flutter tests pass, including **25 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work covers the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; 27 Deno tests cover the FX peg arithmetic, the discovery ranking rules, and the media probe's refusal to call anything inconclusive "missing" — they need `--allow-env`, and the README now says why. The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A curator-authoring journey, a run against configured staging (every journey today runs on the credential-free demo build), CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
@@ -320,7 +320,8 @@ release configuration, rollback, and runbooks.
    US, and CL. No GCC market is on that list, so `ali-promotion` returns
    `is_supported_country: false` for the primary audience and the product page
    says so plainly rather than implying the product has no offers.
-10. **Resolved by re-pointing, 27 July 2026:** app key `521186` is not entitled
+10. **Resolved by re-pointing, 27 July 2026; superseded in part by decision 25:**
+   app key `521186` is not entitled
    to `sku.detail.get` — the gateway answers `InsufficientPermission`.
    `ALIEXPRESS_LIVE_METHOD` now runs on `aliexpress.affiliate.productdetail.get`,
    which is permitted, and `normalizeMarket` reads that payload. The cost is
@@ -330,10 +331,14 @@ release configuration, rollback, and runbooks.
    `sku.detail.get` entitlement is ever granted, restore the SKU reader instead
    of extending this one. The same refusal applies to `promotion.info.get`,
    though `ali-promotion` never reaches it for GCC countries.
-11. **Known provider limitation:** `productdetail.get` cannot quote in SAR or
+11. **Known provider limitation, possibly removable — see decision 25:**
+   `productdetail.get` cannot quote in SAR or
    AED. `ali-live` therefore requests USD and converts through `fx_rates`,
    reporting the provider's own currency when no live rate exists rather than a
-   silently wrong number.
+   silently wrong number. `aliexpress.ds.product.get` documents `target_currency`
+   with **no currency whitelist at all**, unlike the affiliate method's list of
+   fifteen. If a live probe quotes SAR natively, the primary market stops
+   depending on `fx_rates` for live price — probe before assuming either way.
 12. **Resolved, 29 July 2026 — Curator discovery is built.** `ali-discover`
    calls `aliexpress.affiliate.product.query`, then filters and ranks by
    commission inside the function, because the provider sorts only by price or
@@ -406,11 +411,13 @@ release configuration, rollback, and runbooks.
    Deleting it means removing `supabase/functions/fx-refresh/`, its
    `index_test.ts`, the `config.toml` stanza, and the deployed function.
 19. **Resolved scope decision, 28 July 2026 — `market_badges` is blocked, not
-   missing.** The parity audit lists it as a gap, but its entire payload is
+   missing. Unblocked the same day by decision 25.** The parity audit lists it
+   as a gap, but its entire payload is
    shipping fee and delivery days, which decision 10 shows this app key cannot
-   obtain. Building it would ship an RPC that can only return nulls. It moves
-   out of "Missing backend contracts" and returns only if the `sku.detail.get`
-   entitlement is ever granted, alongside the SKU reader.
+   obtain. Building it would ship an RPC that can only return nulls. It moved
+   out of "Missing backend contracts" pending an entitlement that carries
+   logistics. The Dropshipping application is that entitlement: it returns
+   both. `market_badges` is back in scope as D3.
 20. **Resolved scope decision, 28 July 2026 — revision restore and compare are
    retired unless a curator asks.** They were carried as remaining Phase 7 work
    on the assumption they were parity items. They are not: the Expo tree has no
@@ -463,6 +470,72 @@ release configuration, rollback, and runbooks.
    `profiles_protect_authorization` refuses the change from anyone but an
    administrator, so the opt-out belongs on `/admin/users` and does not exist
    yet. That is the one open item this decision creates.
+25. **Resolved, 28 July 2026 — a Dropshipping application is acquired. It closes
+   the logistics and product-content gaps; it closes none of the money ones.**
+   `references/api_assessment.md` recommended two independent permission tracks.
+   The Dropshipping track is the one that landed, so the plan's provider
+   blockers split cleanly in two, and it is worth stating which is which before
+   any of it is built.
+
+   **What it closes.** `aliexpress.ds.product.get` is one call carrying, for one
+   product and one destination country: the SKU list with per-SKU image, stock,
+   sale price, tax and `sku_id`; the seller's own property table
+   (`ae_item_properties`); the seller description (`detail`, `mobile_detail`);
+   main images and video; `avg_evaluation_rating`, documented as 1–5, and
+   `evaluation_count`; three store service ratings; `store_country_code`, which
+   *is* the dispatch country; and `logistics_info_dto.delivery_time`.
+   `aliexpress.ds.freight.query` adds per-option shipping fee, free-shipping
+   flag, tracking, and minimum/maximum/guaranteed delivery for a chosen SKU.
+   Together they retire the null logistics fields decision 10 accepted, unblock
+   `market_badges` (decision 19), and end C11's stated reason for not existing.
+
+   **What it does not close.** Hot products, featured promotions, real-time
+   coupons and — the important one — the **affiliate order feed** are
+   AE-Affiliate permissions, not Dropshipping ones. A1, A3, A4's attribution
+   columns, A9, C3 and C5 are exactly as blocked as they were, and the affiliate
+   permission request in the assessment is still worth submitting. Public review
+   bodies, per-star breakdowns and review photos remain undocumented in every
+   family. Nothing here changes decision 6, 9, or 12.
+
+   **Dropshipping never decides eligibility.** DS payloads carry no commission
+   rate and no affiliate eligibility. `productdetail.get` stays the gate at
+   ingest and `link.generate` stays the only outbound boundary; DS supplies
+   content for products that already passed both. Repointing `ali-discover` at
+   `ds.text.search` would silently discard the commission ranking that is the
+   entire point of decision 12 — do not.
+
+   **The token is the real engineering problem, not the parsing.** Every DS
+   method takes an `access_token` from an OAuth grant, and the documented reply
+   gives `expires_in` 86400 with `refresh_expires_in` 172800 while an app is in
+   *test* status. Refreshing needs the DS app secret, so it cannot take decision
+   17's move-into-SQL route, and scheduling an Edge Function still needs the
+   service key in Vault. The answer that needs neither: **refresh on use.** The
+   shared DS client checks the stored expiry before every call and refreshes
+   when it is close, so ordinary traffic keeps the grant alive; the token pair
+   lives in Vault, referenced from `private.provider_configs` by a new
+   `aliexpress_ds` row, which is that table's existing rule rather than a new
+   mechanism. One administrator "Reconnect" action covers the case
+   refresh-on-use cannot: a refresh token that expired while the catalogue sat
+   idle. **Confirm the application's status first** — at two days, a quiet
+   weekend expires the grant, which turns a background detail into a weekly
+   manual step.
+
+   **Two things stay off, deliberately.** The DS order, payment and tracking
+   methods are a marketplace, which the first guardrail forbids; they are out of
+   scope permanently, not deferred. And the seller description ships as
+   **extracted plain text held as source evidence**, not as rendered HTML: the
+   field is seller-authored, arrives as HTML or as JSON containing HTML modules,
+   and rendering it publicly means a sanitizer, an image-host policy, an RTL
+   pass, and a second implementation in `web/` — for content that competes with
+   the curator's Arabic copy, which is the product. Text is what the editor and
+   `ai-assist` actually need from it.
+
+   **One eligibility question stays open, and it wants an email rather than a
+   refactor.** AliExpress documents Dropshipping as a buyer/reseller business;
+   Lookta's use is read-only product content behind affiliate links. Get that
+   confirmed in writing before D4 puts seller content in front of a shopper,
+   because every surface below it would have to be withdrawn if the answer is
+   no.
 
 ### Missing backend contracts
 
@@ -475,11 +548,11 @@ The following specification contracts have no implementation yet:
   already an anon-granted, idempotency-keyed RPC that does exactly this job,
   and `affiliate-link` separately writes the authoritative `affiliate_clicks`
   row. A third write path would create a second source of truth for one tap.
-- Public/read RPCs: `following_feed`. `related_products_locale` and
+- Public/read RPCs: `following_feed`. **`market_badges` is unblocked again by
+  decision 25** and returns here as D3. `related_products_locale` and
   `trending_products_locale` are implemented; the second has no *direct* Dart
   caller only because `home_sections_locale` embeds it, which is how the Browse
-  trending rail is already fed. **`market_badges` is blocked, not missing** —
-  see decision 19.
+  trending rail is already fed.
 - Curator/admin RPCs, by exact name: `admin_analytics_products`,
   `admin_analytics_countries`, `admin_product_history`,
   `admin_product_confidence`, `admin_stats`, `shop_analytics`,
@@ -599,7 +672,24 @@ justifies a migration.
 | C8 | ~~"Submit anyway" over warnings~~ | **Done 31 July 2026.** New `SubmissionWarning` + a confirm on the editor's submit action | — | **the four existing blockers could not be split**: `submit_product` re-checks and refuses every one, so an override would only produce a `23514`. The warnings are new and advisory — no tags, a single image, Arabic-only copy — shown only when nothing is blocking |
 | C9 | Bulk import uses source-category mapping | `discover_page.dart` import path; look up `ali_source_categories.mapped_category_id` per product, falling back to the curator's chosen category | none — the table is live and administered | also improves template coverage, since a draft adopts its category's active template |
 | C10 | AI image editing | `image-edit` (deployed) from the editor gallery; **plus a migration** | decision 21, A12 | the most involved curator item; sequence it last. Generated images must be visibly marked, and the function's own `human_fidelity_review_required` must surface as a standing caution |
-| C11 | Variant authoring | — | a product decision | **Do not build** until the provider returns variants or a curator asks to author them by hand. Phase 7 has recommended deciding this explicitly across several passes |
+| C11 | Variants | — | D4 | **Unblocked by decision 25.** The reason for not building it was that `ali-ingest` returns none; `ds.product.get` returns `ae_item_sku_info_dtos[]`, which maps onto `product_variants` column for column. The product decision it was waiting on is therefore answered the cheap way: variants are **imported, not authored** — no hand-authoring UI, the curator reorders and removes. Note the carry: the preview model and `createDraft`'s hardcoded `p_variants: []` both drop them today, so the provider change alone does nothing |
+
+### Tier 4 — provider (Dropshipping)
+
+Created by decision 25. These are the only items the new application unlocks;
+everything money-shaped stays in tier 2 waiting on AE-Affiliate order
+permissions.
+
+| ID | Gap | Lands in | Needs first | Shape |
+|---|---|---|---|---|
+| D0 | Probe matrix | nothing shipped | the token | Four answers decide the shape of every row below, and all four are cheap: does `target_currency` quote **SAR and AED natively** (decision 11); is `detail` HTML or JSON-with-HTML; do `logistics_info_dto.delivery_time` and `ae_store_info.store_country_code` actually populate for a GCC destination; and what does a product not sold to SA answer — the documented `Item is not allowed to this country`, or an empty result. Record app status and both token lifetimes at the same time |
+| D1 | Shared DS client | `supabase/functions/_shared/aliexpress_ds.ts`; a `provider_configs` row + Vault token; an administrator Reconnect action | D0 | the enabler. Signing is the existing HMAC — only `access_token` and refresh-on-use are new. **Do not extend `signedAliExpressRequest`**: two applications with two key pairs and one of them token-bearing is a second client, not a parameter |
+| D2 | Live logistics | `ali-live` reads DS for the same product | D1 | `LiveMarket` already has `shipping_amount`, `delivery_min_days`, `delivery_max_days`, `ship_from_country` and returns null in all four. Filling them is a normalizer, and `ali_market_snapshots` already has the columns. **No Flutter change at all** — the delivery module stops saying "unavailable". Highest value per line in the document. Add `ds.freight.query` only if D0 shows `delivery_time` alone is too coarse |
+| D3 | Market badges | `market_badges` RPC; badges on the existing card | D2 | decision 19's payload, now obtainable. Reads `product_live_cache`, which D2 already fills — so this is a read model over data that exists rather than a second provider call per card |
+| D4 | Rich ingest | `ali-ingest` → `AliIngestPreview` → `createDraft`; raw payload into `ali_product_snapshots.source_payload` | D1, and the eligibility answer | variants (C11), the property table, description **text**, video, store ratings, dispatch country. Properties are read-only source evidence beside the template inputs — decision 25 and the assessment both refuse writing them into `product_specs` by name, because `field_id` points at a governed template field |
+| D5 | Better drift | `ali-sync` (A2) reads DS | D1, A2 | DS turns drift from "price moved" into "delisted", "out of stock", "no longer ships to SA" — the alerts that actually matter for a curated catalogue, and the ones a shopper notices first. Fold into A2 rather than sequencing after it |
+| D6 | AliExpress rating and review count | new columns; product detail | D4, **and a product decision** | `avg_evaluation_rating` and `evaluation_count` are real and unambiguous, and the guardrail forbids overloading `positive_feedback_percent` or `curator_rating`. The open question is not the schema, it is the page: a 4.7-star provider average printed beside a 3.5 Curator rating reads as a contradiction, and the Curator rating is the product. Recommend capturing both, publishing the **count** beside positive feedback, and holding the average until that is decided |
+| — | DS search, wholesale, certifications | — | — | `ds.text.search`/`image.searchV2` are new features, not upgrades, and carry no commission eligibility; wholesale is not this product; `ds.product.specialinfo.get` certifications are a genuine curator-evidence idea worth revisiting after D4 |
 
 ### Delivery waves
 
@@ -609,12 +699,14 @@ Ordered by value per unit of work, respecting dependencies.
 |---|---|---|
 | ~~0~~ | ~~C8, C7, C6, S3, C4~~ | **Done 31 July 2026.** Filed as UI-only against endpoints that already existed; three of the five were not. C6 needed a policy, C8's proposed split was impossible, and C7 needed a constraint. Each note above records why. |
 | ~~1~~ | ~~A7, C2, A11, S2~~ | **Done 31 July 2026.** Four RPCs over `product_events`, `page_events`, and `curator_follows`; they did have real data on day one |
-| 2 | C1, A12, A13, A14 | The AI surfaces. All three functions are deployed; this is client work. C1 is the highest-value curator feature, but needs a configured key, so A12 may have to lead — confirm whether one is provisioned |
-| 3 | A1, A2, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety |
-| 4 | A3, A5, A6, C3, C5 | Read-only over the tables wave 3 fills |
-| 5 | A4, A8, A9, A10 | The heavy analytics. A4 is the largest single screen here; starting it before wave 3 leaves most of its columns empty |
-| 6 | C10 | Needs the decision 21 migration and A12 |
-| — | C11 | Awaiting a product decision |
+| 2 | **D0, D1, D2, D3** | Inserted by decision 25, ahead of the AI surfaces, because D2 is the only item in this document that changes what a *shopper* sees without any Flutter change at all — the null delivery estimate phase 4 has carried since 27 July. D0 is half a day and decides the other three |
+| 3 | C1, A12, A13, A14 | The AI surfaces. All three functions are deployed; this is client work. C1 is the highest-value curator feature, but needs a configured key, so A12 may have to lead — confirm whether one is provisioned. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
+| 4 | **D4, C11**, C9 | Rich ingest and the variants it carries, plus the source-category mapping D4's `category_id` makes worth consulting |
+| 5 | A1, A2 + **D5**, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide |
+| 6 | A3, A5, A6, C3, C5 | Read-only over the tables wave 5 fills |
+| 7 | A4, A8, A9, A10 | The heavy analytics. A4 is the largest single screen here; starting it before wave 5 leaves most of its columns empty |
+| 8 | C10 | Needs the decision 21 migration and A12 |
+| — | D6 | Awaiting a product decision on how many numbers a product page should carry |
 
 ## Verification log
 
