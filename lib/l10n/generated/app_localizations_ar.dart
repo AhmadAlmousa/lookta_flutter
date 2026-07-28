@@ -2644,40 +2644,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSaved => 'حُفظت الإعدادات.';
 
   @override
-  String get settingsProvidersTitle => 'Provider connections';
+  String get settingsProvidersTitle => 'اتصالات المزوّدين';
 
   @override
   String settingsProviderConnected(String account) {
-    return 'Connected as $account';
+    return 'متصل باسم $account';
   }
 
   @override
   String get settingsProviderNotConnected =>
-      'Not connected. Shipping cost, delivery estimates and dispatch country are unavailable until it is.';
+      'غير متصل. تكلفة الشحن ومدة التوصيل وبلد الإرسال غير متاحة حتى يتم الاتصال.';
 
   @override
   String settingsProviderExpires(String date) {
-    return 'Access ends $date';
+    return 'ينتهي الوصول في $date';
   }
 
   @override
-  String get settingsProviderExpired => 'The connection has expired.';
+  String get settingsProviderExpired => 'انتهت صلاحية الاتصال.';
 
   @override
-  String get settingsProviderCodeLabel => 'Authorization code';
+  String get settingsProviderCodeLabel => 'رمز التفويض';
 
   @override
   String get settingsProviderCodeHelp =>
-      'Open the authorization page as the operations account, then paste the code from the address bar.';
+      'افتح صفحة التفويض بحساب التشغيل، ثم الصق الرمز من شريط العنوان.';
 
   @override
-  String get settingsProviderConnect => 'Connect';
+  String get settingsProviderConnect => 'اتصال';
 
   @override
-  String get settingsProviderReconnect => 'Reconnect';
+  String get settingsProviderReconnect => 'إعادة الاتصال';
 
   @override
-  String get settingsProviderConnectedNow => 'Provider connected.';
+  String get settingsProviderConnectedNow => 'تم اتصال المزوّد.';
 
   @override
   String get auditBody =>

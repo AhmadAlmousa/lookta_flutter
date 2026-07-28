@@ -18,6 +18,7 @@ class AliIngestPreview {
     required this.media,
     required this.hasTitle,
     required this.hasMedia,
+    this.mappedCategoryId,
   });
 
   /// Creates a presentation preview from the validated transport contract.
@@ -29,6 +30,7 @@ class AliIngestPreview {
       media: response.media,
       hasTitle: response.completeness.hasTitle,
       hasMedia: response.completeness.hasMedia,
+      mappedCategoryId: response.source.mappedCategoryId,
     );
   }
 
@@ -52,6 +54,12 @@ class AliIngestPreview {
 
   /// Whether at least one media candidate was returned.
   final bool hasMedia;
+
+  /// Lookta category mapped to this product's own AliExpress category.
+  ///
+  /// Null unless an administrator has mapped that source category, so a caller
+  /// falls back to whichever category the curator chose.
+  final String? mappedCategoryId;
 }
 
 /// Provides the configured AliExpress source-preview repository.

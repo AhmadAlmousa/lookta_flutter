@@ -23,6 +23,29 @@ void main() {
       expect(() => AliIngestResponse.fromJson(json), throwsFormatException);
     });
 
+    test('reads the mapped category, and tolerates its absence', () {
+      final json = _responseJson();
+      final source = json['source']! as Map<String, Object?>;
+      source['mapped_category_id'] = 'd1f3b1e2-0f2a-4c8b-9a1e-5f7c2b8d4a60';
+
+      check(
+        AliIngestResponse.fromJson(json).source.mappedCategoryId,
+      ).equals('d1f3b1e2-0f2a-4c8b-9a1e-5f7c2b8d4a60');
+      // An older deployment answers without the field at all, and the
+      // curator's own choice stands.
+      check(
+        AliIngestResponse.fromJson(_responseJson()).source.mappedCategoryId,
+      ).isNull();
+    });
+
+    test('refuses a mapped category that is not an identifier', () {
+      final json = _responseJson();
+      final source = json['source']! as Map<String, Object?>;
+      source['mapped_category_id'] = 'lighting';
+
+      expect(() => AliIngestResponse.fromJson(json), throwsFormatException);
+    });
+
     test('rejects non-HTTPS media candidates', () {
       final json = _responseJson();
       json['media'] = <Object?>['http://images.example.com/lamp.jpg'];

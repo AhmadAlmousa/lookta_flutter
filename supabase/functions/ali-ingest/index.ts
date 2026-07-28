@@ -1,4 +1,5 @@
 import { withSupabase } from "@supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "../_shared/database.types.ts";
 import {
@@ -31,6 +32,60 @@ export function boundedStrings(value: unknown, maximum: number): string[] {
     .map((item) => item.trim())
     .filter((item) => item.startsWith("https://"))
     .slice(0, maximum);
+}
+
+/// The provider's own category for this product, most specific first.
+///
+/// The affiliate reply names the category twice, at two levels. The second
+/// level is what a curator would recognise as the category, so it wins; the
+/// first level is the fallback for a product the provider only classified
+/// coarsely.
+export function sourceCategoryFrom(
+  result: unknown,
+): { id: string; name: string } | null {
+  for (const level of ["second_level", "first_level"]) {
+    const id = findProviderValue(result, [`${level}_category_id`]);
+    const name = findProviderValue(result, [`${level}_category_name`]);
+    if (
+      (typeof id === "string" && id.trim() !== "") || typeof id === "number"
+    ) {
+      return {
+        id: String(id).trim(),
+        name: typeof name === "string" && name.trim() !== ""
+          ? name.trim()
+          : String(id).trim(),
+      };
+    }
+  }
+  return null;
+}
+
+/// Records the source category and answers the Lookta category mapped to it.
+///
+/// The upsert is what makes `/admin/source-categories` useful at all: nothing
+/// else writes this table, so a category an administrator has never seen
+/// cannot be mapped. Preserving `category_id` on conflict is the point — the
+/// insert only ever refreshes the name and the last-seen time, so a mapping an
+/// administrator made survives every later ingest of the same category.
+///
+/// A failure here is not a failed ingest: the preview is still correct without
+/// a suggestion, so the mapping resolves to null and the curator's own choice
+/// stands.
+async function mappedCategory(
+  client: SupabaseClient<Database>,
+  category: { id: string; name: string } | null,
+): Promise<string | null> {
+  if (category === null) return null;
+  const { data } = await client
+    .from("ali_source_categories")
+    .upsert({
+      source_category_id: category.id,
+      source_name: category.name,
+      last_seen_at: new Date().toISOString(),
+    }, { onConflict: "source_category_id" })
+    .select("category_id")
+    .maybeSingle();
+  return data?.category_id ?? null;
 }
 
 export default {
@@ -76,6 +131,10 @@ export default {
         source: {
           product_id: productId,
           canonical_url: resolvedUrl.toString(),
+          mapped_category_id: await mappedCategory(
+            context.supabaseAdmin,
+            sourceCategoryFrom(providerResult),
+          ),
         },
         content: {
           source_title: findProviderValue(providerResult, [

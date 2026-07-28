@@ -1,5 +1,5 @@
 import { findProviderValue } from "../_shared/aliexpress.ts";
-import { boundedStrings } from "./index.ts";
+import { boundedStrings, sourceCategoryFrom } from "./index.ts";
 
 // A trimmed but structurally exact `aliexpress.affiliate.productdetail.get`
 // reply, captured live on 26 July 2026 for product 1005010011746112. The
@@ -68,6 +68,41 @@ Deno.test("wrapped image lists are unwrapped and kept https-only", () => {
     ["https://example.test/1.jpg", "https://example.test/2.jpg"],
     "media",
   );
+});
+
+Deno.test("the most specific provider category wins", () => {
+  assertEqual(
+    sourceCategoryFrom({
+      first_level_category_id: 7,
+      first_level_category_name: "Consumer Electronics",
+      second_level_category_id: 200002496,
+      second_level_category_name: "Earphones & Headphones",
+    }),
+    { id: "200002496", name: "Earphones & Headphones" },
+    "second level",
+  );
+});
+
+Deno.test("a coarsely classified product falls back to its first level", () => {
+  assertEqual(
+    sourceCategoryFrom({
+      first_level_category_id: 7,
+      first_level_category_name: "Consumer Electronics",
+    }),
+    { id: "7", name: "Consumer Electronics" },
+    "first level",
+  );
+});
+
+Deno.test("an unclassified product maps to nothing rather than to a name", () => {
+  // The name alone cannot key the mapping table, so a reply carrying one
+  // without an identifier is the same as no category at all.
+  assertEqual(
+    sourceCategoryFrom({ second_level_category_name: "Earphones" }),
+    null,
+    "no identifier",
+  );
+  assertEqual(sourceCategoryFrom(providerReply), null, "captured reply");
 });
 
 Deno.test("a bare image string still parses", () => {

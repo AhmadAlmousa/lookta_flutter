@@ -318,7 +318,12 @@ class _ResultsState extends ConsumerState<_Results> {
           sourceTitle: sourceTitle,
           aliProductId: preview.productId,
         ),
-        categoryId: categoryId,
+        // Each product goes to the category an administrator mapped its own
+        // AliExpress category to; the batch choice is the fallback for a
+        // source category nobody has mapped yet. Picking the category also
+        // picks the specification template the draft adopts, so a mapped
+        // import arrives with the right fields to fill in.
+        categoryId: preview.mappedCategoryId ?? categoryId,
         titleAr: sourceTitle?.trim().isNotEmpty ?? false
             ? sourceTitle!.trim()
             : untitledFallback,

@@ -27,6 +27,11 @@
           "type": "string",
           "format": "uri",
           "pattern": "^https://"
+        },
+        "mapped_category_id": {
+          "description": "Lookta category an administrator mapped this product's AliExpress source category to. Absent or null when the source category is unknown or unmapped, in which case the importing curator's own choice stands.",
+          "type": ["string", "null"],
+          "format": "uuid"
         }
       }
     },

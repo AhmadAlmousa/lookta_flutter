@@ -57,14 +57,29 @@ final class AliIngestResponse {
 /// Source identity returned by `ali-ingest`.
 final class AliIngestSource {
   /// Creates a parsed source identity.
-  const AliIngestSource({required this.productId, required this.canonicalUrl});
+  const AliIngestSource({
+    required this.productId,
+    required this.canonicalUrl,
+    this.mappedCategoryId,
+  });
 
   /// Parses the source portion of the response.
   factory AliIngestSource.fromJson(Object? value) {
-    const fields = <String>{'product_id', 'canonical_url'};
+    const required = <String>{'product_id', 'canonical_url'};
+    const fields = <String>{...required, 'mapped_category_id'};
     final json = ContractValidation.object(value, 'ali-ingest source');
-    ContractValidation.requireFields(json, fields, 'ali-ingest source');
+    ContractValidation.requireFields(json, required, 'ali-ingest source');
     ContractValidation.rejectUnknownFields(json, fields, 'ali-ingest source');
+    final mappedCategoryId = ContractValidation.nullableString(
+      json,
+      'mapped_category_id',
+    );
+    if (mappedCategoryId != null &&
+        !ContractValidation.isUuid(mappedCategoryId)) {
+      throw const FormatException(
+        'Expected "mapped_category_id" to be a category identifier.',
+      );
+    }
     return AliIngestSource(
       productId: ContractValidation.requiredNonEmptyString(
         json,
@@ -72,6 +87,7 @@ final class AliIngestSource {
         maximumLength: 100,
       ),
       canonicalUrl: ContractValidation.requiredHttpsUri(json, 'canonical_url'),
+      mappedCategoryId: mappedCategoryId,
     );
   }
 
@@ -80,6 +96,13 @@ final class AliIngestSource {
 
   /// Revalidated canonical AliExpress URL.
   final Uri canonicalUrl;
+
+  /// Lookta category an administrator mapped this source category to.
+  ///
+  /// Null when the provider gave no category, when that category has not been
+  /// mapped yet, or when an older deployment answered without the field. In
+  /// every one of those cases the importing curator's own choice stands.
+  final String? mappedCategoryId;
 }
 
 /// Optional source-language fields returned by the provider.
