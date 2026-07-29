@@ -896,6 +896,27 @@ class AdminRepository {
     });
   }
 
+  // --- Jobs -------------------------------------------------------------
+
+  /// Runs the `ali-orders` affiliate order ingestion job once.
+  ///
+  /// The interim answer to scheduling, per decision 22: neither job can move
+  /// into SQL, since both need the AliExpress app secret, so a dashboard
+  /// button is the only caller until Vault-backed scheduling is built.
+  Future<JobRunResult> runAliOrdersSync() {
+    return _invokeJob('ali-orders');
+  }
+
+  /// Runs the `ali-sync` catalogue refresh and drift-detection job once.
+  Future<JobRunResult> runAliSync() {
+    return _invokeJob('ali-sync');
+  }
+
+  Future<JobRunResult> _invokeJob(String name) async {
+    final data = await _invokeFunction(name, const <String, Object?>{});
+    return JobRunResult.fromJson(data);
+  }
+
   // --- Transport ------------------------------------------------------------
 
   Future<T> _invokeMediaHealth<T>(

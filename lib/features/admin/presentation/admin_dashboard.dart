@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../curator/domain/curator_models.dart';
 import '../../curator/presentation/curator_widgets.dart';
 import '../application/admin_providers.dart';
+import '../data/admin_repository.dart';
 import '../domain/admin_models.dart';
 import 'admin_widgets.dart';
 
@@ -68,8 +70,145 @@ class AdminDashboard extends ConsumerWidget {
                     ],
                   ),
           ),
+          const SizedBox(height: 28),
+          const _JobsSection(),
         ],
       ),
+    );
+  }
+}
+
+/// Manual triggers for the two backend jobs, since neither is scheduled yet.
+///
+/// Decision 22: `ali-orders` and `ali-sync` both need the AliExpress app
+/// secret, so neither can move into SQL, and scheduling an Edge Function still
+/// needs the service key in Vault. Until that is provisioned, this section is
+/// their only caller.
+class _JobsSection extends StatelessWidget {
+  const _JobsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.jobsSectionTitle,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 12),
+        AdminCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _JobButton(
+                label: context.l10n.runAliSyncButton,
+                run: (repository) => repository.runAliSync(),
+                describeSuccess: (context, result) =>
+                    context.l10n.jobAliSyncOutcome(
+                      result.scannedCount,
+                      result.skippedCount,
+                      result.changedCount,
+                    ),
+              ),
+              const SizedBox(height: 16),
+              _JobButton(
+                label: context.l10n.runAliOrdersButton,
+                run: (repository) => repository.runAliOrdersSync(),
+                describeSuccess: (context, result) =>
+                    context.l10n.jobAliOrdersOutcome(
+                      result.scannedCount,
+                      result.changedCount,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One job trigger: a button, its own busy state, and its last outcome.
+///
+/// Independently stateful so running one job never disables the other.
+class _JobButton extends ConsumerStatefulWidget {
+  const _JobButton({
+    required this.label,
+    required this.run,
+    required this.describeSuccess,
+  });
+
+  /// Button label.
+  final String label;
+
+  /// Invokes the job through the repository.
+  final Future<JobRunResult> Function(AdminRepository repository) run;
+
+  /// Formats a completed run's counts into the reporting sentence.
+  final String Function(BuildContext context, JobRunResult result)
+  describeSuccess;
+
+  @override
+  ConsumerState<_JobButton> createState() => _JobButtonState();
+}
+
+class _JobButtonState extends ConsumerState<_JobButton> {
+  var _busy = false;
+  String? _outcome;
+  var _outcomeFailed = false;
+
+  Future<void> _run() async {
+    final repository = ref.read(adminRepositoryProvider);
+    if (repository == null) return;
+    setState(() => _busy = true);
+    try {
+      final result = await widget.run(repository);
+      if (!mounted) return;
+      setState(() {
+        _outcomeFailed = !result.succeeded;
+        _outcome = _outcomeFailed
+            ? context.l10n.jobFailed(result.failedCount, result.scannedCount)
+            : widget.describeSuccess(context, result);
+      });
+    } on AppFailure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _outcomeFailed = true;
+        _outcome = curatorFailureMessage(context, failure);
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FilledButton(
+          onPressed: _busy ? null : _run,
+          child: _busy
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(widget.label),
+        ),
+        if (_outcome case final text?) ...[
+          const SizedBox(height: 6),
+          Text(
+            text,
+            style: TextStyle(
+              color: _outcomeFailed
+                  ? context.lookta.danger
+                  : context.lookta.success,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

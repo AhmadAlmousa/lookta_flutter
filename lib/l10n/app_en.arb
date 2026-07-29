@@ -940,6 +940,45 @@
       }
     }
   },
+  "jobsSectionTitle": "Jobs",
+  "runAliSyncButton": "Run AliExpress sync",
+  "runAliOrdersButton": "Pull affiliate orders",
+  "jobAliSyncOutcome": "Checked {scanned}, matched {matched}, flagged {changed} changed.",
+  "@jobAliSyncOutcome": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "matched": {
+        "type": "int"
+      },
+      "changed": {
+        "type": "int"
+      }
+    }
+  },
+  "jobAliOrdersOutcome": "Pulled {scanned}, saved {saved} orders.",
+  "@jobAliOrdersOutcome": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "saved": {
+        "type": "int"
+      }
+    }
+  },
+  "jobFailed": "Failed: {failed} of {scanned} rows failed.",
+  "@jobFailed": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "scanned": {
+        "type": "int"
+      }
+    }
+  },
   "waitingForHours": "waiting {hours}h",
   "@waitingForHours": {
     "placeholders": {
