@@ -88,9 +88,14 @@ only the secrets required by the selected functions:
   `ALIEXPRESS_API_ENDPOINT`, `ALIEXPRESS_APP_KEY`,
   `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_PRODUCT_METHOD`,
   `ALIEXPRESS_AFFILIATE_LINK_METHOD`, and `ALIEXPRESS_TRACKING_ID`.
-- Provider gateways:
-  `LOOKTA_PROVIDER_ALLOWED_HOSTS` plus the URL/key pairs for text,
-  translation, and image providers.
+- AI providers:
+  `LOOKTA_TEXT_PROVIDER_KEY` as the fallback model credential, and
+  `AZURE_TRANSLATOR_ENDPOINT`/`_KEY`/`_REGION` for translation. A key pasted on
+  `/admin/ai` takes precedence over both. The model *endpoint* is never a
+  secret you set per deployment: an administrator picks a provider by name and
+  it resolves to a preset, or to `<PROVIDER>_BASE_URL` if you are overriding
+  one. `CUSTOM_BASE_URL` and `CUSTOM_MODEL` reach an OpenAI-compatible endpoint
+  the preset table has never heard of.
 - Optional services:
   `FIREBASE_SERVICE_ACCOUNT_JSON` and `LOOKTA_AUTH_REDIRECT_URL`.
 

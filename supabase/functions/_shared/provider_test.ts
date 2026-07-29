@@ -1,3 +1,5 @@
+import { completeText, outputShapes, providerBaseUrl } from "./ai_text.ts";
+import { applyStrings, collectStrings } from "./azure_translate.ts";
 import { callProviderGateway } from "./provider.ts";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
@@ -8,6 +10,15 @@ function assertEqual(actual: unknown, expected: unknown, label: string): void {
   }
 }
 
+function assertThrows(action: () => unknown, label: string): void {
+  try {
+    action();
+  } catch {
+    return;
+  }
+  throw new Error(`${label}: expected a refusal`);
+}
+
 /// A client that answers `read_provider_grant` with whatever is handed in.
 // deno-lint-ignore no-explicit-any
 function fakeClient(grant: unknown): any {
@@ -15,17 +26,20 @@ function fakeClient(grant: unknown): any {
 }
 
 interface SentRequest {
+  url: string;
   authorization: string | null;
   body: Record<string, unknown>;
 }
 
-/// Runs one gateway call against a stubbed fetch and reports what went out.
+/// Runs one call against a stubbed fetch and reports every request that went
+/// out, so a fallback attempt is visible rather than only its result.
 async function capture(
   grant: unknown,
   environmentKey: string | null,
-): Promise<SentRequest> {
-  Deno.env.set("LOOKTA_PROVIDER_ALLOWED_HOSTS", "gateway.example.com");
-  Deno.env.set("PROBE_URL", "https://gateway.example.com/v1");
+  payload: Record<string, unknown>,
+  reply: (sent: SentRequest, index: number) => Response,
+): Promise<SentRequest[]> {
+  Deno.env.set("OPENAI_API_KEY", "sk-openai-env");
   if (environmentKey === null) {
     Deno.env.delete("PROBE_KEY");
   } else {
@@ -33,76 +47,246 @@ async function capture(
   }
 
   const original = globalThis.fetch;
-  let sent: SentRequest | null = null;
-  globalThis.fetch = (_input, init) => {
+  const sent: SentRequest[] = [];
+  globalThis.fetch = (input, init) => {
     const headers = new Headers(init?.headers);
-    sent = {
+    const request: SentRequest = {
+      url: String(input),
       authorization: headers.get("authorization"),
       body: JSON.parse(String(init?.body)) as Record<string, unknown>,
     };
-    return Promise.resolve(
-      new Response(JSON.stringify({ ok: true }), {
-        headers: { "content-type": "application/json" },
-      }),
-    );
+    sent.push(request);
+    return Promise.resolve(reply(request, sent.length - 1));
   };
   try {
     await callProviderGateway(
       fakeClient(grant),
       "ai_text",
-      "PROBE_URL",
       "PROBE_KEY",
-      { action: "draft_product" },
+      payload,
     );
   } finally {
     globalThis.fetch = original;
   }
-  if (sent === null) {
-    throw new Error("the gateway was never called");
-  }
   return sent;
 }
 
-Deno.test("a configured key wins over the deployment secret", async () => {
-  const sent = await capture({
-    tokens: { api_key: "sk-configured" },
-    provider_name: "Anthropic",
-    model_name: "claude-opus-5",
-    fallback_provider_name: "OpenAI",
-    fallback_model_name: "gpt-5",
-  }, "sk-from-environment");
+function modelReply(content: Record<string, unknown>): Response {
+  return new Response(
+    JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(content) } }],
+    }),
+    { headers: { "content-type": "application/json" } },
+  );
+}
 
-  assertEqual(sent.authorization, "Bearer sk-configured", "key used");
-  assertEqual(sent.body.model, "claude-opus-5", "model");
-  assertEqual(sent.body.fallback_model, "gpt-5", "fallback model");
-  assertEqual(sent.body.action, "draft_product", "caller payload survives");
+Deno.test("a configured key and model reach the named provider", async () => {
+  const sent = await capture(
+    {
+      tokens: { api_key: "sk-configured" },
+      provider_name: "anthropic",
+      model_name: "claude-opus-5",
+    },
+    "sk-from-environment",
+    { action: "draft_product", input: { title: "lamp" } },
+    () => modelReply({ title_ar: "مصباح" }),
+  );
+
+  assertEqual(sent.length, 1, "one attempt");
+  assertEqual(
+    sent[0].url,
+    "https://api.anthropic.com/v1/chat/completions",
+    "preset endpoint",
+  );
+  assertEqual(sent[0].authorization, "Bearer sk-configured", "key used");
+  assertEqual(sent[0].body.model, "claude-opus-5", "model");
 });
 
 Deno.test("nothing configured falls back to the deployment secret", async () => {
   // This is every deployment's state until an administrator pastes a key, so
   // it has to keep working exactly as it did before the row existed.
-  const sent = await capture(null, "sk-from-environment");
+  Deno.env.set("CUSTOM_BASE_URL", "https://models.example.com/v1");
+  Deno.env.set("CUSTOM_MODEL", "house-model");
+  const sent = await capture(
+    null,
+    "sk-from-environment",
+    { action: "improve_field", input: {} },
+    () => modelReply({ value: "better" }),
+  );
 
-  assertEqual(sent.authorization, "Bearer sk-from-environment", "key used");
-  assertEqual("model" in sent.body, false, "no model is sent");
-  assertEqual("provider" in sent.body, false, "no provider is sent");
+  assertEqual(sent[0].authorization, "Bearer sk-from-environment", "key used");
+  assertEqual(sent[0].body.model, "house-model", "environment model");
 });
 
-Deno.test("a routed provider with no key still uses the environment", async () => {
-  // A mangled Vault secret reads as no key rather than an empty one, and an
-  // empty bearer token would fail at the gateway for no reason.
-  const sent = await capture({ tokens: {}, model_name: "claude-opus-5" }, "sk-env");
-
-  assertEqual(sent.authorization, "Bearer sk-env", "key used");
-  assertEqual(sent.body.model, "claude-opus-5", "routing still applies");
-});
-
-Deno.test("no key anywhere is refused before the gateway is called", async () => {
-  let message = "";
+Deno.test("no key anywhere is refused before anything is called", async () => {
+  let code = "";
   try {
-    await capture(null, null);
+    await capture(
+      null,
+      null,
+      { action: "draft_product" },
+      () => modelReply({}),
+    );
   } catch (error) {
-    message = (error as { code?: string }).code ?? String(error);
+    code = (error as { code?: string }).code ?? String(error);
   }
-  assertEqual(message, "provider_not_configured", "refusal");
+  assertEqual(code, "provider_not_configured", "refusal");
+});
+
+Deno.test("a refused primary falls back to the configured second", async () => {
+  // The fallback columns have been written by /admin/ai since 23 July and read
+  // by nothing: the old gateway forwarded them and ignored them.
+  const sent = await capture(
+    {
+      tokens: { api_key: "sk-configured" },
+      provider_name: "anthropic",
+      model_name: "claude-opus-5",
+      fallback_provider_name: "openai",
+      fallback_model_name: "gpt-5",
+    },
+    null,
+    { action: "draft_product", input: {} },
+    (_request, index) =>
+      index === 0
+        ? new Response("upstream is down", { status: 503 })
+        : modelReply({ title_ar: "مصباح" }),
+  );
+
+  assertEqual(sent.length, 2, "the second attempt happened");
+  assertEqual(
+    sent[1].url,
+    "https://api.openai.com/v1/chat/completions",
+    "fallback endpoint",
+  );
+  // A cross-vendor fallback needs its own credential; the primary's key would
+  // fail at the second vendor for a reason nobody could read from the logs.
+  assertEqual(sent[1].authorization, "Bearer sk-openai-env", "fallback key");
+  assertEqual(sent[1].body.model, "gpt-5", "fallback model");
+});
+
+Deno.test("a misconfiguration is not retried", async () => {
+  // Only a provider refusal earns the second call. Retrying a missing model on
+  // the fallback would hide the thing the administrator has to fix.
+  let code = "";
+  try {
+    await capture(
+      { tokens: { api_key: "sk" }, provider_name: "nowhere-at-all" },
+      null,
+      { action: "draft_product" },
+      () => modelReply({}),
+    );
+  } catch (error) {
+    code = (error as { code?: string }).code ?? String(error);
+  }
+  assertEqual(code, "provider_not_configured", "unknown provider is refused");
+});
+
+Deno.test("an administrator cannot name an address, only a provider", () => {
+  // This is what replaces the old host allowlist: the endpoint comes from a
+  // preset table or a deployment secret, never from the configured row.
+  assertEqual(providerBaseUrl("openai"), "https://api.openai.com/v1", "preset");
+  for (
+    const hostile of [
+      "https://169.254.169.254/latest",
+      "http://localhost/v1",
+      "../../etc",
+      "openai evil",
+      "",
+    ]
+  ) {
+    assertThrows(() => providerBaseUrl(hostile), hostile);
+  }
+});
+
+Deno.test("image editing refuses rather than guessing a vendor", async () => {
+  let code = "";
+  try {
+    await capture(
+      { tokens: { api_key: "sk" } },
+      null,
+      { instruction: "brighten", image: { base64: "x" } },
+      () => modelReply({}),
+    );
+  } catch (error) {
+    code = (error as { code?: string }).code ?? String(error);
+  }
+  assertEqual(code, "provider_not_configured", "501 refusal");
+});
+
+Deno.test("every action ai-assist accepts has an answer shape", () => {
+  // An accepted name this map has never heard of would reach a model with no
+  // shape instruction at all, and the Dart side would parse whatever returned.
+  for (
+    const action of [
+      "draft_product",
+      "improve_field",
+      "generate_pros_cons",
+      "generate_use_cases",
+      "suggest_template",
+      "assist_review",
+      "explain_opportunity",
+    ]
+  ) {
+    assertEqual(typeof outputShapes[action], "string", action);
+  }
+});
+
+Deno.test("a model that ignores the JSON instruction is reported, not failed", async () => {
+  Deno.env.set("CUSTOM_BASE_URL", "https://models.example.com/v1");
+  Deno.env.set("CUSTOM_MODEL", "house-model");
+  const original = globalThis.fetch;
+  globalThis.fetch = () =>
+    Promise.resolve(
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: "not json" } }] }),
+        { headers: { "content-type": "application/json" } },
+      ),
+    );
+  try {
+    const result = await completeText(
+      { action: "improve_field", input: {} },
+      {
+        providerName: null,
+        modelName: null,
+        fallbackProviderName: null,
+        fallbackModelName: null,
+      },
+      "sk",
+    );
+    assertEqual(result, { text: "not json" }, "reported as text");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+Deno.test("a translated reply keeps the shape it arrived in", () => {
+  const content = {
+    title: "مصباح",
+    pros: ["خفيف", "أنيق"],
+    nested: { note: "جيد", count: 3 },
+  };
+
+  assertEqual(
+    collectStrings(content),
+    ["مصباح", "خفيف", "أنيق", "جيد"],
+    "walk order",
+  );
+  assertEqual(
+    applyStrings(content, ["lamp", "light", "elegant", "good"]),
+    {
+      title: "lamp",
+      pros: ["light", "elegant"],
+      nested: { note: "good", count: 3 },
+    },
+    "rebuilt shape",
+  );
+});
+
+Deno.test("a short reply leaves the untranslated strings alone", () => {
+  // Azure returning fewer items than were sent must not blank the remainder.
+  assertEqual(
+    applyStrings({ a: "one", b: "two" }, ["واحد"]),
+    { a: "واحد", b: "two" },
+    "remainder kept",
+  );
 });

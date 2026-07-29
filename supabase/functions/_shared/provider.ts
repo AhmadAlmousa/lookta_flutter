@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { completeText } from "./ai_text.ts";
+import { translateContent } from "./azure_translate.ts";
 import type { Database } from "./database.types.ts";
 import { HttpError } from "./http.ts";
 
@@ -49,55 +51,59 @@ async function readProviderRouting(
   };
 }
 
-function approvedProviderUrl(environmentKey: string): URL {
-  const value = Deno.env.get(environmentKey);
-  if (!value) {
-    throw new HttpError(
-      503,
-      "provider_not_configured",
-      `${environmentKey} is not configured.`,
-    );
-  }
-
-  const url = new URL(value);
-  const allowedHosts = new Set(
-    (Deno.env.get("LOOKTA_PROVIDER_ALLOWED_HOSTS") ?? "")
-      .split(",")
-      .map((host) => host.trim().toLowerCase())
-      .filter(Boolean),
-  );
-  if (
-    url.protocol !== "https:" ||
-    url.username ||
-    url.password ||
-    url.port ||
-    !allowedHosts.has(url.hostname.toLowerCase())
-  ) {
-    throw new HttpError(
-      500,
-      "provider_misconfigured",
-      "The configured provider endpoint is not allowlisted.",
-    );
-  }
-  return url;
+/// Which route one Lookta payload belongs to.
+///
+/// Dispatch is by body shape rather than by an explicit argument, so the three
+/// callers keep sending exactly the semantic bodies they always sent: `image`
+/// present means an image edit, `target_language` means translation, and
+/// neither means text. The three are unambiguous.
+function routeOf(
+  payload: Record<string, unknown>,
+): "image" | "translation" | "text" {
+  if (payload.image !== undefined) return "image";
+  if (payload.target_language !== undefined) return "translation";
+  return "text";
 }
 
-/// Calls the allowlisted gateway for one provider kind.
+/// Runs one AI request for a provider kind, in this process.
 ///
-/// The key comes from what an administrator configured, falling back to the
-/// environment secret when nothing is. The endpoint never does: an
-/// administrator-settable URL would be a request-forgery surface that no
-/// allowlist earns back, so the destination stays deployment configuration.
+/// This used to POST to a separate Deno service on a machine of ours. The
+/// adapter was real work — Lookta sends `{action, input, constraints}`, which
+/// no vendor accepts — but it never needed a host of its own, and giving it one
+/// meant a DNS name, a reverse proxy, a TLS certificate, a shared secret, and a
+/// second copy of credentials Supabase already held. Decision 31 folded it back
+/// in; the adapter now lives in `ai_text.ts` and `azure_translate.ts`.
+///
+/// The key comes from what an administrator configured on `/admin/ai`, falling
+/// back to the deployment secret. The endpoint still never does: a provider is
+/// chosen by *name* from a preset table, so no administrator can aim this at an
+/// address of their choosing.
 export async function callProviderGateway(
   supabaseAdmin: SupabaseClient<Database>,
   providerKind: string,
-  endpointEnvironmentKey: string,
   apiKeyEnvironmentKey: string,
   payload: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
-  const endpoint = approvedProviderUrl(endpointEnvironmentKey);
+  const route = routeOf(payload);
+  if (route === "image") {
+    // C10 is the last delivery wave and no image provider has been chosen, so
+    // this refuses honestly instead of guessing a vendor's edit API.
+    throw new HttpError(
+      501,
+      "provider_not_configured",
+      "Image editing is not configured yet.",
+    );
+  }
+
   const routing = await readProviderRouting(supabaseAdmin, providerKind);
-  const apiKey = routing?.apiKey ?? Deno.env.get(apiKeyEnvironmentKey);
+  const apiKey = routing?.apiKey ?? Deno.env.get(apiKeyEnvironmentKey) ?? null;
+
+  if (route === "translation") {
+    // Azure carries its own credentials and has no model to choose, so this
+    // route needs neither a Lookta key nor the routing columns.
+    return translateContent(payload, apiKey);
+  }
+
   if (!apiKey) {
     throw new HttpError(
       503,
@@ -105,49 +111,10 @@ export async function callProviderGateway(
       `No key is configured for ${providerKind}.`,
     );
   }
-
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${apiKey}`,
-      "content-type": "application/json",
-    },
-    // Undefined routing drops out of the JSON, so a gateway that was never
-    // told which model to use keeps choosing for itself.
-    body: JSON.stringify({
-      ...payload,
-      provider: routing?.providerName ?? undefined,
-      model: routing?.modelName ?? undefined,
-      fallback_provider: routing?.fallbackProviderName ?? undefined,
-      fallback_model: routing?.fallbackModelName ?? undefined,
-    }),
-    signal: AbortSignal.timeout(30_000),
-  });
-
-  if (!response.ok) {
-    console.error("Provider gateway failed", response.status);
-    throw new HttpError(
-      502,
-      "provider_error",
-      "The configured provider could not complete the request.",
-    );
-  }
-  const responseLength = Number(response.headers.get("content-length") ?? "0");
-  if (responseLength > 16 * 1024 * 1024) {
-    throw new HttpError(
-      502,
-      "provider_response_too_large",
-      "The provider response exceeded the allowed size.",
-    );
-  }
-
-  const value: unknown = await response.json();
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new HttpError(
-      502,
-      "provider_error",
-      "The provider returned an invalid response.",
-    );
-  }
-  return value as Record<string, unknown>;
+  return completeText(payload, {
+    providerName: routing?.providerName ?? null,
+    modelName: routing?.modelName ?? null,
+    fallbackProviderName: routing?.fallbackProviderName ?? null,
+    fallbackModelName: routing?.fallbackModelName ?? null,
+  }, apiKey);
 }

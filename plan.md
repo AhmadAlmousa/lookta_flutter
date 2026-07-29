@@ -58,8 +58,8 @@ not lost.
 - Merchandising analytics and scheduled reports are not wired end to end; each
   waits on an order feed or an RPC that does not exist yet. The AI surfaces are
   wired — drafting, per-field rewriting, Arabic ↔ English, assisted review,
-  drafted template fields, and batch catalogue translation — but the gateway
-  behind them has never answered a real request, so none has met a model.
+  drafted template fields, and batch catalogue translation — but no provider
+  key is configured yet, so none has met a real model.
 - The public web catalogue covers every destination a shopper can be linked to
   — product, category, collection, campaign, and curator — in both languages,
   with market context and verified against the hosted project. It has no search
@@ -658,7 +658,10 @@ release configuration, rollback, and runbooks.
    check stays valuable for catching a defect before it reaches production; it
    has never been evidence that production has the fix.
 
-29. **Resolved, 29 July 2026 — the AI gateway is ours, and it splits the
+29. **Superseded by decision 31, 30 July 2026 — kept for the reasoning, not the
+   conclusion.** The adapter argument below is sound and still holds; the claim
+   that it needed a host of its own was not, and the product owner said so.
+   **Resolved, 29 July 2026 — the AI gateway is ours, and it splits the
    endpoint question in two.** Wave 3 had been blocked on "choose a gateway"
    since A12, and the reason nothing off the shelf fitted is that the Edge
    Functions send a **semantic** request — `{action, input, constraints}`, or
@@ -735,6 +738,82 @@ release configuration, rollback, and runbooks.
    has it. Missing *English* is a plain absent row; the Arabic direction needs a
    script heuristic — no Arabic letters in `title_ar` means it was never
    translated — which is a known ceiling, not a rule.
+31. **Resolved by the product owner, 30 July 2026 — the AI adapter runs inside
+   the Edge Functions. There is no separate service.** Decision 29 was right
+   that an adapter had to be written and wrong that it needed a machine. The
+   owner's objection was direct: they will not run a dedicated host to reach a
+   translation API, and the project has done this before without one.
+
+   **What settles it is a fact from this project's own history.**
+   `AZURE_TRANSLATOR_ENDPOINT`/`_KEY`/`_REGION` were provisioned as Supabase
+   secrets on 26 July *for a direct call from the Edge Function*. The gateway
+   then required the same three values to be set again on a machine that also
+   needed DNS, a reverse proxy, a TLS certificate and a shared bearer token. The
+   credentials were already in the right place; the gateway moved the
+   requirement somewhere harder, and that is the whole reason wave 3's surfaces
+   had never once completed a call.
+
+   **What survives the fold and what dies.** `completeText` and the Azure
+   walker are the adapter and they move, to `_shared/ai_text.ts` and
+   `_shared/azure_translate.ts`. The bearer token, `secretsMatch`, `Deno.serve`,
+   the three `LOOKTA_*_PROVIDER_URL` secrets, `LOOKTA_PROVIDER_ALLOWED_HOSTS`
+   and `approvedProviderUrl` all die. So does the RFC 1918 network guard — it
+   existed because the machine sat inside a home network, and deleting the
+   machine deletes its reason. Dispatch by body shape survives as `routeOf`,
+   because the three callers still send the semantic bodies they always sent.
+
+   **A12's rule is kept, by a different mechanism.** An administrator still
+   cannot name an address: `provider_configs.provider_name` selects a *preset*
+   or a `<PROVIDER>_BASE_URL` deployment secret, and a name outside
+   `^[a-z][a-z0-9_]{0,30}$` is refused. A preset table is a stricter allowlist
+   than a host list, because there is no URL to allow in the first place.
+
+   **The one thing this found:** `fallback_provider_name` and
+   `fallback_model_name` have been written by `/admin/ai` since 23 July and read
+   by **nothing** — the old gateway forwarded both and then ignored them.
+   Rather than delete two inputs an administrator was already promised, the
+   fallback is now real: a `502` from the primary retries once on the configured
+   second, using `<PROVIDER>_API_KEY` when the fallback is a different vendor,
+   because one key per *kind* cannot authenticate at two vendors. A
+   misconfiguration is deliberately not retried — that would hide the thing the
+   administrator has to fix. Sixth instance of the finished-looking-name shape.
+32. **Investigated and declined for the authoring tools, 30 July 2026 — on-device
+   AI is a shopper feature, not a backend.** Raised by the product owner with
+   three candidate packages. Checked against current documentation rather than
+   answered from memory, and one of my earlier statements was wrong.
+
+   **The correction:** ML Kit as a whole *is* Android **and** iOS, including
+   on-device Translation, which supports 92 languages with Arabic among them.
+   Saying "ML Kit is Android-only" was too broad.
+
+   **What is nonetheless disqualifying:** the **GenAI** subset — Rewriting,
+   Summarization, Proofreading, Image Description, Prompt — is Android-only,
+   runs on Gemini Nano through AICore, requires API 26+, is unavailable on an
+   unlocked bootloader, caps input at 256 tokens, and supports **English,
+   Japanese, French, German, Italian, Spanish and Korean**. Arabic is not on
+   that list. For an Arabic-first catalogue that ends it for C1, A13 and A14
+   regardless of platform.
+
+   **The packages, checked on pub.dev.** `flutter_gemma` 1.4.1 is the serious
+   one: verified publisher, 413 likes, actively released, Android/iOS/web/
+   desktop, arbitrary prompts, and real models — but 2.4–4.3 GB for Gemma 4 and
+   8 GB RAM for the multimodal variants. `flutter_local_ai` 0.0.16 wraps each
+   OS's own model (Apple Foundation Models on iOS 26+, ML Kit GenAI on Android),
+   so on Android it inherits exactly the language limit above. `onnx_translation`
+   0.1.2 is 5 likes, 20 weekly downloads, an unverified uploader and eleven
+   months stale; not a production dependency.
+
+   **The architectural reason, which applies to all three.** They are
+   client-side. T2 batch-translates the whole catalogue, `web/` is server-
+   rendered, and any future non-Flutter caller needs the same capability — so
+   on-device does not *replace* the Edge Function, it **adds a second
+   implementation** with its own prompts and output shapes. That is the cost
+   decision 13 already accepted once for `web/` and found expensive.
+
+   **Where it would genuinely pay, and is worth building later:** shopper-side
+   on-device Arabic ↔ English translation of a product page. Free, offline, no
+   round trip, no per-character cost, and ML Kit Translation covers Arabic on
+   both platforms. Filed as S4.
 
 ### Missing backend contracts
 
@@ -826,6 +905,7 @@ model, per the phase 0 rule.
 |---|---|---|---|---|
 | S1 | Trending rail on Browse | — | — | **Already built.** `browse_page.dart` renders it with the honest label, empty state, and `browse_trending` placement, fed by `trending_products_locale` through `home_sections_locale`. The only open question is the window: Flutter ranks on `private.outbound_interest_7d`, Expo over 30 days. A parameter, not work. |
 | S2 | ~~"From creators you follow"~~ | **Done 31 July 2026.** `following_feed_locale`; a rail on `home_page.dart` through the existing card pipeline | — | `security invoker` like every other locale read, so row-level security decides whose feed it is. Renders nothing for a guest or a shopper who follows nobody |
+| S4 | On-device product-page translation | `google_mlkit_translation` in the Flutter app; no server involvement at all | a product decision on model download | Decision 32. Arabic ↔ English on device, free and offline, for a **shopper** reading a product page — not for authoring, which stays server-side. The cost is a per-pair model download on first use and a second translation implementation; the gain is no round trip and no per-character bill on the surface with the most traffic |
 | S3 | ~~Owner/administrator actions on product detail~~ | **Done 31 July 2026.** `ProductRoleActions` above the highlights | — | role comes from the server-resolved profile, as required. An administrator gets the console link, unpublish, and delete; delete surfaces the server's own refusal rather than pre-empting it, because only the server knows whether an outbound tap was recorded |
 
 S2 is an **explicit labelled rail**, not Expo's invisible merge into the Home
@@ -909,7 +989,7 @@ Ordered by value per unit of work, respecting dependencies.
 | ~~0~~ | ~~C8, C7, C6, S3, C4~~ | **Done 31 July 2026.** Filed as UI-only against endpoints that already existed; three of the five were not. C6 needed a policy, C8's proposed split was impossible, and C7 needed a constraint. Each note above records why. |
 | ~~1~~ | ~~A7, C2, A11, S2~~ | **Done 31 July 2026.** Four RPCs over `product_events`, `page_events`, and `curator_follows`; they did have real data on day one |
 | ~~2~~ | ~~D1, D2, D3~~ | **Done.** D1 and D2 built, deployed, and confirmed live 28 July 2026, without ever waiting for a separate D0 pass — every question the probe was meant to answer was designed around instead, and D0 then ran for free the moment a real grant existed. D3 landed 29 July 2026 as a read model over the cache D2 fills, with no RPC and no second provider call |
-| ~~3~~ | ~~A12, gateway, C1, A13, A14, T1, T2~~ | **Done 29 July 2026.** A12 led, because the key was deployment configuration an administrator could not reach; the gateway followed (decision 29); the five client surfaces closed it. The three functions had been deployed with **no Dart caller at all** since they shipped, so this wave was one boundary — `AiRepository`, two envelope contracts, four schemas — and then five surfaces over it. What is still left is operational, not code: the reverse proxy for `lookta.almou.sa`, `GATEWAY_TOKEN` and the Azure values on the machine, and a key pasted on `/admin/ai`. **No surface here has met a real model**; each is exercised against a fake repository at its own interface |
+| ~~3~~ | ~~A12, gateway, C1, A13, A14, T1, T2~~ | **Done 29 July 2026.** A12 led, because the key was deployment configuration an administrator could not reach; the gateway followed (decision 29); the five client surfaces closed it. The three functions had been deployed with **no Dart caller at all** since they shipped, so this wave was one boundary — `AiRepository`, two envelope contracts, four schemas — and then five surfaces over it. What is still left is one key pasted on `/admin/ai` and a deploy — decision 31 deleted the separate host, so there is no DNS, proxy, certificate or duplicated Azure credential between here and a working call. **No surface here has met a real model**; each is exercised against a fake repository at its own interface |
 | ~~4~~ | ~~D4, C11~~ | **Done 29 July 2026.** D4 was taken ahead of the rest of wave 3 because wave 3 turned out to be gated on a gateway decision and this row was not gated on anything. C9 shipped ahead of this wave too: the mapping needed a writer, and `ali-ingest` was already the one call every import passes through. C11 then closed the surface D4 had made possible — and found that `product_variants` had never held a row in production, so what it built renders its empty state until an import runs |
 | 5 | A1, A2 + **D5**, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide |
 | 6 | A3, A5, A6, C3, C5 | Read-only over the tables wave 5 fills |
@@ -921,7 +1001,53 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**29 July 2026 (latest) — wave 3's five surfaces, over a boundary that did not exist**
+**30 July 2026 (latest) — the gateway is deleted, and on-device AI was checked rather than assumed**
+
+- **The product owner rejected the separate host, and was right.** Decision 31
+  records the reasoning; the decisive fact is that the Azure credentials had
+  been Supabase secrets since 26 July, provisioned for a direct call, and the
+  gateway required them a second time on a machine that also needed DNS, a
+  proxy, a certificate and a bearer token. That duplication *was* the blocker
+  wave 3 kept reporting as "operational, not code".
+- **The fold is smaller than the thing it replaced.** `gateway/` was 430 lines
+  across four files plus its own lockfile; what moved into
+  `supabase/functions/_shared/` is the adapter and nothing else. Deleted
+  outright: the bearer token and its constant-time compare, `Deno.serve`, the
+  RFC 1918 network guard, `approvedProviderUrl`, `LOOKTA_PROVIDER_ALLOWED_HOSTS`
+  and the three `LOOKTA_*_PROVIDER_URL` secrets. Nothing was deployed, so the
+  deletion is local: `lookta.almou.sa` never resolved to the machine.
+- **A12's refusal of an administrator-settable endpoint is stronger now, not
+  weaker.** There is no URL to allowlist: a provider is chosen by *name*, the
+  name must match `^[a-z][a-z0-9_]{0,30}$`, and it resolves to a preset or a
+  deployment secret. A test drives five hostile values — a metadata address, a
+  loopback URL, a traversal string, an injected space, and empty — through
+  `providerBaseUrl` and each is refused.
+- **Two inert inputs became real.** `fallback_provider_name` and
+  `fallback_model_name` have been written by `/admin/ai` since 23 July and read
+  by nothing; the old gateway forwarded and ignored both. A `502` now retries
+  once on the configured fallback, preferring `<PROVIDER>_API_KEY` because one
+  key per kind cannot authenticate at two vendors. A misconfiguration is not
+  retried, so a missing model still surfaces instead of being masked.
+- **Translation needs no Lookta key at all**, which the old shape could not
+  express: Azure carries its own credential and has no model to choose, so that
+  route skips the key refusal and the routing columns entirely. It is the one
+  surface that could work the moment this deploys, on secrets already set.
+- **On-device AI was investigated against current documentation, and it
+  corrected me.** ML Kit is Android *and* iOS, and its on-device Translation
+  covers 92 languages including Arabic — my earlier "Android-only" was too
+  broad and the owner was right to push. What disqualifies it for the authoring
+  tools is narrower and firmer: the **GenAI** APIs are Android-only, capped at
+  256 input tokens, and support seven languages, **none of them Arabic**. See
+  decision 32 for the three packages and why the client-side shape adds an
+  implementation rather than removing one. The good half is filed as S4.
+- **Not done, and not claimed:** still no real model call. What is left is now
+  one key pasted on `/admin/ai` and a `supabase functions deploy` — no DNS, no
+  proxy, no certificate, no second copy of the Azure values. 357 Flutter tests
+  pass; 64 Deno tests pass (was 57, and the gateway's 5 became 11 here). Two
+  pre-existing `_shared` files (`ds_catalog.ts`, `ds_catalog_test.ts`) are
+  reported unformatted by this host's `deno fmt` and were left alone.
+
+**29 July 2026 — wave 3's five surfaces, over a boundary that did not exist**
 
 - **The wave was one boundary and then five screens.** `ai-assist`, `translation`
   and `image-edit` had been deployed since 26 July with **no Dart caller at

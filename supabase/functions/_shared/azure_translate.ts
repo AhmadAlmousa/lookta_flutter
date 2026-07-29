@@ -2,8 +2,9 @@
 ///
 /// Machine translation rather than a language model, because the `translation`
 /// function's job is field-by-field catalogue copy: it is cheaper, faster, and
-/// deterministic, and the project already holds Azure credentials that no code
-/// had ever read.
+/// deterministic, and the project has held Azure credentials since 26 July that
+/// no code had ever read.
+import { HttpError } from "./http.ts";
 
 /// Every string inside [value], in a stable order.
 ///
@@ -53,12 +54,17 @@ async function translateBatch(
   texts: string[],
   target: string,
   source: string | null,
+  apiKey: string | null,
 ): Promise<string[]> {
   const endpoint = Deno.env.get("AZURE_TRANSLATOR_ENDPOINT");
-  const key = Deno.env.get("AZURE_TRANSLATOR_KEY");
+  const key = apiKey ?? Deno.env.get("AZURE_TRANSLATOR_KEY");
   const region = Deno.env.get("AZURE_TRANSLATOR_REGION");
   if (!endpoint || !key) {
-    throw new Error("Azure Translator is not configured on this gateway.");
+    throw new HttpError(
+      503,
+      "provider_not_configured",
+      "Azure Translator is not configured.",
+    );
   }
 
   const url = new URL("/translate", endpoint.replace(/\/+$/, ""));
@@ -86,7 +92,11 @@ async function translateBatch(
   });
   if (!response.ok) {
     console.error("azure translate failed", response.status);
-    throw new Error("The translation provider refused the request.");
+    throw new HttpError(
+      502,
+      "provider_error",
+      "The translation provider refused the request.",
+    );
   }
 
   const payload = await response.json() as {
@@ -98,14 +108,23 @@ async function translateBatch(
 }
 
 /// Translates every string in the request's `content`, keeping its shape.
+///
+/// [apiKey] is what an administrator pasted on `/admin/ai`, falling back to the
+/// deployment secret. Azure has no model to choose, so the provider and model
+/// fields on that row do not apply to this route.
 export async function translateContent(
   body: Record<string, unknown>,
+  apiKey: string | null,
 ): Promise<Record<string, unknown>> {
   const target = typeof body.target_language === "string"
     ? body.target_language
     : "";
   if (!target) {
-    throw new Error("A target language is required.");
+    throw new HttpError(
+      400,
+      "invalid_input",
+      "A target language is required.",
+    );
   }
   const source = typeof body.source_language === "string"
     ? body.source_language
@@ -124,6 +143,7 @@ export async function translateContent(
         texts.slice(start, start + batchSize),
         target,
         source,
+        apiKey,
       ),
     );
   }

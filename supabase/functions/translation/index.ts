@@ -62,7 +62,6 @@ export default {
       const result = await callProviderGateway(
         context.supabaseAdmin,
         "ai_translation",
-        "LOOKTA_TRANSLATION_PROVIDER_URL",
         "LOOKTA_TRANSLATION_PROVIDER_KEY",
         {
           action,

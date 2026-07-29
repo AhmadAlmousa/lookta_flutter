@@ -113,7 +113,7 @@ class SupabaseAiRepository implements AiRepository {
   static String _fallback(int status) => switch (status) {
     401 || 403 => 'You are not allowed to run this AI action.',
     404 => 'The AI service is not deployed.',
-    501 => 'This AI action is not configured on the gateway yet.',
+    501 => 'This AI action has no provider configured yet.',
     _ => 'The AI service is unavailable. Try again shortly.',
   };
 }
