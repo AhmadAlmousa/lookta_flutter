@@ -819,7 +819,7 @@ Ordered by value per unit of work, respecting dependencies.
 | ~~0~~ | ~~C8, C7, C6, S3, C4~~ | **Done 31 July 2026.** Filed as UI-only against endpoints that already existed; three of the five were not. C6 needed a policy, C8's proposed split was impossible, and C7 needed a constraint. Each note above records why. |
 | ~~1~~ | ~~A7, C2, A11, S2~~ | **Done 31 July 2026.** Four RPCs over `product_events`, `page_events`, and `curator_follows`; they did have real data on day one |
 | ~~2~~ | ~~D1, D2, D3~~ | **Done.** D1 and D2 built, deployed, and confirmed live 28 July 2026, without ever waiting for a separate D0 pass — every question the probe was meant to answer was designed around instead, and D0 then ran for free the moment a real grant existed. D3 landed 29 July 2026 as a read model over the cache D2 fills, with no RPC and no second provider call |
-| 3 | ~~A12~~ + C1, A13, A14 | The AI surfaces. **A12 done 29 July 2026** and it did have to lead: the key was deployment configuration an administrator could not reach, so nothing downstream could be configured without it. C1, A13 and A14 remain client work against functions that are already deployed. **One step outstanding before any of them can call a provider**: `ai-assist`, `translation` and `image-edit` need redeploying to pick up the gateway change, which needs a `supabase login` this session does not have. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
+| 3 | ~~A12~~ + C1, A13, A14 | The AI surfaces. **A12 done and deployed 29 July 2026** and it did have to lead: the key was deployment configuration an administrator could not reach. C1, A13 and A14 remain client work. **But the gate is not the key.** Checking the project secrets while deploying showed no `LOOKTA_*_PROVIDER_URL` and no `LOOKTA_PROVIDER_ALLOWED_HOSTS` at all, so `ai-assist`, `translation` and `image-edit` have returned 503 since the day they shipped — the log's "all three functions are deployed" was true and meaningless. Before any of this wave can call a provider, someone must choose a gateway, set its URL and allowlist as deployment secrets, and paste a key on `/admin/ai`. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
 | 4 | **D4, C11** | Rich ingest and the variants it carries. C9 shipped ahead of this wave: the mapping needed a writer, and `ali-ingest` was already the one call every import passes through |
 | 5 | A1, A2 + **D5**, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide |
 | 6 | A3, A5, A6, C3, C5 | Read-only over the tables wave 5 fills |
@@ -870,12 +870,32 @@ Ordered by value per unit of work, respecting dependencies.
   boundary, including the one that matters most: a configured key must win
   over the environment, and a provider with routing but no key must not send
   an empty bearer token.
-- **Not done, and not claimed:** `ai-assist`, `translation` and `image-edit`
-  are **not redeployed**, so the gateway still reads only the environment in
-  production. The CLI has no access token in this session and the three
-  functions pull in ~95 KB of generated types that make a hand-assembled
-  upload a worse risk than the wait. Until `supabase functions deploy` runs,
-  `/admin/ai` stores a key that nothing consults. C1, A13 and A14 are
+- **Deployed and confirmed.** `ai-assist` v5, `translation` v5 and
+  `image-edit` v6 are `ACTIVE`, and the deployed `ai-assist` source was read
+  back to check it actually carries `callProviderGateway(context.supabaseAdmin,
+  "ai_text", …)` — the same list-and-verify the 28 July entry learned to do
+  instead of trusting a successful deploy command.
+- **What the secrets list then exposed, and it is bigger than A12.** Not one
+  `LOOKTA_*_PROVIDER_*` secret exists on the project: no
+  `LOOKTA_TEXT_PROVIDER_URL`, no translation or image equivalent, and no
+  `LOOKTA_PROVIDER_ALLOWED_HOSTS`. `approvedProviderUrl` throws
+  `provider_not_configured` **before** the key is ever consulted, so all three
+  functions have returned 503 for their whole existence. `translation` and
+  `image-edit` are not "deployed and waiting on wave 3" as this log has
+  implied since 23 July — they have never once completed a call in
+  production. `AZURE_TRANSLATOR_ENDPOINT`/`_KEY` are set and **no code reads
+  them**, which is the shape of the mistake: the secrets were provisioned for
+  a direct Azure call, and the code that shipped routes through a generic
+  gateway that was never given an address.
+- **Not done, and not claimed:** A12 makes the *key* administrator-settable
+  and nothing more. The endpoint and its allowlist stay deployment
+  configuration on purpose, so `/admin/ai` alone cannot turn an AI surface on:
+  wave 3 additionally needs `LOOKTA_PROVIDER_ALLOWED_HOSTS` and one
+  `LOOKTA_*_PROVIDER_URL` per kind set with `supabase secrets set`, and a
+  gateway to point them at. **There is also no way to clear a stored key** —
+  `write_provider_key` replaces one but cannot remove it, so a wrong key must
+  be overwritten rather than reverted to the environment fallback. Left out
+  deliberately; add it when a key first needs revoking. C1, A13 and A14 are
   untouched.
 
 **29 July 2026 — D3 ships the badges, and the RPC it asked for was
