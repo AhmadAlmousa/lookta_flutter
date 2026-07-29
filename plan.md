@@ -1030,7 +1030,34 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**30 July 2026 (latest) — three providers chosen, and the one line that would have broken all of them**
+**30 July 2026 (latest) — a dev APK, and the failure was the host, not the code**
+
+- **`scripts/build-dev-apk.sh` produced `app-arm64-v8a-dev-debug.apk`** with no
+  source change: `flutter analyze` and all 357 Flutter tests were already clean
+  going in, so this pass exists to confirm the config-driven `dev` flavour
+  actually assembles, not to find a defect.
+- **The first two attempts failed on a Gradle packaging error** —
+  `assembleDevDebug` refused to overwrite `kernel_blob.bin` inside an existing
+  APK. The repo sits on `/mnt/unraid`, a FUSE-backed network mount, and `ps`
+  found the real cause: a live Gradle daemon and two `flutter_tester`
+  processes **leaked from earlier `flutter test` runs on 29 July**, still
+  holding file descriptors into `build/`. On this filesystem an unlink of a
+  file another process holds open renames it to `.fuse_hidden*` instead of
+  removing it, which is why `rm -rf build` kept reporting "Directory not
+  empty" against the same paths with a new hidden-file suffix each attempt —
+  the directory was never actually emptying.
+- **The fix was `./gradlew --stop`, killing the two leaked `flutter_tester`
+  PIDs, then `./gradlew clean`** rather than fighting `rm` against the mount.
+  Gradle's own clean task succeeded once nothing held the tree open; a plain
+  `rm -rf` had not been the right tool for a locking problem.
+- **Worth carrying forward, not fixing now:** `flutter test` runs on this host
+  can leave `flutter_tester` processes behind when a run is interrupted, and
+  a leaked one is enough to corrupt the next Gradle build on this filesystem.
+  No code change follows from one occurrence; a repeat is what would justify
+  one (a wrapper that reaps them, or building in a location off the network
+  mount).
+
+**30 July 2026 — three providers chosen, and the one line that would have broken all of them**
 
 - **Decision 33 settles the credentials**: Google Flash Lite for text, Azure for
   translation, a separate key for image editing, all set on `/admin/ai`. The
