@@ -2439,15 +2439,97 @@ begin
 
   return jsonb_build_object(
     'tokens', stored::jsonb,
+    'credential_kind', config.credential_kind,
+    'provider_name', config.provider_name,
+    'model_name', config.model_name,
+    'fallback_provider_name', config.fallback_provider_name,
+    'fallback_model_name', config.fallback_model_name,
     'connected_account', config.connected_account,
     'access_expires_at', config.access_expires_at,
     'refresh_expires_at', config.refresh_expires_at
   );
 exception
-  -- A secret that is not JSON is a mangled grant, not a reason to fail every
-  -- product page: the caller treats null as "not connected" and falls back.
+  -- A secret that is not JSON is a mangled credential, not a reason to fail
+  -- every product page: the caller treats null as "not configured" and falls
+  -- back.
   when invalid_text_representation then
     return null;
+end;
+$$;
+
+-- Replaces an AI provider's key and model choice.
+--
+-- Administrator-checked here rather than behind an Edge Function, because
+-- writing a key needs no network call: `ali-ds-grant` is a function only
+-- because it has to exchange a code with AliExpress first. The key goes from
+-- the request straight into Vault, and nothing an administrator can call ever
+-- returns it.
+create or replace function public.write_provider_key(
+  p_provider_kind text,
+  p_api_key text default null,
+  p_provider_name text default null,
+  p_model_name text default null,
+  p_fallback_provider_name text default null,
+  p_fallback_model_name text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  config private.provider_configs;
+  secret uuid;
+  supplied text;
+begin
+  perform private.assert_administrator();
+
+  select * into config
+  from private.provider_configs
+  where provider_kind = p_provider_kind;
+
+  -- A grant is not a key: refusing here keeps `write_provider_grant`'s
+  -- access/refresh pair the only way the Dropshipping row is ever written.
+  if not found or config.credential_kind <> 'api_key' then
+    raise exception using
+      errcode = '22023',
+      message = 'Unknown AI provider.';
+  end if;
+
+  secret := config.vault_secret_id;
+  supplied := nullif(btrim(p_api_key), '');
+  -- No key supplied means "keep the stored one", so a model can be changed
+  -- without re-pasting a secret the administrator cannot read back.
+  if supplied is not null then
+    if secret is null then
+      secret := vault.create_secret(
+        jsonb_build_object('api_key', supplied)::text,
+        'provider_key:' || p_provider_kind,
+        'API key held for ' || p_provider_kind
+      );
+    else
+      perform vault.update_secret(
+        secret,
+        jsonb_build_object('api_key', supplied)::text
+      );
+    end if;
+  end if;
+
+  update private.provider_configs
+  set
+    vault_secret_id = secret,
+    provider_name = coalesce(
+      nullif(btrim(p_provider_name), ''), provider_name
+    ),
+    model_name = nullif(btrim(p_model_name), ''),
+    fallback_provider_name = nullif(btrim(p_fallback_provider_name), ''),
+    fallback_model_name = nullif(btrim(p_fallback_model_name), ''),
+    -- Enabled exactly when a key exists, so `read_provider_grant` can never
+    -- hand a caller an enabled provider with nothing behind it.
+    is_enabled = secret is not null,
+    updated_by = auth.uid(),
+    updated_at = now()
+  where provider_kind = p_provider_kind;
 end;
 $$;
 
@@ -2518,7 +2600,11 @@ create or replace function public.provider_grant_status()
 returns table (
   provider_kind text,
   provider_name text,
+  credential_kind text,
   is_connected boolean,
+  model_name text,
+  fallback_provider_name text,
+  fallback_model_name text,
   connected_account text,
   connected_at timestamptz,
   access_expires_at timestamptz,
@@ -2532,14 +2618,18 @@ as $$
   select
     config.provider_kind,
     config.provider_name,
+    config.credential_kind,
     config.is_enabled and config.vault_secret_id is not null,
+    config.model_name,
+    config.fallback_provider_name,
+    config.fallback_model_name,
     config.connected_account,
     config.connected_at,
     config.access_expires_at,
     config.refresh_expires_at
   from private.provider_configs config
   where private.is_administrator()
-  order by config.provider_kind;
+  order by config.credential_kind, config.provider_kind;
 $$;
 
 -- Tells every administrator before a grant expires, rather than after.

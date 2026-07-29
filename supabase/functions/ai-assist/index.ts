@@ -71,6 +71,8 @@ export default {
 
       const input = objectValue(body, "input");
       const result = await callProviderGateway(
+        context.supabaseAdmin,
+        "ai_text",
         "LOOKTA_TEXT_PROVIDER_URL",
         "LOOKTA_TEXT_PROVIDER_KEY",
         {

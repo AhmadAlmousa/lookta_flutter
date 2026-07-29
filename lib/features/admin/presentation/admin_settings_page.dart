@@ -188,12 +188,15 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   }
 }
 
-/// Whether each provider application is authorized, and how to restore one.
+/// Whether each granted provider application is authorized, and how to
+/// restore one.
 ///
 /// This sits beside the interface settings rather than on a page of its own
 /// because it is two facts and one action. What it never shows is a token:
 /// `provider_grant_status` cannot return one, which is why reading state and
-/// replacing it are two different calls.
+/// replacing it are two different calls. Key-configured providers come from
+/// the same function but land on `/admin/ai`, because pasting a key is a
+/// different action from exchanging a code.
 class _ProviderConnectionsCard extends ConsumerWidget {
   const _ProviderConnectionsCard();
 
@@ -207,7 +210,10 @@ class _ProviderConnectionsCard extends ConsumerWidget {
         onRetry: () => ref.invalidate(adminProviderGrantsProvider),
         builder: (context, value) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [for (final grant in value) _ProviderRow(grant: grant)],
+          children: [
+            for (final grant in value.where((grant) => !grant.usesApiKey))
+              _ProviderRow(grant: grant),
+          ],
         ),
       ),
     );

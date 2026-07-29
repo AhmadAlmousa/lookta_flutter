@@ -4748,6 +4748,72 @@ abstract class AppLocalizations {
   /// **'Provider connected.'**
   String get settingsProviderConnectedNow;
 
+  /// No description provided for @navAiServices.
+  ///
+  /// In en, this message translates to:
+  /// **'AI services'**
+  String get navAiServices;
+
+  /// No description provided for @aiServicesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Which provider and model each assisted surface calls, and the key it calls with.'**
+  String get aiServicesBody;
+
+  /// No description provided for @aiProviderConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'A key is stored. Replace it below, or leave the field blank to keep it.'**
+  String get aiProviderConfigured;
+
+  /// No description provided for @aiProviderNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'No key stored. This surface falls back to the deployment secret, and refuses if there is none.'**
+  String get aiProviderNotConfigured;
+
+  /// No description provided for @aiProviderNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get aiProviderNameLabel;
+
+  /// No description provided for @aiProviderModelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get aiProviderModelLabel;
+
+  /// No description provided for @aiProviderFallbackNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback provider'**
+  String get aiProviderFallbackNameLabel;
+
+  /// No description provided for @aiProviderFallbackModelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback model'**
+  String get aiProviderFallbackModelLabel;
+
+  /// No description provided for @aiProviderKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get aiProviderKeyLabel;
+
+  /// No description provided for @aiProviderKeyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a key to replace the stored one. A stored key can never be read back, here or anywhere else.'**
+  String get aiProviderKeyHelp;
+
+  /// No description provided for @aiProviderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'AI provider updated.'**
+  String get aiProviderSaved;
+
   /// No description provided for @auditBody.
   ///
   /// In en, this message translates to:

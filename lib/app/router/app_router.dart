@@ -8,6 +8,7 @@ import '../../features/admin/presentation/admin_dashboard.dart';
 import '../../features/admin/presentation/admin_products_page.dart';
 import '../../features/admin/presentation/admin_settings_page.dart';
 import '../../features/admin/presentation/admin_users_page.dart';
+import '../../features/admin/presentation/ai_services_page.dart';
 import '../../features/admin/presentation/audit_page.dart';
 import '../../features/admin/presentation/broadcasts_page.dart';
 import '../../features/admin/presentation/catalog_categories_page.dart';
@@ -365,6 +366,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'settings',
             builder: (context, state) => _admin(state, 'settings'),
           ),
+          GoRoute(
+            path: 'ai',
+            builder: (context, state) => _admin(state, 'ai'),
+          ),
         ],
       ),
     ],
@@ -402,6 +407,7 @@ Widget _admin(GoRouterState state, String section) {
     'broadcasts' => const BroadcastsPage(),
     'audit' => const AuditPage(),
     'settings' => const AdminSettingsPage(),
+    'ai' => const AiServicesPage(),
     _ => const AdminDashboard(),
   };
   return _guarded(

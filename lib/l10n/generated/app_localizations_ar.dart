@@ -2685,6 +2685,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsProviderConnectedNow => 'تم اتصال المزوّد.';
 
   @override
+  String get navAiServices => 'خدمات الذكاء الاصطناعي';
+
+  @override
+  String get aiServicesBody =>
+      'المزوّد والنموذج اللذان تستدعيهما كل واجهة مدعومة بالذكاء الاصطناعي، والمفتاح المستخدم.';
+
+  @override
+  String get aiProviderConfigured =>
+      'يوجد مفتاح محفوظ. استبدله أدناه، أو اترك الحقل فارغًا للإبقاء عليه.';
+
+  @override
+  String get aiProviderNotConfigured =>
+      'لا يوجد مفتاح محفوظ. تعتمد هذه الواجهة على مفتاح النشر، وترفض العمل إن لم يوجد.';
+
+  @override
+  String get aiProviderNameLabel => 'المزوّد';
+
+  @override
+  String get aiProviderModelLabel => 'النموذج';
+
+  @override
+  String get aiProviderFallbackNameLabel => 'المزوّد البديل';
+
+  @override
+  String get aiProviderFallbackModelLabel => 'النموذج البديل';
+
+  @override
+  String get aiProviderKeyLabel => 'مفتاح الواجهة البرمجية';
+
+  @override
+  String get aiProviderKeyHelp =>
+      'الصق مفتاحًا ليحل محل المحفوظ. لا يمكن استرجاع المفتاح المحفوظ هنا ولا في أي مكان آخر.';
+
+  @override
+  String get aiProviderSaved => 'تم تحديث مزوّد الذكاء الاصطناعي.';
+
+  @override
   String get auditBody =>
       'ما قبلته قاعدة البيانات، تكتبه دوال سير العمل نفسها.';
 

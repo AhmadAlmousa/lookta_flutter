@@ -764,7 +764,7 @@ but unblock most of the rest.
 | A9 | Promotion calendar | `promotion_expiry_calendar` RPC; **one screen mounted at both** `/admin/promotion-calendar` and `/curator/promotion-calendar`, RLS scoping each caller | the RPC | decision 9 means GCC sees campaigns, not coupons — say so in the empty state |
 | A10 | Scheduled reports | `analytics_report_subscriptions` (table exists) upsert; new `/admin/reports` | form builds today; content needs A1 | the dispatcher half is a **SQL processor**, not an Edge Function — it needs no credential, so decision 17's lesson applies directly |
 | A11 | ~~Curator performance columns~~ | **Done 31 July 2026.** `curator_metrics` RPC; `curator_metrics_page.dart` now reads it instead of deriving counts | — | the client keeps its own approval-ratio fallback, but the server's rate wins when present: the client can only see the products it loaded |
-| A12 | AI service settings | new admin actions on `ai-assist` (it exposes generation only today) or a small dedicated endpoint; new `/admin/ai` | a credential-safe config endpoint | the client may replace a key and see *whether* one is configured; it never receives one back. A key must never transit a client-writable table |
+| A12 | ~~AI service settings~~ | **Built 29 July 2026, migration `20260802090000` live.** `write_provider_key` RPC, `provider_grant_status` extended, `callProviderGateway` reads the configured key, and a new `/admin/ai` | — | the client may replace a key and see *whether* one is configured; it never receives one back. **No new endpoint and no new table**: `private.provider_configs` already held one row per provider with `model_name`/`fallback_*` columns written for exactly this and null since 23 July, and the key goes to Vault. `ali-ds-grant` is an Edge Function only because it has to exchange a code with AliExpress; writing a key needs no network call, so this is a plain administrator-checked RPC like `provider_grant_status` beside it. One `credential_kind` column splits the two surfaces: a grant is reconnected with a pasted code on `/admin/settings`, a key is replaced on `/admin/ai`, and `write_provider_key` refuses a grant row outright. **The URL stayed in the environment** — an administrator-settable endpoint is a request-forgery surface no allowlist earns back |
 | A13 | AI-assisted review | `ai-assist` `assist_review`; a panel on `product_review_page.dart` | A12 | **advisory only** — a `block` flag annotates, it must not disable Approve. `review_product` stays the sole owner of every pending transition |
 | A14 | AI-drafted template | `ai-assist` `suggest_template`; `template_fields_page.dart` | A12 | proposals land **staged** and commit through the existing write path, so validation and audit stay in one place |
 | A15 | Manual job triggers | a "Jobs" section on `admin_dashboard.dart` | A1/A2 for two of three | `recompute_scores` must not touch `score_pinned` — that is the promotion override. Append to `job_runs` |
@@ -819,7 +819,7 @@ Ordered by value per unit of work, respecting dependencies.
 | ~~0~~ | ~~C8, C7, C6, S3, C4~~ | **Done 31 July 2026.** Filed as UI-only against endpoints that already existed; three of the five were not. C6 needed a policy, C8's proposed split was impossible, and C7 needed a constraint. Each note above records why. |
 | ~~1~~ | ~~A7, C2, A11, S2~~ | **Done 31 July 2026.** Four RPCs over `product_events`, `page_events`, and `curator_follows`; they did have real data on day one |
 | ~~2~~ | ~~D1, D2, D3~~ | **Done.** D1 and D2 built, deployed, and confirmed live 28 July 2026, without ever waiting for a separate D0 pass — every question the probe was meant to answer was designed around instead, and D0 then ran for free the moment a real grant existed. D3 landed 29 July 2026 as a read model over the cache D2 fills, with no RPC and no second provider call |
-| 3 | C1, A12, A13, A14 | The AI surfaces. All three functions are deployed; this is client work. C1 is the highest-value curator feature, but needs a configured key, so A12 may have to lead — confirm whether one is provisioned. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
+| 3 | ~~A12~~ + C1, A13, A14 | The AI surfaces. **A12 done 29 July 2026** and it did have to lead: the key was deployment configuration an administrator could not reach, so nothing downstream could be configured without it. C1, A13 and A14 remain client work against functions that are already deployed. **One step outstanding before any of them can call a provider**: `ai-assist`, `translation` and `image-edit` need redeploying to pick up the gateway change, which needs a `supabase login` this session does not have. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
 | 4 | **D4, C11** | Rich ingest and the variants it carries. C9 shipped ahead of this wave: the mapping needed a writer, and `ali-ingest` was already the one call every import passes through |
 | 5 | A1, A2 + **D5**, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide |
 | 6 | A3, A5, A6, C3, C5 | Read-only over the tables wave 5 fills |
@@ -831,7 +831,54 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**29 July 2026 (latest) — D3 ships the badges, and the RPC it asked for was
+**29 July 2026 (latest) — A12, and the table that was already waiting for it**
+
+- **No new table, no new endpoint.** `private.provider_configs` has held
+  `model_name`, `fallback_provider_name` and `fallback_model_name` since
+  23 July and every one of them was null: the columns were written for the AI
+  services and only the Dropshipping grant ever used the table. A12 is three
+  more rows in it. The credential-safe half was already built too —
+  `provider_grant_status` reports that a credential exists and structurally
+  cannot return it — so the only genuinely new thing is a writer.
+- **A plain RPC, not an Edge Function.** `ali-ds-grant` is a function because
+  it has to exchange a code with AliExpress before anything can be stored.
+  Writing a key exchanges nothing, so `write_provider_key` asserts the
+  administrator role itself and puts the key straight into Vault, exactly as
+  `provider_grant_status` reads state without a function. A key never touches
+  a client-writable table, and no surface can read one back.
+- **One column splits two surfaces.** `credential_kind` is `oauth` or
+  `api_key`. `/admin/settings` keeps the grant rows and their pasted-code
+  action; `/admin/ai` takes the key rows and their pasted-key action;
+  `write_provider_key` refuses a grant row with `22023`, so a code can never
+  be stored where a key belongs. The alternative was hardcoding
+  `kind == 'aliexpress_ds'` in the client, which breaks the day a second
+  granted provider arrives.
+- **Exercised against production before it shipped, then actually shipped.**
+  The whole migration ran inside a rolled-back transaction impersonating a
+  real administrator: a key wrote and read back, a model-only write left the
+  stored key intact, the grant row refused a key, and the live Dropshipping
+  grant still read `connected`. Then it was applied for real — and
+  `apply_migration` recorded **no** bookkeeping row, the same
+  applied-versus-marked-applied split that cost six days on 28 July, caught
+  this time by checking `schema_migrations` rather than trusting
+  `{"success": true}`. Version `20260802090000` was inserted to match the
+  local file; 34 files, 34 remote versions.
+- **The key is preferred, the environment still works.** `callProviderGateway`
+  reads the configured key and falls back to the deployment secret when
+  nothing is configured — which is every deployment's state right now, so
+  behaviour is unchanged until a key is pasted. Four Deno tests hold that
+  boundary, including the one that matters most: a configured key must win
+  over the environment, and a provider with routing but no key must not send
+  an empty bearer token.
+- **Not done, and not claimed:** `ai-assist`, `translation` and `image-edit`
+  are **not redeployed**, so the gateway still reads only the environment in
+  production. The CLI has no access token in this session and the three
+  functions pull in ~95 KB of generated types that make a hand-assembled
+  upload a worse risk than the wait. Until `supabase functions deploy` runs,
+  `/admin/ai` stores a key that nothing consults. C1, A13 and A14 are
+  untouched.
+
+**29 July 2026 — D3 ships the badges, and the RPC it asked for was
 not needed**
 
 - **A filtered read replaced the planned `market_badges` RPC.** The backlog row

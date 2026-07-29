@@ -1438,6 +1438,13 @@ grant execute on function public.write_provider_grant(
   text, jsonb, timestamptz, timestamptz, text
 ) to service_role;
 
+revoke all on function public.write_provider_key(
+  text, text, text, text, text, text
+) from public, anon;
+grant execute on function public.write_provider_key(
+  text, text, text, text, text, text
+) to authenticated, service_role;
+
 revoke all on function public.provider_grant_status() from public, anon;
 grant execute on function public.provider_grant_status()
 to authenticated, service_role;

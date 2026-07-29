@@ -2702,6 +2702,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProviderConnectedNow => 'Provider connected.';
 
   @override
+  String get navAiServices => 'AI services';
+
+  @override
+  String get aiServicesBody =>
+      'Which provider and model each assisted surface calls, and the key it calls with.';
+
+  @override
+  String get aiProviderConfigured =>
+      'A key is stored. Replace it below, or leave the field blank to keep it.';
+
+  @override
+  String get aiProviderNotConfigured =>
+      'No key stored. This surface falls back to the deployment secret, and refuses if there is none.';
+
+  @override
+  String get aiProviderNameLabel => 'Provider';
+
+  @override
+  String get aiProviderModelLabel => 'Model';
+
+  @override
+  String get aiProviderFallbackNameLabel => 'Fallback provider';
+
+  @override
+  String get aiProviderFallbackModelLabel => 'Fallback model';
+
+  @override
+  String get aiProviderKeyLabel => 'API key';
+
+  @override
+  String get aiProviderKeyHelp =>
+      'Paste a key to replace the stored one. A stored key can never be read back, here or anywhere else.';
+
+  @override
+  String get aiProviderSaved => 'AI provider updated.';
+
+  @override
   String get auditBody =>
       'What the database accepted, written by the workflow functions themselves.';
 

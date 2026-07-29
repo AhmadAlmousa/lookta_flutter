@@ -802,6 +802,36 @@ class AdminRepository {
     return data['connected_account'] as String?;
   }
 
+  /// Replaces an AI provider's key and model routing.
+  ///
+  /// `write_provider_key` checks the administrator role and puts the key
+  /// straight into Vault, so this is a plain RPC rather than an Edge Function:
+  /// there is no exchange to make, and nothing comes back. A blank key leaves
+  /// the stored one alone, which is the only way to change a model without
+  /// re-pasting a secret nobody can read.
+  Future<void> writeProviderKey({
+    required String kind,
+    String? apiKey,
+    String? providerName,
+    String? modelName,
+    String? fallbackProviderName,
+    String? fallbackModelName,
+  }) {
+    return _guard(() async {
+      await _client.rpc<void>(
+        'write_provider_key',
+        params: <String, Object?>{
+          'p_provider_kind': kind,
+          'p_api_key': apiKey,
+          'p_provider_name': providerName,
+          'p_model_name': modelName,
+          'p_fallback_provider_name': fallbackProviderName,
+          'p_fallback_model_name': fallbackModelName,
+        },
+      );
+    });
+  }
+
   /// Loads per-curator productivity and reach over a trailing window.
   ///
   /// The reach figures cannot be counted from the product list: `product_events`

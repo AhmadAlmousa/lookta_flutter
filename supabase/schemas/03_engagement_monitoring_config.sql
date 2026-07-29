@@ -328,6 +328,8 @@ create table private.provider_configs (
   fallback_provider_name text,
   fallback_model_name text,
   vault_secret_id uuid,
+  credential_kind text not null default 'api_key'
+    check (credential_kind in ('api_key', 'oauth')),
   is_enabled boolean not null default false,
   connected_account text,
   connected_at timestamptz,
@@ -339,6 +341,10 @@ create table private.provider_configs (
 
 comment on column private.provider_configs.vault_secret_id is
   'Reference to Supabase Vault only; plaintext credentials are forbidden.';
+comment on column private.provider_configs.credential_kind is
+  'How the credential is obtained: an OAuth code exchange, or a pasted API '
+  'key. The administrator surface offers a different action for each, and '
+  'only a grant can expire without anyone touching it.';
 comment on column private.provider_configs.connected_account is
   'Provider-side account the grant belongs to, shown to an administrator so '
   'a reconnection can be recognised as the same operations account.';

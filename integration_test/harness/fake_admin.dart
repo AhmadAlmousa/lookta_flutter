@@ -623,6 +623,13 @@ class FakeAdminRepository implements AdminRepository {
     <String, Object?>{
       'provider_kind': 'aliexpress_ds',
       'provider_name': 'AliExpress Dropshipping',
+      'credential_kind': 'oauth',
+      'is_connected': false,
+    },
+    <String, Object?>{
+      'provider_kind': 'ai_text',
+      'provider_name': 'AI text',
+      'credential_kind': 'api_key',
       'is_connected': false,
     },
   ];
@@ -645,6 +652,34 @@ class FakeAdminRepository implements AdminRepository {
           .toIso8601String(),
     };
     return 'operations@example.com';
+  }
+
+  @override
+  Future<void> writeProviderKey({
+    required String kind,
+    String? apiKey,
+    String? providerName,
+    String? modelName,
+    String? fallbackProviderName,
+    String? fallbackModelName,
+  }) async {
+    // The key is recorded as present or absent, never as its value: a fake
+    // that stored it would be the one place in this codebase a key can be
+    // read back.
+    _record('provider.key', '$kind:${apiKey == null ? 'kept' : 'replaced'}');
+    final index = providerGrants.indexWhere(
+      (row) => row['provider_kind'] == kind,
+    );
+    if (index < 0) return;
+    providerGrants[index] = <String, Object?>{
+      ...providerGrants[index],
+      'is_connected':
+          apiKey != null || providerGrants[index]['is_connected'] == true,
+      'provider_name': providerName,
+      'model_name': modelName,
+      'fallback_provider_name': fallbackProviderName,
+      'fallback_model_name': fallbackModelName,
+    };
   }
 
   @override

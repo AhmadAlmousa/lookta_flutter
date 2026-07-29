@@ -387,4 +387,10 @@ const _adminDestinations = [
     Icons.tune_rounded,
     group: 'App global settings',
   ),
+  _WorkspaceDestination(
+    'ai',
+    'AI services',
+    Icons.auto_awesome_outlined,
+    group: 'App global settings',
+  ),
 ];

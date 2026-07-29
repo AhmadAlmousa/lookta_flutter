@@ -48,6 +48,8 @@ export default {
 
       const inputImage = await downloadImage(sourceUrl);
       const providerResult = await callProviderGateway(
+        context.supabaseAdmin,
+        "ai_image",
         "LOOKTA_IMAGE_PROVIDER_URL",
         "LOOKTA_IMAGE_PROVIDER_KEY",
         {

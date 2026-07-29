@@ -60,6 +60,8 @@ export default {
       }
       const content = objectValue(body, "content");
       const result = await callProviderGateway(
+        context.supabaseAdmin,
+        "ai_translation",
         "LOOKTA_TRANSLATION_PROVIDER_URL",
         "LOOKTA_TRANSLATION_PROVIDER_KEY",
         {

@@ -250,6 +250,10 @@ class ProviderGrant {
     required this.kind,
     required this.name,
     required this.isConnected,
+    this.credentialKind = 'oauth',
+    this.modelName,
+    this.fallbackProviderName,
+    this.fallbackModelName,
     this.account,
     this.accessExpiresAt,
     this.refreshExpiresAt,
@@ -266,6 +270,10 @@ class ProviderGrant {
       kind: row['provider_kind'] as String? ?? '',
       name: row['provider_name'] as String? ?? '',
       isConnected: row['is_connected'] as bool? ?? false,
+      credentialKind: row['credential_kind'] as String? ?? 'oauth',
+      modelName: row['model_name'] as String?,
+      fallbackProviderName: row['fallback_provider_name'] as String?,
+      fallbackModelName: row['fallback_model_name'] as String?,
       account: row['connected_account'] as String?,
       accessExpiresAt: time('access_expires_at'),
       refreshExpiresAt: time('refresh_expires_at'),
@@ -280,6 +288,22 @@ class ProviderGrant {
 
   /// Whether a stored authorization exists.
   final bool isConnected;
+
+  /// How the credential is obtained: `oauth` or `api_key`.
+  ///
+  /// The two are restored differently — a code is exchanged, a key is
+  /// pasted — so this decides which surface offers the provider, not merely
+  /// how it is described.
+  final String credentialKind;
+
+  /// Model this provider is routed to, when one is chosen.
+  final String? modelName;
+
+  /// Provider to fall back to, when one is chosen.
+  final String? fallbackProviderName;
+
+  /// Model to fall back to, when one is chosen.
+  final String? fallbackModelName;
 
   /// Provider-side account the authorization belongs to.
   final String? account;
@@ -299,4 +323,8 @@ class ProviderGrant {
       isConnected &&
       refreshExpiresAt != null &&
       !refreshExpiresAt!.isAfter(DateTime.now());
+
+  /// Whether this provider is configured with a pasted key rather than a
+  /// granted authorization.
+  bool get usesApiKey => credentialKind == 'api_key';
 }

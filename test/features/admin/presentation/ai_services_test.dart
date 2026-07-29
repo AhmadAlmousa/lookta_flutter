@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lookta/features/admin/application/admin_providers.dart';
+import 'package:lookta/features/admin/data/admin_repository.dart';
+import 'package:lookta/features/admin/domain/operations_models.dart';
+import 'package:lookta/features/admin/presentation/admin_settings_page.dart';
+import 'package:lookta/features/admin/presentation/ai_services_page.dart';
+import 'package:lookta/l10n/generated/app_localizations.dart';
+
+const _grant = ProviderGrant(
+  kind: 'aliexpress_ds',
+  name: 'AliExpress Dropshipping',
+  credentialKind: 'oauth',
+  isConnected: true,
+  account: 'operations@example.com',
+);
+
+const _service = ProviderGrant(
+  kind: 'ai_text',
+  name: 'AI text',
+  credentialKind: 'api_key',
+  isConnected: false,
+);
+
+void main() {
+  testWidgets('a granted provider is not offered a key field', (tester) async {
+    // The two are one function's rows but two different actions: pasting a
+    // code into a key field would store a code as a credential.
+    await tester.pumpWidget(const _Harness(child: AiServicesPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('AI text'), findsWidgets);
+    expect(find.text('AliExpress Dropshipping'), findsNothing);
+    expect(find.text('Authorization code'), findsNothing);
+  });
+
+  testWidgets('a key provider is not offered the connections card', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const _Harness(child: AdminSettingsPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('AliExpress Dropshipping'), findsOneWidget);
+    expect(find.text('AI text'), findsNothing);
+  });
+
+  testWidgets('a blank key field keeps the stored key', (tester) async {
+    final repository = _FakeRepository();
+    await tester.pumpWidget(
+      _Harness(repository: repository, child: const AiServicesPage()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Model'),
+      'claude-opus-5',
+    );
+    await _save(tester);
+
+    // A null key is the whole point: an administrator changing a model cannot
+    // re-paste a secret they were never able to read.
+    expect(repository.written?.apiKey, isNull);
+    expect(repository.written?.modelName, 'claude-opus-5');
+    expect(repository.written?.kind, 'ai_text');
+  });
+
+  testWidgets('a pasted key is sent, and not left in the field', (
+    tester,
+  ) async {
+    final repository = _FakeRepository();
+    await tester.pumpWidget(
+      _Harness(repository: repository, child: const AiServicesPage()),
+    );
+    await tester.pumpAndSettle();
+
+    final keyField = find.widgetWithText(TextField, 'API key');
+    await tester.enterText(keyField, '  sk-pasted  ');
+    await _save(tester);
+
+    expect(repository.written?.apiKey, 'sk-pasted');
+    expect(tester.widget<TextField>(keyField).controller?.text, isEmpty);
+  });
+}
+
+/// Scrolls the save control into the viewport before tapping it.
+///
+/// The card is taller than a test surface, so a bare tap lands on nothing.
+Future<void> _save(WidgetTester tester) async {
+  final save = find.widgetWithText(FilledButton, 'Save');
+  await tester.ensureVisible(save);
+  await tester.pumpAndSettle();
+  await tester.tap(save);
+  await tester.pumpAndSettle();
+}
+
+class _Harness extends StatelessWidget {
+  const _Harness({required this.child, this.repository});
+
+  final Widget child;
+  final AdminRepository? repository;
+
+  @override
+  Widget build(BuildContext context) {
+    return ProviderScope(
+      overrides: [
+        adminRepositoryProvider.overrideWithValue(repository),
+        adminProviderGrantsProvider.overrideWith(
+          (ref) => <ProviderGrant>[_grant, _service],
+        ),
+        adminSettingsProvider.overrideWith(
+          (ref) => const InterfaceSettings(
+            supportedLanguages: ['ar', 'en'],
+            defaultLanguage: 'ar',
+            defaultTheme: 'system',
+            savedSearchDigestHours: 24,
+          ),
+        ),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: child),
+      ),
+    );
+  }
+}
+
+typedef _Written = ({String kind, String? apiKey, String? modelName});
+
+class _FakeRepository implements AdminRepository {
+  _Written? written;
+
+  @override
+  Future<void> writeProviderKey({
+    required String kind,
+    String? apiKey,
+    String? providerName,
+    String? modelName,
+    String? fallbackProviderName,
+    String? fallbackModelName,
+  }) async {
+    written = (kind: kind, apiKey: apiKey, modelName: modelName);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} is not faked');
+}

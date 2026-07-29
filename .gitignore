@@ -148,3 +148,4 @@ app.*.symbols
 
 # Build artifacts kept out of history (debug APKs are ~96 MB).
 artifacts/
+node_modules/
