@@ -656,6 +656,72 @@ release configuration, rollback, and runbooks.
    check stays valuable for catching a defect before it reaches production; it
    has never been evidence that production has the fix.
 
+29. **Resolved, 29 July 2026 — the AI gateway is ours, and it splits the
+   endpoint question in two.** Wave 3 had been blocked on "choose a gateway"
+   since A12, and the reason nothing off the shelf fitted is that the Edge
+   Functions send a **semantic** request — `{action, input, constraints}`, or
+   `{action, source_language, target_language, content}` — not a vendor one. No
+   LLM router accepts that shape, so the adapter had to be written, and whoever
+   writes it owns the prompts. It now lives in `gateway/`, a Deno service on the
+   project machine published at `lookta.almou.sa`, and the four secrets are set.
+
+   **A12's rule survives intact, because there are two boundaries and it only
+   ever governed the first.** *Supabase → gateway* stays deployment
+   configuration with a host allowlist: an administrator still cannot redirect
+   where an AI call leaves Supabase. *Gateway → model provider* is a new
+   boundary on our own machine, and an administrator naming a provider there is
+   a choice about our infrastructure, not about Supabase's egress. The cost
+   moves rather than disappearing: that machine sits inside a home network, so
+   the gateway refuses loopback, link-local and every RFC 1918 range, or
+   `/admin/ai` would become a way to read a router or a NAS share.
+
+   **No model credential travels.** Lookta's bearer is a shared secret that
+   authenticates Lookta to the gateway; the upstream keys stay in the gateway's
+   own environment. A key forwarded per request would be exposed on every hop
+   for no gain.
+
+   Dispatch is by body shape rather than by path, so the three
+   `LOOKTA_*_PROVIDER_URL` secrets may name any paths at all — including the
+   same one — without the service and the deployment having to agree first.
+   Image editing answers `501` deliberately: C10 is the last wave and no image
+   provider is chosen, so guessing a vendor's edit API would have been the only
+   alternative.
+30. **Resolved product decision, 29 July 2026 — the catalogue speaks Arabic and
+   English, and translation is an assist rather than a language feature.** An
+   earlier reading of this work had an administrator adding interface languages
+   and a catalogue translated into any of eight. Both are dropped.
+
+   **Interface languages stay Arabic and English, and are not administrable.**
+   They are `.arb` files compiled by `flutter gen-l10n` into Dart, so adding one
+   is a new file, a rebuild, and a store release — no runtime click can do it.
+   The `generate_ui_strings` action stays unused. Product *content* is also
+   fixed at Arabic and English, well inside `save_product_draft`'s cap of eight.
+
+   **What is actually wanted is smaller and more useful: a translation between
+   the two, in both directions.** `create_product_draft` is passed
+   `titleAr: preview.sourceTitle`, so **the provider's English title is stored
+   in the Arabic column on every import** — the code says as much, calling it
+   "a placeholder the curator rewrites in Arabic". Translating it by hand is the
+   step this closes, in the editor for one product and in a batch for the
+   catalogue.
+
+   **Neither half needs a migration.** Arabic is the product's own columns and
+   English is a `product_translations` row, and one `save_product_draft` patch
+   already carries both, so the editor writes form state and saves as it always
+   did. The batch follows the console's existing bulk shape — a client-side loop
+   reporting each product's own outcome — rather than implementing
+   `backfill_catalog`, which is **an accepted action name in
+   `translation/index.ts` with no machinery behind it**: the function relays to
+   the gateway and returns the reply, and nothing iterates the catalogue or
+   writes a translation row. Fifth instance of that shape in this project.
+
+   **One consequence worth stating before the batch is built: "missing Arabic"
+   cannot be detected by emptiness.** `title_ar` is `not null` and always holds
+   the provider title, so a product needing Arabic looks exactly like one that
+   has it. Missing *English* is a plain absent row; the Arabic direction needs a
+   script heuristic — no Arabic letters in `title_ar` means it was never
+   translated — which is a known ceiling, not a rule.
+
 ### Missing backend contracts
 
 The following specification contracts have no implementation yet:
@@ -691,8 +757,13 @@ The following specification contracts have no implementation yet:
   writes to them yet, not because they are absent. No new table is required for
   anything in the backlog below.
 - **`ai-assist`, `translation`, and `image-edit` are deployed with no Dart
-  caller at all.** Every AI gap is therefore client work plus a contract schema,
-  not new server code. Supported actions: `ai-assist` — `draft_product`,
+  caller at all**, and until decision 29 they had no endpoint to call either.
+  Every AI gap is therefore client work plus a contract schema, not new server
+  code. Two actions below are **names without machinery**: `backfill_catalog`
+  and `generate_ui_strings` are accepted and administrator-gated, but the
+  function only relays to the gateway and returns the reply — nothing iterates
+  the catalogue and nothing writes a translation row. `generate_ui_strings` is
+  retired scope under decision 30. Supported actions: `ai-assist` — `draft_product`,
   `improve_field`, `generate_pros_cons`, `generate_use_cases`,
   `suggest_template`, `compare_products` (retired scope, decision 6),
   `assist_review`, `explain_opportunity`; `translation` — `translate_fields`,
@@ -769,6 +840,7 @@ but unblock most of the rest.
 | A14 | AI-drafted template | `ai-assist` `suggest_template`; `template_fields_page.dart` | A12 | proposals land **staged** and commit through the existing write path, so validation and audit stay in one place |
 | A15 | Manual job triggers | a "Jobs" section on `admin_dashboard.dart` | A1/A2 for two of three | `recompute_scores` must not touch `score_pinned` — that is the promotion override. Append to `job_runs` |
 | A16 | Password reset | — | — | **Already parity.** `generateRecoveryLink` → `admin-users` `recovery_link` returns the link, and the email is on the row that triggered it. Nothing to build |
+| T2 | Batch catalogue translation | a new `/admin/translations` under Intelligence; `translation` + `save_product_draft` per product | the gateway reachable | **No new server code.** A client-side loop reporting each product's own outcome, exactly like the console's existing bulk approve/return/unpublish — not `backfill_catalog`, which is an action name with nothing behind it. Missing English is an absent `product_translations` row; **missing Arabic needs a script heuristic**, because `title_ar` is never empty (decision 30). An administrator may edit any status, so approved products are reachable and each write leaves its own revision |
 
 Admin surfaces belong in `lib/features/admin/{domain,data,presentation}`, one
 page per screen beside the existing fourteen, reusing `AdminCard`, `StatusPill`,
@@ -792,6 +864,8 @@ justifies a migration.
 | C9 | ~~Bulk import uses source-category mapping~~ | **Done 28 July 2026.** `ali-ingest` records the source category and answers with the mapped one; `discover_page.dart` prefers it over the batch choice | — | **the table was live and administered but empty: nothing wrote it.** Filed as client wiring, it needed the writer first, which is why the lookup lives in the Edge Function rather than in the client — the mapping table is administrator-only under row-level security |
 | C10 | AI image editing | `image-edit` (deployed) from the editor gallery; **plus a migration** | decision 21, A12 | the most involved curator item; sequence it last. Generated images must be visibly marked, and the function's own `human_fidelity_review_required` must surface as a standing caution |
 | C11 | ~~Variants~~ | **Done 29 July 2026.** Migration `20260804090000` adds a `variants` key to `save_product_draft`; `CuratorVariant` + `normalizedVariants`/`movedVariant`/`removedVariant`/`variantsPatch`; `fetchVariants`; a `_Variants` panel on `product_editor_page.dart` | — | variants are **imported, not authored** per decision 25, so the patch carries **identifiers only** — a label or price able to travel from a client would be a way to rewrite what the provider said, which `source_variant_id` and `source_metadata` exist to preserve. Modelled on the gallery's id-preserving delete/update, **not** the tag set's delete-all, which would have discarded that identity on the first save. **The carry this row recorded was already gone**: D4 made `createDraft`'s `p_variants` a defaulted parameter and both call sites pass `preview.variants`, so only the editing surface was missing. **No new policy**: `product_variants_visible_read` already delegates to `products_public_or_owned_read`, so an owner could always *read* their own options; only the write was absent |
+
+| T1 | Arabic ↔ English in the editor | a direction control on `product_editor_page.dart`; `translation` through the gateway | the gateway reachable | **No migration.** Arabic is the product's own columns, English is a `product_translations` row, and one `save_product_draft` patch already carries both — so a direction is chosen, one side is read out of form state, and the other is written back into it. Output never reaches the database except through the save the curator was going to make anyway, the same rule C1 follows. This closes the import gap named in decision 30: the provider's English title is stored in `title_ar` today |
 
 ### Tier 4 — provider (Dropshipping)
 
@@ -819,7 +893,7 @@ Ordered by value per unit of work, respecting dependencies.
 | ~~0~~ | ~~C8, C7, C6, S3, C4~~ | **Done 31 July 2026.** Filed as UI-only against endpoints that already existed; three of the five were not. C6 needed a policy, C8's proposed split was impossible, and C7 needed a constraint. Each note above records why. |
 | ~~1~~ | ~~A7, C2, A11, S2~~ | **Done 31 July 2026.** Four RPCs over `product_events`, `page_events`, and `curator_follows`; they did have real data on day one |
 | ~~2~~ | ~~D1, D2, D3~~ | **Done.** D1 and D2 built, deployed, and confirmed live 28 July 2026, without ever waiting for a separate D0 pass — every question the probe was meant to answer was designed around instead, and D0 then ran for free the moment a real grant existed. D3 landed 29 July 2026 as a read model over the cache D2 fills, with no RPC and no second provider call |
-| 3 | ~~A12~~ + C1, A13, A14 | The AI surfaces. **A12 done and deployed 29 July 2026** and it did have to lead: the key was deployment configuration an administrator could not reach. C1, A13 and A14 remain client work. **But the gate is not the key.** Checking the project secrets while deploying showed no `LOOKTA_*_PROVIDER_URL` and no `LOOKTA_PROVIDER_ALLOWED_HOSTS` at all, so `ai-assist`, `translation` and `image-edit` have returned 503 since the day they shipped — the log's "all three functions are deployed" was true and meaningless. Before any of this wave can call a provider, someone must choose a gateway, set its URL and allowlist as deployment secrets, and paste a key on `/admin/ai`. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
+| 3 | ~~A12~~, ~~gateway~~ + C1, A13, A14, **T1, T2** | The AI surfaces. **A12 done and deployed 29 July 2026** and it did have to lead: the key was deployment configuration an administrator could not reach. **The gateway that blocked the rest is now built and committed** (`gateway/`, decision 29) and the four secrets are set, so `ai-assist`, `translation` and `image-edit` can reach something for the first time since they shipped — they had returned 503 for their whole existence, and the log's "all three functions are deployed" was true and meaningless. What is left before a call actually completes is operational, not code: the reverse proxy for `lookta.almou.sa`, `GATEWAY_TOKEN` and the Azure values on the machine, and a key pasted on `/admin/ai`. C1, A13 and A14 remain client work; T1 and T2 are new, from decision 30. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
 | ~~4~~ | ~~D4, C11~~ | **Done 29 July 2026.** D4 was taken ahead of the rest of wave 3 because wave 3 turned out to be gated on a gateway decision and this row was not gated on anything. C9 shipped ahead of this wave too: the mapping needed a writer, and `ali-ingest` was already the one call every import passes through. C11 then closed the surface D4 had made possible — and found that `product_variants` had never held a row in production, so what it built renders its empty state until an import runs |
 | 5 | A1, A2 + **D5**, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide |
 | 6 | A3, A5, A6, C3, C5 | Read-only over the tables wave 5 fills |
@@ -831,7 +905,62 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**29 July 2026 (latest) — C11, and a table D4 filled that has never held a row**
+**29 July 2026 (latest) — the gateway wave 3 was waiting for**
+
+- **The blocker was never "pick a vendor".** A12 left wave 3 needing "a gateway
+  decision", which read like choosing between hosted routers. It was not:
+  `ai-assist` sends `{action, input, constraints}` and `translation` sends
+  `{action, source_language, target_language, content}`, and **no LLM router
+  accepts either shape** — they all want OpenAI-compatible
+  `{model, messages}`. The adapter always had to be written, and writing it is
+  what decides where the prompts live. `gateway/` is that adapter: a Deno
+  service on the project machine, published at `lookta.almou.sa`, with the four
+  provider secrets now set on the project.
+- **A12's refusal of an administrator-settable endpoint still holds**, because
+  the request to make one settable turned out to be about a different boundary.
+  Supabase → gateway stays env-configured and host-allowlisted; gateway →
+  provider is on our own hardware. What that moves rather than removes is a
+  network guard: the machine is inside a home network, so the gateway refuses
+  loopback, link-local and every RFC 1918 range. Without it, `/admin/ai` would
+  have become a way to read a router, a NAS share, or a metadata service. Eight
+  hostile addresses are held by a test.
+- **Azure is finally read.** `AZURE_TRANSLATOR_ENDPOINT`/`_KEY`/`_REGION` were
+  provisioned on 26 July for a direct call and **no code has ever read them** —
+  the generic gateway that shipped instead was never given an address. The
+  translation route now calls them, which is the cheapest way to close that
+  loop: machine translation is deterministic and per-field, which is what
+  catalogue copy needs.
+- **Dispatch is by body shape, not by path**, so the three
+  `LOOKTA_*_PROVIDER_URL` secrets can name any paths — including the same one —
+  and the deployment never had to tell this service what it chose. `image`
+  present means an image edit, `target_language` means translation, neither
+  means text; the three are unambiguous.
+- **Image editing answers `501` on purpose.** C10 is the last delivery wave and
+  no image provider has been chosen, so the alternative was guessing a vendor's
+  edit API and failing opaquely. `image-edit` already treats a non-conforming
+  reply as `502`, so an honest refusal is strictly better.
+- **Scope shrank in the middle of this, and the plan is better for it.** The
+  product decision (30) removed administrator-settable interface languages and
+  the eight-language catalogue, leaving Arabic and English. That turned a large
+  feature into two small ones, T1 and T2, neither of which needs a migration.
+- **What that scoping exposed:** `create_product_draft` receives
+  `titleAr: preview.sourceTitle`, so **the provider's English title is stored in
+  the Arabic column on every import** — acknowledged in a comment as "a
+  placeholder the curator rewrites in Arabic", but never given a tool. And
+  `backfill_catalog`/`generate_ui_strings` are accepted, administrator-gated
+  action names in `translation/index.ts` with **no machinery behind them**: the
+  function relays to the gateway and returns the reply. Fifth instance in this
+  project of a finished-looking name over nothing.
+- **Not done, and not claimed:** the gateway has **never answered a real
+  request**. `lookta.almou.sa` does not resolve to the machine yet, no
+  `GATEWAY_TOKEN` or upstream key is set on it, and no key is pasted on
+  `/admin/ai` — so all three functions still fail, now on the key check rather
+  than the URL check. Only the pure logic is tested: dispatch, the reshaping
+  that keeps a translated reply in its original shape, and the network guard.
+  Nothing has been proven against Azure or any model provider. T1 and T2 are
+  designed but unbuilt.
+
+**29 July 2026 — C11, and a table D4 filled that has never held a row**
 
 - **The write was the only thing missing, and it was the fourth table in this
   shape.** `public.product_variants` carried `product_variants_visible_read`
