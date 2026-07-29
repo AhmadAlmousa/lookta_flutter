@@ -343,6 +343,17 @@
     }
   },
   "deliveryFreeShipping": "Free shipping",
+  "shippingCostBadge": "+{value} {currency} shipping",
+  "@shippingCostBadge": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "deliveryUnavailable": "We could not check delivery to {country} right now.",
   "@deliveryUnavailable": {
     "placeholders": {

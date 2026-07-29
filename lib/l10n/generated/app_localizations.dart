@@ -1184,6 +1184,12 @@ abstract class AppLocalizations {
   /// **'Free shipping'**
   String get deliveryFreeShipping;
 
+  /// No description provided for @shippingCostBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'+{value} {currency} shipping'**
+  String shippingCostBadge(String value, String currency);
+
   /// No description provided for @deliveryUnavailable.
   ///
   /// In en, this message translates to:

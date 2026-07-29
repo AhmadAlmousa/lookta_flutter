@@ -1,13 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/theme/lookta_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_content_widgets.dart';
 import '../../../../shared/widgets/lookta_image.dart';
 import '../../application/catalog_providers.dart';
 import '../../domain/catalog_item.dart';
+import '../../domain/market_context.dart';
+
+/// Gap between the price and the badge row.
+const marketBadgeGap = 8.0;
+
+/// Vertical padding inside one badge.
+const marketBadgeVerticalPadding = 3.0;
+
+/// Fixes a badge to one line of predictable height.
+///
+/// Forced, because a fallback font — Arabic glyphs on a Latin build — would
+/// otherwise render a line taller than the row the grid already reserved.
+StrutStyle marketBadgeStrut(TextStyle? style) =>
+    StrutStyle.fromTextStyle(style ?? const TextStyle(), forceStrutHeight: true);
+
+/// Extra card height a badge row needs, or zero when no card will show one.
+///
+/// Card extents are fixed by the grid and the rail rather than measured, so a
+/// row that appears only when market data exists has to be paid for only then.
+/// The line is measured rather than guessed: the forced strut lets one glyph
+/// stand for every label, at whatever size the shopper reads at.
+double marketBadgeExtent({
+  required BuildContext context,
+  required Map<String, LiveMarket> badges,
+}) {
+  if (!badges.values.any((market) => market.hasMarketBadge)) {
+    return 0;
+  }
+  final style = Theme.of(context).textTheme.labelSmall;
+  final line = TextPainter(
+    text: TextSpan(text: 'x', style: style),
+    strutStyle: marketBadgeStrut(style),
+    textScaler: MediaQuery.textScalerOf(context),
+    textDirection: Directionality.of(context),
+  )..layout();
+  return marketBadgeGap + marketBadgeVerticalPadding * 2 + line.height;
+}
 
 /// Tactile editorial card for an approved product.
 class ProductCard extends ConsumerStatefulWidget {
@@ -17,6 +56,7 @@ class ProductCard extends ConsumerStatefulWidget {
     this.compact = false,
     this.placement,
     this.campaignId,
+    this.market,
     super.key,
   });
 
@@ -31,6 +71,9 @@ class ProductCard extends ConsumerStatefulWidget {
 
   /// Campaign attribution carried by this surface, when it has one.
   final String? campaignId;
+
+  /// Current market observation for this product, when one has been made.
+  final LiveMarket? market;
 
   /// Canonical product route carrying this card's entry attribution.
   String get destination {
@@ -93,12 +136,14 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                         languageCode: languageCode,
                         isLiked: isLiked,
                         onLike: _toggleLike,
+                        market: widget.market,
                       )
                     : _VerticalContent(
                         product: widget.product,
                         languageCode: languageCode,
                         isLiked: isLiked,
                         onLike: _toggleLike,
+                        market: widget.market,
                       ),
               ),
             ),
@@ -128,12 +173,14 @@ class _VerticalContent extends StatelessWidget {
     required this.languageCode,
     required this.isLiked,
     required this.onLike,
+    required this.market,
   });
 
   final CatalogItem product;
   final String languageCode;
   final bool isLiked;
   final VoidCallback onLike;
+  final LiveMarket? market;
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +203,7 @@ class _VerticalContent extends StatelessWidget {
               product: product,
               languageCode: languageCode,
               isLiked: isLiked,
+              market: market,
             ),
           ),
         ),
@@ -170,12 +218,14 @@ class _HorizontalContent extends StatelessWidget {
     required this.languageCode,
     required this.isLiked,
     required this.onLike,
+    required this.market,
   });
 
   final CatalogItem product;
   final String languageCode;
   final bool isLiked;
   final VoidCallback onLike;
+  final LiveMarket? market;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +251,7 @@ class _HorizontalContent extends StatelessWidget {
                 product: product,
                 languageCode: languageCode,
                 isLiked: isLiked,
+                market: market,
               ),
             ),
           ),
@@ -272,11 +323,13 @@ class _ProductCopy extends StatelessWidget {
     required this.product,
     required this.languageCode,
     required this.isLiked,
+    required this.market,
   });
 
   final CatalogItem product;
   final String languageCode;
   final bool isLiked;
+  final LiveMarket? market;
 
   @override
   Widget build(BuildContext context) {
@@ -338,6 +391,10 @@ class _ProductCopy extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
+        if (market case final observation? when observation.hasMarketBadge) ...[
+          const SizedBox(height: marketBadgeGap),
+          _MarketBadges(market: observation),
+        ],
         if (signal != null) ...[
           const SizedBox(height: 9),
           ConstrainedBox(
@@ -346,6 +403,103 @@ class _ProductCopy extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Shipping and delivery facts observed for the shopper's current market.
+///
+/// The observation time is never dropped: it rides the tooltip and the
+/// accessible label, so a cached quote can never read as one taken now.
+class _MarketBadges extends StatelessWidget {
+  const _MarketBadges({required this.market});
+
+  final LiveMarket market;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
+    final shipping = market.hasFreeShipping
+        ? l10n.deliveryFreeShipping
+        : market.shipping == null
+        ? null
+        : l10n.shippingCostBadge(
+            market.shipping!.format(locale.languageCode),
+            market.shipping!.currency,
+          );
+    final labels = <String>[?shipping, ?_estimate(l10n)];
+    final observed = l10n.observedAt(
+      DateFormat.yMMMd(
+        locale.toString(),
+      ).add_jm().format(market.observedAt.toLocal()),
+    );
+    return Tooltip(
+      message: observed,
+      child: Semantics(
+        label: '${labels.join('. ')}. $observed',
+        excludeSemantics: true,
+        // A row rather than a wrap: the grid commits to a card's height before
+        // a card renders, so a badge that could take a second line would take
+        // it out of the copy below.
+        child: Row(
+          children: <Widget>[
+            for (final (index, label) in labels.indexed) ...[
+              if (index > 0) const SizedBox(width: 6),
+              Flexible(
+                child: _Badge(
+                  label: label,
+                  emphasized: market.hasFreeShipping && label == shipping,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String? _estimate(AppLocalizations l10n) {
+    final minimum = market.deliveryMinDays;
+    final maximum = market.deliveryMaxDays;
+    if (minimum == null) {
+      return null;
+    }
+    if (maximum == null || maximum == minimum) {
+      return l10n.deliveryEstimateSingle(minimum);
+    }
+    return l10n.deliveryEstimate(minimum, maximum);
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.label, required this.emphasized});
+
+  final String label;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = emphasized
+        ? context.lookta.success
+        : context.lookta.mutedInk;
+    final style = Theme.of(context).textTheme.labelSmall;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 8,
+        vertical: marketBadgeVerticalPadding,
+      ),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        strutStyle: marketBadgeStrut(style),
+        style: style?.copyWith(color: accent, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }

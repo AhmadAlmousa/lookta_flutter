@@ -650,6 +650,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryFreeShipping => 'Free shipping';
 
   @override
+  String shippingCostBadge(String value, String currency) {
+    return '+$value $currency shipping';
+  }
+
+  @override
   String deliveryUnavailable(String country) {
     return 'We could not check delivery to $country right now.';
   }

@@ -12,8 +12,10 @@ import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../../../shared/widgets/lookta_wordmark.dart';
 import '../../../engagement/presentation/notification_bell.dart';
 import '../../application/discovery_providers.dart';
+import '../../application/product_detail_providers.dart';
 import '../../domain/catalog_item.dart';
 import '../../domain/discovery_models.dart';
+import '../../domain/market_context.dart';
 import '../widgets/product_card.dart';
 import '../widgets/product_grid.dart';
 
@@ -172,16 +174,22 @@ class _EditorialSection extends StatelessWidget {
   }
 }
 
-class _ResponsiveProductRail extends StatelessWidget {
+class _ResponsiveProductRail extends ConsumerWidget {
   const _ResponsiveProductRail({required this.products});
 
   final List<CatalogItem> products;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (products.isEmpty) {
       return const SizedBox.shrink();
     }
+    final badges =
+        ref
+            .watch(marketBadgesProvider(marketBadgeKey(products)))
+            .asData
+            ?.value ??
+        const <String, LiveMarket>{};
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= LooktaBreakpoints.expanded) {
@@ -191,7 +199,11 @@ class _ResponsiveProductRail extends StatelessWidget {
           context,
         ).scale(1).clamp(1.0, 2.4);
         final itemWidth = (constraints.maxWidth * 0.76).clamp(224.0, 310.0);
-        final itemHeight = itemWidth + 190 + (textScale - 1) * 120;
+        final itemHeight =
+            itemWidth +
+            190 +
+            (textScale - 1) * 120 +
+            marketBadgeExtent(context: context, badges: badges);
         return SizedBox(
           height: itemHeight,
           child: ListView.separated(
@@ -204,6 +216,7 @@ class _ResponsiveProductRail extends StatelessWidget {
               child: ProductCard(
                 product: products[index],
                 placement: 'home_rail',
+                market: badges[products[index].id],
               ),
             ),
           ),

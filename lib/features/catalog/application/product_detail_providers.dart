@@ -98,6 +98,25 @@ final liveMarketProvider = FutureProvider.family<LiveMarket?, String>((
   );
 });
 
+/// Loads shipping and delivery badges for a whole surface of cards at once.
+///
+/// The family key is the comma-joined product identifiers of one grid or rail,
+/// so a screenful costs a single read rather than one per card. Nothing here
+/// contacts the provider: it reports only what a product page already observed
+/// for the shopper's current market.
+final marketBadgesProvider =
+    FutureProvider.family<Map<String, LiveMarket>, String>((ref, ids) async {
+      final repository = ref.watch(marketContextRepositoryProvider);
+      if (repository == null || ids.isEmpty) {
+        return const <String, LiveMarket>{};
+      }
+      return repository.fetchMarketBadges(
+        productIds: ids.split(','),
+        countryCode: ref.watch(shippingCountryControllerProvider),
+        currencyCode: ref.watch(displayCurrencyControllerProvider),
+      );
+    });
+
 /// Loads current offers for one product in the selected country.
 final productPromotionsProvider =
     FutureProvider.family<PromotionResult?, String>((ref, productId) async {

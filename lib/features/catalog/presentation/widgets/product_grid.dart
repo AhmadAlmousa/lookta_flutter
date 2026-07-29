@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/lookta_breakpoints.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
+import '../../application/product_detail_providers.dart';
 import '../../domain/catalog_item.dart';
+import '../../domain/market_context.dart';
 import 'product_card.dart';
 
+/// The market-badge family key for one surface of cards.
+///
+/// Joining the identifiers is what makes a screenful one read instead of one
+/// per card, and re-keys the read whenever the surface's products change.
+String marketBadgeKey(List<CatalogItem> products) =>
+    products.map((product) => product.id).join(',');
+
 /// Responsive two, three, or four-column approved-product grid.
-class ProductGrid extends StatelessWidget {
+class ProductGrid extends ConsumerWidget {
   /// Creates a product grid.
   const ProductGrid({
     required this.products,
@@ -25,7 +35,13 @@ class ProductGrid extends StatelessWidget {
   final String? campaignId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final badges =
+        ref
+            .watch(marketBadgesProvider(marketBadgeKey(products)))
+            .asData
+            ?.value ??
+        const <String, LiveMarket>{};
     return LayoutBuilder(
       builder: (context, constraints) {
         final textScaler = MediaQuery.textScalerOf(context);
@@ -37,7 +53,10 @@ class ProductGrid extends StatelessWidget {
         final itemWidth =
             (constraints.maxWidth - spacing * (columns - 1)) / columns;
         final scale = textScaler.scale(1).clamp(1.0, 2.4);
-        final copyHeight = 190 + (scale - 1) * 120;
+        final copyHeight =
+            190 +
+            (scale - 1) * 120 +
+            marketBadgeExtent(context: context, badges: badges);
         return GridView.builder(
           key: const ValueKey('product-grid'),
           shrinkWrap: true,
@@ -53,6 +72,7 @@ class ProductGrid extends StatelessWidget {
             product: products[index],
             placement: placement,
             campaignId: campaignId,
+            market: badges[products[index].id],
           ),
         );
       },

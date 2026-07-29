@@ -801,10 +801,10 @@ permissions.
 
 | ID | Gap | Lands in | Needs first | Shape |
 |---|---|---|---|---|
-| D0 | Probe matrix | nothing shipped | the first grant | Cheap answers that decide every row below: does `target_currency` quote **SAR and AED natively** (decision 11); do `logistics_info_dto.delivery_time` and `ae_store_info.store_country_code` populate for a GCC destination; what does a product not sold to SA answer — the documented `Item is not allowed to this country`, or an empty result. Then two for decision 27: the application's status with both token lifetimes, and **whether `/auth/token/refresh` returns the same refresh token or rotates it, and whether the old one still works** — that single answer decides whether L3 is safe to build at all |
-| D1 | ~~Shared DS client~~ | **Built and deployed 28 July 2026.** `_shared/aliexpress_ds.ts`, migration `20260801090000` (live), `ali-ds-grant` (`ACTIVE`), and a Provider-connections card on `/admin/settings` | an administrator sets the two DS secrets and pastes an authorization code | `signedAliExpressRequest` was left alone and a second client written, because the two token calls need a *third* signing rule again: system interfaces prepend the API path, which the affiliate signer does not do. Exactly one grant, held by one operations account. **There is no public callback**: an administrator pastes the code over their own authenticated session, which removes the `state` nonce, the redirect handling, and every unauthenticated surface that would have touched a credential |
-| D2 | ~~Live logistics~~ | **Built and deployed 28 July 2026.** `_shared/ds_logistics.ts`; `ali-live` merges it, redeployed and `ACTIVE` | D1's connection | **it augments rather than replaces.** `productdetail.get` stays the price, tax and eligibility source untouched; Dropshipping fills only the four fields decision 10 left null. No grant, a refusal, or an outage each leave those four null, which is exactly the state it is in right now — deployed but inert until D1 has a grant. Two DS calls per cache miss — product detail for the lead time, dispatch country and a SKU, then freight for the real fee — which the existing 24-hour cache makes once a day per product/country/currency, not once a view |
-| D3 | Market badges | `market_badges` RPC; badges on the existing card | D2 | decision 19's payload, now obtainable. Reads `product_live_cache`, which D2 already fills — so this is a read model over data that exists rather than a second provider call per card |
+| D0 | ~~Probe matrix~~ | **Run for real 28 July 2026**, as a side effect of connecting D1, not as a separate step. One approved product, `SA`/`SAR`: the provider sells it, `ds.freight.query` answered a real fee and a 6–10 day window, `ship_from_country` came back `CN`. See the verification log entry below for the exact numbers and what is still unanswered | — | Answered: the product is sold to SA (no country refusal on this item); DS freight populates cleanly. **Still open, because this one product's reply doesn't settle it for every product**: whether a delisted/undeliverable item answers with the documented `Item is not allowed to this country` text or an empty result: the app's `test`-status token lifetimes (`access_expires_at` 24h, `refresh_expires_at` 48h from connection — confirmed live, not documented-only); and whether a refresh rotates the token, which needs the grant to actually go through one refresh-on-use cycle to observe |
+| D1 | ~~Shared DS client~~ | **Built, deployed, and connected 28 July 2026.** `_shared/aliexpress_ds.ts`, migration `20260801090000` (live), `ali-ds-grant` (`ACTIVE`), a Provider-connections card on `/admin/settings`, and a live grant — `provider_grant_status` reports `is_connected: true`, `connected_account: progware@gmail.com` | — | `signedAliExpressRequest` was left alone and a second client written, because the two token calls need a *third* signing rule again: system interfaces prepend the API path, which the affiliate signer does not do. Exactly one grant, held by one operations account. **There is no public callback**: an administrator pastes the code over their own authenticated session, which removes the `state` nonce, the redirect handling, and every unauthenticated surface that would have touched a credential. **The application is in `test` status** — access token dies in 24h, refresh token in 48h from connection — so decision 27's L1 (refresh-on-use) needs a product view roughly daily or the grant lapses and needs a manual reconnect; L2's alert is what will announce that if it happens |
+| D2 | ~~Live logistics~~ | **Built, deployed, and confirmed live 28 July 2026.** `_shared/ds_logistics.ts`; `ali-live` merges it. A direct call against production returned `shipping_amount: 0.19`, `delivery_min_days: 6`, `delivery_max_days: 10`, `ship_from_country: "CN"` for a real product — all four fields decision 10 had accepted as permanently null. The row landed in `ali_market_snapshots` the same way every other observation does | — | **it augments rather than replaces.** `productdetail.get` stays the price, tax and eligibility source untouched; Dropshipping fills only the four fields decision 10 left null. No grant, a refusal, or an outage each leave those four null — that was this function's entire behavior for the six hours between deploy and connection, and nothing about it needed to change when the grant arrived. Two DS calls per cache miss — product detail for the lead time, dispatch country and a SKU, then freight for the real fee — which the existing 24-hour cache makes once a day per product/country/currency, not once a view |
+| D3 | ~~Market badges~~ | **Built 29 July 2026.** No RPC: a filtered read of `product_live_cache` from `SupabaseMarketContextRepository.fetchMarketBadges`, one `marketBadgesProvider` family keyed on a whole surface's product identifiers, and a badge row on `ProductCard` carried by the grid and the home rail | — | decision 19's payload, now obtainable. **The proposed `market_badges` RPC was not written**: `product_live_cache_public_read` already restricts the table to unexpired rows of approved products — exactly the "only when there is current market data" rule — and `select` on it is already granted to `anon`, so a guest gets the same badges. A migration buys nothing a filter does not. Client-side it is one read per surface, not one per card. **Badges only what a product page already caused**: this never calls the provider, so a product nobody has opened in the shopper's country and currency simply has no badge |
 | D4 | Rich ingest | `ali-ingest` → `AliIngestPreview` → `createDraft`; raw payload into `ali_product_snapshots.source_payload` | D1 | variants (C11), the property table, images, video, store ratings, dispatch country. Properties are read-only source evidence beside the template inputs — decision 25 and the assessment both refuse writing them into `product_specs` by name, because `field_id` points at a governed template field. **The seller description is parked by the product owner, 28 July 2026**: `detail`/`mobile_detail` land in `source_payload` because the whole payload does, but nothing parses, sanitizes, displays or publishes them, and the eligibility question in decision 25 stops gating this row while that holds |
 | D5 | Better drift | `ali-sync` (A2) reads DS | D1, A2 | DS turns drift from "price moved" into "delisted", "out of stock", "no longer ships to SA" — the alerts that actually matter for a curated catalogue, and the ones a shopper notices first. Fold into A2 rather than sequencing after it |
 | D6 | AliExpress rating and review count | new columns; product detail | D4, **and a product decision** | `avg_evaluation_rating` and `evaluation_count` are real and unambiguous, and the guardrail forbids overloading `positive_feedback_percent` or `curator_rating`. The open question is not the schema, it is the page: a 4.7-star provider average printed beside a 3.5 Curator rating reads as a contradiction, and the Curator rating is the product. Recommend capturing both, publishing the **count** beside positive feedback, and holding the average until that is decided |
@@ -818,7 +818,7 @@ Ordered by value per unit of work, respecting dependencies.
 |---|---|---|
 | ~~0~~ | ~~C8, C7, C6, S3, C4~~ | **Done 31 July 2026.** Filed as UI-only against endpoints that already existed; three of the five were not. C6 needed a policy, C8's proposed split was impossible, and C7 needed a constraint. Each note above records why. |
 | ~~1~~ | ~~A7, C2, A11, S2~~ | **Done 31 July 2026.** Four RPCs over `product_events`, `page_events`, and `curator_follows`; they did have real data on day one |
-| 2 | ~~D1, D2~~ + D3 | **D1 and D2 built and deployed 28 July 2026**, without waiting for D0. Every question the probe was meant to answer was designed around instead: the requested currency is trusted only as far as the reply's own currency field, absent logistics fields stay null and start working the day they populate, token lifetimes are read from the reply rather than assumed, and whatever refresh token comes back is what gets stored. D0 is now a diagnostic, not a gate, and fires automatically on the first product view once D1 has a grant. **Only remaining step: an administrator sets the DS secrets and connects.** D3 remains, and reads the cache D2 fills |
+| ~~2~~ | ~~D1, D2, D3~~ | **Done.** D1 and D2 built, deployed, and confirmed live 28 July 2026, without ever waiting for a separate D0 pass — every question the probe was meant to answer was designed around instead, and D0 then ran for free the moment a real grant existed. D3 landed 29 July 2026 as a read model over the cache D2 fills, with no RPC and no second provider call |
 | 3 | C1, A12, A13, A14 | The AI surfaces. All three functions are deployed; this is client work. C1 is the highest-value curator feature, but needs a configured key, so A12 may have to lead — confirm whether one is provisioned. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
 | 4 | **D4, C11** | Rich ingest and the variants it carries. C9 shipped ahead of this wave: the mapping needed a writer, and `ali-ingest` was already the one call every import passes through |
 | 5 | A1, A2 + **D5**, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide |
@@ -831,7 +831,78 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**28 July 2026 (latest) — the Dropshipping grant is live, and so is six days of
+**29 July 2026 (latest) — D3 ships the badges, and the RPC it asked for was
+not needed**
+
+- **A filtered read replaced the planned `market_badges` RPC.** The backlog row
+  proposed a migration. `product_live_cache_public_read` already restricts the
+  table to unexpired rows of approved products, and `select` on it is already
+  granted to `anon` — both verified in
+  `supabase/schemas/05_policies_and_grants.sql` rather than assumed — so the
+  "only when there is current market data" rule was already enforced by the
+  database. `fetchMarketBadges` filters on product, country and currency and
+  reads the same `payload` shape `ali-live` writes, merging the row's own
+  `observed_at` column back in. No migration, no deploy: the badges work
+  against production as it already stands.
+- **One read per surface, not one per card.** `marketBadgesProvider` is keyed
+  on the comma-joined identifiers of a whole grid or rail, so a screenful is a
+  single query that re-keys itself when the surface's products change. Both
+  card surfaces are covered: `ProductGrid` and the home rail are the only two
+  `ProductCard` call sites in the app.
+- **The badge row is measured, not guessed.** The grid and rail fix card height
+  before a card renders, so the row has to be paid for in advance. A first pass
+  budgeted a flat `30 * textScale`, which the widget test caught overflowing by
+  5 pixels — and would have failed worse in Arabic at large text, where a
+  fallback font's line box is taller and a `Wrap` could take a second line.
+  `marketBadgeExtent` now lays out one glyph with a forced strut at the
+  shopper's own text scale, and the badges sit in a `Row` that can never wrap.
+  Two tests hold it: a badged grid reserves more height than a bare one, and a
+  badged grid at Arabic 1.6× raises no overflow.
+- **A cached quote can never read as a live one.** The observation time rides
+  both the tooltip and the accessible label, and `hasMarketBadge` refuses to
+  badge an unavailable product or an observation carrying neither a shipping
+  cost nor an estimate. One unreadable cache row is logged and skipped rather
+  than blanking every other card.
+- **Not done, and not claimed:** this badges only what a product page already
+  observed, so a product nobody has opened in the shopper's country and
+  currency has no badge — backfilling that would mean a provider call per card,
+  which decision 19 declined. Suite green: 288 tests, `flutter analyze` clean.
+
+**28 July 2026 — connected, and D0 ran as a side effect**
+
+- **The grant is live.** An administrator connected through the Provider
+  connections card. `provider_grant_status` reports `is_connected: true`,
+  `connected_account: progware@gmail.com`, `access_expires_at` 24 hours and
+  `refresh_expires_at` 48 hours from connection — the documented `test`-status
+  lifetimes, confirmed rather than assumed. Decision 27's L1/L2 are no longer
+  theoretical: L1 has a real token to refresh on use, and L2 has a real
+  deadline to watch.
+- **D2 was called against the live gateway, not just deployed.** The stale
+  `product_live_cache` row for a real approved product (`245e7a4a-…`, cached
+  before the grant existed) was cleared and `ali-live` was called again
+  directly. It answered `shipping_amount: 0.19`, `delivery_min_days: 6`,
+  `delivery_max_days: 10`, `ship_from_country: "CN"` — the exact four fields
+  decision 10 accepted as permanently null on 27 July, now populated from a
+  real `aliexpress.ds.freight.query` reply. The row landed in
+  `ali_market_snapshots` through the same insert every observation already
+  used, so nothing downstream needed to know the source changed.
+- **This is D0, run for free.** The probe row in the D backlog asked whether a
+  product is sold to SA and whether DS freight actually populates for a GCC
+  destination; both are now answered by a live reply instead of the
+  documentation. What one product's success does not settle: what a
+  *refused* product answers (the documented country-refusal text was never
+  triggered, since this item ships fine), and whether a refresh actually
+  rotates the token, which needs one refresh-on-use cycle to observe and
+  cannot be checked on day one of a 24-hour access token.
+- **Not done, and not claimed:** the connection is six hours old at the time
+  of this entry, so L1's refresh-on-use path has not yet fired for real —
+  today's access token is still valid. Whether it refreshes cleanly, and
+  whether decision 27's rotation question resolves either way, is only
+  observable once a call lands after the 24-hour mark. `ali-sync`/`ali-orders`
+  (D5, A1, A2) still do not exist, so DS-informed drift detection remains
+  exactly as far off as it was before connection.
+
+**28 July 2026 — the Dropshipping grant is live, and so is six days of
 backlog it was blocked behind**
 
 - **`db push` refused outright, and the reason mattered more than the fix.**

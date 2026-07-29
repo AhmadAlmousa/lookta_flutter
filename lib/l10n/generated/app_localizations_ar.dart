@@ -651,6 +651,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deliveryFreeShipping => 'شحن مجاني';
 
   @override
+  String shippingCostBadge(String value, String currency) {
+    return 'شحن ‎+$value $currency';
+  }
+
+  @override
   String deliveryUnavailable(String country) {
     return 'تعذّر التحقق من التوصيل إلى $country الآن.';
   }

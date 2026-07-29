@@ -281,6 +281,17 @@
     }
   },
   "deliveryFreeShipping": "شحن مجاني",
+  "shippingCostBadge": "شحن ‎+{value} {currency}",
+  "@shippingCostBadge": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "deliveryUnavailable": "تعذّر التحقق من التوصيل إلى {country} الآن.",
   "@deliveryUnavailable": {
     "placeholders": {

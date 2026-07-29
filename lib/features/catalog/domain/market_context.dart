@@ -100,6 +100,13 @@ class LiveMarket {
   /// Whether shipping is quoted and free.
   bool get hasFreeShipping => shipping?.minorUnits == 0;
 
+  /// Whether this observation carries anything worth badging on a card.
+  ///
+  /// An unavailable product has no delivery to promise, and an observation with
+  /// neither a shipping cost nor an estimate would badge only its own age.
+  bool get hasMarketBadge =>
+      isAvailable && (shipping != null || deliveryMinDays != null);
+
   /// Whether the current price is at least five percent below the snapshot.
   ///
   /// The threshold keeps the price-drop pill factual — a one-riyal movement is

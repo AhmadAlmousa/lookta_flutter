@@ -146,6 +146,31 @@ void main() {
       check(market(price: 94.0).hasMeaningfulPriceDrop).isFalse();
       check(market(snapshot: 100.0).hasMeaningfulPriceDrop).isFalse();
     });
+
+    test('badges a card only when there is something to promise', () {
+      LiveMarket observation({
+        Object? shipping,
+        Object? deliveryMinDays,
+        bool available = true,
+      }) => LiveMarket.fromJson(<String, Object?>{
+        'country_code': 'SA',
+        'currency_code': 'SAR',
+        'is_available': available,
+        'observed_at': '2026-07-26T10:00:00.000Z',
+        'shipping_amount': shipping,
+        'delivery_min_days': deliveryMinDays,
+      });
+
+      check(observation(shipping: 0).hasMarketBadge).isTrue();
+      check(observation(deliveryMinDays: 7).hasMarketBadge).isTrue();
+      // Nothing observed but the observation itself.
+      check(observation().hasMarketBadge).isFalse();
+      // An item that does not ship here has no delivery to promise.
+      check(
+        observation(shipping: 0, deliveryMinDays: 7, available: false)
+            .hasMarketBadge,
+      ).isFalse();
+    });
   });
 
   group('PromotionResult', () {
