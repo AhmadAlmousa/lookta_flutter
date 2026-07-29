@@ -80,6 +80,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   final _tagIds = <String>{};
   final _translations = <String, _TranslationFields>{};
   late List<CuratorMedia> _media;
+  late List<CuratorVariant> _variants;
   late final TextEditingController _title;
   late final TextEditingController _description;
   late final TextEditingController _editorialReason;
@@ -106,6 +107,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           : stored;
     }
     _media = normalizedMedia(widget.data.media);
+    _variants = normalizedVariants(widget.data.variants);
     _tagIds.addAll(widget.data.selectedTagIds);
     // Every language the patch will replace needs a form, or saving would
     // delete stored copy the editor never showed. That is the app's own
@@ -161,6 +163,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           <String, Object?>{'field_id': field.id, 'value': _specs[field.id]},
     ],
     'media': mediaPatch(_media),
+    'variants': variantsPatch(_variants),
     'tags': _tagIds.toList(growable: false),
     'translations': translationsPatch(
       _translations.values.map((fields) => fields.read()),
@@ -378,6 +381,15 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 setState(() => _media = removedMedia(_media, key)),
             onCrop: _cropImage,
             onAdd: (url) => setState(() => _media = addedMedia(_media, url)),
+          ),
+          const SizedBox(height: 26),
+          _Variants(
+            variants: _variants,
+            editable: product.isEditable && !_busy,
+            onMove: (from, to) =>
+                setState(() => _variants = movedVariant(_variants, from, to)),
+            onRemove: (id) =>
+                setState(() => _variants = removedVariant(_variants, id)),
           ),
           const SizedBox(height: 26),
           _RevisionHistory(productId: product.id),
@@ -925,6 +937,175 @@ class _MediaRow extends StatelessWidget {
                         onPressed: () => onRemove(item.key),
                         icon: const Icon(Icons.delete_outline),
                         tooltip: context.l10n.removeImage,
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The imported options, ordered and pruned before the draft is saved.
+///
+/// There is no action that writes one: an option is the provider's own SKU
+/// list, so a label, price, or image entered here would be a claim about the
+/// seller's catalogue that Lookta cannot make. Ordering uses the same explicit
+/// move actions as the gallery, for the same keyboard and screen reader
+/// reasons.
+class _Variants extends StatelessWidget {
+  const _Variants({
+    required this.variants,
+    required this.editable,
+    required this.onMove,
+    required this.onRemove,
+  });
+
+  final List<CuratorVariant> variants;
+  final bool editable;
+  final void Function(int from, int to) onMove;
+  final ValueChanged<String> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: context.lookta.mutedSurface,
+        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+        border: Border.all(color: context.lookta.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.optionsTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            editable
+                ? context.l10n.productVariantsBody
+                : context.l10n.productVariantsReadOnlyBody,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          ),
+          const SizedBox(height: 14),
+          if (variants.isEmpty)
+            Text(
+              context.l10n.noProductVariants,
+              style: Theme.of(context).textTheme.bodyMedium,
+            )
+          else
+            for (final (index, item) in variants.indexed)
+              _VariantRow(
+                key: ValueKey(item.id),
+                item: item,
+                position: index,
+                total: variants.length,
+                editable: editable,
+                onMove: onMove,
+                onRemove: onRemove,
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VariantRow extends StatelessWidget {
+  const _VariantRow({
+    required this.item,
+    required this.position,
+    required this.total,
+    required this.editable,
+    required this.onMove,
+    required this.onRemove,
+    super.key,
+  });
+
+  final CuratorVariant item;
+  final int position;
+  final int total;
+  final bool editable;
+  final void Function(int from, int to) onMove;
+  final ValueChanged<String> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final place = context.l10n.variantPosition(position + 1, total);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (item.imageUrl case final image?) ...[
+            SizedBox(
+              width: 84,
+              height: 84,
+              child: LooktaImage.network(
+                image,
+                semanticLabel: place,
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            const SizedBox(width: 14),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  // An imported option can reach us without a label, and its
+                  // place is the only other thing that identifies it.
+                  item.label.trim().isEmpty ? place : item.label,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  // Both facts are stated in words, so neither the order nor
+                  // a colour is the only way to read them.
+                  item.isAvailable
+                      ? place
+                      : '$place · ${context.l10n.optionUnavailable}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: context.lookta.mutedInk,
+                  ),
+                ),
+                if (item.price case final price?)
+                  LooktaCurrencyText(
+                    money: price,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                if (editable) ...[
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 4,
+                    children: [
+                      IconButton(
+                        onPressed: position == 0
+                            ? null
+                            : () => onMove(position, position - 1),
+                        icon: const Icon(Icons.arrow_upward),
+                        tooltip: context.l10n.moveVariantEarlier,
+                      ),
+                      IconButton(
+                        onPressed: position == total - 1
+                            ? null
+                            : () => onMove(position, position + 1),
+                        icon: const Icon(Icons.arrow_downward),
+                        tooltip: context.l10n.moveVariantLater,
+                      ),
+                      IconButton(
+                        onPressed: () => onRemove(item.id),
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: context.l10n.removeVariant,
                       ),
                     ],
                   ),

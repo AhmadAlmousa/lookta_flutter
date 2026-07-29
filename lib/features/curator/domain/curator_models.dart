@@ -6,6 +6,7 @@
 library;
 
 import '../../../core/domain/media_crop.dart';
+import '../../../core/domain/money.dart';
 
 /// Lifecycle state of a product in the editorial workflow.
 enum ProductWorkflowStatus {
@@ -570,6 +571,117 @@ List<Map<String, Object?>> mediaPatch(List<CuratorMedia> media) =>
           'crop': item.crop?.toJson() ?? const <String, double>{},
         },
     ];
+
+/// One purchasable option of a product, as the provider described it.
+///
+/// A variant is imported, never authored: `ali-ingest` reads the SKU list from
+/// the provider and `create_product_draft` stores it. The editor therefore
+/// offers order and removal and nothing else — a label, price, or image typed
+/// here would be a claim about the seller's catalogue that Lookta cannot make.
+class CuratorVariant {
+  /// Creates a variant record.
+  const CuratorVariant({
+    required this.id,
+    required this.label,
+    required this.sortOrder,
+    required this.isAvailable,
+    this.imageUrl,
+    this.price,
+  });
+
+  /// Reads one `product_variants` row.
+  ///
+  /// The provider's own label is shown rather than a translated one: this is
+  /// the curator's working surface, and the shopper's page is where
+  /// `translated_labels` is resolved.
+  factory CuratorVariant.fromRow(Map<String, Object?> row) {
+    final amount = row['price_amount'] as num?;
+    final currency = row['price_currency'] as String?;
+    return CuratorVariant(
+      id: row['id']! as String,
+      label: row['default_label'] as String? ?? '',
+      sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+      isAvailable: row['is_available'] as bool? ?? true,
+      imageUrl: row['image_url'] as String?,
+      price: amount == null || currency == null
+          ? null
+          : Money(minorUnits: (amount * 100).round(), currency: currency),
+    );
+  }
+
+  /// Stable variant identifier.
+  ///
+  /// Never absent, unlike a gallery image: a variant only ever arrives from
+  /// the provider through an import that has already stored it.
+  final String id;
+
+  /// The provider's own option name.
+  final String label;
+
+  /// Display order within the product's options.
+  final int sortOrder;
+
+  /// Whether the source still lists this option.
+  final bool isAvailable;
+
+  /// Provider image for this option, when it carries one.
+  final String? imageUrl;
+
+  /// Option price, when the provider quoted one.
+  final Money? price;
+
+  /// Copies this variant with individual fields replaced.
+  CuratorVariant copyWith({int? sortOrder}) => CuratorVariant(
+    id: id,
+    label: label,
+    sortOrder: sortOrder ?? this.sortOrder,
+    isAvailable: isAvailable,
+    imageUrl: imageUrl,
+    price: price,
+  );
+}
+
+/// Renumbers [variants] so their positions are contiguous from zero.
+///
+/// Every variant edit routes through this, so the ordering rule lives in one
+/// place. There is no hero equivalent: a product with no variants is ordinary,
+/// which is why removal has no floor to defend.
+List<CuratorVariant> normalizedVariants(List<CuratorVariant> variants) =>
+    List.unmodifiable(<CuratorVariant>[
+      for (final (index, item) in variants.indexed)
+        item.copyWith(sortOrder: index),
+    ]);
+
+/// Moves the variant at [from] to [to], keeping the rest of the order.
+List<CuratorVariant> movedVariant(
+  List<CuratorVariant> variants,
+  int from,
+  int to,
+) {
+  if (from < 0 || from >= variants.length || to < 0 || to >= variants.length) {
+    return normalizedVariants(variants);
+  }
+  final next = <CuratorVariant>[...variants];
+  next.insert(to, next.removeAt(from));
+  return normalizedVariants(next);
+}
+
+/// Drops the variant identified by [id].
+List<CuratorVariant> removedVariant(List<CuratorVariant> variants, String id) =>
+    normalizedVariants(
+      variants.where((item) => item.id != id).toList(growable: false),
+    );
+
+/// The options as the `variants` key of a `save_product_draft` patch.
+///
+/// Identifiers only, in order. The whole set is sent, so a variant the curator
+/// removed is simply absent, which is what deletes the stored row — the same
+/// rule the gallery and the tag set already follow. Nothing else travels:
+/// label, price, image and availability are the provider's, and a patch that
+/// could carry them would be a way to edit source evidence from a client.
+List<String> variantsPatch(List<CuratorVariant> variants) => <String>[
+  for (final item in normalizedVariants(variants)) item.id,
+];
 
 /// One tag of the administrator-governed discovery vocabulary.
 ///

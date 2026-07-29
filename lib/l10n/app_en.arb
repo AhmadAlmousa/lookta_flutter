@@ -641,6 +641,23 @@
   "moveImageEarlier": "Move earlier",
   "moveImageLater": "Move later",
   "removeImage": "Remove image",
+  "productVariantsBody": "Options are imported from the provider listing, so they cannot be written here. Put them in the order a shopper should read them, or remove one that does not belong. Nothing changes until you save the draft.",
+  "productVariantsReadOnlyBody": "The options as they stand. They can be changed again only while the product is a draft.",
+  "noProductVariants": "The provider listed no options for this product.",
+  "variantPosition": "Option {position} of {total}",
+  "@variantPosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "moveVariantEarlier": "Move option earlier",
+  "moveVariantLater": "Move option later",
+  "removeVariant": "Remove option",
   "blockerHeroImage": "Add at least one image; the first becomes the hero.",
   "editorialContent": "Editorial content",
   "titleArLabel": "Title (Arabic)",

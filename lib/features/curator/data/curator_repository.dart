@@ -74,6 +74,26 @@ class CuratorRepository {
     });
   }
 
+  /// Loads the product's imported options, in the order they are shown.
+  ///
+  /// The direction is stated rather than left to the client default: the
+  /// editor renumbers positions from the order it receives, so a descending
+  /// read would silently reverse the options on every load.
+  Future<List<CuratorVariant>> fetchVariants(String productId) {
+    return _guard(() async {
+      final rows = await _client
+          .from('product_variants')
+          .select(
+            'id, default_label, sort_order, image_url, price_amount, '
+            'price_currency, is_available',
+          )
+          .eq('product_id', productId)
+          .order('sort_order', ascending: true)
+          .order('id', ascending: true);
+      return rows.map(CuratorVariant.fromRow).toList(growable: false);
+    });
+  }
+
   /// Fields of the category's active specification template, in display order.
   ///
   /// The template is read by category rather than by `products.template_id`

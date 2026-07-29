@@ -1287,6 +1287,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get removeImage => 'إزالة الصورة';
 
   @override
+  String get productVariantsBody =>
+      'تأتي الخيارات من صفحة المزوّد، فلا يمكن كتابتها هنا. رتّبها بالترتيب الذي يقرأه به المتسوّق، أو أزل ما لا يخصّ هذا المنتج. لا يُطبَّق أي تغيير قبل حفظ المسودة.';
+
+  @override
+  String get productVariantsReadOnlyBody =>
+      'الخيارات كما هي الآن. لا يمكن تعديلها إلا بينما المنتج مسودة.';
+
+  @override
+  String get noProductVariants => 'لم يُدرج المزوّد أي خيارات لهذا المنتج.';
+
+  @override
+  String variantPosition(int position, int total) {
+    return 'الخيار $position من $total';
+  }
+
+  @override
+  String get moveVariantEarlier => 'تقديم الخيار';
+
+  @override
+  String get moveVariantLater => 'تأخير الخيار';
+
+  @override
+  String get removeVariant => 'إزالة الخيار';
+
+  @override
   String get blockerHeroImage =>
       'أضف صورة واحدة على الأقل؛ تصبح الأولى هي الرئيسية.';
 

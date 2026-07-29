@@ -75,10 +75,11 @@ typedef ProductEditorData = ({
   List<ProductTag> tags,
   Set<String> selectedTagIds,
   Map<String, ProductTranslation> translations,
+  List<CuratorVariant> variants,
 });
 
-/// One owned product with its template, specifications, gallery, tags, and
-/// non-Arabic copy.
+/// One owned product with its template, specifications, gallery, tags,
+/// non-Arabic copy, and imported options.
 final ownedProductProvider = FutureProvider.family<ProductEditorData, String>((
   ref,
   productId,
@@ -95,6 +96,7 @@ final ownedProductProvider = FutureProvider.family<ProductEditorData, String>((
     tags,
     selectedTagIds,
     translations,
+    variants,
   ) = await (
     repository.fetchTemplateFields(product.categoryId),
     repository.fetchSpecs(productId),
@@ -102,6 +104,7 @@ final ownedProductProvider = FutureProvider.family<ProductEditorData, String>((
     repository.fetchTags(),
     repository.fetchProductTagIds(productId),
     repository.fetchTranslations(productId),
+    repository.fetchVariants(productId),
   ).wait;
   return (
     product: product,
@@ -111,6 +114,7 @@ final ownedProductProvider = FutureProvider.family<ProductEditorData, String>((
     tags: tags,
     selectedTagIds: selectedTagIds,
     translations: translations,
+    variants: variants,
   );
 });
 

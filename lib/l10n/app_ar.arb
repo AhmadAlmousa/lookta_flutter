@@ -579,6 +579,23 @@
   "moveImageEarlier": "تقديم",
   "moveImageLater": "تأخير",
   "removeImage": "إزالة الصورة",
+  "productVariantsBody": "تأتي الخيارات من صفحة المزوّد، فلا يمكن كتابتها هنا. رتّبها بالترتيب الذي يقرأه به المتسوّق، أو أزل ما لا يخصّ هذا المنتج. لا يُطبَّق أي تغيير قبل حفظ المسودة.",
+  "productVariantsReadOnlyBody": "الخيارات كما هي الآن. لا يمكن تعديلها إلا بينما المنتج مسودة.",
+  "noProductVariants": "لم يُدرج المزوّد أي خيارات لهذا المنتج.",
+  "variantPosition": "الخيار {position} من {total}",
+  "@variantPosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "moveVariantEarlier": "تقديم الخيار",
+  "moveVariantLater": "تأخير الخيار",
+  "removeVariant": "إزالة الخيار",
   "blockerHeroImage": "أضف صورة واحدة على الأقل؛ تصبح الأولى هي الرئيسية.",
   "editorialContent": "المحتوى التحريري",
   "titleArLabel": "العنوان (بالعربية)",

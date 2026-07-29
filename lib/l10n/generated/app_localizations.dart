@@ -2264,6 +2264,48 @@ abstract class AppLocalizations {
   /// **'Remove image'**
   String get removeImage;
 
+  /// No description provided for @productVariantsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Options are imported from the provider listing, so they cannot be written here. Put them in the order a shopper should read them, or remove one that does not belong. Nothing changes until you save the draft.'**
+  String get productVariantsBody;
+
+  /// No description provided for @productVariantsReadOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The options as they stand. They can be changed again only while the product is a draft.'**
+  String get productVariantsReadOnlyBody;
+
+  /// No description provided for @noProductVariants.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider listed no options for this product.'**
+  String get noProductVariants;
+
+  /// No description provided for @variantPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {position} of {total}'**
+  String variantPosition(int position, int total);
+
+  /// No description provided for @moveVariantEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move option earlier'**
+  String get moveVariantEarlier;
+
+  /// No description provided for @moveVariantLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move option later'**
+  String get moveVariantLater;
+
+  /// No description provided for @removeVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove option'**
+  String get removeVariant;
+
   /// No description provided for @blockerHeroImage.
   ///
   /// In en, this message translates to:

@@ -1103,20 +1103,26 @@ curator item here; sequence it last.
 
 ### C11 · Variant authoring
 
-**What it does.** Lets a curator hand-author SKU variants (colour, size,
-properties, per-variant price and image).
+**What it does.** Lets a curator order and remove the SKU variants an import
+brought in (colour, size, per-variant price and image).
 
-**Status.** Flutter *renders* variants on the product detail page but cannot
-author them. `plan.md` records this as **deferred, not retired**, and gives the
-reason: `ali-ingest` returns an empty variants array, so there is nothing to
-edit. Phase 7's own assessment says it has sat unbuilt across several passes for
-that same reason each time, and recommends deciding explicitly whether
-hand-authored variants are wanted before assuming the provider will start
-returning them.
+**Status — the question this entry asked has been answered.** It recorded C11
+as deferred because `ali-ingest` returned an empty variants array, and asked the
+product owner to decide whether hand-authored variants were wanted. Decision 25
+of `plan.md` settled both halves: the Dropshipping application returns
+`ae_item_sku_info_dtos[]`, so there is something to edit, and variants are
+**imported, not authored** — the curator reorders and removes, and never types
+a label, a price, or an image.
 
-**Recommendation.** Do not build this until either the provider starts returning
-variants or a curator asks to author them by hand. Ask the product owner for a
-decision rather than planning the work.
+That narrows the work considerably: there is no authoring form, and the editor's
+patch carries **identifiers only**. A label or price travelling from a client
+would be a way to rewrite what the provider said, which `source_metadata` and
+`source_variant_id` exist to preserve.
+
+**Recommendation.** Built. The server half shipped as migration
+`20260804090000` (a `variants` key on `save_product_draft`, modelled on the
+gallery's id-preserving delete/update rather than the tag set's delete-all,
+which would have discarded the provider's own SKU identity).
 
 ---
 

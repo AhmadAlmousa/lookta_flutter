@@ -670,6 +670,74 @@ begin
     where item.id is null;
   end if;
 
+  -- `public.product_variants` carried only an administrator write policy, the
+  -- same gap `product_media` had before 20260728110000 and `product_tags` had
+  -- before 20260729090000, so the order travels with the draft rather than
+  -- through a new owner policy: it inherits this function's ownership check,
+  -- expected-revision conflict, and transaction.
+  --
+  -- Identifiers only, and there is deliberately no insert branch. A variant is
+  -- imported by `create_product_draft` from what the provider listed, so
+  -- `source_variant_id`, `source_metadata` and the price stay untouched here.
+  -- A patch able to carry a label or a price would be a way to rewrite source
+  -- evidence from a client.
+  if p_patch ? 'variants' then
+    if jsonb_typeof(p_patch -> 'variants') <> 'array'
+        or jsonb_array_length(p_patch -> 'variants') > 100 then
+      raise exception using
+        errcode = '22023',
+        message = 'Variants must be an array containing at most 100 items.';
+    end if;
+
+    -- Compared as text rather than cast to uuid: a malformed identifier is a
+    -- curator-facing refusal here instead of an opaque `22P02` from the cast.
+    -- An identifier the product does not own would otherwise be dropped by the
+    -- scoped delete below, losing the option without saying so.
+    if exists (
+      select 1
+      from jsonb_array_elements_text(p_patch -> 'variants') as chosen(value)
+      where not exists (
+        select 1
+        from public.product_variants existing
+        where existing.id::text = chosen.value
+          and existing.product_id = p_product_id
+      )
+    ) then
+      raise exception using
+        errcode = '22023',
+        message = 'A variant does not belong to this product.';
+    end if;
+
+    -- Position is the order, so the same variant listed twice has no single
+    -- answer; refused here rather than settled arbitrarily by the update.
+    if (
+      select count(*)
+      from jsonb_array_elements_text(p_patch -> 'variants')
+    ) <> (
+      select count(distinct value)
+      from jsonb_array_elements_text(p_patch -> 'variants') as chosen(value)
+    ) then
+      raise exception using
+        errcode = '22023',
+        message = 'A variant is listed more than once.';
+    end if;
+
+    -- The patch carries the complete set, so a variant the curator removed is
+    -- absent here, which is what deletes the stored row.
+    delete from public.product_variants
+    where product_id = p_product_id
+      and id::text not in (
+        select value from jsonb_array_elements_text(p_patch -> 'variants')
+      );
+
+    update public.product_variants as variant
+    set sort_order = (listed.place - 1)::integer
+    from jsonb_array_elements_text(p_patch -> 'variants')
+      with ordinality as listed(value, place)
+    where variant.id::text = listed.value
+      and variant.product_id = p_product_id;
+  end if;
+
   update public.products
   set
     template_id = active_template,

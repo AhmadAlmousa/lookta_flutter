@@ -1283,6 +1283,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeImage => 'Remove image';
 
   @override
+  String get productVariantsBody =>
+      'Options are imported from the provider listing, so they cannot be written here. Put them in the order a shopper should read them, or remove one that does not belong. Nothing changes until you save the draft.';
+
+  @override
+  String get productVariantsReadOnlyBody =>
+      'The options as they stand. They can be changed again only while the product is a draft.';
+
+  @override
+  String get noProductVariants =>
+      'The provider listed no options for this product.';
+
+  @override
+  String variantPosition(int position, int total) {
+    return 'Option $position of $total';
+  }
+
+  @override
+  String get moveVariantEarlier => 'Move option earlier';
+
+  @override
+  String get moveVariantLater => 'Move option later';
+
+  @override
+  String get removeVariant => 'Remove option';
+
+  @override
   String get blockerHeroImage =>
       'Add at least one image; the first becomes the hero.';
 
