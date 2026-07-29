@@ -178,6 +178,12 @@ final adminSourceCategoriesProvider =
       return _require(ref).fetchSourceCategories();
     });
 
+/// Products missing English copy, or whose Arabic title carries no Arabic.
+final adminTranslationCandidatesProvider =
+    FutureProvider<List<TranslationCandidate>>((ref) async {
+      return _require(ref).fetchTranslationCandidates();
+    });
+
 /// Every account, administrators first.
 final adminUsersProvider = FutureProvider<List<AdminUser>>((ref) async {
   return _require(ref).fetchUsers();

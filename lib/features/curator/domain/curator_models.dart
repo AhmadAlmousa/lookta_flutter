@@ -725,6 +725,43 @@ class ProductTag {
   final String name;
 }
 
+/// The governed tags [suggestions] name, and how many named nothing.
+///
+/// An assistant suggests tags as free text, but `save_product_draft` takes
+/// identifiers and raises `22023` for one it does not know, so a suggestion
+/// that matches no tag is dropped rather than sent. A tag answers to either
+/// its label or its public slug, compared case-insensitively, because a model
+/// asked for tags in Arabic can still answer with the English slug.
+({Set<String> ids, int unknown}) resolveSuggestedTags(
+  Iterable<ProductTag> vocabulary,
+  Iterable<String> suggestions,
+) {
+  final known = <String, String>{};
+  for (final tag in vocabulary) {
+    for (final label in <String>[tag.name, tag.slug]) {
+      final key = label.trim().toLowerCase();
+      if (key.isNotEmpty) {
+        known[key] = tag.id;
+      }
+    }
+  }
+  final ids = <String>{};
+  var unknown = 0;
+  for (final suggestion in suggestions) {
+    final key = suggestion.trim().toLowerCase();
+    if (key.isEmpty) {
+      continue;
+    }
+    final id = known[key];
+    if (id == null) {
+      unknown += 1;
+    } else {
+      ids.add(id);
+    }
+  }
+  return (ids: ids, unknown: unknown);
+}
+
 /// Catalogue copy for one language other than Arabic.
 ///
 /// Arabic is authored in the product's own fields; `save_product_draft`

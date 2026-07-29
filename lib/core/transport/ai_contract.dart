@@ -67,11 +67,9 @@ final class TranslationResponse {
       json['result'],
       'translation result',
     );
-    ContractValidation.requireFields(
-      result,
-      const {'content'},
-      'translation result',
-    );
+    ContractValidation.requireFields(result, const {
+      'content',
+    }, 'translation result');
     return TranslationResponse(
       action: ContractValidation.requiredNonEmptyString(json, 'action'),
       targetLanguage: ContractValidation.requiredNonEmptyString(

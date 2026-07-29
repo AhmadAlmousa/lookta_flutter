@@ -253,6 +253,39 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<List<TranslationCandidate>> fetchTranslationCandidates() async {
+    return products
+        .map(TranslationCandidate.fromRow)
+        .where((candidate) => candidate.needsEnglish || candidate.needsArabic)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> saveProductDraft({
+    required String productId,
+    required int expectedRevision,
+    required Map<String, Object?> patch,
+  }) async {
+    _record('product.save', productId);
+    final product = _product(productId);
+    if (product['editor_revision'] != expectedRevision) {
+      throw const AppFailure(
+        code: AppFailureCode.conflict,
+        message: 'The product changed on another device.',
+      );
+    }
+    // Only the keys a patch actually carries, the same way the RPC leaves an
+    // absent column alone. `translations` lands where the read joins it from.
+    for (final entry in patch.entries) {
+      product[entry.key == 'translations'
+              ? 'product_translations'
+              : entry.key] =
+          entry.value;
+    }
+    product['editor_revision'] = expectedRevision + 1;
+  }
+
+  @override
   Future<List<CatalogCategory>> fetchCategories() async =>
       categories.map(CatalogCategory.fromRow).toList(growable: false);
 

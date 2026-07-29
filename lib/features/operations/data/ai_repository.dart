@@ -86,7 +86,9 @@ class SupabaseAiRepository implements AiRepository {
     final data = response.data;
     if (data is Map<Object?, Object?> &&
         data['error'] is Map<Object?, Object?>) {
-      throw AiException(_message(data) ?? 'The AI service refused the request.');
+      throw AiException(
+        _message(data) ?? 'The AI service refused the request.',
+      );
     }
     return data;
   }

@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_image.dart';
+import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../curator/domain/curator_models.dart';
 import '../../curator/presentation/curator_widgets.dart';
+import '../../operations/application/ai_provider.dart';
 import '../application/admin_providers.dart';
 import '../data/admin_repository.dart';
 import '../domain/admin_models.dart';
@@ -68,6 +71,7 @@ class _Review extends ConsumerWidget {
           _Numbers(product: product),
           if (review.specs.isNotEmpty) _Specifications(specs: review.specs),
           _Rating(product: product),
+          _AiCheck(review: review),
           _Decisions(product: product),
         ],
       ),
@@ -518,6 +522,213 @@ class _RatingState extends ConsumerState<_Rating> {
       successMessage: context.l10n.reviewOverrideSaved,
     );
     if (mounted) setState(() => _busy = false);
+  }
+}
+
+/// The assistant's advisory read of this submission.
+///
+/// Opt-in on purpose: a review an administrator can settle unaided should not
+/// spend a model call to open. Nothing here gates anything — `review_product`
+/// stays the only thing that moves a submission, and the decision controls
+/// below are built without ever consulting this card's state.
+class _AiCheck extends ConsumerStatefulWidget {
+  const _AiCheck({required this.review});
+
+  final ProductReviewData review;
+
+  @override
+  ConsumerState<_AiCheck> createState() => _AiCheckState();
+}
+
+class _AiCheckState extends ConsumerState<_AiCheck> {
+  Map<String, Object?>? _result;
+  String? _error;
+  var _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final result = _result;
+    final findings = result == null
+        ? const <Map<String, Object?>>[]
+        : aiObjectList(result, 'findings');
+    final summary = result == null ? null : aiText(result, 'summary');
+    return AdminCard(
+      title: context.l10n.aiReviewTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.aiAdvisory,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _run,
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: Text(
+                  result == null && _error == null
+                      ? context.l10n.aiReviewRun
+                      : context.l10n.aiReviewRerun,
+                ),
+              ),
+              if (_busy) ...[
+                const SizedBox(width: 16),
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ],
+            ],
+          ),
+          if (_error case final message?) ...[
+            const SizedBox(height: 12),
+            LooktaInlineError(message: message, contentRemainsAvailable: true),
+          ],
+          if (result != null) ...[
+            const SizedBox(height: 12),
+            if (result['block'] == true) const _BlockNotice(),
+            if (summary != null) SelectableText(summary),
+            for (final finding in findings)
+              _Finding(
+                severity: aiText(finding, 'severity') ?? 'info',
+                message: aiText(finding, 'message'),
+              ),
+            if (summary == null && findings.isEmpty)
+              Text(context.l10n.aiReviewNothing),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _run() async {
+    // Riverpod rewraps whatever a provider throws, so the demo build's refusal
+    // cannot be caught as the `AiException` it started as.
+    final AiRepository assistant;
+    try {
+      assistant = ref.read(aiRepositoryProvider);
+    } catch (_) {
+      setState(() => _error = context.l10n.aiUnavailable);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final response = await assistant.assist(
+        action: 'assist_review',
+        productId: widget.review.product.summary.id,
+        input: _facts,
+      );
+      if (mounted) setState(() => _result = response.result);
+    } on AiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// The submission as this page already read it, as facts rather than prose.
+  Map<String, Object?> get _facts {
+    final review = widget.review;
+    final product = review.product;
+    final summary = product.summary;
+    return <String, Object?>{
+      'title_ar': summary.titleAr,
+      'category': summary.categoryName,
+      'description_ar': product.descriptionAr,
+      'editorial_reason_ar': product.editorialReasonAr,
+      'pros': product.pros,
+      'cons': product.cons,
+      'use_cases': product.useCases,
+      'price_amount': summary.priceAmount,
+      'price_currency': summary.priceCurrency,
+      'positive_feedback_percent': product.positiveFeedbackPercent,
+      'orders_30d': product.orders30d,
+      'image_count': review.media.length,
+      'specifications': <String, String>{
+        for (final spec in review.specs) spec.label: spec.value,
+      },
+      'missing': product.missingContent(hasMedia: review.media.isNotEmpty),
+    };
+  }
+}
+
+/// Says loudly that the assistant advised against approving, and that it is
+/// still only advice.
+class _BlockNotice extends StatelessWidget {
+  const _BlockNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.lookta.danger.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.aiReviewBlockTitle,
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: context.lookta.danger),
+          ),
+          Text(context.l10n.aiReviewBlockBody),
+        ],
+      ),
+    );
+  }
+}
+
+class _Finding extends StatelessWidget {
+  const _Finding({required this.severity, required this.message});
+
+  final String severity;
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = message;
+    if (text == null) return const SizedBox.shrink();
+    final (icon, colour, label) = switch (severity) {
+      'error' => (
+        Icons.error_outline,
+        context.lookta.danger,
+        context.l10n.aiSeverityError,
+      ),
+      'warning' => (
+        Icons.warning_amber_rounded,
+        context.lookta.warning,
+        context.l10n.aiSeverityWarning,
+      ),
+      _ => (
+        Icons.info_outline,
+        context.lookta.mutedInk,
+        context.l10n.aiSeverityInfo,
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: colour),
+          const SizedBox(width: 8),
+          Expanded(child: Text('$label — $text')),
+        ],
+      ),
+    );
   }
 }
 

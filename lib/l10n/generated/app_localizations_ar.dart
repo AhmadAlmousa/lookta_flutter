@@ -2694,6 +2694,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsProviderExpired => 'انتهت صلاحية الاتصال.';
 
   @override
+  String get navTranslations => 'الترجمات';
+
+  @override
+  String get translationsBody =>
+      'نصوص الكتالوج التي ينقصها لغة، تُترجم على دفعات وتُحفظ منتجًا بمنتج.';
+
+  @override
+  String get translationsMissingEnglish => 'الإنجليزية ناقصة';
+
+  @override
+  String get translationsMissingArabic => 'العربية ناقصة';
+
+  @override
+  String get translationsHeuristicNote =>
+      'يُكتشف نقص العربية بالحرف لا بالحقل الفارغ: كل استيراد يخزّن عنوان المزوّد الإنجليزي في العمود العربي، فيظهر المنتج هنا حين لا يحمل عنوانه العربي أي حرف عربي. وعنوان مكوّن من أرقام أو علامات ترقيم فقط يظهر هنا أيضًا، أمّا النص الفارسي أو الأردي فلا يظهر.';
+
+  @override
+  String get translationsScopeNote =>
+      'يستطيع المدير تعديل المنتج في أي حالة، لذلك تشمل القائمة المنتجات المعتمدة. وتُحفظ كل ترجمة كمراجعة خاصة بالمنتج، وإذا تغير المنتج في مكان آخر أثناء ذلك فشل وحده.';
+
+  @override
+  String get translationsRun => 'ترجمة المحدّد';
+
+  @override
+  String translationsProgress(int done, int total) {
+    return 'جارٍ ترجمة $done من $total…';
+  }
+
+  @override
+  String get translationsEmptyTitle => 'لا شيء للترجمة';
+
+  @override
+  String get translationsEmptyEnglish =>
+      'كل منتج في الكتالوج يملك صفًا إنجليزيًا بالفعل.';
+
+  @override
+  String get translationsEmptyArabic =>
+      'كل عنوان عربي في الكتالوج يحمل حروفًا عربية بالفعل.';
+
+  @override
+  String get translationsFailedTitle => 'لم تُنفّذ خدمة الترجمة';
+
+  @override
   String get settingsProviderCodeLabel => 'رمز التفويض';
 
   @override
@@ -2708,6 +2751,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsProviderConnectedNow => 'تم اتصال المزوّد.';
+
+  @override
+  String get aiAssistTitle => 'الصياغة بمساعدة الذكاء الاصطناعي';
+
+  @override
+  String get aiAssistBody =>
+      'يكتب المساعد في هذا النموذج وحده. كل ما يعيده مكتوب آليًا، فاقرأه وحرّره قبل الإرسال. ولا يصل شيء إلى الكتالوج قبل أن تحفظ.';
+
+  @override
+  String get aiDraftFromSource => 'صياغة من المصدر';
+
+  @override
+  String get aiImproveField => 'إعادة صياغة بالمساعد';
+
+  @override
+  String get aiTranslateIntoArabic => 'من الإنجليزية إلى العربية';
+
+  @override
+  String get aiTranslateIntoEnglish => 'من العربية إلى الإنجليزية';
+
+  @override
+  String get aiWorking => 'المساعد يعمل الآن';
+
+  @override
+  String get aiDraftApplied => 'كُتبت المسودة في النموذج. اقرأها قبل الإرسال.';
+
+  @override
+  String get aiFieldRewritten => 'أُعيدت صياغة الحقل. اقرأه قبل الإرسال.';
+
+  @override
+  String get aiTranslationApplied =>
+      'كُتبت الترجمة في النموذج. اقرأها قبل الإرسال.';
+
+  @override
+  String get aiFieldEmpty => 'هذا الحقل فارغ، فلا شيء لإعادة صياغته.';
+
+  @override
+  String get aiNothingToTranslate => 'هذا الجانب فارغ، فلا شيء لترجمته.';
+
+  @override
+  String get aiNothingReturned => 'لم يُعِد المساعد شيئًا يمكن تطبيقه.';
+
+  @override
+  String aiTagsDropped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُسقط $count وسمًا مقترحًا لأنه خارج مفردات وسوم الكتالوج.',
+      few: 'أُسقطت $count وسوم مقترحة لأنها خارج مفردات وسوم الكتالوج.',
+      two: 'أُسقط وسمان مقترحان لأنهما خارج مفردات وسوم الكتالوج.',
+      one: 'أُسقط وسم مقترح واحد لأنه خارج مفردات وسوم الكتالوج.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get navAiServices => 'خدمات الذكاء الاصطناعي';
@@ -2752,6 +2849,67 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiProviderCleared =>
       'تمت إزالة المفتاح. تعتمد هذه الواجهة الآن على مفتاح النشر.';
+
+  @override
+  String get aiAdvisory =>
+      'مكتوب آليًا وعلى سبيل الاستئناس. لا يُحفظ شيء ولا يُتخذ قرار إلا بيدك.';
+
+  @override
+  String get aiUnavailable => 'خدمات الذكاء الاصطناعي غير متاحة في هذه النسخة.';
+
+  @override
+  String get aiReviewTitle => 'مراجعة مدعومة بالذكاء الاصطناعي';
+
+  @override
+  String get aiReviewRun => 'افحص هذا الطلب';
+
+  @override
+  String get aiReviewRerun => 'افحص مرة أخرى';
+
+  @override
+  String get aiReviewNothing => 'أجاب المساعد دون أي ملاحظة تستدعي التنبيه.';
+
+  @override
+  String get aiReviewBlockTitle => 'ينصح المساعد بعدم اعتماد هذا المنتج.';
+
+  @override
+  String get aiReviewBlockBody => 'مجرد رأي. تبقى كل القرارات أدناه بين يديك.';
+
+  @override
+  String get aiSeverityInfo => 'ملاحظة';
+
+  @override
+  String get aiSeverityWarning => 'تحذير';
+
+  @override
+  String get aiSeverityError => 'خطير';
+
+  @override
+  String get aiDraftTitle => 'صياغة الحقول بالذكاء الاصطناعي';
+
+  @override
+  String get aiDraftRun => 'اقترح حقولًا';
+
+  @override
+  String get aiDraftRerun => 'اقترح من جديد';
+
+  @override
+  String get aiDraftNothing =>
+      'لم يقترح المساعد أي حقل تستطيع هذه النسخة إنشاءه.';
+
+  @override
+  String get aiDraftStaged =>
+      'اقتراحات غير محفوظة. تكتب «إضافة» الحقل عبر المسار نفسه الذي يستخدمه نموذج إضافة حقل.';
+
+  @override
+  String get aiDraftOptionsMissing =>
+      'حقل الاختيار يحتاج خيارات ولم يُقترح أي خيار، لذا لا يمكن إضافة هذا الحقل.';
+
+  @override
+  String get aiDraftAdded => 'أُضيف الحقل إلى القالب.';
+
+  @override
+  String get aiDiscard => 'تجاهل';
 
   @override
   String get auditBody =>

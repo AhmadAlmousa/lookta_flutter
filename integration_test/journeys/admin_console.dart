@@ -25,10 +25,12 @@ void main() {
     '/admin/media-health',
     '/admin/curator-metrics',
     '/admin/engagement',
+    '/admin/translations',
     '/admin/users',
     '/admin/broadcasts',
     '/admin/audit',
     '/admin/settings',
+    '/admin/ai',
   ];
 
   Future<AppHarness> asAdministrator(WidgetTester tester) async {

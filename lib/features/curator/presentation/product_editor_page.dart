@@ -2,18 +2,21 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:croppy/croppy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/domain/media_crop.dart';
+import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_content_widgets.dart';
 import '../../../shared/widgets/lookta_image.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
+import '../../operations/application/ai_provider.dart';
 import '../application/curator_providers.dart';
 import '../data/curator_repository.dart';
 import '../domain/curator_models.dart';
@@ -90,9 +93,21 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   late double _rating;
   var _ratingTouched = false;
   var _busy = false;
+  var _aiBusy = false;
+  String? _aiNotice;
   String? _serverDetail;
 
   CuratorProduct get _product => widget.data.product;
+
+  /// The Arabic side of the form, in the shape a translation reads and writes.
+  _CopyFields get _arabicCopy => (
+    title: _title,
+    description: _description,
+    editorialReason: _editorialReason,
+    pros: _pros,
+    cons: _cons,
+    useCases: _useCases,
+  );
 
   @override
   void initState() {
@@ -230,6 +245,161 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       result.transformationsData.imageSize,
     );
     setState(() => _media = croppedMedia(_media, item.key, crop));
+  }
+
+  /// Runs one assisted action and reports what it did in one sentence.
+  ///
+  /// Nothing here reaches the database: an action edits form state, and the
+  /// curator still saves — or types over the result — as they always would.
+  /// A refusal is a notice like any other, because "no key is configured" is
+  /// exactly what the person looking at this form needs to read.
+  Future<void> _runAi(Future<String> Function(AiRepository ai) action) async {
+    if (_aiBusy) {
+      return;
+    }
+    setState(() {
+      _aiBusy = true;
+      _aiNotice = null;
+    });
+    String notice;
+    try {
+      notice = await action(ref.read(aiRepositoryProvider));
+    } on AiException catch (failure) {
+      notice = failure.message;
+    } on ProviderException catch (failure) {
+      // A build with no AI boundary refuses as the provider is first read, and
+      // Riverpod hands that refusal back wrapped rather than as itself.
+      notice = switch (failure.exception) {
+        final AiException refusal => refusal.message,
+        final Object other => other.toString(),
+      };
+    }
+    if (mounted) {
+      setState(() {
+        _aiBusy = false;
+        _aiNotice = notice;
+      });
+    }
+  }
+
+  /// Asks for a whole editorial draft from the source facts already on screen.
+  ///
+  /// Only the provider's own evidence travels — the identifier, the address,
+  /// the imported title and the imported option labels — so the model is
+  /// rewriting what Lookta already holds rather than inventing a product.
+  Future<void> _draftFromSource() {
+    final l10n = context.l10n;
+    final product = _product;
+    return _runAi((ai) async {
+      final response = await ai.assist(
+        action: 'draft_product',
+        productId: product.id,
+        input: <String, Object?>{
+          'ali_product_id': product.aliProductId,
+          'source_url': product.sourceUrl,
+          // Decision 30: an import stores the provider's own title in the
+          // Arabic column, so this is the source title until it is rewritten.
+          'source_title': product.titleAr,
+          'options': <String>[
+            for (final variant in _variants)
+              if (variant.label.trim().isNotEmpty) variant.label.trim(),
+          ],
+        },
+      );
+      final result = response.result;
+      final title = aiText(result, 'title_ar');
+      final description = aiText(result, 'description_ar');
+      final highlights = aiTextList(result, 'highlights');
+      final pros = aiTextList(result, 'pros');
+      final cons = aiTextList(result, 'cons');
+      final useCases = aiTextList(result, 'use_cases');
+      final tags = resolveSuggestedTags(
+        widget.data.tags,
+        aiTextList(result, 'tags'),
+      );
+      final applied =
+          title != null ||
+          description != null ||
+          highlights.isNotEmpty ||
+          pros.isNotEmpty ||
+          cons.isNotEmpty ||
+          useCases.isNotEmpty ||
+          tags.ids.isNotEmpty;
+      if (applied) {
+        _title.text = title ?? _title.text;
+        _description.text = description ?? _description.text;
+        // ponytail: highlights land in the editorial rationale, the only field
+        // they fit; give them a column of their own if they ever need listing
+        // separately in the catalogue.
+        _applyLines(_editorialReason, highlights);
+        _applyLines(_pros, pros);
+        _applyLines(_cons, cons);
+        _applyLines(_useCases, useCases);
+        _tagIds.addAll(tags.ids);
+      }
+      return <String>[
+        applied ? l10n.aiDraftApplied : l10n.aiNothingReturned,
+        if (tags.unknown > 0) l10n.aiTagsDropped(tags.unknown),
+      ].join(' ');
+    });
+  }
+
+  /// Rewrites one field in place, leaving the rest of the form alone.
+  ///
+  /// Offered on the Arabic fields only, which is where the editorial work
+  /// happens; the English side is reached by translating this one.
+  Future<void> _improveField(TextEditingController controller, String field) {
+    final l10n = context.l10n;
+    return _runAi((ai) async {
+      final current = controller.text.trim();
+      if (current.isEmpty) {
+        return l10n.aiFieldEmpty;
+      }
+      final response = await ai.assist(
+        action: 'improve_field',
+        input: <String, Object?>{
+          'field': field,
+          'value': current,
+          'language': 'ar',
+        },
+      );
+      final value = aiText(response.result, 'value');
+      if (value == null) {
+        return l10n.aiNothingReturned;
+      }
+      controller.text = value;
+      return l10n.aiFieldRewritten;
+    });
+  }
+
+  /// Translates one side of the form into the other.
+  ///
+  /// Arabic is the product's own columns and English is a
+  /// `product_translations` row, so this only moves text between two halves of
+  /// the same form; the one save the curator makes afterwards carries both.
+  Future<void> _translate({required bool intoArabic}) {
+    final l10n = context.l10n;
+    final english = _translations['en'];
+    return _runAi((ai) async {
+      if (english == null) {
+        return l10n.aiNothingToTranslate;
+      }
+      final content = _copyContent(intoArabic ? english.copy : _arabicCopy);
+      if (content.isEmpty) {
+        return l10n.aiNothingToTranslate;
+      }
+      final response = await ai.translate(
+        action: 'translate_fields',
+        targetLanguage: intoArabic ? 'ar' : 'en',
+        sourceLanguage: intoArabic ? 'en' : 'ar',
+        content: content,
+      );
+      if (response.content.isEmpty) {
+        return l10n.aiNothingReturned;
+      }
+      _applyCopy(intoArabic ? _arabicCopy : english.copy, response.content);
+      return l10n.aiTranslationApplied;
+    });
   }
 
   Future<void> _run(
@@ -406,11 +576,25 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
+            _AiAssist(
+              enabled: !_busy && !_aiBusy,
+              busy: _aiBusy,
+              notice: _aiNotice,
+              onDraft: _draftFromSource,
+              onTranslateIntoArabic: () => _translate(intoArabic: true),
+              onTranslateIntoEnglish: () => _translate(intoArabic: false),
+            ),
+            const SizedBox(height: 20),
             TextFormField(
               controller: _title,
               maxLength: 240,
               textDirection: TextDirection.rtl,
-              decoration: InputDecoration(labelText: context.l10n.titleArLabel),
+              decoration: InputDecoration(
+                labelText: context.l10n.titleArLabel,
+                suffixIcon: _ImproveButton(
+                  onPressed: () => _improveField(_title, 'title'),
+                ),
+              ),
               validator: (value) => (value ?? '').trim().isEmpty
                   ? context.l10n.titleArRequired
                   : null,
@@ -420,12 +604,15 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
               controller: _description,
               label: context.l10n.descriptionArLabel,
               lines: 6,
+              onImprove: () => _improveField(_description, 'description'),
             ),
             const SizedBox(height: 12),
             _ArabicField(
               controller: _editorialReason,
               label: context.l10n.editorialReasonArLabel,
               lines: 4,
+              onImprove: () =>
+                  _improveField(_editorialReason, 'editorial_reason'),
             ),
             const SizedBox(height: 12),
             _ArabicField(
@@ -594,6 +781,95 @@ class _SourceEvidence extends StatelessWidget {
           LooktaOperationalText(product.sourceUrl),
           const SizedBox(height: 4),
           LooktaOperationalText(context.l10n.draftSlugPreview(product.slug)),
+        ],
+      ),
+    );
+  }
+}
+
+/// The assisted actions that write into this form, and what they last did.
+///
+/// Every one of them is undone by typing over the result: nothing is saved
+/// here, so there is no undo stack to keep and no draft to discard.
+class _AiAssist extends StatelessWidget {
+  const _AiAssist({
+    required this.enabled,
+    required this.busy,
+    required this.notice,
+    required this.onDraft,
+    required this.onTranslateIntoArabic,
+    required this.onTranslateIntoEnglish,
+  });
+
+  final bool enabled;
+  final bool busy;
+
+  /// What the last action did, why it did nothing, or why it failed.
+  final String? notice;
+
+  final VoidCallback onDraft;
+  final VoidCallback onTranslateIntoArabic;
+  final VoidCallback onTranslateIntoEnglish;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: context.lookta.mutedSurface,
+        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+        border: Border.all(color: context.lookta.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.aiAssistTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.aiAssistBody,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: enabled ? onDraft : null,
+                icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                label: Text(context.l10n.aiDraftFromSource),
+              ),
+              // English first: an import stores the provider's English title in
+              // the Arabic column, so this is the direction that fixes it.
+              OutlinedButton.icon(
+                onPressed: enabled ? onTranslateIntoArabic : null,
+                icon: const Icon(Icons.translate_outlined, size: 18),
+                label: Text(context.l10n.aiTranslateIntoArabic),
+              ),
+              OutlinedButton.icon(
+                onPressed: enabled ? onTranslateIntoEnglish : null,
+                icon: const Icon(Icons.translate_outlined, size: 18),
+                label: Text(context.l10n.aiTranslateIntoEnglish),
+              ),
+            ],
+          ),
+          if (busy) ...[
+            const SizedBox(height: 14),
+            LinearProgressIndicator(semanticsLabel: context.l10n.aiWorking),
+          ],
+          if (notice case final message?) ...[
+            const SizedBox(height: 14),
+            SelectableText(
+              message,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
         ],
       ),
     );
@@ -1308,6 +1584,16 @@ class _TranslationFields {
   final TextEditingController cons;
   final TextEditingController useCases;
 
+  /// This language's controllers, as the shape a translation works on.
+  _CopyFields get copy => (
+    title: title,
+    description: description,
+    editorialReason: editorialReason,
+    pros: pros,
+    cons: cons,
+    useCases: useCases,
+  );
+
   /// The current text as the domain model the patch is built from.
   ProductTranslation read() => ProductTranslation(
     languageCode: languageCode,
@@ -1528,11 +1814,16 @@ class _ArabicField extends StatelessWidget {
     required this.controller,
     required this.label,
     required this.lines,
+    this.onImprove,
   });
 
   final TextEditingController controller;
   final String label;
   final int lines;
+
+  /// Offers an assisted rewrite of this one field, when there is one worth
+  /// offering.
+  final VoidCallback? onImprove;
 
   @override
   Widget build(BuildContext context) {
@@ -1543,7 +1834,29 @@ class _ArabicField extends StatelessWidget {
       // Editorial content is authored in Arabic regardless of the interface
       // language, so the field keeps its own direction.
       textDirection: TextDirection.rtl,
-      decoration: InputDecoration(labelText: label, alignLabelWithHint: true),
+      decoration: InputDecoration(
+        labelText: label,
+        alignLabelWithHint: true,
+        suffixIcon: onImprove == null
+            ? null
+            : _ImproveButton(onPressed: onImprove),
+      ),
+    );
+  }
+}
+
+/// Rewrites the field it sits in, and says so in words.
+class _ImproveButton extends StatelessWidget {
+  const _ImproveButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onPressed,
+      icon: const Icon(Icons.auto_fix_high_outlined),
+      tooltip: context.l10n.aiImproveField,
     );
   }
 }
@@ -1591,3 +1904,59 @@ List<String> _lines(String value) => value
     .map((line) => line.trim())
     .where((line) => line.isNotEmpty)
     .toList(growable: false);
+
+/// The six copy fields of one language, whichever half of the form holds them.
+///
+/// Arabic lives in the product's own columns and English in a translation row,
+/// but a translation reads and writes the same six fields either way, so both
+/// sides are handed to it in this one shape.
+typedef _CopyFields = ({
+  TextEditingController title,
+  TextEditingController description,
+  TextEditingController editorialReason,
+  TextEditingController pros,
+  TextEditingController cons,
+  TextEditingController useCases,
+});
+
+/// What one side has written, as the `content` a translation request carries.
+///
+/// A blank field is left out rather than sent as an empty string, so the reply
+/// mirrors only what there was to translate and cannot blank the other side.
+Map<String, Object?> _copyContent(_CopyFields fields) {
+  final pros = _lines(fields.pros.text);
+  final cons = _lines(fields.cons.text);
+  final useCases = _lines(fields.useCases.text);
+  return <String, Object?>{
+    if (fields.title.text.trim().isNotEmpty) 'title': fields.title.text.trim(),
+    if (fields.description.text.trim().isNotEmpty)
+      'description': fields.description.text.trim(),
+    if (fields.editorialReason.text.trim().isNotEmpty)
+      'editorial_reason': fields.editorialReason.text.trim(),
+    if (pros.isNotEmpty) 'pros': pros,
+    if (cons.isNotEmpty) 'cons': cons,
+    if (useCases.isNotEmpty) 'use_cases': useCases,
+  };
+}
+
+/// Writes a translated [content] into the side that asked for it.
+///
+/// A key the reply did not carry leaves that field exactly as the curator had
+/// it, because a missing translation is not an instruction to erase anything.
+void _applyCopy(_CopyFields fields, Map<String, Object?> content) {
+  fields.title.text = aiText(content, 'title') ?? fields.title.text;
+  fields.description.text =
+      aiText(content, 'description') ?? fields.description.text;
+  fields.editorialReason.text =
+      aiText(content, 'editorial_reason') ?? fields.editorialReason.text;
+  _applyLines(fields.pros, aiTextList(content, 'pros'));
+  _applyLines(fields.cons, aiTextList(content, 'cons'));
+  _applyLines(fields.useCases, aiTextList(content, 'use_cases'));
+}
+
+/// Replaces a line-per-entry field, unless there is nothing to put in it.
+void _applyLines(TextEditingController controller, List<String> lines) {
+  if (lines.isNotEmpty) {
+    controller.text = lines.join('\n');
+  }
+}

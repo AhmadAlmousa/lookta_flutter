@@ -2712,6 +2712,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProviderExpired => 'The connection has expired.';
 
   @override
+  String get navTranslations => 'Translations';
+
+  @override
+  String get translationsBody =>
+      'Catalogue copy that is missing a language, translated in batches and saved product by product.';
+
+  @override
+  String get translationsMissingEnglish => 'Missing English';
+
+  @override
+  String get translationsMissingArabic => 'Missing Arabic';
+
+  @override
+  String get translationsHeuristicNote =>
+      'Missing Arabic is found by script rather than by an empty field: every import stores the English title from the provider in the Arabic column, so a product is listed here when its Arabic title carries no Arabic letter. A title of digits or punctuation alone is listed too, and Persian or Urdu text is not.';
+
+  @override
+  String get translationsScopeNote =>
+      'An administrator may edit a product at any status, so approved products are included. Each translation is saved as its own revision of that product, and a product changed elsewhere meanwhile fails on its own.';
+
+  @override
+  String get translationsRun => 'Translate selected';
+
+  @override
+  String translationsProgress(int done, int total) {
+    return 'Translating $done of $total…';
+  }
+
+  @override
+  String get translationsEmptyTitle => 'Nothing to translate';
+
+  @override
+  String get translationsEmptyEnglish =>
+      'Every product in the catalogue already carries an English row.';
+
+  @override
+  String get translationsEmptyArabic =>
+      'Every Arabic title in the catalogue already carries Arabic letters.';
+
+  @override
+  String get translationsFailedTitle => 'The translation service did not run';
+
+  @override
   String get settingsProviderCodeLabel => 'Authorization code';
 
   @override
@@ -2726,6 +2769,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsProviderConnectedNow => 'Provider connected.';
+
+  @override
+  String get aiAssistTitle => 'Assisted drafting';
+
+  @override
+  String get aiAssistBody =>
+      'The assistant writes into this form and nowhere else. Everything it returns is machine-written, so read it and edit it before you submit. Nothing reaches the catalogue until you save.';
+
+  @override
+  String get aiDraftFromSource => 'Draft from source';
+
+  @override
+  String get aiImproveField => 'Rewrite with the assistant';
+
+  @override
+  String get aiTranslateIntoArabic => 'English → Arabic';
+
+  @override
+  String get aiTranslateIntoEnglish => 'Arabic → English';
+
+  @override
+  String get aiWorking => 'The assistant is working';
+
+  @override
+  String get aiDraftApplied =>
+      'The draft was written into the form. Read it before you submit.';
+
+  @override
+  String get aiFieldRewritten =>
+      'The field was rewritten. Read it before you submit.';
+
+  @override
+  String get aiTranslationApplied =>
+      'The translation was written into the form. Read it before you submit.';
+
+  @override
+  String get aiFieldEmpty =>
+      'This field is empty, so there is nothing to rewrite.';
+
+  @override
+  String get aiNothingToTranslate =>
+      'That side is empty, so there is nothing to translate.';
+
+  @override
+  String get aiNothingReturned =>
+      'The assistant returned nothing that could be applied.';
+
+  @override
+  String aiTagsDropped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count suggested tags are outside the catalogue tag vocabulary and were dropped.',
+      one:
+          'One suggested tag is outside the catalogue tag vocabulary and was dropped.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get navAiServices => 'AI services';
@@ -2770,6 +2872,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiProviderCleared =>
       'Key removed. This surface falls back to the deployment secret.';
+
+  @override
+  String get aiAdvisory =>
+      'Machine-written and advisory. Nothing is saved or decided until you do it yourself.';
+
+  @override
+  String get aiUnavailable => 'AI services are unavailable on this build.';
+
+  @override
+  String get aiReviewTitle => 'Assisted review';
+
+  @override
+  String get aiReviewRun => 'Check this submission';
+
+  @override
+  String get aiReviewRerun => 'Check again';
+
+  @override
+  String get aiReviewNothing =>
+      'The assistant answered without anything to flag.';
+
+  @override
+  String get aiReviewBlockTitle =>
+      'The assistant advises against approving this.';
+
+  @override
+  String get aiReviewBlockBody =>
+      'Advice only. Every decision below stays open to you.';
+
+  @override
+  String get aiSeverityInfo => 'Note';
+
+  @override
+  String get aiSeverityWarning => 'Warning';
+
+  @override
+  String get aiSeverityError => 'Serious';
+
+  @override
+  String get aiDraftTitle => 'Assisted field drafting';
+
+  @override
+  String get aiDraftRun => 'Draft fields';
+
+  @override
+  String get aiDraftRerun => 'Draft again';
+
+  @override
+  String get aiDraftNothing =>
+      'The assistant suggested no field this build can author.';
+
+  @override
+  String get aiDraftStaged =>
+      'Suggested, not saved. Add writes one field through the same path the Add field form uses.';
+
+  @override
+  String get aiDraftOptionsMissing =>
+      'A select field needs options and none were suggested, so this one cannot be added.';
+
+  @override
+  String get aiDraftAdded => 'Field added to the template.';
+
+  @override
+  String get aiDiscard => 'Discard';
 
   @override
   String get auditBody =>

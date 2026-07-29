@@ -312,8 +312,14 @@ class CatalogTemplateField {
   final int sortOrder;
 
   /// Whether this type carries a list of permitted values.
-  bool get isSelect =>
-      fieldType == 'single_select' || fieldType == 'multi_select';
+  bool get isSelect => isSelectType(fieldType);
+
+  /// Whether [type] carries a list of permitted values.
+  ///
+  /// Answered from a bare type so a field being authored, or one an assistant
+  /// proposed, is judged by the same rule as one already stored.
+  static bool isSelectType(String type) =>
+      type == 'single_select' || type == 'multi_select';
 
   /// Field types this build can author.
   static const authorableTypes = [

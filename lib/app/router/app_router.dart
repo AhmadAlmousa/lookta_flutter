@@ -7,6 +7,7 @@ import '../../features/account/presentation/profile_page.dart';
 import '../../features/admin/presentation/admin_dashboard.dart';
 import '../../features/admin/presentation/admin_products_page.dart';
 import '../../features/admin/presentation/admin_settings_page.dart';
+import '../../features/admin/presentation/admin_translations_page.dart';
 import '../../features/admin/presentation/admin_users_page.dart';
 import '../../features/admin/presentation/ai_services_page.dart';
 import '../../features/admin/presentation/audit_page.dart';
@@ -351,6 +352,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => _admin(state, 'engagement'),
           ),
           GoRoute(
+            path: 'translations',
+            builder: (context, state) => _admin(state, 'translations'),
+          ),
+          GoRoute(
             path: 'users',
             builder: (context, state) => _admin(state, 'users'),
           ),
@@ -366,10 +371,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'settings',
             builder: (context, state) => _admin(state, 'settings'),
           ),
-          GoRoute(
-            path: 'ai',
-            builder: (context, state) => _admin(state, 'ai'),
-          ),
+          GoRoute(path: 'ai', builder: (context, state) => _admin(state, 'ai')),
         ],
       ),
     ],
@@ -403,6 +405,7 @@ Widget _admin(GoRouterState state, String section) {
     'media-health' => const MediaHealthPage(),
     'curator-metrics' => const CuratorMetricsPage(),
     'engagement' => const EngagementPage(),
+    'translations' => const AdminTranslationsPage(),
     'users' => const AdminUsersPage(),
     'broadcasts' => const BroadcastsPage(),
     'audit' => const AuditPage(),

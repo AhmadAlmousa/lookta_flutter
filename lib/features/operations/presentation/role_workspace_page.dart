@@ -364,6 +364,12 @@ const _adminDestinations = [
     group: 'Intelligence',
   ),
   _WorkspaceDestination(
+    'translations',
+    'Translations',
+    Icons.translate_outlined,
+    group: 'Intelligence',
+  ),
+  _WorkspaceDestination(
     'users',
     'Users',
     Icons.group_outlined,

@@ -1411,11 +1411,54 @@
     }
   },
   "settingsProviderExpired": "The connection has expired.",
+  "navTranslations": "Translations",
+  "translationsBody": "Catalogue copy that is missing a language, translated in batches and saved product by product.",
+  "translationsMissingEnglish": "Missing English",
+  "translationsMissingArabic": "Missing Arabic",
+  "translationsHeuristicNote": "Missing Arabic is found by script rather than by an empty field: every import stores the English title from the provider in the Arabic column, so a product is listed here when its Arabic title carries no Arabic letter. A title of digits or punctuation alone is listed too, and Persian or Urdu text is not.",
+  "translationsScopeNote": "An administrator may edit a product at any status, so approved products are included. Each translation is saved as its own revision of that product, and a product changed elsewhere meanwhile fails on its own.",
+  "translationsRun": "Translate selected",
+  "translationsProgress": "Translating {done} of {total}\u2026",
+  "@translationsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "translationsEmptyTitle": "Nothing to translate",
+  "translationsEmptyEnglish": "Every product in the catalogue already carries an English row.",
+  "translationsEmptyArabic": "Every Arabic title in the catalogue already carries Arabic letters.",
+  "translationsFailedTitle": "The translation service did not run",
   "settingsProviderCodeLabel": "Authorization code",
   "settingsProviderCodeHelp": "Open the authorization page as the operations account, then paste the code from the address bar.",
   "settingsProviderConnect": "Connect",
   "settingsProviderReconnect": "Reconnect",
   "settingsProviderConnectedNow": "Provider connected.",
+  "aiAssistTitle": "Assisted drafting",
+  "aiAssistBody": "The assistant writes into this form and nowhere else. Everything it returns is machine-written, so read it and edit it before you submit. Nothing reaches the catalogue until you save.",
+  "aiDraftFromSource": "Draft from source",
+  "aiImproveField": "Rewrite with the assistant",
+  "aiTranslateIntoArabic": "English → Arabic",
+  "aiTranslateIntoEnglish": "Arabic → English",
+  "aiWorking": "The assistant is working",
+  "aiDraftApplied": "The draft was written into the form. Read it before you submit.",
+  "aiFieldRewritten": "The field was rewritten. Read it before you submit.",
+  "aiTranslationApplied": "The translation was written into the form. Read it before you submit.",
+  "aiFieldEmpty": "This field is empty, so there is nothing to rewrite.",
+  "aiNothingToTranslate": "That side is empty, so there is nothing to translate.",
+  "aiNothingReturned": "The assistant returned nothing that could be applied.",
+  "aiTagsDropped": "{count, plural, =1{One suggested tag is outside the catalogue tag vocabulary and was dropped.} other{{count} suggested tags are outside the catalogue tag vocabulary and were dropped.}}",
+  "@aiTagsDropped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "navAiServices": "AI services",
   "aiServicesBody": "Which provider and model each assisted surface calls, and the key it calls with.",
   "aiProviderConfigured": "A key is stored. Replace it below, or leave the field blank to keep it.",
@@ -1429,6 +1472,25 @@
   "aiProviderSaved": "AI provider updated.",
   "aiProviderClear": "Remove key",
   "aiProviderCleared": "Key removed. This surface falls back to the deployment secret.",
+  "aiAdvisory": "Machine-written and advisory. Nothing is saved or decided until you do it yourself.",
+  "aiUnavailable": "AI services are unavailable on this build.",
+  "aiReviewTitle": "Assisted review",
+  "aiReviewRun": "Check this submission",
+  "aiReviewRerun": "Check again",
+  "aiReviewNothing": "The assistant answered without anything to flag.",
+  "aiReviewBlockTitle": "The assistant advises against approving this.",
+  "aiReviewBlockBody": "Advice only. Every decision below stays open to you.",
+  "aiSeverityInfo": "Note",
+  "aiSeverityWarning": "Warning",
+  "aiSeverityError": "Serious",
+  "aiDraftTitle": "Assisted field drafting",
+  "aiDraftRun": "Draft fields",
+  "aiDraftRerun": "Draft again",
+  "aiDraftNothing": "The assistant suggested no field this build can author.",
+  "aiDraftStaged": "Suggested, not saved. Add writes one field through the same path the Add field form uses.",
+  "aiDraftOptionsMissing": "A select field needs options and none were suggested, so this one cannot be added.",
+  "aiDraftAdded": "Field added to the template.",
+  "aiDiscard": "Discard",
   "auditBody": "What the database accepted, written by the workflow functions themselves.",
   "auditEmptyTitle": "Nothing recorded",
   "auditEmptyBody": "Administrator actions appear here as they happen.",

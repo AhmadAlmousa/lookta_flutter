@@ -4,6 +4,7 @@ import '../../../core/domain/app_failure.dart';
 import '../../../core/transport/media_health_contract.dart';
 import '../../curator/data/curator_repository.dart';
 import '../../curator/domain/curator_models.dart';
+import '../../operations/data/ai_repository.dart';
 import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
 import '../domain/operations_models.dart';
@@ -250,6 +251,54 @@ class AdminRepository {
       }
     }
     return List.unmodifiable(outcomes);
+  }
+
+  // --- Translation ----------------------------------------------------------
+
+  /// Loads products missing English copy, or missing Arabic copy.
+  ///
+  /// One read answers both buckets: the absent `en` row is a plain join, and
+  /// the missing Arabic is decided in Dart by [hasArabicScript] because the
+  /// Arabic column is never empty — see [TranslationCandidate].
+  Future<List<TranslationCandidate>> fetchTranslationCandidates() {
+    return _guard(() async {
+      final rows = await _client
+          .from('products')
+          .select(
+            'id, status, title_ar, description_ar, editorial_reason_ar, '
+            'pros, cons, use_cases, editor_revision, '
+            'product_translations(language_code)',
+          )
+          .order('updated_at', ascending: false)
+          .limit(productLimit);
+      return rows
+          .map(TranslationCandidate.fromRow)
+          .where((candidate) => candidate.needsEnglish || candidate.needsArabic)
+          .toList(growable: false);
+    });
+  }
+
+  /// Saves one product's copy through the RPC that carries both languages.
+  ///
+  /// The same call the editor makes, so Arabic reaches the product's own
+  /// columns and English reaches a `product_translations` row from one patch.
+  /// [expectedRevision] is the revision the product was read at, so a product
+  /// edited meanwhile fails as `40001` rather than being overwritten.
+  Future<void> saveProductDraft({
+    required String productId,
+    required int expectedRevision,
+    required Map<String, Object?> patch,
+  }) {
+    return _guard(() async {
+      await _client.rpc<Map<String, Object?>>(
+        'save_product_draft',
+        params: <String, Object?>{
+          'p_product_id': productId,
+          'p_expected_revision': expectedRevision,
+          'p_patch': patch,
+        },
+      );
+    });
   }
 
   // --- Catalogue governance -------------------------------------------------
@@ -969,4 +1018,72 @@ class AdminRepository {
       );
     }
   }
+}
+
+/// Translates [candidates] one at a time and saves each result on its own.
+///
+/// A client-side loop is the design rather than a shortcut: `backfill_catalog`
+/// is an accepted action name on the `translation` function with no machinery
+/// behind it — the function relays to the gateway and returns the reply, and
+/// nothing server-side iterates the catalogue or writes a translation row.
+///
+/// Sequential and per-product for the same reason [AdminRepository.applyBulk]
+/// is: a run where four products land and one is refused keeps the four, and
+/// the administrator has to see which one failed and why. A stale revision
+/// arrives as that product's `40001`, so it fails alone rather than aborting
+/// the run.
+///
+/// ponytail: bounded by [AdminRepository.bulkLimit] and interruptible only by
+/// leaving the surface. A resumable job needs a queue and a server, which is
+/// the upgrade path once a run is longer than a person will sit through.
+Future<List<BulkOutcome>> runTranslationBatch({
+  required AdminRepository admin,
+  required AiRepository ai,
+  required List<TranslationCandidate> candidates,
+  required TranslationDirection direction,
+  void Function(int completed)? onProgress,
+}) async {
+  final outcomes = <BulkOutcome>[];
+  for (final candidate in candidates.take(AdminRepository.bulkLimit)) {
+    try {
+      final reply = await ai.translate(
+        action: 'translate_product',
+        targetLanguage: direction.languageCode,
+        sourceLanguage: direction.sourceLanguage,
+        content: candidate.sourceContent,
+      );
+      await admin.saveProductDraft(
+        productId: candidate.id,
+        expectedRevision: candidate.editorRevision,
+        patch: candidate.patchFor(direction, reply.content),
+      );
+      outcomes.add(
+        BulkOutcome(
+          productId: candidate.id,
+          title: candidate.titleAr,
+          succeeded: true,
+        ),
+      );
+    } on AppFailure catch (failure) {
+      outcomes.add(
+        BulkOutcome(
+          productId: candidate.id,
+          title: candidate.titleAr,
+          succeeded: false,
+          reason: failure.message,
+        ),
+      );
+    } on AiException catch (error) {
+      outcomes.add(
+        BulkOutcome(
+          productId: candidate.id,
+          title: candidate.titleAr,
+          succeeded: false,
+          reason: error.message,
+        ),
+      );
+    }
+    onProgress?.call(outcomes.length);
+  }
+  return List.unmodifiable(outcomes);
 }

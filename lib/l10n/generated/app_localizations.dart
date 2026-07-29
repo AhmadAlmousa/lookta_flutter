@@ -4760,6 +4760,78 @@ abstract class AppLocalizations {
   /// **'The connection has expired.'**
   String get settingsProviderExpired;
 
+  /// No description provided for @navTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations'**
+  String get navTranslations;
+
+  /// No description provided for @translationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue copy that is missing a language, translated in batches and saved product by product.'**
+  String get translationsBody;
+
+  /// No description provided for @translationsMissingEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing English'**
+  String get translationsMissingEnglish;
+
+  /// No description provided for @translationsMissingArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing Arabic'**
+  String get translationsMissingArabic;
+
+  /// No description provided for @translationsHeuristicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing Arabic is found by script rather than by an empty field: every import stores the English title from the provider in the Arabic column, so a product is listed here when its Arabic title carries no Arabic letter. A title of digits or punctuation alone is listed too, and Persian or Urdu text is not.'**
+  String get translationsHeuristicNote;
+
+  /// No description provided for @translationsScopeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator may edit a product at any status, so approved products are included. Each translation is saved as its own revision of that product, and a product changed elsewhere meanwhile fails on its own.'**
+  String get translationsScopeNote;
+
+  /// No description provided for @translationsRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate selected'**
+  String get translationsRun;
+
+  /// No description provided for @translationsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating {done} of {total}…'**
+  String translationsProgress(int done, int total);
+
+  /// No description provided for @translationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to translate'**
+  String get translationsEmptyTitle;
+
+  /// No description provided for @translationsEmptyEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Every product in the catalogue already carries an English row.'**
+  String get translationsEmptyEnglish;
+
+  /// No description provided for @translationsEmptyArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Every Arabic title in the catalogue already carries Arabic letters.'**
+  String get translationsEmptyArabic;
+
+  /// No description provided for @translationsFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The translation service did not run'**
+  String get translationsFailedTitle;
+
   /// No description provided for @settingsProviderCodeLabel.
   ///
   /// In en, this message translates to:
@@ -4789,6 +4861,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Provider connected.'**
   String get settingsProviderConnectedNow;
+
+  /// No description provided for @aiAssistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assisted drafting'**
+  String get aiAssistTitle;
+
+  /// No description provided for @aiAssistBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant writes into this form and nowhere else. Everything it returns is machine-written, so read it and edit it before you submit. Nothing reaches the catalogue until you save.'**
+  String get aiAssistBody;
+
+  /// No description provided for @aiDraftFromSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft from source'**
+  String get aiDraftFromSource;
+
+  /// No description provided for @aiImproveField.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite with the assistant'**
+  String get aiImproveField;
+
+  /// No description provided for @aiTranslateIntoArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'English → Arabic'**
+  String get aiTranslateIntoArabic;
+
+  /// No description provided for @aiTranslateIntoEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic → English'**
+  String get aiTranslateIntoEnglish;
+
+  /// No description provided for @aiWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is working'**
+  String get aiWorking;
+
+  /// No description provided for @aiDraftApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft was written into the form. Read it before you submit.'**
+  String get aiDraftApplied;
+
+  /// No description provided for @aiFieldRewritten.
+  ///
+  /// In en, this message translates to:
+  /// **'The field was rewritten. Read it before you submit.'**
+  String get aiFieldRewritten;
+
+  /// No description provided for @aiTranslationApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'The translation was written into the form. Read it before you submit.'**
+  String get aiTranslationApplied;
+
+  /// No description provided for @aiFieldEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is empty, so there is nothing to rewrite.'**
+  String get aiFieldEmpty;
+
+  /// No description provided for @aiNothingToTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'That side is empty, so there is nothing to translate.'**
+  String get aiNothingToTranslate;
+
+  /// No description provided for @aiNothingReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant returned nothing that could be applied.'**
+  String get aiNothingReturned;
+
+  /// No description provided for @aiTagsDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One suggested tag is outside the catalogue tag vocabulary and was dropped.} other{{count} suggested tags are outside the catalogue tag vocabulary and were dropped.}}'**
+  String aiTagsDropped(int count);
 
   /// No description provided for @navAiServices.
   ///
@@ -4867,6 +5023,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Key removed. This surface falls back to the deployment secret.'**
   String get aiProviderCleared;
+
+  /// No description provided for @aiAdvisory.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine-written and advisory. Nothing is saved or decided until you do it yourself.'**
+  String get aiAdvisory;
+
+  /// No description provided for @aiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'AI services are unavailable on this build.'**
+  String get aiUnavailable;
+
+  /// No description provided for @aiReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assisted review'**
+  String get aiReviewTitle;
+
+  /// No description provided for @aiReviewRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this submission'**
+  String get aiReviewRun;
+
+  /// No description provided for @aiReviewRerun.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get aiReviewRerun;
+
+  /// No description provided for @aiReviewNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant answered without anything to flag.'**
+  String get aiReviewNothing;
+
+  /// No description provided for @aiReviewBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant advises against approving this.'**
+  String get aiReviewBlockTitle;
+
+  /// No description provided for @aiReviewBlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Advice only. Every decision below stays open to you.'**
+  String get aiReviewBlockBody;
+
+  /// No description provided for @aiSeverityInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get aiSeverityInfo;
+
+  /// No description provided for @aiSeverityWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get aiSeverityWarning;
+
+  /// No description provided for @aiSeverityError.
+  ///
+  /// In en, this message translates to:
+  /// **'Serious'**
+  String get aiSeverityError;
+
+  /// No description provided for @aiDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assisted field drafting'**
+  String get aiDraftTitle;
+
+  /// No description provided for @aiDraftRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft fields'**
+  String get aiDraftRun;
+
+  /// No description provided for @aiDraftRerun.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft again'**
+  String get aiDraftRerun;
+
+  /// No description provided for @aiDraftNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant suggested no field this build can author.'**
+  String get aiDraftNothing;
+
+  /// No description provided for @aiDraftStaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested, not saved. Add writes one field through the same path the Add field form uses.'**
+  String get aiDraftStaged;
+
+  /// No description provided for @aiDraftOptionsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'A select field needs options and none were suggested, so this one cannot be added.'**
+  String get aiDraftOptionsMissing;
+
+  /// No description provided for @aiDraftAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Field added to the template.'**
+  String get aiDraftAdded;
+
+  /// No description provided for @aiDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get aiDiscard;
 
   /// No description provided for @auditBody.
   ///

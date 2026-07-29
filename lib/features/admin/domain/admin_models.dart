@@ -5,6 +5,7 @@
 /// administrator always sees the owning curator, and never filters by owner.
 library;
 
+import '../../../core/transport/ai_contract.dart';
 import '../../curator/domain/curator_models.dart';
 
 /// Counts an administrator acts on, from one `admin_catalog_overview` call.
@@ -476,6 +477,189 @@ extension BulkOutcomeTotals on List<BulkOutcome> {
 
   /// Products the server refused.
   int get refused => length - applied;
+}
+
+/// Which way one catalogue translation run writes.
+enum TranslationDirection {
+  /// The product's Arabic columns into an English `product_translations` row.
+  toEnglish('en', 'ar'),
+
+  /// Whatever `title_ar` currently holds into the product's Arabic columns.
+  toArabic('ar', 'auto');
+
+  const TranslationDirection(this.languageCode, this.sourceLanguage);
+
+  /// Language the reply has to come back in.
+  final String languageCode;
+
+  /// Language the request declares its source to be.
+  ///
+  /// `auto` for the Arabic direction because the column claims Arabic while
+  /// holding the provider's own English, which is the whole reason the
+  /// direction exists.
+  final String sourceLanguage;
+}
+
+/// Arabic letters and marks, excluding both digit ranges and the sign block.
+///
+/// ponytail: script presence, not language. Persian and Urdu are written in
+/// this script and read as Arabic here; a per-language detector is the upgrade
+/// path if the catalogue ever carries a third right-to-left language.
+final _arabicScript = RegExp(
+  r'[\u0620-\u065F\u066E-\u06EF\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF]',
+);
+
+/// Whether [text] carries at least one Arabic letter.
+///
+/// `title_ar` is `not null` and `create_product_draft` is passed the provider's
+/// own title for it, so every import stores English in the Arabic column. A
+/// product still awaiting Arabic copy therefore looks exactly like one that
+/// has it, and emptiness cannot tell them apart — script can.
+bool hasArabicScript(String text) => _arabicScript.hasMatch(text);
+
+/// One product's catalogue copy, with the language it is missing.
+class TranslationCandidate {
+  /// Creates a translation candidate.
+  const TranslationCandidate({
+    required this.id,
+    required this.status,
+    required this.titleAr,
+    required this.descriptionAr,
+    required this.editorialReasonAr,
+    required this.pros,
+    required this.cons,
+    required this.useCases,
+    required this.editorRevision,
+    required this.hasEnglish,
+  });
+
+  /// Reads a `products` row joined to its translation languages.
+  factory TranslationCandidate.fromRow(Map<String, Object?> row) {
+    final translations = row['product_translations'];
+    return TranslationCandidate(
+      id: row['id']! as String,
+      status: ProductWorkflowStatus.fromWire(row['status']),
+      titleAr: row['title_ar'] as String? ?? '',
+      descriptionAr: row['description_ar'] as String? ?? '',
+      editorialReasonAr: row['editorial_reason_ar'] as String? ?? '',
+      pros: _strings(row['pros']),
+      cons: _strings(row['cons']),
+      useCases: _strings(row['use_cases']),
+      editorRevision: (row['editor_revision'] as num?)?.toInt() ?? 0,
+      hasEnglish:
+          translations is List<Object?> &&
+          translations.any(
+            (entry) =>
+                entry is Map<Object?, Object?> &&
+                entry['language_code'] == 'en',
+          ),
+    );
+  }
+
+  /// Stable product identifier.
+  final String id;
+
+  /// Server-authoritative workflow status.
+  final ProductWorkflowStatus status;
+
+  /// Whatever the Arabic title column holds, which may be English.
+  final String titleAr;
+
+  /// Arabic description column.
+  final String descriptionAr;
+
+  /// Arabic editorial rationale column.
+  final String editorialReasonAr;
+
+  /// Arabic advantages.
+  final List<String> pros;
+
+  /// Arabic drawbacks.
+  final List<String> cons;
+
+  /// Arabic use cases.
+  final List<String> useCases;
+
+  /// Revision the candidate was read at, sent back as the expected revision.
+  final int editorRevision;
+
+  /// Whether a `product_translations` row for `en` exists.
+  final bool hasEnglish;
+
+  /// Whether the English row is simply absent.
+  bool get needsEnglish => !hasEnglish;
+
+  /// Whether the Arabic title carries no Arabic letters.
+  bool get needsArabic => !hasArabicScript(titleAr);
+
+  /// Whether [direction] has anything to do for this product.
+  bool needs(TranslationDirection direction) => switch (direction) {
+    TranslationDirection.toEnglish => needsEnglish,
+    TranslationDirection.toArabic => needsArabic,
+  };
+
+  /// The product's own copy, as the `content` of a translation request.
+  ///
+  /// Empty fields are left out so the provider is never asked to translate
+  /// nothing and the patch never writes a blank over a blank.
+  Map<String, Object?> get sourceContent => <String, Object?>{
+    'title': titleAr,
+    if (descriptionAr.isNotEmpty) 'description': descriptionAr,
+    if (editorialReasonAr.isNotEmpty) 'editorial_reason': editorialReasonAr,
+    if (pros.isNotEmpty) 'pros': pros,
+    if (cons.isNotEmpty) 'cons': cons,
+    if (useCases.isNotEmpty) 'use_cases': useCases,
+  };
+
+  /// A `save_product_draft` patch carrying [translated] in [direction].
+  ///
+  /// One RPC covers both sides: Arabic is the product's own columns and
+  /// English is a `product_translations` row. A key the provider dropped
+  /// entirely falls back to the source for the title, which the RPC refuses
+  /// empty, and for every Arabic column, which already holds copy this run
+  /// must not clear.
+  ///
+  /// ponytail: the English patch replaces the whole non-Arabic set, because
+  /// that is what the RPC's `translations` key means. Harmless while the
+  /// catalogue speaks two languages; carry the other stored rows through here
+  /// the day it speaks three.
+  Map<String, Object?> patchFor(
+    TranslationDirection direction,
+    Map<String, Object?> translated,
+  ) => switch (direction) {
+    TranslationDirection.toEnglish => <String, Object?>{
+      'translations': <Map<String, Object?>>[
+        <String, Object?>{
+          'language_code': 'en',
+          'title': aiText(translated, 'title') ?? titleAr,
+          'description': aiText(translated, 'description') ?? '',
+          'editorial_reason': aiText(translated, 'editorial_reason') ?? '',
+          'pros': aiTextList(translated, 'pros'),
+          'cons': aiTextList(translated, 'cons'),
+          'use_cases': aiTextList(translated, 'use_cases'),
+        },
+      ],
+    },
+    TranslationDirection.toArabic => <String, Object?>{
+      'title_ar': aiText(translated, 'title') ?? titleAr,
+      if (descriptionAr.isNotEmpty)
+        'description_ar': aiText(translated, 'description') ?? descriptionAr,
+      if (editorialReasonAr.isNotEmpty)
+        'editorial_reason_ar':
+            aiText(translated, 'editorial_reason') ?? editorialReasonAr,
+      if (pros.isNotEmpty) 'pros': aiTextList(translated, 'pros'),
+      if (cons.isNotEmpty) 'cons': aiTextList(translated, 'cons'),
+      if (useCases.isNotEmpty) 'use_cases': aiTextList(translated, 'use_cases'),
+    },
+  };
+
+  static List<String> _strings(Object? value) {
+    if (value is! List<Object?>) return const <String>[];
+    return <String>[
+      for (final item in value)
+        if (item is String && item.trim().isNotEmpty) item.trim(),
+    ];
+  }
 }
 
 /// One recorded administrator action.
