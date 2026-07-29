@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/translation_request.schema.json",
+  "title": "Translation request",
+  "description": "The catalogue speaks Arabic and English only (decision 30), so in practice `target_language` is one of those two.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "target_language", "content"],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "translate_fields",
+        "translate_product",
+        "translate_template",
+        "backfill_catalog"
+      ]
+    },
+    "source_language": { "type": "string", "maxLength": 8 },
+    "target_language": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+    "content": { "type": "object" }
+  }
+}

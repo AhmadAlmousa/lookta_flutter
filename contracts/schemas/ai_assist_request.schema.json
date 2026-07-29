@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/ai_assist_request.schema.json",
+  "title": "AI assist request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "input"],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "draft_product",
+        "improve_field",
+        "generate_pros_cons",
+        "generate_use_cases",
+        "suggest_template",
+        "assist_review",
+        "explain_opportunity"
+      ]
+    },
+    "product_id": { "type": "string", "format": "uuid" },
+    "input": { "type": "object" }
+  }
+}

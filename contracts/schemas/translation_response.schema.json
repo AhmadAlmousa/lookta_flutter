@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/translation_response.schema.json",
+  "title": "Translation response",
+  "description": "`result.content` mirrors the request's `content` key for key and element for element, with every string replaced by its translation. A string the provider could not translate comes back unchanged rather than absent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "target_language", "result"],
+  "properties": {
+    "action": { "type": "string" },
+    "target_language": { "type": "string" },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content"],
+      "properties": { "content": { "type": "object" } }
+    }
+  }
+}

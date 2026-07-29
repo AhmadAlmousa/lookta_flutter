@@ -1,6 +1,6 @@
 import { assertEquals, assertThrows } from "@std/assert";
 
-import { kindOf } from "./main.ts";
+import { kindOf, outputShapes } from "./main.ts";
 import { applyStrings, collectStrings } from "./azure.ts";
 import { assertPublicHttpsUrl } from "./routing.ts";
 
@@ -40,6 +40,25 @@ Deno.test("a short reply leaves the untranslated strings alone", () => {
     a: "واحد",
     b: "two",
   });
+});
+
+Deno.test("every text action the caller may send has an answer shape", () => {
+  // `ai-assist` gates these names itself; a name it accepts but this map has
+  // never heard of would reach a model with no shape instruction at all, and
+  // the Dart side would then parse whatever came back.
+  for (
+    const action of [
+      "draft_product",
+      "improve_field",
+      "generate_pros_cons",
+      "generate_use_cases",
+      "suggest_template",
+      "assist_review",
+      "explain_opportunity",
+    ]
+  ) {
+    assertEquals(typeof outputShapes[action], "string", action);
+  }
 });
 
 Deno.test("the gateway refuses an endpoint inside its own network", () => {

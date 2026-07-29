@@ -66,6 +66,26 @@ export function kindOf(
   return "text";
 }
 
+/// The JSON keys each action must answer with.
+///
+/// Stated here because this is where the prompts live: without it the reply
+/// shape is whatever the model felt like on the day, and every caller — the
+/// editor, the review panel, the template page — would be parsing a guess.
+/// `contracts/schemas/ai_assist_response.schema.json` documents the same list
+/// for the Dart side.
+export const outputShapes: Record<string, string> = {
+  draft_product:
+    '{"title_ar": string, "description_ar": string, "highlights": string[], "pros": string[], "cons": string[], "use_cases": string[], "tags": string[]}',
+  improve_field: '{"value": string}',
+  generate_pros_cons: '{"pros": string[], "cons": string[]}',
+  generate_use_cases: '{"use_cases": string[]}',
+  suggest_template:
+    '{"fields": [{"key": string, "label_en": string, "label_ar": string, "field_type": "text"|"number"|"boolean"|"single_select"|"multi_select", "is_required": boolean, "options": string[]}]}',
+  assist_review:
+    '{"summary": string, "block": boolean, "findings": [{"severity": "info"|"warning"|"error", "message": string}]}',
+  explain_opportunity: '{"summary": string}',
+};
+
 /// Calls an OpenAI-compatible chat completion and returns the parsed object.
 ///
 /// Every provider worth presetting speaks this shape, which is why there is one
@@ -91,6 +111,9 @@ async function completeText(
   // The constraints ride in the system prompt verbatim: they are the Edge
   // Function's contract with the model, and restating them here in prose would
   // let the two drift apart silently.
+  const shape = typeof body.action === "string"
+    ? outputShapes[body.action]
+    : undefined;
   const system = [
     "You are Lookta's editorial assistant for a curated AliExpress catalogue.",
     "Arabic is the catalogue's primary language.",
@@ -99,6 +122,7 @@ async function completeText(
       JSON.stringify(body.constraints ?? {})
     }`,
     "Reply with a single JSON object and no prose around it.",
+    ...(shape ? [`Answer with exactly these keys: ${shape}`] : []),
   ].join(" ");
 
   const response = await fetch(`${baseUrl}/chat/completions`, {
