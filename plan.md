@@ -777,10 +777,11 @@ release configuration, rollback, and runbooks.
    because one key per *kind* cannot authenticate at two vendors. A
    misconfiguration is deliberately not retried — that would hide the thing the
    administrator has to fix. Sixth instance of the finished-looking-name shape.
-32. **Investigated and declined for the authoring tools, 30 July 2026 — on-device
-   AI is a shopper feature, not a backend.** Raised by the product owner with
-   three candidate packages. Checked against current documentation rather than
-   answered from memory, and one of my earlier statements was wrong.
+32. **Investigated and closed, 30 July 2026 — on-device AI is not used, and the
+   architecture stays as it is.** Raised by the product owner with three
+   candidate packages, then withdrawn by them in favour of a hosted API with a
+   free tier. Kept because the investigation is the reason not to revisit it,
+   and because one of my earlier statements was wrong.
 
    **The correction:** ML Kit as a whole *is* Android **and** iOS, including
    on-device Translation, which supports 92 languages with Arabic among them.
@@ -810,10 +811,39 @@ release configuration, rollback, and runbooks.
    implementation** with its own prompts and output shapes. That is the cost
    decision 13 already accepted once for `web/` and found expensive.
 
-   **Where it would genuinely pay, and is worth building later:** shopper-side
-   on-device Arabic ↔ English translation of a product page. Free, offline, no
-   round trip, no per-character cost, and ML Kit Translation covers Arabic on
-   both platforms. Filed as S4.
+   **The shopper-side idea is retired too, and by a product rule rather than a
+   cost one.** It was briefly filed as S4. The product owner settled it: product
+   copy is **proofread in both languages and stored**, and the display language
+   follows the reader's own setting. An Arabic-first editorial catalogue does not
+   show machine output to a shopper, whatever it costs to produce. S4 is removed
+   rather than deferred.
+33. **Resolved by the product owner, 30 July 2026 — three credentials, one per
+   job, and the implementation does not change to accommodate them.** Text goes
+   to **Google Flash Lite**, chosen for its free tier; translation stays on
+   **Azure Translator**; image editing gets its own key. All three are set on
+   `/admin/ai`, which already holds one row per provider kind with
+   `credential_kind = 'api_key'`.
+
+   **Two small things were needed to make that configuration reachable, and
+   nothing else was touched.** Google was not in the preset table, so naming it
+   on `/admin/ai` would have failed the provider lookup; it is now
+   `https://generativelanguage.googleapis.com/v1beta/openai`, which serves
+   `/chat/completions` and takes `Authorization: Bearer`, so the existing client
+   reaches it with no vendor branch. And Gemini's compatibility layer documents
+   that **unsupported parameters are silently ignored** — `response_format:
+   json_object` among them — so on this provider the only thing asking for JSON
+   is the system prompt, and a model merely *asked* for JSON commonly returns a
+   ```json fence. `JSON.parse` failed on that and fell through to
+   `{ text: … }`, which meant every action would have degraded to one raw blob
+   with every field reading as absent. The fence is stripped before parsing.
+
+   **The image row stores a key but the route still refuses.** `callProviderGateway`
+   answers `501` for an image payload before it reads any credential, because
+   C10 is wave 8 and no editing contract is written. Storing the key now is
+   harmless and correct; it does nothing until C10. Worth noting that the same
+   compatibility layer serves `/v1/images/generations`, so C10 no longer needs a
+   second vendor — but image *editing* from a source URL is not that endpoint,
+   so the wave-8 work is unchanged.
 
 ### Missing backend contracts
 
@@ -905,7 +935,6 @@ model, per the phase 0 rule.
 |---|---|---|---|---|
 | S1 | Trending rail on Browse | — | — | **Already built.** `browse_page.dart` renders it with the honest label, empty state, and `browse_trending` placement, fed by `trending_products_locale` through `home_sections_locale`. The only open question is the window: Flutter ranks on `private.outbound_interest_7d`, Expo over 30 days. A parameter, not work. |
 | S2 | ~~"From creators you follow"~~ | **Done 31 July 2026.** `following_feed_locale`; a rail on `home_page.dart` through the existing card pipeline | — | `security invoker` like every other locale read, so row-level security decides whose feed it is. Renders nothing for a guest or a shopper who follows nobody |
-| S4 | On-device product-page translation | `google_mlkit_translation` in the Flutter app; no server involvement at all | a product decision on model download | Decision 32. Arabic ↔ English on device, free and offline, for a **shopper** reading a product page — not for authoring, which stays server-side. The cost is a per-pair model download on first use and a second translation implementation; the gain is no round trip and no per-character bill on the surface with the most traffic |
 | S3 | ~~Owner/administrator actions on product detail~~ | **Done 31 July 2026.** `ProductRoleActions` above the highlights | — | role comes from the server-resolved profile, as required. An administrator gets the console link, unpublish, and delete; delete surfaces the server's own refusal rather than pre-empting it, because only the server knows whether an outbound tap was recorded |
 
 S2 is an **explicit labelled rail**, not Expo's invisible merge into the Home
@@ -1001,7 +1030,40 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**30 July 2026 (latest) — the gateway is deleted, and on-device AI was checked rather than assumed**
+**30 July 2026 (latest) — three providers chosen, and the one line that would have broken all of them**
+
+- **Decision 33 settles the credentials**: Google Flash Lite for text, Azure for
+  translation, a separate key for image editing, all set on `/admin/ai`. The
+  implementation stays as it is; only two things were needed to make that
+  configuration reachable, and both were real.
+- **Google was not in the preset table.** Naming it on `/admin/ai` would have
+  failed `providerBaseUrl` outright — the very guard added on 30 July to stop an
+  administrator naming an address. One preset line fixes it, and the OpenAI
+  compatibility layer needs no vendor branch: `/chat/completions`, Bearer auth.
+- **The one that would have been a silent, total failure.** Gemini's
+  compatibility layer documents that unsupported parameters are **silently
+  ignored**, and `response_format: json_object` is not among the documented ones.
+  So on this provider nothing enforces JSON but the system prompt — and a model
+  merely *asked* for JSON commonly wraps it in a ```json fence. `JSON.parse`
+  failed on that and fell through to `{ text: … }`, so every action on every one
+  of the five surfaces would have "succeeded" and then reported nothing to
+  apply, on every call, with no error anywhere to explain it. The fence is
+  stripped before parsing, and a test holds a fenced Arabic reply.
+- **This is the second time in two days that the failure mode was a reply shape
+  nobody had specified.** The first was the gateway asking the model for no
+  particular keys; this is a provider ignoring the parameter that was supposed
+  to guarantee them. The lesson generalises: the JSON contract is the prompt plus
+  a tolerant parser, never the vendor's flag.
+- **The image key stores but does nothing yet**, by design: `callProviderGateway`
+  refuses an image payload with `501` before reading a credential, because C10 is
+  wave 8. Recorded so it does not read as a defect when an administrator sets it.
+- **S4 is retired rather than deferred.** The product owner's rule ends it:
+  product copy is proofread in both languages and stored, and the reader's
+  setting picks which one shows. An Arabic-first editorial catalogue does not
+  show machine output to a shopper at any price.
+- 357 Flutter tests pass; 66 Deno tests pass. `flutter analyze` clean.
+
+**30 July 2026 — the gateway is deleted, and on-device AI was checked rather than assumed**
 
 - **The product owner rejected the separate host, and was right.** Decision 31
   records the reasoning; the decisive fact is that the Azure credentials had
@@ -1039,7 +1101,8 @@ Ordered by value per unit of work, respecting dependencies.
   tools is narrower and firmer: the **GenAI** APIs are Android-only, capped at
   256 input tokens, and support seven languages, **none of them Arabic**. See
   decision 32 for the three packages and why the client-side shape adds an
-  implementation rather than removing one. The good half is filed as S4.
+  implementation rather than removing one. The shopper-side half was briefly
+  filed as S4 and is retired by the product rule above.
 - **Not done, and not claimed:** still no real model call. What is left is now
   one key pasted on `/admin/ai` and a `supabase functions deploy` — no DNS, no
   proxy, no certificate, no second copy of the Azure values. 357 Flutter tests

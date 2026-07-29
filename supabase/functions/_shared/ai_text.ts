@@ -17,6 +17,7 @@ import { HttpError } from "./http.ts";
 /// These are presets, not guarantees: confirm an address against the vendor's
 /// current documentation before relying on it in production.
 const presets: Record<string, string> = {
+  google: "https://generativelanguage.googleapis.com/v1beta/openai",
   openai: "https://api.openai.com/v1",
   anthropic: "https://api.anthropic.com/v1",
   groq: "https://api.groq.com/openai/v1",
@@ -185,14 +186,31 @@ async function attemptText(
     choices?: { message?: { content?: string } }[];
   };
   const content = body.choices?.[0]?.message?.content ?? "";
+  // Falls through to text: a model that ignored the JSON instruction entirely
+  // is reported rather than failed, so the editor can still show something.
+  return jsonObjectFrom(content) ?? { text: content };
+}
+
+/// Reads a JSON object out of a model reply, tolerating a code fence.
+///
+/// `response_format` is not honoured everywhere. Gemini's OpenAI compatibility
+/// layer documents that unsupported parameters are **silently ignored**, so on
+/// that provider the only thing asking for JSON is the system prompt — and a
+/// model merely *asked* for JSON very often wraps it in a ```json fence.
+/// Without this, every action would degrade to one raw text blob and every
+/// field the Dart side reads would come back absent.
+function jsonObjectFrom(content: string): Record<string, unknown> | null {
+  const unfenced = content
+    .trim()
+    .replace(/^```[a-z]*\s*/i, "")
+    .replace(/\s*```$/, "");
   try {
-    const parsed = JSON.parse(content);
+    const parsed = JSON.parse(unfenced);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed as Record<string, unknown>;
     }
   } catch {
-    // Falls through: a model that ignored the JSON instruction is reported as
-    // text rather than as a failure, so the editor can still show something.
+    return null;
   }
-  return { text: content };
+  return null;
 }

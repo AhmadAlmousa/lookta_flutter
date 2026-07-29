@@ -181,6 +181,60 @@ Deno.test("a misconfiguration is not retried", async () => {
   assertEqual(code, "provider_not_configured", "unknown provider is refused");
 });
 
+Deno.test("Google Flash Lite is reachable by name", async () => {
+  // The configured provider for text. Its OpenAI compatibility layer takes a
+  // Bearer key and serves /chat/completions, so it needs no separate client.
+  const sent = await capture(
+    {
+      tokens: { api_key: "AIza-configured" },
+      provider_name: "google",
+      model_name: "gemini-flash-lite-latest",
+    },
+    null,
+    { action: "draft_product", input: {} },
+    () => modelReply({ title_ar: "مصباح" }),
+  );
+
+  assertEqual(
+    sent[0].url,
+    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "compatibility endpoint",
+  );
+  assertEqual(sent[0].authorization, "Bearer AIza-configured", "key used");
+});
+
+Deno.test("a fenced reply is still read as JSON", async () => {
+  // Gemini silently ignores response_format, so on that provider only the
+  // system prompt asks for JSON — and a fenced object is the usual result.
+  Deno.env.set("CUSTOM_BASE_URL", "https://models.example.com/v1");
+  Deno.env.set("CUSTOM_MODEL", "house-model");
+  const original = globalThis.fetch;
+  globalThis.fetch = () =>
+    Promise.resolve(
+      new Response(
+        JSON.stringify({
+          choices: [{
+            message: {
+              content: '```json\n{"value": "أفضل"}\n```',
+            },
+          }],
+        }),
+        { headers: { "content-type": "application/json" } },
+      ),
+    );
+  try {
+    const result = await completeText({ action: "improve_field" }, {
+      providerName: null,
+      modelName: null,
+      fallbackProviderName: null,
+      fallbackModelName: null,
+    }, "sk");
+    assertEqual(result, { value: "أفضل" }, "fence stripped");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 Deno.test("an administrator cannot name an address, only a provider", () => {
   // This is what replaces the old host allowlist: the endpoint comes from a
   // preset table or a deployment secret, never from the configured row.
