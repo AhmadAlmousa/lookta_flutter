@@ -81,6 +81,11 @@ begin
 end;
 $$;
 
+-- Rewritten 29 July 2026 from the live definition, not from the previous
+-- contents of this file. This copy had drifted: it named `curator_id` for a
+-- column called `owner_id`, dropped the `trim()` production applies to the
+-- title and the provider identifier, and raised `22023` where production
+-- raises `23514`. It could not have created a product.
 create or replace function public.create_product_draft(
   p_slug text,
   p_category_id uuid,
@@ -90,7 +95,12 @@ create or replace function public.create_product_draft(
   p_source_url text,
   p_description_ar text default '',
   p_media jsonb default '[]'::jsonb,
-  p_variants jsonb default '[]'::jsonb
+  p_variants jsonb default '[]'::jsonb,
+  p_source_payload jsonb default null,
+  p_price_amount numeric default null,
+  p_price_currency text default null,
+  p_positive_feedback_percent numeric default null,
+  p_orders_30d integer default null
 )
 returns public.products
 language plpgsql
@@ -128,10 +138,16 @@ begin
       message = 'Variants must be an array containing at most 100 items.';
   end if;
 
-  -- A category has at most one active template, so a draft adopts it instead
-  -- of asking the curator to pick one. Without this a draft in a templated
-  -- category is created with no template at all, and the required-field check
-  -- in `submit_product` can never be satisfied.
+  -- An object or nothing. A snapshot that is an array or a bare string is a
+  -- caller bug, and storing it would make the drift comparison unreadable
+  -- rather than merely empty.
+  if p_source_payload is not null
+      and jsonb_typeof(p_source_payload) <> 'object' then
+    raise exception using
+      errcode = '22023',
+      message = 'The source payload must be an object.';
+  end if;
+
   if p_template_id is null then
     select id
     into p_template_id
@@ -234,6 +250,42 @@ begin
     sort_order integer,
     is_available boolean
   );
+
+  -- The frozen record of what the provider said when this curator accepted
+  -- the product. Skipped entirely when no payload was supplied, so an import
+  -- made without a Dropshipping grant creates a product with no baseline
+  -- rather than a baseline of nothing that drift would read as real.
+  if p_source_payload is not null then
+    insert into public.ali_product_snapshots (
+      product_id,
+      source_payload,
+      price_amount,
+      price_currency,
+      positive_feedback_percent,
+      orders_30d,
+      accepted_by
+    )
+    values (
+      created.id,
+      p_source_payload,
+      -- Every one of these columns is constrained, and a provider oddity must
+      -- not fail an otherwise good import. Each is therefore dropped to null
+      -- rather than refused — and null rather than zero, because a snapshot
+      -- claiming 0% positive feedback would libel the store, while an absent
+      -- one simply has nothing to compare against.
+      case when p_price_amount >= 0 then p_price_amount end,
+      case
+        when private.is_currency(upper(p_price_currency))
+        then upper(p_price_currency)
+      end,
+      case
+        when p_positive_feedback_percent is not null
+        then least(greatest(p_positive_feedback_percent, 0), 100)
+      end,
+      case when p_orders_30d is not null then greatest(p_orders_30d, 0) end,
+      (select auth.uid())
+    );
+  end if;
 
   insert into public.product_revisions (
     product_id,

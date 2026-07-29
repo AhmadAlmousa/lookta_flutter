@@ -209,6 +209,12 @@ class CuratorRepository {
     required String aliProductId,
     required String sourceUrl,
     required List<Uri> media,
+    List<Object?> variants = const <Object?>[],
+    Map<String, Object?> sourcePayload = const <String, Object?>{},
+    num? priceAmount,
+    String? priceCurrency,
+    num? positiveFeedbackPercent,
+    int? orders30d,
   }) {
     return _guard(() async {
       final row = await _client.rpc<Map<String, Object?>>(
@@ -239,9 +245,17 @@ class CuratorRepository {
                 },
               },
           ],
-          // `ali-ingest` does not yet return provider variants; the draft is
-          // created without them rather than inventing placeholders.
-          'p_variants': const <Object?>[],
+          // Relayed exactly as `ali-ingest` produced them: the RPC owns their
+          // shape and refuses anything else, so nothing here reshapes them.
+          'p_variants': variants,
+          // Null rather than an empty object when the provider said nothing,
+          // so the RPC skips the snapshot instead of freezing a baseline of
+          // nothing that the drift comparison would then read as real.
+          'p_source_payload': sourcePayload.isEmpty ? null : sourcePayload,
+          'p_price_amount': priceAmount,
+          'p_price_currency': priceCurrency,
+          'p_positive_feedback_percent': positiveFeedbackPercent,
+          'p_orders_30d': orders30d,
         },
       );
       return CuratorProduct.fromRow(row);

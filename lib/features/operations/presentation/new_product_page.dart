@@ -178,6 +178,12 @@ class _DraftFormState extends ConsumerState<_DraftForm> {
         aliProductId: preview.productId,
         sourceUrl: preview.canonicalUrl,
         media: preview.media,
+        variants: preview.variants,
+        sourcePayload: preview.sourcePayload,
+        priceAmount: preview.priceAmount,
+        priceCurrency: preview.priceCurrency,
+        positiveFeedbackPercent: preview.positiveFeedbackPercent,
+        orders30d: preview.orders30d,
       );
       ref.invalidate(ownedProductsProvider);
       if (!mounted) {

@@ -8,6 +8,12 @@ import {
   resolveAliExpressUrl,
   signedAliExpressRequest,
 } from "../_shared/aliexpress.ts";
+import { callDs, DsUnavailable } from "../_shared/aliexpress_ds.ts";
+import {
+  type DsCatalog,
+  noDsCatalog,
+  normalizeDsCatalog,
+} from "../_shared/ds_catalog.ts";
 import {
   errorResponse,
   noStore,
@@ -32,6 +38,24 @@ export function boundedStrings(value: unknown, maximum: number): string[] {
     .map((item) => item.trim())
     .filter((item) => item.startsWith("https://"))
     .slice(0, maximum);
+}
+
+/// A finite number, or nothing. Provider prices arrive as strings.
+export function numberOrNull(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value !== "string" || value.trim() === "") return null;
+  const parsed = Number(value.replace(/[^0-9.\-]/g, ""));
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+/// An ISO 4217 code, or nothing.
+///
+/// The snapshot column refuses anything else, and a bad code must not fail an
+/// otherwise good import.
+export function currencyOrNull(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const code = value.trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(code) ? code : null;
 }
 
 /// The provider's own category for this product, most specific first.
@@ -88,6 +112,36 @@ async function mappedCategory(
   return data?.category_id ?? null;
 }
 
+/// Reads the Dropshipping catalogue entry, or returns nothing knowable.
+///
+/// Every failure is the empty catalogue: no grant, a refusal, an outage, or a
+/// product the provider does not sell to the import market all leave the
+/// preview exactly as it was before the Dropshipping application existed. An
+/// import must not fail because the richer of two sources was unavailable —
+/// the affiliate reply is still a complete, importable product.
+async function dsCatalog(
+  client: SupabaseClient<Database>,
+  productId: string,
+): Promise<DsCatalog> {
+  try {
+    const reply = await callDs(client, "aliexpress.ds.product.get", {
+      product_id: productId,
+      // The import market, not a shopper's. A curator imports one catalogue
+      // entry; which country a shopper later reads it from is decided per
+      // view by `ali-live`, and nothing here is stored per country.
+      ship_to_country: "SA",
+      target_currency: "USD",
+      target_language: "en",
+    });
+    return reply === null ? noDsCatalog : normalizeDsCatalog(reply);
+  } catch (error) {
+    if (!(error instanceof DsUnavailable)) {
+      console.error("Dropshipping catalogue read failed", error);
+    }
+    return noDsCatalog;
+  }
+}
+
 export default {
   fetch: withSupabase<Database>({ auth: "user" }, async (request, context) => {
     try {
@@ -126,6 +180,13 @@ export default {
         "product_main_image_url",
         "image_urls",
       ]);
+      const catalog = await dsCatalog(context.supabaseAdmin, productId);
+      // The affiliate images lead because they are the ones this function has
+      // always returned and a curator has already been choosing a hero from;
+      // the Dropshipping set extends that rather than reordering it.
+      const media = [
+        ...new Set([...boundedStrings(imageValue, 24), ...catalog.media]),
+      ].slice(0, 24);
 
       return noStore({
         source: {
@@ -148,22 +209,57 @@ export default {
           ]),
         },
         trust: {
+          // The affiliate reply leads because it is what this field has always
+          // meant; Dropshipping fills it only where the affiliate one is
+          // silent, so an existing value never changes shape under a curator.
           positive_feedback_percent: findProviderValue(providerResult, [
             "evaluate_rate",
             "positive_feedback_rate",
-          ]),
+          ]) ?? catalog.positiveFeedbackPercent,
           orders_30d: findProviderValue(providerResult, [
             "lastest_volume",
             "orders_30d",
-          ]),
+          ]) ?? catalog.orders30d,
         },
-        media: boundedStrings(imageValue, 24),
-        variants: [],
+        // What the curator is accepting as the baseline. Frozen into
+        // `ali_product_snapshots` by the draft writer, and the only thing
+        // `ali-live` can later call a price drop against.
+        price: {
+          amount: numberOrNull(
+            findProviderValue(providerResult, [
+              "target_sale_price",
+              "sale_price",
+              "target_app_sale_price",
+            ]),
+          ) ?? catalog.variants[0]?.price_amount ?? null,
+          currency: currencyOrNull(
+            findProviderValue(providerResult, [
+              "target_sale_price_currency",
+              "sale_price_currency",
+            ]),
+          ) ?? catalog.variants[0]?.price_currency ?? null,
+        },
+        media,
+        variants: catalog.variants,
+        // Read-only source evidence shown beside the template inputs. It is
+        // deliberately not `product_specs`: `field_id` there points at a
+        // governed template field, and a provider attribute name is not one.
+        properties: catalog.properties,
+        store: {
+          name: catalog.storeName,
+          country_code: catalog.storeCountry,
+        },
+        video: catalog.video,
+        // The frozen record of what the provider said at import. Nothing has
+        // ever written `ali_product_snapshots`, which is why `ali-live` has
+        // had no price to compare against and the price-drop pill could never
+        // fire. The draft writer stores this verbatim.
+        source_payload: catalog.payload,
         completeness: {
           has_title: Boolean(
             findProviderValue(providerResult, ["product_title", "subject"]),
           ),
-          has_media: boundedStrings(imageValue, 24).length > 0,
+          has_media: media.length > 0,
           requires_editor_review: true,
         },
       });

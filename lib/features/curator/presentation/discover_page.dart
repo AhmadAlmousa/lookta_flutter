@@ -330,6 +330,12 @@ class _ResultsState extends ConsumerState<_Results> {
         aliProductId: preview.productId,
         sourceUrl: preview.canonicalUrl,
         media: preview.media,
+        variants: preview.variants,
+        sourcePayload: preview.sourcePayload,
+        priceAmount: preview.priceAmount,
+        priceCurrency: preview.priceCurrency,
+        positiveFeedbackPercent: preview.positiveFeedbackPercent,
+        orders30d: preview.orders30d,
       );
       return ImportOutcome(
         productId: candidate.productId,

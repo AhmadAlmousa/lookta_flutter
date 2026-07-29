@@ -52,6 +52,58 @@ void main() {
 
       expect(() => AliIngestResponse.fromJson(json), throwsFormatException);
     });
+
+    test('an affiliate-only preview still parses', () {
+      // Every Dropshipping field is absent when no grant answered, which is
+      // also what a deployment whose function is older than its client sends.
+      // None of them may turn a good import into a parse failure.
+      final response = AliIngestResponse.fromJson(_responseJson());
+
+      check(response.properties).isEmpty();
+      check(response.store).isNull();
+      check(response.video).isNull();
+      check(response.sourcePayload).isEmpty();
+      check(response.price).isNull();
+    });
+
+    test('reads the Dropshipping preview a live grant produces', () {
+      final json = _responseJson();
+      json['properties'] = <Object?>[
+        <String, Object?>{'name': 'Material', 'value': 'Brass'},
+      ];
+      json['store'] = <String, Object?>{
+        'name': 'Example Lighting',
+        'country_code': 'CN',
+      };
+      json['video'] = 'https://video.example.com/clip.mp4';
+      json['source_payload'] = <String, Object?>{'subject': 'Desk lamp'};
+      json['price'] = <String, Object?>{'amount': 18.42, 'currency': 'USD'};
+
+      final response = AliIngestResponse.fromJson(json);
+      check(response.properties).length.equals(1);
+      check(response.properties.first.value).equals('Brass');
+      check(response.store!.countryCode).equals('CN');
+      check(response.video!.host).equals('video.example.com');
+      check(response.sourcePayload).length.equals(1);
+      check(response.price!.amount).equals(18.42);
+      check(response.price!.currency).equals('USD');
+    });
+
+    test('refuses source evidence that is not an object', () {
+      // A bare string or an array here would reach `create_product_draft`,
+      // which refuses it — better to fail where the message names the field.
+      final json = _responseJson();
+      json['source_payload'] = <Object?>['subject'];
+
+      expect(() => AliIngestResponse.fromJson(json), throwsFormatException);
+    });
+
+    test('refuses a store country that is not a country', () {
+      final json = _responseJson();
+      json['store'] = <String, Object?>{'name': 'X', 'country_code': 'China'};
+
+      expect(() => AliIngestResponse.fromJson(json), throwsFormatException);
+    });
   });
 }
 

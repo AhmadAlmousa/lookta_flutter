@@ -10,11 +10,16 @@ final class AliIngestResponse {
     required this.media,
     required this.variants,
     required this.completeness,
+    this.properties = const <AliIngestProperty>[],
+    this.store,
+    this.video,
+    this.sourcePayload = const <String, Object?>{},
+    this.price,
   });
 
   /// Parses the closed `ali-ingest` response contract.
   factory AliIngestResponse.fromJson(Object? value) {
-    const fields = <String>{
+    const required = <String>{
       'source',
       'content',
       'trust',
@@ -22,9 +27,21 @@ final class AliIngestResponse {
       'variants',
       'completeness',
     };
+    // The Dropshipping fields are optional so a deployment whose function is
+    // older than its client still parses: every one of them degrades to the
+    // affiliate-only preview this contract described before decision 25.
+    const fields = <String>{
+      ...required,
+      'properties',
+      'store',
+      'video',
+      'source_payload',
+      'price',
+    };
     final json = ContractValidation.object(value, 'ali-ingest response');
-    ContractValidation.requireFields(json, fields, 'ali-ingest response');
+    ContractValidation.requireFields(json, required, 'ali-ingest response');
     ContractValidation.rejectUnknownFields(json, fields, 'ali-ingest response');
+    final video = json['video'];
     return AliIngestResponse(
       source: AliIngestSource.fromJson(json['source']),
       content: AliIngestContent.fromJson(json['content']),
@@ -32,6 +49,24 @@ final class AliIngestResponse {
       media: _httpsUriList(json['media'], 'media', maximumItems: 24),
       variants: _boundedList(json['variants'], 'variants', maximumItems: 100),
       completeness: AliIngestCompleteness.fromJson(json['completeness']),
+      properties: _properties(json['properties']),
+      store: json['store'] == null
+          ? null
+          : AliIngestStore.fromJson(json['store']),
+      video: video == null
+          ? null
+          : ContractValidation.requiredHttpsUri(<String, Object?>{
+              'video': video,
+            }, 'video'),
+      sourcePayload: json['source_payload'] == null
+          ? const <String, Object?>{}
+          : ContractValidation.object(
+              json['source_payload'],
+              'ali-ingest source_payload',
+            ),
+      price: json['price'] == null
+          ? null
+          : AliIngestPrice.fromJson(json['price']),
     );
   }
 
@@ -48,10 +83,122 @@ final class AliIngestResponse {
   final List<Uri> media;
 
   /// Bounded provider variant payloads.
+  ///
+  /// Relayed verbatim into `create_product_draft`, which owns their shape and
+  /// refuses anything else, so nothing here re-describes it.
   final List<Object?> variants;
 
   /// Explicit completeness flags for the safe editorial workflow.
   final AliIngestCompleteness completeness;
+
+  /// Provider attributes, as read-only source evidence.
+  ///
+  /// Never written into `product_specs`: a spec's `field_id` points at a
+  /// governed template field, and a provider attribute name is not one.
+  final List<AliIngestProperty> properties;
+
+  /// The selling store, when the Dropshipping application answered.
+  final AliIngestStore? store;
+
+  /// Provider video, when one was returned.
+  final Uri? video;
+
+  /// What the provider said at import, frozen for the drift comparison.
+  ///
+  /// Empty when no Dropshipping grant answered, which is the state every
+  /// import was in before decision 25.
+  final Map<String, Object?> sourcePayload;
+
+  /// Provider price at import, frozen as the drift baseline.
+  final AliIngestPrice? price;
+}
+
+/// The price a curator accepts as this product's baseline.
+final class AliIngestPrice {
+  /// Creates a parsed price.
+  const AliIngestPrice({this.amount, this.currency});
+
+  /// Parses the price portion of the response.
+  factory AliIngestPrice.fromJson(Object? value) {
+    const fields = <String>{'amount', 'currency'};
+    final json = ContractValidation.object(value, 'ali-ingest price');
+    ContractValidation.rejectUnknownFields(json, fields, 'ali-ingest price');
+    final currency = ContractValidation.nullableString(json, 'currency');
+    return AliIngestPrice(
+      amount: ContractValidation.nullableNumber(json, 'amount'),
+      currency: currency == null
+          ? null
+          : ContractValidation.currencyCode(currency, 'currency'),
+    );
+  }
+
+  /// Provider amount, when one was returned.
+  final double? amount;
+
+  /// ISO 4217 code the amount is quoted in.
+  final String? currency;
+}
+
+/// One provider attribute, shown beside the editor rather than written into it.
+final class AliIngestProperty {
+  /// Creates a source property.
+  const AliIngestProperty({required this.name, required this.value});
+
+  /// Provider attribute name.
+  final String name;
+
+  /// Provider attribute value.
+  final String value;
+}
+
+/// The store a product is sold by, as the Dropshipping application reports it.
+final class AliIngestStore {
+  /// Creates a parsed store.
+  const AliIngestStore({this.name, this.countryCode});
+
+  /// Parses the store portion of the response.
+  factory AliIngestStore.fromJson(Object? value) {
+    const fields = <String>{'name', 'country_code'};
+    final json = ContractValidation.object(value, 'ali-ingest store');
+    ContractValidation.rejectUnknownFields(json, fields, 'ali-ingest store');
+    final countryCode = ContractValidation.nullableString(json, 'country_code');
+    return AliIngestStore(
+      name: ContractValidation.nullableString(json, 'name'),
+      countryCode: countryCode == null
+          ? null
+          : ContractValidation.countryCode(countryCode, 'country_code'),
+    );
+  }
+
+  /// Store name, when the provider gave one.
+  final String? name;
+
+  /// Country the store dispatches from.
+  final String? countryCode;
+}
+
+List<AliIngestProperty> _properties(Object? value) {
+  if (value == null) return const <AliIngestProperty>[];
+  if (value is! List<Object?> || value.length > 60) {
+    throw const FormatException('Expected "properties" to be a bounded array.');
+  }
+  return List.unmodifiable(
+    value.map((item) {
+      final json = ContractValidation.object(item, 'ali-ingest property');
+      return AliIngestProperty(
+        name: ContractValidation.requiredNonEmptyString(
+          json,
+          'name',
+          maximumLength: 120,
+        ),
+        value: ContractValidation.requiredNonEmptyString(
+          json,
+          'value',
+          maximumLength: 400,
+        ),
+      );
+    }),
+  );
 }
 
 /// Source identity returned by `ali-ingest`.

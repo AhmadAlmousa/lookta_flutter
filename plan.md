@@ -805,7 +805,7 @@ permissions.
 | D1 | ~~Shared DS client~~ | **Built, deployed, and connected 28 July 2026.** `_shared/aliexpress_ds.ts`, migration `20260801090000` (live), `ali-ds-grant` (`ACTIVE`), a Provider-connections card on `/admin/settings`, and a live grant — `provider_grant_status` reports `is_connected: true`, `connected_account: progware@gmail.com` | — | `signedAliExpressRequest` was left alone and a second client written, because the two token calls need a *third* signing rule again: system interfaces prepend the API path, which the affiliate signer does not do. Exactly one grant, held by one operations account. **There is no public callback**: an administrator pastes the code over their own authenticated session, which removes the `state` nonce, the redirect handling, and every unauthenticated surface that would have touched a credential. **The application is in `test` status** — access token dies in 24h, refresh token in 48h from connection — so decision 27's L1 (refresh-on-use) needs a product view roughly daily or the grant lapses and needs a manual reconnect; L2's alert is what will announce that if it happens |
 | D2 | ~~Live logistics~~ | **Built, deployed, and confirmed live 28 July 2026.** `_shared/ds_logistics.ts`; `ali-live` merges it. A direct call against production returned `shipping_amount: 0.19`, `delivery_min_days: 6`, `delivery_max_days: 10`, `ship_from_country: "CN"` for a real product — all four fields decision 10 had accepted as permanently null. The row landed in `ali_market_snapshots` the same way every other observation does | — | **it augments rather than replaces.** `productdetail.get` stays the price, tax and eligibility source untouched; Dropshipping fills only the four fields decision 10 left null. No grant, a refusal, or an outage each leave those four null — that was this function's entire behavior for the six hours between deploy and connection, and nothing about it needed to change when the grant arrived. Two DS calls per cache miss — product detail for the lead time, dispatch country and a SKU, then freight for the real fee — which the existing 24-hour cache makes once a day per product/country/currency, not once a view |
 | D3 | ~~Market badges~~ | **Built 29 July 2026.** No RPC: a filtered read of `product_live_cache` from `SupabaseMarketContextRepository.fetchMarketBadges`, one `marketBadgesProvider` family keyed on a whole surface's product identifiers, and a badge row on `ProductCard` carried by the grid and the home rail | — | decision 19's payload, now obtainable. **The proposed `market_badges` RPC was not written**: `product_live_cache_public_read` already restricts the table to unexpired rows of approved products — exactly the "only when there is current market data" rule — and `select` on it is already granted to `anon`, so a guest gets the same badges. A migration buys nothing a filter does not. Client-side it is one read per surface, not one per card. **Badges only what a product page already caused**: this never calls the provider, so a product nobody has opened in the shopper's country and currency simply has no badge |
-| D4 | Rich ingest | `ali-ingest` → `AliIngestPreview` → `createDraft`; raw payload into `ali_product_snapshots.source_payload` | D1 | variants (C11), the property table, images, video, store ratings, dispatch country. Properties are read-only source evidence beside the template inputs — decision 25 and the assessment both refuse writing them into `product_specs` by name, because `field_id` points at a governed template field. **The seller description is parked by the product owner, 28 July 2026**: `detail`/`mobile_detail` land in `source_payload` because the whole payload does, but nothing parses, sanitizes, displays or publishes them, and the eligibility question in decision 25 stops gating this row while that holds |
+| D4 | ~~Rich ingest~~ | **Built and deployed 29 July 2026**, migration `20260803090000` live, `ali-ingest` v7 `ACTIVE`. `_shared/ds_catalog.ts` normalizes `ds.product.get`; the preview carries variants, properties, video, store and the frozen payload; `create_product_draft` writes them and the snapshot in the one transaction it already owned | — | variants (C11), the property table, images, video, store ratings, dispatch country. Properties are read-only source evidence beside the template inputs — never `product_specs`, because `field_id` points at a governed template field. **The parked seller description was solved by not storing it**: `detail`/`mobile_detail` were only ever going to land in `source_payload` "because the whole payload does", so the payload is stored with exactly those two keys stripped. Nothing may parse, sanitize or display them, so keeping them would preserve that question forever and carry most of the bytes for a field no code may read. **The find:** `ali_product_snapshots` was empty in production — nothing had ever written it — so `ali-live`'s price-drop comparison had no baseline and decision 19's price-drop pill could never once have fired |
 | D5 | Better drift | `ali-sync` (A2) reads DS | D1, A2 | DS turns drift from "price moved" into "delisted", "out of stock", "no longer ships to SA" — the alerts that actually matter for a curated catalogue, and the ones a shopper notices first. Fold into A2 rather than sequencing after it |
 | D6 | AliExpress rating and review count | new columns; product detail | D4, **and a product decision** | `avg_evaluation_rating` and `evaluation_count` are real and unambiguous, and the guardrail forbids overloading `positive_feedback_percent` or `curator_rating`. The open question is not the schema, it is the page: a 4.7-star provider average printed beside a 3.5 Curator rating reads as a contradiction, and the Curator rating is the product. Recommend capturing both, publishing the **count** beside positive feedback, and holding the average until that is decided |
 | — | DS search, wholesale, certifications | — | — | `ds.text.search`/`image.searchV2` are new features, not upgrades, and carry no commission eligibility; wholesale is not this product; `ds.product.specialinfo.get` certifications are a genuine curator-evidence idea worth revisiting after D4 |
@@ -820,7 +820,7 @@ Ordered by value per unit of work, respecting dependencies.
 | ~~1~~ | ~~A7, C2, A11, S2~~ | **Done 31 July 2026.** Four RPCs over `product_events`, `page_events`, and `curator_follows`; they did have real data on day one |
 | ~~2~~ | ~~D1, D2, D3~~ | **Done.** D1 and D2 built, deployed, and confirmed live 28 July 2026, without ever waiting for a separate D0 pass — every question the probe was meant to answer was designed around instead, and D0 then ran for free the moment a real grant existed. D3 landed 29 July 2026 as a read model over the cache D2 fills, with no RPC and no second provider call |
 | 3 | ~~A12~~ + C1, A13, A14 | The AI surfaces. **A12 done and deployed 29 July 2026** and it did have to lead: the key was deployment configuration an administrator could not reach. C1, A13 and A14 remain client work. **But the gate is not the key.** Checking the project secrets while deploying showed no `LOOKTA_*_PROVIDER_URL` and no `LOOKTA_PROVIDER_ALLOWED_HOSTS` at all, so `ai-assist`, `translation` and `image-edit` have returned 503 since the day they shipped — the log's "all three functions are deployed" was true and meaningless. Before any of this wave can call a provider, someone must choose a gateway, set its URL and allowlist as deployment secrets, and paste a key on `/admin/ai`. D4 raises C1's ceiling considerably, so run it after wave 4 if the two compete |
-| 4 | **D4, C11** | Rich ingest and the variants it carries. C9 shipped ahead of this wave: the mapping needed a writer, and `ali-ingest` was already the one call every import passes through |
+| 4 | ~~D4~~ + C11 | **D4 done 29 July 2026**, taken ahead of the rest of wave 3 because wave 3 turned out to be gated on a gateway decision and this row was not gated on anything. C9 shipped ahead of this wave too: the mapping needed a writer, and `ali-ingest` was already the one call every import passes through. C11 is now half-done by consequence — variants are imported and stored; what remains is the curator's reorder-and-remove surface, since decision 25 settled that variants are imported rather than authored |
 | 5 | A1, A2 + **D5**, **A15 together** | The two jobs plus their manual triggers. Per decision 22 the triggers are the interim scheduling answer, not a nicety. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide |
 | 6 | A3, A5, A6, C3, C5 | Read-only over the tables wave 5 fills |
 | 7 | A4, A8, A9, A10 | The heavy analytics. A4 is the largest single screen here; starting it before wave 5 leaves most of its columns empty |
@@ -831,7 +831,58 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**29 July 2026 (latest) — A12, and the table that was already waiting for it**
+**29 July 2026 (latest) — D4, and a snapshot table nobody had ever written**
+
+- **Taken out of order, deliberately.** Wave 3's remainder needs a gateway
+  address that does not exist and a decision about which provider to use.
+  D4 needed only D1, which is live. The wave-3 note already said to run C1
+  after wave 4 if the two competed; they compete, so this went first.
+- **`ali_product_snapshots` had zero rows in production.** Nothing has ever
+  written it since it was created on 23 July. `ali-live` reads it on every
+  product view to decide whether the price has fallen, so decision 19's
+  price-drop pill has never been able to fire — not because the logic was
+  wrong but because there was no baseline to compare against. The row belongs
+  at import, the one moment a curator accepts a price, and it now lands inside
+  `create_product_draft` rather than as a second client write that could leave
+  a product with no baseline.
+- **The schema file had drifted from production, and rewriting from it would
+  have broken imports.** `schemas/04_functions.sql`'s `create_product_draft`
+  names `curator_id` for a column called `owner_id`, drops the `trim()`
+  production applies to the title and provider identifier, and raises `22023`
+  where production raises `23514`. The first migration draft was written from
+  that file and failed against production with `column "curator_id" does not
+  exist` — which is the good outcome, because a version that *did* apply would
+  have silently reverted three live behaviours. The migration was rebuilt from
+  `pg_get_functiondef` and the schema file corrected to match.
+- **Two null-handling bugs caught before they shipped.** `greatest(NULL, 0)`
+  returns `0` in Postgres, so an absent feedback score would have been stored
+  as a snapshot claiming the store had **0% positive feedback** — a number the
+  drift comparison would then treat as real. Likewise an unparseable currency
+  would have failed the constraint and taken the whole import down. Both now
+  drop to null: a provider oddity is not a reason to refuse a good product.
+- **Exercised against production, then pushed properly.** The whole migration
+  ran in a rolled-back transaction as a real actor: two variants inserted, the
+  snapshot written with price, currency, feedback and payload readable back,
+  `trim()` still applied, an import with no payload creating **no** snapshot
+  rather than an empty one, and a negative price plus a currency of `dollars`
+  both landing as null without failing. Then `supabase db push`, and
+  `db push --dry-run` reports `upToDate: true`.
+- **The seller description question was dissolved rather than answered.**
+  `detail` and `mobile_detail` were only ever going to be stored "because the
+  whole payload does". They are stripped from the payload at normalization, so
+  there is no sanitization question to keep parked and most of the payload's
+  bytes never land.
+- **Not done, and not claimed:** the normalizer's field mapping is written
+  against the documented `ds.product.get` shape and **has not been checked
+  against a real reply** — the endpoint needs a signed-in curator to invoke,
+  which this session cannot do. The failure mode is safe by construction: an
+  unexpected shape yields the empty catalogue, so the import still succeeds
+  with affiliate data exactly as before. The first real import will confirm or
+  correct the mapping, and is worth watching. C11's curator surface for
+  reordering and removing variants does not exist yet — they import and store,
+  but nothing displays them.
+
+**29 July 2026 — A12, and the table that was already waiting for it**
 
 - **No new table, no new endpoint.** `private.provider_configs` has held
   `model_name`, `fallback_provider_name` and `fallback_model_name` since
@@ -857,12 +908,19 @@ Ordered by value per unit of work, respecting dependencies.
   The whole migration ran inside a rolled-back transaction impersonating a
   real administrator: a key wrote and read back, a model-only write left the
   stored key intact, the grant row refused a key, and the live Dropshipping
-  grant still read `connected`. Then it was applied for real — and
-  `apply_migration` recorded **no** bookkeeping row, the same
-  applied-versus-marked-applied split that cost six days on 28 July, caught
-  this time by checking `schema_migrations` rather than trusting
-  `{"success": true}`. Version `20260802090000` was inserted to match the
-  local file; 34 files, 34 remote versions.
+  grant still read `connected`. Then it was applied for real.
+- **Correcting this entry, 29 July 2026.** It first claimed `apply_migration`
+  recorded no bookkeeping row. It did: as version `20260729031034`, a
+  wall-clock timestamp that sorts *below* `20260801090000` and so fell outside
+  the three rows that were checked. A hand-inserted `20260802090000` was then
+  added on top, leaving the same migration recorded twice. `db push` refused
+  the next migration and named the phantom, which is how it surfaced. The
+  statements were moved onto the version matching the local file and
+  `migration repair --status reverted 20260729031034` removed the other. **The
+  lesson is narrower than "check the table": check it the way the tool that
+  will complain does.** Reading the top of a descending sort is not reading
+  the table, and a tool that versions by wall clock will always sort under a
+  project that versions by intent.
 - **The key is preferred, the environment still works.** `callProviderGateway`
   reads the configured key and falls back to the deployment secret when
   nothing is configured — which is every deployment's state right now, so

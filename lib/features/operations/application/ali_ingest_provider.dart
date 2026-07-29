@@ -5,6 +5,8 @@ import '../../../app/app_config.dart';
 import '../../../core/transport/ali_ingest_contract.dart';
 import '../data/ali_ingest_repository.dart';
 
+export '../../../core/transport/ali_ingest_contract.dart'
+    show AliIngestProperty, AliIngestStore;
 export '../data/ali_ingest_repository.dart'
     show AliIngestException, AliIngestRepository;
 
@@ -19,6 +21,15 @@ class AliIngestPreview {
     required this.hasTitle,
     required this.hasMedia,
     this.mappedCategoryId,
+    this.variants = const <Object?>[],
+    this.properties = const <AliIngestProperty>[],
+    this.store,
+    this.video,
+    this.sourcePayload = const <String, Object?>{},
+    this.priceAmount,
+    this.priceCurrency,
+    this.positiveFeedbackPercent,
+    this.orders30d,
   });
 
   /// Creates a presentation preview from the validated transport contract.
@@ -31,6 +42,17 @@ class AliIngestPreview {
       hasTitle: response.completeness.hasTitle,
       hasMedia: response.completeness.hasMedia,
       mappedCategoryId: response.source.mappedCategoryId,
+      variants: response.variants,
+      properties: response.properties,
+      store: response.store,
+      video: response.video,
+      sourcePayload: response.sourcePayload,
+      priceAmount: response.price?.amount,
+      priceCurrency: response.price?.currency,
+      // `trust` is deliberately opaque in the contract because the provider's
+      // own types vary, so the numbers are recovered here rather than there.
+      positiveFeedbackPercent: _percent(response.trust.positiveFeedbackPercent),
+      orders30d: _count(response.trust.thirtyDayOrders),
     );
   }
 
@@ -60,6 +82,60 @@ class AliIngestPreview {
   /// Null unless an administrator has mapped that source category, so a caller
   /// falls back to whichever category the curator chose.
   final String? mappedCategoryId;
+
+  /// Provider options, relayed into `create_product_draft` untouched.
+  ///
+  /// Empty when no Dropshipping grant answered, which is what the affiliate
+  /// endpoint alone could ever say.
+  final List<Object?> variants;
+
+  /// Provider attributes, shown as evidence and never written as specs.
+  final List<AliIngestProperty> properties;
+
+  /// The selling store, when the provider named one.
+  final AliIngestStore? store;
+
+  /// Provider video, when one was returned.
+  final Uri? video;
+
+  /// What the provider said at import, stored as the drift baseline.
+  final Map<String, Object?> sourcePayload;
+
+  /// Provider price at import, frozen as the drift baseline.
+  final double? priceAmount;
+
+  /// Currency [priceAmount] is quoted in.
+  final String? priceCurrency;
+
+  /// Store feedback score at import.
+  final double? positiveFeedbackPercent;
+
+  /// Store order volume at import.
+  final int? orders30d;
+
+  /// Number of provider options this import would create.
+  int get variantCount => variants.length;
+}
+
+/// Reads a percentage the provider may have sent as a number or a string.
+///
+/// Out of range reads as absent: the snapshot column refuses it anyway, and a
+/// clamped guess is a claim about a store nobody made.
+double? _percent(Object? value) {
+  final parsed = _number(value);
+  return parsed != null && parsed >= 0 && parsed <= 100 ? parsed : null;
+}
+
+/// Reads an order count the provider may have sent as a number or a string.
+int? _count(Object? value) {
+  final parsed = _number(value);
+  return parsed != null && parsed >= 0 ? parsed.round() : null;
+}
+
+double? _number(Object? value) {
+  if (value is num) return value.isFinite ? value.toDouble() : null;
+  if (value is! String) return null;
+  return double.tryParse(value.replaceAll(RegExp(r'[^0-9.\-]'), ''));
 }
 
 /// Provides the configured AliExpress source-preview repository.
