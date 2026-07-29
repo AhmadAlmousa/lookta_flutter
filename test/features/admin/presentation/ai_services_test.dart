@@ -65,6 +65,44 @@ void main() {
     expect(repository.written?.kind, 'ai_text');
   });
 
+  testWidgets('nothing stored means nothing to take back', (tester) async {
+    await tester.pumpWidget(const _Harness(child: AiServicesPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Remove key'), findsNothing);
+  });
+
+  testWidgets('a stored key can be removed without pasting another', (
+    tester,
+  ) async {
+    // The only way out of a typo: a stored key cannot be read back to check,
+    // and replacing it needs a key that works.
+    final repository = _FakeRepository();
+    await tester.pumpWidget(
+      _Harness(
+        repository: repository,
+        services: const <ProviderGrant>[
+          ProviderGrant(
+            kind: 'ai_text',
+            name: 'AI text',
+            credentialKind: 'api_key',
+            isConnected: true,
+          ),
+        ],
+        child: const AiServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final remove = find.text('Remove key');
+    await tester.ensureVisible(remove);
+    await tester.pumpAndSettle();
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+
+    expect(repository.cleared, 'ai_text');
+  });
+
   testWidgets('a pasted key is sent, and not left in the field', (
     tester,
   ) async {
@@ -95,10 +133,11 @@ Future<void> _save(WidgetTester tester) async {
 }
 
 class _Harness extends StatelessWidget {
-  const _Harness({required this.child, this.repository});
+  const _Harness({required this.child, this.repository, this.services});
 
   final Widget child;
   final AdminRepository? repository;
+  final List<ProviderGrant>? services;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +145,7 @@ class _Harness extends StatelessWidget {
       overrides: [
         adminRepositoryProvider.overrideWithValue(repository),
         adminProviderGrantsProvider.overrideWith(
-          (ref) => <ProviderGrant>[_grant, _service],
+          (ref) => <ProviderGrant>[_grant, ...(services ?? const <ProviderGrant>[_service])],
         ),
         adminSettingsProvider.overrideWith(
           (ref) => const InterfaceSettings(
@@ -131,6 +170,12 @@ typedef _Written = ({String kind, String? apiKey, String? modelName});
 
 class _FakeRepository implements AdminRepository {
   _Written? written;
+  String? cleared;
+
+  @override
+  Future<void> clearProviderKey(String kind) async {
+    cleared = kind;
+  }
 
   @override
   Future<void> writeProviderKey({

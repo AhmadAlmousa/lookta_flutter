@@ -2461,6 +2461,43 @@ begin
 end;
 $$;
 
+create or replace function public.clear_provider_key(p_provider_kind text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  config private.provider_configs;
+begin
+  perform private.assert_administrator();
+
+  select * into config
+  from private.provider_configs
+  where provider_kind = p_provider_kind;
+
+  -- A grant is revoked by reconnecting, not by clearing: dropping the
+  -- Dropshipping tokens here would strand the one operations account.
+  if not found or config.credential_kind <> 'api_key' then
+    raise exception using
+      errcode = '22023',
+      message = 'Unknown AI provider.';
+  end if;
+
+  update private.provider_configs
+  set
+    vault_secret_id = null,
+    is_enabled = false,
+    updated_by = auth.uid(),
+    updated_at = now()
+  where provider_kind = p_provider_kind;
+
+  if config.vault_secret_id is not null then
+    delete from vault.secrets where id = config.vault_secret_id;
+  end if;
+end;
+$$;
+
 -- Reads the decrypted grant. Service role only: this returns a credential.
 create or replace function public.read_provider_grant(p_provider_kind text)
 returns jsonb

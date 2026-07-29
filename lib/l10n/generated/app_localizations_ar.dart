@@ -2722,6 +2722,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiProviderSaved => 'تم تحديث مزوّد الذكاء الاصطناعي.';
 
   @override
+  String get aiProviderClear => 'إزالة المفتاح';
+
+  @override
+  String get aiProviderCleared =>
+      'تمت إزالة المفتاح. تعتمد هذه الواجهة الآن على مفتاح النشر.';
+
+  @override
   String get auditBody =>
       'ما قبلته قاعدة البيانات، تكتبه دوال سير العمل نفسها.';
 

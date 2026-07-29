@@ -133,7 +133,23 @@ async function dsCatalog(
       target_currency: "USD",
       target_language: "en",
     });
-    return reply === null ? noDsCatalog : normalizeDsCatalog(reply);
+    if (reply === null) return noDsCatalog;
+    const catalog = normalizeDsCatalog(reply);
+    // The field mapping is written against the documented shape and cannot be
+    // exercised without a curator's session, so it reports itself instead: a
+    // reply that yielded nothing at all means the provider renamed something,
+    // and the key names are what a fix needs. Names only — the reply itself is
+    // a whole product payload and does not belong in a log.
+    if (
+      catalog.variants.length === 0 && catalog.properties.length === 0 &&
+      catalog.media.length === 0
+    ) {
+      console.warn(
+        "Dropshipping answered but nothing mapped; top-level keys:",
+        Object.keys(reply).join(","),
+      );
+    }
+    return catalog;
   } catch (error) {
     if (!(error instanceof DsUnavailable)) {
       console.error("Dropshipping catalogue read failed", error);

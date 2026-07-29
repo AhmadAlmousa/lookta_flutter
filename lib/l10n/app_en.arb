@@ -1410,6 +1410,8 @@
   "aiProviderKeyLabel": "API key",
   "aiProviderKeyHelp": "Paste a key to replace the stored one. A stored key can never be read back, here or anywhere else.",
   "aiProviderSaved": "AI provider updated.",
+  "aiProviderClear": "Remove key",
+  "aiProviderCleared": "Key removed. This surface falls back to the deployment secret.",
   "auditBody": "What the database accepted, written by the workflow functions themselves.",
   "auditEmptyTitle": "Nothing recorded",
   "auditEmptyBody": "Administrator actions appear here as they happen.",

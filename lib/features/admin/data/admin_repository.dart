@@ -832,6 +832,19 @@ class AdminRepository {
     });
   }
 
+  /// Removes a stored AI provider key and reverts to the deployment secret.
+  ///
+  /// The only way back from a mistyped key, since a stored one cannot be read
+  /// to check it and replacing it needs a key that works.
+  Future<void> clearProviderKey(String kind) {
+    return _guard(() async {
+      await _client.rpc<void>(
+        'clear_provider_key',
+        params: <String, Object?>{'p_provider_kind': kind},
+      );
+    });
+  }
+
   /// Loads per-curator productivity and reach over a trailing window.
   ///
   /// The reach figures cannot be counted from the product list: `product_events`

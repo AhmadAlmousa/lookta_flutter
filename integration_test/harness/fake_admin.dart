@@ -683,6 +683,19 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<void> clearProviderKey(String kind) async {
+    _record('provider.key.clear', kind);
+    final index = providerGrants.indexWhere(
+      (row) => row['provider_kind'] == kind,
+    );
+    if (index < 0) return;
+    providerGrants[index] = <String, Object?>{
+      ...providerGrants[index],
+      'is_connected': false,
+    };
+  }
+
+  @override
   Future<List<CuratorMetrics>> fetchCuratorMetrics({int days = 30}) async {
     return CuratorMetrics.of(await fetchProducts());
   }

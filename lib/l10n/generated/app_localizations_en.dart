@@ -2739,6 +2739,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiProviderSaved => 'AI provider updated.';
 
   @override
+  String get aiProviderClear => 'Remove key';
+
+  @override
+  String get aiProviderCleared =>
+      'Key removed. This surface falls back to the deployment secret.';
+
+  @override
   String get auditBody =>
       'What the database accepted, written by the workflow functions themselves.';
 

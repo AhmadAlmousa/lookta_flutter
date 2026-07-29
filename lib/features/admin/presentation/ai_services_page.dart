@@ -120,10 +120,25 @@ class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
             ),
           ),
           const SizedBox(height: 12),
-          FilledButton.tonalIcon(
-            onPressed: _busy ? null : _save,
-            icon: const Icon(Icons.save_outlined),
-            label: Text(l10n.save),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: _busy ? null : _save,
+                icon: const Icon(Icons.save_outlined),
+                label: Text(l10n.save),
+              ),
+              // Only when there is something to remove. A stored key cannot be
+              // read back to check, so this is the only way out of a typo
+              // that does not need another working key.
+              if (widget.service.isConnected)
+                TextButton.icon(
+                  onPressed: _busy ? null : _clear,
+                  icon: const Icon(Icons.key_off_outlined),
+                  label: Text(l10n.aiProviderClear),
+                ),
+            ],
           ),
         ],
       ),
@@ -154,6 +169,20 @@ class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
       _key.clear();
       setState(() => _busy = false);
     }
+  }
+
+  Future<void> _clear() async {
+    final repository = ref.read(adminRepositoryProvider);
+    if (repository == null) return;
+    setState(() => _busy = true);
+    await runAdminAction(
+      context,
+      ref,
+      () => repository.clearProviderKey(widget.service.kind),
+      refresh: () => ref.invalidate(adminProviderGrantsProvider),
+      successMessage: context.l10n.aiProviderCleared,
+    );
+    if (mounted) setState(() => _busy = false);
   }
 }
 

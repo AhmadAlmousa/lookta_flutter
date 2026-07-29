@@ -831,7 +831,47 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**29 July 2026 (latest) — D4, and a snapshot table nobody had ever written**
+**29 July 2026 (latest) — closing the three open points from D4 and A12**
+
+- **The schema drift was audited, and `create_product_draft` was the only
+  one.** All 57 live functions in `public` and `private` were compared against
+  `supabase/schemas/*.sql` by hashing each body with comments stripped and
+  whitespace removed, so formatting differences could not hide a real one.
+  **57 of 57 now match**; before the D4 fix, `create_product_draft` was the
+  single mismatch. The first attempt reported 57 drifted, which was the
+  comparison's own bug — one side trimmed and the other did not — and is worth
+  recording, because an audit that flags everything is as useless as one that
+  flags nothing. The script is not kept: it reads the live catalogue and the
+  schema files and can be rewritten in a few minutes when it is next wanted.
+- **The Dropshipping field mapping still cannot be exercised, so it now
+  reports itself.** Invoking `ali-ingest` needs a curator's session, which no
+  automated check here has. Instead, a reply that produced no variants, no
+  properties and no media logs a warning with the reply's **top-level key
+  names** — names only, never the payload. If AliExpress has renamed something
+  the first real import says so in the function logs, with exactly the
+  information a fix needs, instead of silently importing an affiliate-only
+  product forever. Partial evidence already exists: `ali-live`'s live call on
+  28 July found `sku_id` and `store_country_code` in the same reply, so the
+  wrappers this normalizer unwraps are real and reachable.
+- **A pasted key can now be taken back.** `write_provider_key` could replace a
+  key but not remove one, and a stored key cannot be read to check it — so a
+  typo on first setup left the AI surfaces pointed at a bad credential with no
+  route back to the deployment secret except pasting another *working* key,
+  which is exactly what someone setting one up for the first time may not
+  have. This was filed as a deliberate deferral and was wrong to defer: it is
+  the most likely single mistake on a brand-new configuration page.
+  `clear_provider_key` (migration `20260803100000`, live) disables the row and
+  deletes the Vault secret, so the gateway falls back to the environment
+  exactly as before. It refuses the Dropshipping row, which is revoked by
+  reconnecting rather than cleared. Exercised against production in a
+  rolled-back transaction: connected before, not connected after, the Vault
+  row gone, `read_provider_grant` null, and the live grant untouched.
+- **Still open, and not mine to close:** no `LOOKTA_*_PROVIDER_URL` or
+  `LOOKTA_PROVIDER_ALLOWED_HOSTS` is set, so wave 3 waits on a gateway
+  decision. `package.json`/`package-lock.json` at the repository root remain
+  untracked.
+
+**29 July 2026 — D4, and a snapshot table nobody had ever written**
 
 - **Taken out of order, deliberately.** Wave 3's remainder needs a gateway
   address that does not exist and a decision about which provider to use.
@@ -878,9 +918,10 @@ Ordered by value per unit of work, respecting dependencies.
   which this session cannot do. The failure mode is safe by construction: an
   unexpected shape yields the empty catalogue, so the import still succeeds
   with affiliate data exactly as before. The first real import will confirm or
-  correct the mapping, and is worth watching. C11's curator surface for
-  reordering and removing variants does not exist yet — they import and store,
-  but nothing displays them.
+  correct the mapping — and it now announces itself in the logs rather than
+  waiting to be asked (see the entry above). C11's curator surface for
+  reordering and removing variants does not exist yet — variants import and
+  store, but nothing displays them.
 
 **29 July 2026 — A12, and the table that was already waiting for it**
 

@@ -4814,6 +4814,18 @@ abstract class AppLocalizations {
   /// **'AI provider updated.'**
   String get aiProviderSaved;
 
+  /// No description provided for @aiProviderClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get aiProviderClear;
+
+  /// No description provided for @aiProviderCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Key removed. This surface falls back to the deployment secret.'**
+  String get aiProviderCleared;
+
   /// No description provided for @auditBody.
   ///
   /// In en, this message translates to:
