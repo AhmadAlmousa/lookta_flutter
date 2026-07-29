@@ -891,16 +891,28 @@ Ordered by value per unit of work, respecting dependencies.
   specific reason worth recording: **the new block only executes when a patch
   carries a `variants` key, and no deployed client sends one**, so the change
   was inert until the Flutter side landed in the same pass.
-- **A live cross-cutting defect found in passing, not fixed here.**
-  `postgrest-dart`'s `.order()` defaults to `ascending: false`. Eighteen call
-  sites in `curator_repository.dart` and `admin_repository.dart` pass no
-  `ascending`, so **every one of them reads descending** — eight of them on
-  `sort_order`, a column that exists to define ascending display order. The
-  curator gallery, template fields, collection membership, homepage sections
-  and the administrator taxonomy lists are all reversed today. `fetchVariants`
-  states `ascending: true` explicitly rather than copying its neighbours.
-  Tracked as its own change, because the ordering intent of `submitted_at` on
-  the review queue is a product question and not obviously the same answer.
+- **A live cross-cutting defect found in passing, and fixed in its own
+  commit.** `postgrest-dart`'s `.order()` defaults to **`ascending: false`**,
+  not true. Eighteen call sites across `curator_repository.dart` and
+  `admin_repository.dart` passed no `ascending`, so every one of them read
+  **descending**: the curator gallery and its template fields, the tag
+  vocabulary, campaign membership, the administrator category, template,
+  collection and homepage-section lists, the source-category mapping, the user
+  list, and the review queue. Eight were on `sort_order` — a column whose only
+  purpose is to define ascending display order — so an administrator's chosen
+  homepage order was being shown, and a curator's gallery presented, backwards.
+  The intent was never ambiguous: **every place the author wanted descending,
+  they wrote `ascending: false` explicitly** (`updated_at`, `revision`,
+  `created_at`, `is_hero`, `version`), so the omissions are uniformly the bug.
+  All eighteen now state `ascending: true`.
+- **Nothing in the suite could have caught it, which is the more useful
+  finding.** All 317 tests pass both before and after a change that reverses
+  nine screens, because every test — including the 25 whole-app journeys —
+  replaces each repository at its own interface, so no PostgREST query is ever
+  constructed, let alone sent. The journeys' stated limit ("they prove how the
+  app composes, not that the backend agrees") has a sharper edge than phase 12
+  records: a defect in *how a query is written* is invisible to every layer of
+  testing this project currently has, and this one had been shipped and live.
 - **Not done, and not claimed:** no import has ever produced a variant, so the
   panel has never rendered a real row — only the domain helpers and the RPC are
   exercised. There is no widget test for `ProductEditorPage` at all (there was

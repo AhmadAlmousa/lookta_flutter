@@ -78,7 +78,7 @@ class AdminRepository {
           .from('products')
           .select(_productColumns)
           .eq('status', 'pending')
-          .order('submitted_at')
+          .order('submitted_at', ascending: true)
           .limit(productLimit);
       return rows.map(AdminProduct.fromRow).toList(growable: false);
     });
@@ -133,7 +133,7 @@ class AdminRepository {
           .select('id, source_url, sort_order, is_hero, crop_metadata')
           .eq('product_id', productId)
           .order('is_hero', ascending: false)
-          .order('sort_order');
+          .order('sort_order', ascending: true);
       return rows.map(CuratorMedia.fromRow).toList(growable: false);
     });
   }
@@ -263,8 +263,8 @@ class AdminRepository {
             'id, parent_id, slug, default_name, emoji, sort_order, '
             'is_visible',
           )
-          .order('sort_order')
-          .order('default_name');
+          .order('sort_order', ascending: true)
+          .order('default_name', ascending: true);
       return rows.map(CatalogCategory.fromRow).toList(growable: false);
     });
   }
@@ -311,7 +311,7 @@ class AdminRepository {
             'id, slug, default_name, translations, '
             'product_tags(count)',
           )
-          .order('slug');
+          .order('slug', ascending: true);
       return rows.map(CatalogTag.fromRow).toList(growable: false);
     });
   }
@@ -354,7 +354,7 @@ class AdminRepository {
             'id, category_id, default_name, version, is_active, '
             'archived_at, categories(default_name), template_fields(count)',
           )
-          .order('default_name');
+          .order('default_name', ascending: true);
       return rows.map(CatalogTemplate.fromRow).toList(growable: false);
     });
   }
@@ -439,7 +439,7 @@ class AdminRepository {
             'is_required, is_filterable, is_critical, sort_order',
           )
           .eq('template_id', templateId)
-          .order('sort_order');
+          .order('sort_order', ascending: true);
       return rows.map(CatalogTemplateField.fromRow).toList(growable: false);
     });
   }
@@ -481,7 +481,7 @@ class AdminRepository {
             'id, slug, default_title, default_description, is_active, '
             'starts_at, ends_at, collection_products(count)',
           )
-          .order('default_title');
+          .order('default_title', ascending: true);
       return rows.map(CatalogCollection.fromRow).toList(growable: false);
     });
   }
@@ -521,7 +521,7 @@ class AdminRepository {
           .from('collection_products')
           .select('product_id, sort_order, products(title_ar, status)')
           .eq('collection_id', collectionId)
-          .order('sort_order');
+          .order('sort_order', ascending: true);
       return rows.map(CollectionMember.fromRow).toList(growable: false);
     });
   }
@@ -579,7 +579,7 @@ class AdminRepository {
             'id, section_type, default_title, category_id, '
             'collection_id, product_limit, sort_order, is_active',
           )
-          .order('sort_order');
+          .order('sort_order', ascending: true);
       return rows.map(HomepageSection.fromRow).toList(growable: false);
     });
   }
@@ -617,8 +617,8 @@ class AdminRepository {
             'id, source_category_id, source_name, category_id, '
             'last_seen_at',
           )
-          .order('category_id', nullsFirst: true)
-          .order('source_name');
+          .order('category_id', nullsFirst: true, ascending: true)
+          .order('source_name', ascending: true);
       return rows.map(SourceCategoryMapping.fromRow).toList(growable: false);
     });
   }
@@ -666,8 +666,8 @@ class AdminRepository {
       final rows = await _client
           .from('profiles')
           .select('id, display_name, role, is_active, bio, created_at')
-          .order('role')
-          .order('display_name');
+          .order('role', ascending: true)
+          .order('display_name', ascending: true);
       return rows.map(AdminUser.fromRow).toList(growable: false);
     });
   }

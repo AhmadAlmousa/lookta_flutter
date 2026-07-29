@@ -69,7 +69,7 @@ class CuratorRepository {
           .select('id, source_url, sort_order, is_hero, crop_metadata')
           .eq('product_id', productId)
           .order('is_hero', ascending: false)
-          .order('sort_order');
+          .order('sort_order', ascending: true);
       return rows.map(CuratorMedia.fromRow).toList(growable: false);
     });
   }
@@ -114,7 +114,7 @@ class CuratorRepository {
           .eq('templates.category_id', categoryId)
           .eq('templates.is_active', true)
           .isFilter('templates.archived_at', null)
-          .order('sort_order');
+          .order('sort_order', ascending: true);
       return rows
           .map((row) => TemplateField.fromRow(row, languageCode: languageCode))
           .toList(growable: false);
@@ -167,7 +167,7 @@ class CuratorRepository {
       final rows = await _client
           .from('tags')
           .select('id, slug, default_name, translations')
-          .order('slug');
+          .order('slug', ascending: true);
       return rows
           .map((row) => ProductTag.fromRow(row, languageCode: languageCode))
           .toList(growable: false);
@@ -353,7 +353,7 @@ class CuratorRepository {
           .from('product_campaign_items')
           .select('product_id, sort_order, products(title_ar)')
           .eq('campaign_id', campaignId)
-          .order('sort_order');
+          .order('sort_order', ascending: true);
       return rows.map(CuratorCampaignItem.fromRow).toList(growable: false);
     });
   }
