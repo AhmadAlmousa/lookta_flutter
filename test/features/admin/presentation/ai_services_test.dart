@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lookta/app/app_config.dart';
 import 'package:lookta/features/admin/application/admin_providers.dart';
 import 'package:lookta/features/admin/data/admin_repository.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
 import 'package:lookta/features/admin/presentation/admin_settings_page.dart';
 import 'package:lookta/features/admin/presentation/ai_services_page.dart';
+import 'package:lookta/features/operations/application/ai_provider.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 
 const _grant = ProviderGrant(
@@ -17,6 +19,14 @@ const _grant = ProviderGrant(
 );
 
 const _service = ProviderGrant(
+  kind: 'ai_translation',
+  name: 'AI translation',
+  credentialKind: 'api_key',
+  isConnected: false,
+);
+
+/// Text assistance authenticates as the Firebase app now, so it has no key.
+const _textService = ProviderGrant(
   kind: 'ai_text',
   name: 'AI text',
   credentialKind: 'api_key',
@@ -30,7 +40,7 @@ void main() {
     await tester.pumpWidget(const _Harness(child: AiServicesPage()));
     await tester.pumpAndSettle();
 
-    expect(find.text('AI text'), findsWidgets);
+    expect(find.text('AI translation'), findsWidgets);
     expect(find.text('AliExpress Dropshipping'), findsNothing);
     expect(find.text('Authorization code'), findsNothing);
   });
@@ -42,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('AliExpress Dropshipping'), findsOneWidget);
-    expect(find.text('AI text'), findsNothing);
+    expect(find.text('AI translation'), findsNothing);
   });
 
   testWidgets('a blank key field keeps the stored key', (tester) async {
@@ -62,7 +72,7 @@ void main() {
     // re-paste a secret they were never able to read.
     expect(repository.written?.apiKey, isNull);
     expect(repository.written?.modelName, 'claude-opus-5');
-    expect(repository.written?.kind, 'ai_text');
+    expect(repository.written?.kind, 'ai_translation');
   });
 
   testWidgets('nothing stored means nothing to take back', (tester) async {
@@ -83,8 +93,8 @@ void main() {
         repository: repository,
         services: const <ProviderGrant>[
           ProviderGrant(
-            kind: 'ai_text',
-            name: 'AI text',
+            kind: 'ai_translation',
+            name: 'AI translation',
             credentialKind: 'api_key',
             isConnected: true,
           ),
@@ -100,7 +110,40 @@ void main() {
     await tester.tap(remove);
     await tester.pumpAndSettle();
 
-    expect(repository.cleared, 'ai_text');
+    expect(repository.cleared, 'ai_translation');
+  });
+
+  testWidgets('text assistance is not offered a key it no longer uses', (
+    tester,
+  ) async {
+    // It reaches Gemini through the Firebase SDK, so the Firebase app is the
+    // credential. Leaving the old card up would invite an administrator to
+    // paste a key that nothing reads — which is how the provider field ended up
+    // holding an endpoint URL.
+    await tester.pumpWidget(
+      const _Harness(
+        services: <ProviderGrant>[_textService],
+        child: AiServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('AI text'), findsNothing);
+    expect(find.text('API key'), findsNothing);
+  });
+
+  testWidgets('the model card offers the verified default', (tester) async {
+    await tester.pumpWidget(const _Harness(child: AiServicesPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Editorial model'), findsOneWidget);
+    expect(
+      find.text(FirebaseAiRepository.defaultModelName),
+      findsOneWidget,
+    );
+    // Test before Save: the catalogue lists withdrawn models that fail only on
+    // a real call, so saving one unverified is the trap this ordering avoids.
+    expect(find.widgetWithText(OutlinedButton, 'Test'), findsOneWidget);
   });
 
   testWidgets('a pasted key is sent, and not left in the field', (
@@ -125,7 +168,7 @@ void main() {
 ///
 /// The card is taller than a test surface, so a bare tap lands on nothing.
 Future<void> _save(WidgetTester tester) async {
-  final save = find.widgetWithText(FilledButton, 'Save');
+  final save = find.widgetWithText(FilledButton, 'Save').last;
   await tester.ensureVisible(save);
   await tester.pumpAndSettle();
   await tester.tap(save);
@@ -143,6 +186,17 @@ class _Harness extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProviderScope(
       overrides: [
+        // The model card reads runtime config to decide whether there is a
+        // backend to ask for the catalogue, so it has to be present here.
+        appConfigProvider.overrideWithValue(
+          const AppConfig(
+            environmentName: 'test',
+            siteUrl: 'https://example.invalid',
+            supabaseUrl: '',
+            supabasePublishableKey: '',
+            enableFirebase: false,
+          ),
+        ),
         adminRepositoryProvider.overrideWithValue(repository),
         adminProviderGrantsProvider.overrideWith(
           (ref) => <ProviderGrant>[_grant, ...(services ?? const <ProviderGrant>[_service])],

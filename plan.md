@@ -1064,7 +1064,75 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**30 July 2026 (latest) — a dev APK, and the failure was the host, not the code**
+**30 July 2026 (latest) — decision 32: assist moves to Gemini on the Firebase
+SDK, and two workspace defects that were one cause each**
+
+- **The AI settings page had no URL field.** The reported "filled in the url,
+  model and key, and nothing worked" resolves to `/admin/ai` offering
+  *Provider*, *Model* and *API key*, so a pasted endpoint landed in the provider
+  name — and `providerBaseUrl` in `_shared/ai_text.ts` resolves a provider by
+  name against a preset table, rejecting anything outside
+  `^[a-z][a-z0-9_]{0,30}$` with a 503 that never mentions which field was
+  wrong. The key and the model were never reached. Decision 31 chose that
+  name-not-address design deliberately, to refuse request forgery; the defect
+  was the interface offering four ways to be wrong on top of it.
+- **Assist now runs on `firebase_ai` 3.14.1 against the Gemini Developer API**
+  (`FirebaseAI.googleAI()`), one model, no credential in the app. `Schema`
+  objects in `firebase_ai_repository.dart` mirror `outputShapes` in
+  `ai_text.ts`, so the reply shape is *enforced* by the model rather than asked
+  for in prose — which is all the OpenAI-compatibility path could do, since
+  Gemini's compatibility layer silently ignores `response_format`.
+- **Translation deliberately did not move.** It has its own provider and no
+  model to choose, so `FirebaseAiRepository.translate` forwards to the existing
+  `translation` function unchanged. `ai_translation` and `ai_image` keep their
+  key cards; only `ai_text` loses one.
+- **`models.list` is not an availability signal, and this is load-bearing.**
+  Against `lookta-1fbf3` it returns 56 models, but `gemini-2.5-flash` and
+  `gemini-2.5-flash-lite` answer `generateContent` with 404 "no longer
+  available to new users", and `gemini-2.0-flash` with 429. Verified working:
+  `gemini-3.6-flash` (the default), `gemini-3.5-flash`,
+  `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, and the two rolling
+  aliases. So `/admin/ai` puts **Test before Save**: a listed model proves
+  nothing, and saving one unverified reproduces the original defect one layer
+  down.
+- **Model choice lives in `app_config` under `ai.text_model`, not
+  `provider_configs`.** A curator's editor has to *read* it and that table is
+  administrator-only by design, while `app_config` already carries `is_public`
+  and a policy that honours it. No migration.
+- **`gemini-models` is a new administrator-only Edge Function** and exists only
+  to populate the dropdown: `models.list` needs a Gemini key, and the key in
+  the APK is restricted to Firebase APIs. Shipping a second unrestricted key
+  would hand every install the ability to spend on the project. Generation does
+  not pass through it.
+- **App Check is wired** — debug provider under `kDebugMode`, Play Integrity in
+  release — because a client-side model call means the config in the APK is the
+  only thing between a stolen build and the Gemini quota.
+- **Fields emptied on app switch because of identity equality on `AppUser`.**
+  The resumed-app recheck and Supabase's own token-refresh event both re-map the
+  same session into a fresh instance; with no `==` each read as a sign-in, which
+  recomputed `accountProfileProvider`, which made `RoleGate` swap the workspace
+  for its loading state and dispose every controller under it. Fixed at the
+  cause with value equality, plus `skipLoadingOnReload: true` on the gate so a
+  re-check never unmounts an open form again. RLS remains the authority.
+- **The workspaces were a one-way door.** They sit outside the shopper shell so
+  they carry no bottom navigation, and the destination list's `go` clears the
+  stack that got you in — while `ProductReviewPage`, `TemplateFieldsPage` and
+  `CollectionEditorPage` had a bare `AppBar` with no leading at all. Now:
+  a home action on the workspace app bar, list→detail navigations use `push`
+  (so the Android system-back gesture stops exiting the app), and
+  `WorkspaceBackButton` pops when it can and falls back to a parent path when
+  the page was reached directly.
+- **`flutter analyze` clean, 363 tests pass** (357 → 363), and
+  `scripts/build-dev-apk.sh` assembles `app-arm64-v8a-dev-debug.apk` with the
+  two new Firebase plugins.
+- **Not done here, and each is a deliberate stop:** the `gemini-models` function
+  is written but not deployed and `LOOKTA_GEMINI_API_KEY` is not set on the
+  project; the App Check debug token has to be registered from a real device
+  log; App Check enforcement for AI Logic is a console toggle; and `ai-assist`
+  plus `_shared/ai_text.ts` are now unreachable from Flutter but left in place,
+  because deleting a tested server boundary is its own decision.
+
+**30 July 2026 — a dev APK, and the failure was the host, not the code**
 
 - **`scripts/build-dev-apk.sh` produced `app-arm64-v8a-dev-debug.apk`** with no
   source change: `flutter analyze` and all 357 Flutter tests were already clean

@@ -146,7 +146,7 @@ class _TemplateRow extends ConsumerWidget {
             IconButton(
               tooltip: context.l10n.templateFields,
               icon: const Icon(Icons.list_alt_outlined),
-              onPressed: () => context.go('/admin/templates/${template.id}'),
+              onPressed: () => context.push('/admin/templates/${template.id}'),
             ),
             IconButton(
               tooltip: context.l10n.delete,

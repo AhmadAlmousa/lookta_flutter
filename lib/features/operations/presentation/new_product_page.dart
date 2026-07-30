@@ -65,11 +65,7 @@ class _NewProductPageState extends ConsumerState<NewProductPage> {
         : ref.watch(aliIngestProvider(_submittedUrl!));
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          onPressed: () => context.go('/curator'),
-          icon: const Icon(Icons.arrow_back),
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        ),
+        leading: const WorkspaceBackButton(fallback: '/curator'),
         title: Text(context.l10n.newProduct),
       ),
       body: SingleChildScrollView(

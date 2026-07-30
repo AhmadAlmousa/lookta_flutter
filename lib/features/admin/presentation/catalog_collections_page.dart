@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
 import '../domain/admin_models.dart';
@@ -81,7 +82,7 @@ class _CollectionRow extends ConsumerWidget {
               tooltip: context.l10n.edit,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () =>
-                  context.go('/admin/collections/${collection.id}'),
+                  context.push('/admin/collections/${collection.id}'),
             ),
             IconButton(
               tooltip: context.l10n.delete,
@@ -199,7 +200,10 @@ class _CollectionEditorPageState extends ConsumerState<CollectionEditorPage> {
         .where((candidate) => candidate.id == widget.collectionId)
         .firstOrNull;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.navCollections)),
+      appBar: AppBar(
+        leading: const WorkspaceBackButton(fallback: '/admin/collections'),
+        title: Text(context.l10n.navCollections),
+      ),
       body: AdminPage(
         title: collection?.defaultTitle ?? context.l10n.navCollections,
         description: collection?.slug,

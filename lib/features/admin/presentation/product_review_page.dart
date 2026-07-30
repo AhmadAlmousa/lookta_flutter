@@ -6,6 +6,7 @@ import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_image.dart';
+import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../curator/domain/curator_models.dart';
 import '../../curator/presentation/curator_widgets.dart';
@@ -31,7 +32,10 @@ class ProductReviewPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final review = ref.watch(adminProductProvider(productId));
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.productReviewTitle)),
+      appBar: AppBar(
+        leading: const WorkspaceBackButton(fallback: '/admin/review'),
+        title: Text(context.l10n.productReviewTitle),
+      ),
       body: AdminAsync<ProductReviewData>(
         value: review,
         onRetry: () => ref.invalidate(adminProductProvider(productId)),

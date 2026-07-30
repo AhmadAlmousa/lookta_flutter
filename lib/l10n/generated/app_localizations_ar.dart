@@ -2947,4 +2947,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auditUnknownActor => 'حساب محذوف';
+
+  @override
+  String get aiModelCardTitle => 'النموذج التحريري';
+
+  @override
+  String get aiModelBody =>
+      'كل إجراء مساعد في محرر المنتج وشاشات المراجعة يستدعي هذا النموذج وحده عبر Firebase AI Logic. لا يوجد مفتاح لللصق: التطبيق يُثبت هويته بـ App Check.';
+
+  @override
+  String get aiModelLabel => 'نموذج Gemini';
+
+  @override
+  String get aiModelListNote =>
+      'وجود النموذج في القائمة لا يعني أنه يعمل — النماذج المسحوبة تبقى مدرجة وتفشل عند أول استخدام. اختبر قبل الحفظ.';
+
+  @override
+  String get aiModelListFailed => 'تعذر قراءة قائمة النماذج.';
+
+  @override
+  String get aiModelReload => 'إعادة تحميل القائمة';
+
+  @override
+  String get aiModelTest => 'اختبار';
+
+  @override
+  String get aiModelTestPassed => 'النموذج استجاب. الإجراءات المساعدة ستعمل.';
+
+  @override
+  String get aiModelSaved =>
+      'تم حفظ النموذج. الإجراءات المساعدة ستستخدمه من الآن.';
+
+  @override
+  String aiModelTokenLimits(int input, int output) {
+    return '$input دخل / $output خرج';
+  }
 }

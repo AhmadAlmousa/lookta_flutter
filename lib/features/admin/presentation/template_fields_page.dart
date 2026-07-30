@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../operations/application/ai_provider.dart';
 import '../application/admin_providers.dart';
@@ -30,7 +31,10 @@ class TemplateFieldsPage extends ConsumerWidget {
         .where((candidate) => candidate.id == templateId)
         .firstOrNull;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.templateFields)),
+      appBar: AppBar(
+        leading: const WorkspaceBackButton(fallback: '/admin/templates'),
+        title: Text(context.l10n.templateFields),
+      ),
       body: AdminPage(
         title: template?.defaultName ?? context.l10n.templateFields,
         description: template == null

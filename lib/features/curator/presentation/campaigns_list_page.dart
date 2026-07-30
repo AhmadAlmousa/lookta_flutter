@@ -94,7 +94,7 @@ class CampaignsListPage extends ConsumerWidget {
       final campaign = await repository.createCampaign(title: title.trim());
       ref.invalidate(ownedCampaignsProvider);
       if (context.mounted) {
-        context.go('/curator/campaigns/${campaign.id}');
+        context.push('/curator/campaigns/${campaign.id}');
       }
     } on AppFailure catch (failure) {
       if (context.mounted) {
@@ -183,7 +183,7 @@ class _CampaignTile extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           FilledButton.tonalIcon(
-            onPressed: () => context.go('/curator/campaigns/${campaign.id}'),
+            onPressed: () => context.push('/curator/campaigns/${campaign.id}'),
             icon: const Icon(Icons.edit_outlined, size: 18),
             label: Text(context.l10n.openEditor),
           ),

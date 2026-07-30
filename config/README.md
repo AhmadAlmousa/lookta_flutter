@@ -18,9 +18,20 @@ AliExpress credential in a Dart define or `NEXT_PUBLIC_` variable.
 
 ## Feature flags and fallbacks
 
-`LOOKTA_ENABLE_FIREBASE` is the only current client flag. It defaults to
-`false`; enabling it requires the platform Firebase configuration and does not
-authorize any Firebase operation by itself.
+`LOOKTA_ENABLE_FIREBASE` is the only current client flag. It requires the
+platform Firebase configuration — `android/app/google-services.json` — and does
+not authorize any Firebase operation by itself.
+
+The assisted editorial actions need it. They call Gemini through the Firebase AI
+Logic SDK, so with the flag off `Firebase.initializeApp` never runs and every
+assist action refuses with a message saying so; translation still works, because
+it goes through its own Edge Function. The examples here ship with the flag on
+for that reason.
+
+`LOOKTA_GEMINI_API_KEY` is **not** a Dart define. It is a Supabase secret read
+only by the `gemini-models` function, which lists selectable models for
+`/admin/ai`. The client never holds a Gemini key: it authenticates as the
+Firebase app, proven by App Check.
 
 When Supabase public configuration is absent, Flutter and web use local
 editorial fixtures. If a configured nonessential live service fails, retain

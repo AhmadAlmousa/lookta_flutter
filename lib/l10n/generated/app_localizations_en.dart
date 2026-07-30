@@ -2974,4 +2974,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditUnknownActor => 'Deleted account';
+
+  @override
+  String get aiModelCardTitle => 'Editorial model';
+
+  @override
+  String get aiModelBody =>
+      'Every assisted action in the product editor and the review screens calls this one model, through Firebase AI Logic. There is no key to paste: the app proves itself with App Check.';
+
+  @override
+  String get aiModelLabel => 'Gemini model';
+
+  @override
+  String get aiModelListNote =>
+      'A listed model is not always a working one — withdrawn models stay in the catalogue and fail on first use. Test before saving.';
+
+  @override
+  String get aiModelListFailed => 'The model list could not be read.';
+
+  @override
+  String get aiModelReload => 'Reload list';
+
+  @override
+  String get aiModelTest => 'Test';
+
+  @override
+  String get aiModelTestPassed =>
+      'The model answered. Assisted actions will work.';
+
+  @override
+  String get aiModelSaved =>
+      'Model saved. Assisted actions use it from now on.';
+
+  @override
+  String aiModelTokenLimits(int input, int output) {
+    return '$input in / $output out';
+  }
 }

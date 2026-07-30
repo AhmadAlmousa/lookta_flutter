@@ -83,12 +83,46 @@ void main() {
       container.read(authControllerProvider).value?.email,
     ).equals('shopper@example.com');
   });
+
+  test('rechecking an unchanged session notifies nobody', () async {
+    // The resumed-app recheck re-maps the same session into a fresh AppUser, and
+    // so does Supabase's own token-refresh event. Under identity equality each
+    // one read as a sign-in: the account profile recomputed, RoleGate swapped
+    // the workspace for its loading state, and every controller in whatever
+    // form was open went with it — the reported "fields empty after switching
+    // apps".
+    final repository = _AuthRepositoryFake(
+      signedInId: 'user-1',
+      signedInEmail: 'curator@example.com',
+    );
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    addTearDown(repository.dispose);
+    await container.read(authControllerProvider.future);
+
+    var notifications = 0;
+    container.listen(authControllerProvider, (_, _) => notifications++);
+    container.read(authControllerProvider.notifier).refresh();
+
+    check(notifications).equals(0);
+  });
 }
 
 class _AuthRepositoryFake implements AuthRepository {
-  _AuthRepositoryFake({this.registerResult = const Result.success(null)});
+  _AuthRepositoryFake({
+    this.registerResult = const Result.success(null),
+    this.signedInId,
+    this.signedInEmail,
+  });
 
   final Result<AppUser?> registerResult;
+
+  /// Session the fake reports, or null for a signed-out client.
+  final String? signedInId;
+  final String? signedInEmail;
+
   final _events = StreamController<AppUser?>.broadcast();
 
   @override
@@ -98,8 +132,12 @@ class _AuthRepositoryFake implements AuthRepository {
   Future<Result<void>> updatePassword(String password) async =>
       const Result.success(null);
 
+  // A fresh instance per read, which is what the Supabase repository does: it
+  // maps `auth.currentUser` into a new AppUser on every call.
   @override
-  AppUser? get currentUser => null;
+  AppUser? get currentUser => signedInId == null
+      ? null
+      : AppUser(id: signedInId!, email: signedInEmail!);
 
   @override
   Stream<AppUser?> get authStateChanges => _events.stream;

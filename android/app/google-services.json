@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "933827373777",
+    "project_id": "lookta-1fbf3",
+    "storage_bucket": "lookta-1fbf3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:933827373777:android:65b59e13d61e6aa70c73f0",
+        "android_client_info": {
+          "package_name": "dev.lookta.lookta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzK04bN2KyVuaafSKytIaee2oi0DeVhfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:933827373777:android:771f8855441e21810c73f0",
+        "android_client_info": {
+          "package_name": "dev.lookta.lookta.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzK04bN2KyVuaafSKytIaee2oi0DeVhfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:933827373777:android:e55a51b6f6eaa39b0c73f0",
+        "android_client_info": {
+          "package_name": "dev.lookta.lookta.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzK04bN2KyVuaafSKytIaee2oi0DeVhfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

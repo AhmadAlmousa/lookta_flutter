@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
+import '../../operations/application/ai_provider.dart';
 import '../application/admin_providers.dart';
 import '../domain/operations_models.dart';
 import 'admin_widgets.dart';
 
-/// Which provider and model each assisted surface calls, and on whose key.
+/// Which model the assisted surfaces call, and which providers still hold a key.
 ///
-/// Reads the same `provider_grant_status` the connections card does and shows
-/// the other half of it: the providers configured with a pasted key rather
-/// than a granted authorization. Neither surface can display a credential —
-/// the function that reports them cannot return one.
+/// Text assistance moved to Gemini through the Firebase AI Logic SDK, so it has
+/// no key and no endpoint to configure — one model name is the whole setting.
+/// Translation and image editing still authenticate with a pasted key, so their
+/// cards remain below, unchanged.
 class AiServicesPage extends ConsumerWidget {
   /// Creates the AI services surface.
   const AiServicesPage({super.key});
@@ -24,28 +26,200 @@ class AiServicesPage extends ConsumerWidget {
     return AdminPage(
       title: context.l10n.navAiServices,
       description: context.l10n.aiServicesBody,
-      onRefresh: () async => ref.invalidate(adminProviderGrantsProvider),
-      child: AdminAsync<List<ProviderGrant>>(
-        value: grants,
-        onRetry: () => ref.invalidate(adminProviderGrantsProvider),
-        builder: (context, value) {
-          final services = value.where((grant) => grant.usesApiKey).toList();
-          if (services.isEmpty) {
-            return LooktaEmptyState(
-              icon: Icons.auto_awesome_outlined,
-              title: context.l10n.navAiServices,
-              body: context.l10n.aiServicesBody,
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final service in services)
-                _AiProviderCard(key: ValueKey(service.kind), service: service),
-            ],
-          );
-        },
+      onRefresh: () async {
+        ref
+          ..invalidate(adminProviderGrantsProvider)
+          ..invalidate(aiModelCatalogueProvider)
+          ..invalidate(aiTextModelProvider);
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _ModelCard(),
+          AdminAsync<List<ProviderGrant>>(
+            value: grants,
+            onRetry: () => ref.invalidate(adminProviderGrantsProvider),
+            builder: (context, value) {
+              // `ai_text` is excluded: it no longer authenticates with a key, so
+              // offering one would invite exactly the misconfiguration the model
+              // card above replaces.
+              final services = value
+                  .where((grant) => grant.usesApiKey && grant.kind != 'ai_text')
+                  .toList();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final service in services)
+                    _AiProviderCard(
+                      key: ValueKey(service.kind),
+                      service: service,
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
       ),
+    );
+  }
+}
+
+/// Picks the one Gemini model every assisted action uses.
+class _ModelCard extends ConsumerStatefulWidget {
+  const _ModelCard();
+
+  @override
+  ConsumerState<_ModelCard> createState() => _ModelCardState();
+}
+
+class _ModelCardState extends ConsumerState<_ModelCard> {
+  String? _selected;
+  var _busy = false;
+  String? _notice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final catalogue = ref.watch(aiModelCatalogueProvider);
+    final saved = ref
+        .watch(aiTextModelProvider)
+        .maybeWhen(
+          data: (value) => value,
+          orElse: () => FirebaseAiRepository.defaultModelName,
+        );
+    final selected = _selected ?? saved;
+
+    return AdminCard(
+      title: l10n.aiModelCardTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Muted(l10n.aiModelBody),
+          const SizedBox(height: 16),
+          switch (catalogue) {
+            AsyncData(:final value) => _ModelDropdown(
+              models: value,
+              selected: selected,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() {
+                      _selected = value;
+                      _notice = null;
+                    }),
+            ),
+            AsyncError() => LooktaInlineError(
+              message: l10n.aiModelListFailed,
+              onRetry: () => ref.invalidate(aiModelCatalogueProvider),
+            ),
+            _ => const LooktaSkeleton(height: 56),
+          },
+          const SizedBox(height: 10),
+          _Muted(l10n.aiModelListNote),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              // Test sits before Save deliberately: a withdrawn model is offered
+              // by the catalogue and only fails on a real call, so the order of
+              // these two buttons is the whole point of having both.
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _test(selected),
+                icon: const Icon(Icons.bolt_outlined),
+                label: Text(l10n.aiModelTest),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: _busy ? null : () => _save(selected),
+                icon: const Icon(Icons.save_outlined),
+                label: Text(l10n.save),
+              ),
+              TextButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () => ref.invalidate(aiModelCatalogueProvider),
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.aiModelReload),
+              ),
+            ],
+          ),
+          if (_notice case final notice?) ...[
+            const SizedBox(height: 14),
+            Text(notice, style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _test(String modelName) async {
+    final passed = context.l10n.aiModelTestPassed;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    String notice;
+    try {
+      await FirebaseAiRepository.probe(modelName);
+      notice = passed;
+    } on AiException catch (failure) {
+      notice = failure.message;
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _notice = notice;
+      });
+    }
+  }
+
+  Future<void> _save(String modelName) async {
+    final repository = ref.read(aiModelRepositoryProvider);
+    if (repository == null) return;
+    setState(() => _busy = true);
+    await runAdminAction(
+      context,
+      ref,
+      () => repository.write(modelName),
+      refresh: () => ref.invalidate(aiTextModelProvider),
+      successMessage: context.l10n.aiModelSaved,
+    );
+    if (mounted) setState(() => _busy = false);
+  }
+}
+
+class _ModelDropdown extends StatelessWidget {
+  const _ModelDropdown({
+    required this.models,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<GeminiModelOption> models;
+  final String selected;
+  final ValueChanged<String?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    // A stored model the catalogue no longer lists still has to appear, or the
+    // dropdown would silently show a different model than the one in use.
+    final names = models.map((model) => model.name).toSet();
+    return DropdownButtonFormField<String>(
+      initialValue: selected,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: context.l10n.aiModelLabel),
+      items: [
+        if (!names.contains(selected))
+          DropdownMenuItem(value: selected, child: Text(selected)),
+        for (final model in models)
+          DropdownMenuItem(
+            value: model.name,
+            child: Text(
+              '${model.name} · ${model.displayName}',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+      onChanged: onChanged,
     );
   }
 }
@@ -89,13 +263,10 @@ class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          _Muted(
             widget.service.isConnected
                 ? l10n.aiProviderConfigured
                 : l10n.aiProviderNotConfigured,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
           ),
           const SizedBox(height: 16),
           _Field(controller: _name, label: l10n.aiProviderNameLabel),
@@ -183,6 +354,22 @@ class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
       successMessage: context.l10n.aiProviderCleared,
     );
     if (mounted) setState(() => _busy = false);
+  }
+}
+
+class _Muted extends StatelessWidget {
+  const _Muted(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+    );
   }
 }
 

@@ -401,7 +401,7 @@ class ReviewQueueTile extends StatelessWidget {
           ].where((part) => part.isNotEmpty).join(' · '),
         ),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.go('/admin/review/${product.id}'),
+        onTap: () => context.push('/admin/review/${product.id}'),
       ),
     );
   }

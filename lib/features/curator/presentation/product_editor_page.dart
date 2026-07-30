@@ -3,7 +3,6 @@ import 'package:croppy/croppy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
@@ -35,11 +34,7 @@ class ProductEditorPage extends ConsumerWidget {
     final editorData = ref.watch(ownedProductProvider(productId));
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          onPressed: () => context.go('/curator/products'),
-          icon: const Icon(Icons.arrow_back),
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        ),
+        leading: const WorkspaceBackButton(fallback: '/curator/products'),
         title: Text(context.l10n.editProduct),
       ),
       body: SingleChildScrollView(

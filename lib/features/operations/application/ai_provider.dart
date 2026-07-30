@@ -2,9 +2,53 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../app/app_config.dart';
+import '../../../core/transport/ai_contract.dart';
+import '../data/ai_model_repository.dart';
 import '../data/ai_repository.dart';
+import '../data/firebase_ai_repository.dart';
 
 export '../data/ai_repository.dart' show AiException, AiRepository;
+export '../data/firebase_ai_repository.dart' show FirebaseAiRepository;
+
+/// Provides the store for the one model choice the assisted surfaces share.
+///
+/// Absent rather than throwing when there is no backend, matching the other
+/// optional repositories: a build with no Supabase still renders these surfaces,
+/// and `Supabase.instance` raises rather than answering null.
+final aiModelRepositoryProvider = Provider<AiModelRepository?>((ref) {
+  if (!ref.watch(appConfigProvider).hasSupabase) {
+    return null;
+  }
+  try {
+    return AiModelRepository(Supabase.instance.client);
+  } on StateError {
+    // Configured but not initialized, which is a widget test rather than a real
+    // deployment. Absent beats throwing: the surface still renders.
+    return null;
+  }
+});
+
+/// The Gemini model every assisted surface calls.
+///
+/// Kept as a provider rather than read inside the repository so a save on
+/// `/admin/ai` can invalidate it and the next action picks up the new model.
+final aiTextModelProvider = FutureProvider<String>((ref) async {
+  final repository = ref.watch(aiModelRepositoryProvider);
+  return repository == null
+      ? FirebaseAiRepository.defaultModelName
+      : repository.read();
+});
+
+/// The Gemini models an administrator may choose between.
+///
+/// Administrator-only and read on demand, so it is not fetched for the curators
+/// who only ever consume the chosen model.
+final aiModelCatalogueProvider = FutureProvider<List<GeminiModelOption>>((
+  ref,
+) async {
+  final repository = ref.watch(aiModelRepositoryProvider);
+  return repository == null ? const [] : repository.catalogue();
+});
 
 /// Provides the configured AI repository.
 ///
@@ -15,5 +59,10 @@ final aiRepositoryProvider = Provider<AiRepository>((ref) {
   if (!ref.watch(appConfigProvider).hasSupabase) {
     throw const AiException('AI services are unavailable on this build.');
   }
-  return SupabaseAiRepository(Supabase.instance.client);
+  // Assist runs on Gemini through the Firebase SDK; translation keeps its own
+  // provider, which has no model to choose and nothing to gain from the move.
+  return FirebaseAiRepository(
+    modelName: () => ref.read(aiTextModelProvider.future),
+    translator: SupabaseAiRepository(Supabase.instance.client),
+  );
 });

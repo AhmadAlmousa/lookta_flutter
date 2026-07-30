@@ -84,7 +84,7 @@ class OwnedProductTile extends StatelessWidget {
             children: [
               if (product.isEditable)
                 FilledButton.tonalIcon(
-                  onPressed: () => context.go('/curator/edit/${product.id}'),
+                  onPressed: () => context.push('/curator/edit/${product.id}'),
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   label: Text(context.l10n.openEditor),
                 ),

@@ -5197,6 +5197,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted account'**
   String get auditUnknownActor;
+
+  /// No description provided for @aiModelCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Editorial model'**
+  String get aiModelCardTitle;
+
+  /// No description provided for @aiModelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every assisted action in the product editor and the review screens calls this one model, through Firebase AI Logic. There is no key to paste: the app proves itself with App Check.'**
+  String get aiModelBody;
+
+  /// No description provided for @aiModelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini model'**
+  String get aiModelLabel;
+
+  /// No description provided for @aiModelListNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A listed model is not always a working one — withdrawn models stay in the catalogue and fail on first use. Test before saving.'**
+  String get aiModelListNote;
+
+  /// No description provided for @aiModelListFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The model list could not be read.'**
+  String get aiModelListFailed;
+
+  /// No description provided for @aiModelReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload list'**
+  String get aiModelReload;
+
+  /// No description provided for @aiModelTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get aiModelTest;
+
+  /// No description provided for @aiModelTestPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The model answered. Assisted actions will work.'**
+  String get aiModelTestPassed;
+
+  /// No description provided for @aiModelSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Model saved. Assisted actions use it from now on.'**
+  String get aiModelSaved;
+
+  /// No description provided for @aiModelTokenLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'{input} in / {output} out'**
+  String aiModelTokenLimits(int input, int output);
 }
 
 class _AppLocalizationsDelegate

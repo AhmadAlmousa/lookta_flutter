@@ -242,7 +242,7 @@ class _CleanupReport extends StatelessWidget {
             ),
             for (final productId in result.unpublishedProductIds)
               TextButton(
-                onPressed: () => context.go('/admin/review/$productId'),
+                onPressed: () => context.push('/admin/review/$productId'),
                 child: Text(productId),
               ),
           ],
@@ -304,7 +304,7 @@ class _ResultRow extends StatelessWidget {
             IconButton(
               tooltip: context.l10n.productReviewTitle,
               icon: const Icon(Icons.open_in_new),
-              onPressed: () => context.go('/admin/review/${item.productId}'),
+              onPressed: () => context.push('/admin/review/${item.productId}'),
             ),
             Checkbox(
               value: selected,

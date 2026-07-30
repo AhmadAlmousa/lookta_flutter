@@ -66,6 +66,11 @@ class RoleGate extends ConsumerWidget {
 
     final profile = ref.watch(accountProfileProvider);
     return profile.when(
+      // A *re*-check keeps the workspace on screen. Swapping it for the spinner
+      // unmounted whatever was open — an editor mid-edit lost every field — and
+      // row-level security stays the authority either way, so a role that has
+      // just been revoked is still refused by the server on the next write.
+      skipLoadingOnReload: true,
       // Protected content is never rendered optimistically while the
       // server-authoritative role is still loading.
       loading: () => _GateMessage(

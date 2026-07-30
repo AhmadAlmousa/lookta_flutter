@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
@@ -27,11 +26,7 @@ class CampaignEditorPage extends ConsumerWidget {
     final data = ref.watch(ownedCampaignProvider(campaignId));
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          onPressed: () => context.go('/curator/campaigns'),
-          icon: const Icon(Icons.arrow_back),
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        ),
+        leading: const WorkspaceBackButton(fallback: '/curator/campaigns'),
         title: Text(context.l10n.campaignsTitle),
       ),
       body: SingleChildScrollView(

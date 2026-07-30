@@ -790,7 +790,11 @@
   "analyticsWindow": "فترة التقرير",
   "analyticsWindowDays": "آخر {days} يوماً",
   "@analyticsWindowDays": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "engagementEmptyTitle": "لا شيء مسجّل بعد",
   "engagementEmptyBody": "تظهر المشاهدات والحفظ والنقرات الخارجية هنا مع تصفّح المتسوّقين.",
@@ -810,7 +814,11 @@
   "curatorStatsEmpty": "لم تُشاهد منتجاتك بعد في هذه الفترة.",
   "lastSubmittedAt": "آخر إرسال {when}",
   "@lastSubmittedAt": {
-    "placeholders": { "when": { "type": "String" } }
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
   },
   "neverSubmitted": "لم يُرسل بعد",
   "followingFeedTitle": "من منسّقين تتابعهم",
@@ -839,7 +847,11 @@
   "sourceDriftTitle": "تغيّرت صفحة المزوّد",
   "sourceDriftBody": "{count, plural, =1{أحد منتجاتك لم يعد مطابقاً لمصدره المسجّل. يراجع المشرف التغيير قبل إعادة نشر أي شيء.} other{{count} من منتجاتك لم تعد مطابقة لمصدرها المسجّل. يراجع المشرف كل تغيير قبل إعادة نشر أي شيء.}}",
   "@sourceDriftBody": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "navCuratorMetrics": "مؤشرات المنسّقين",
   "navUsers": "المستخدمون",
@@ -1395,7 +1407,7 @@
   "translationsHeuristicNote": "يُكتشف نقص العربية بالحرف لا بالحقل الفارغ: كل استيراد يخزّن عنوان المزوّد الإنجليزي في العمود العربي، فيظهر المنتج هنا حين لا يحمل عنوانه العربي أي حرف عربي. وعنوان مكوّن من أرقام أو علامات ترقيم فقط يظهر هنا أيضًا، أمّا النص الفارسي أو الأردي فلا يظهر.",
   "translationsScopeNote": "يستطيع المدير تعديل المنتج في أي حالة، لذلك تشمل القائمة المنتجات المعتمدة. وتُحفظ كل ترجمة كمراجعة خاصة بالمنتج، وإذا تغير المنتج في مكان آخر أثناء ذلك فشل وحده.",
   "translationsRun": "ترجمة المحدّد",
-  "translationsProgress": "جارٍ ترجمة {done} من {total}\u2026",
+  "translationsProgress": "جارٍ ترجمة {done} من {total}…",
   "@translationsProgress": {
     "placeholders": {
       "done": {
@@ -1471,5 +1483,15 @@
   "auditBody": "ما قبلته قاعدة البيانات، تكتبه دوال سير العمل نفسها.",
   "auditEmptyTitle": "لا شيء مسجّل",
   "auditEmptyBody": "تظهر إجراءات المسؤولين هنا فور وقوعها.",
-  "auditUnknownActor": "حساب محذوف"
+  "auditUnknownActor": "حساب محذوف",
+  "aiModelCardTitle": "النموذج التحريري",
+  "aiModelBody": "كل إجراء مساعد في محرر المنتج وشاشات المراجعة يستدعي هذا النموذج وحده عبر Firebase AI Logic. لا يوجد مفتاح لللصق: التطبيق يُثبت هويته بـ App Check.",
+  "aiModelLabel": "نموذج Gemini",
+  "aiModelListNote": "وجود النموذج في القائمة لا يعني أنه يعمل — النماذج المسحوبة تبقى مدرجة وتفشل عند أول استخدام. اختبر قبل الحفظ.",
+  "aiModelListFailed": "تعذر قراءة قائمة النماذج.",
+  "aiModelReload": "إعادة تحميل القائمة",
+  "aiModelTest": "اختبار",
+  "aiModelTestPassed": "النموذج استجاب. الإجراءات المساعدة ستعمل.",
+  "aiModelSaved": "تم حفظ النموذج. الإجراءات المساعدة ستستخدمه من الآن.",
+  "aiModelTokenLimits": "{input} دخل / {output} خرج"
 }

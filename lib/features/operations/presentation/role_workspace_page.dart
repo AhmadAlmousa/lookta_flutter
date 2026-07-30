@@ -36,6 +36,18 @@ class RoleWorkspacePage extends StatelessWidget {
               ? context.l10n.curatorStudio
               : context.l10n.adminConsole,
         ),
+        // An action rather than the leading slot: on narrow windows the leading
+        // slot is the drawer's hamburger, and the drawer is the only navigation
+        // there. Without this the workspaces were a one-way door — they sit
+        // outside the shopper shell, so they show no bottom navigation, and the
+        // destination list's own `go` clears whatever stack got you in.
+        actions: [
+          IconButton(
+            onPressed: () => context.go('/'),
+            icon: const Icon(Icons.home_outlined),
+            tooltip: context.l10n.backHome,
+          ),
+        ],
       ),
       drawer: MediaQuery.sizeOf(context).width < 900
           ? Drawer(

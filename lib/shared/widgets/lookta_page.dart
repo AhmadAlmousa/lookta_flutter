@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme/lookta_tokens.dart';
 
@@ -40,6 +41,31 @@ class LooktaPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Leading control that leaves a workspace page it cannot assume it can pop.
+///
+/// The operational surfaces live outside the shopper shell, so they carry no
+/// bottom navigation, and their own links use `go` — which replaces the stack
+/// and leaves nothing to pop. This pops when there is a stack and falls back to
+/// [fallback] when there is not, so a detail page is never a dead end whether it
+/// was pushed from a list or opened straight from a link.
+class WorkspaceBackButton extends StatelessWidget {
+  /// Creates a back control that returns to [fallback] as a last resort.
+  const WorkspaceBackButton({required this.fallback, super.key});
+
+  /// Internal location to fall back to when there is nothing to pop.
+  final String fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: () =>
+          context.canPop() ? context.pop() : context.go(fallback),
+      icon: const Icon(Icons.arrow_back),
+      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
     );
   }
 }

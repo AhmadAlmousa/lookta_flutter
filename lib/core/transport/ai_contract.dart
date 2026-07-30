@@ -41,6 +41,65 @@ final class AiAssistResponse {
   final bool humanReviewRequired;
 }
 
+/// One Gemini model an administrator may select on `/admin/ai`.
+///
+/// Listed by `gemini-models`, which reads the provider's own catalogue. Being
+/// listed is not a promise it will serve: retired models still appear and fail
+/// on the first real call, which is why the surface offers a test beside them.
+final class GeminiModelOption {
+  /// Creates a selectable model.
+  const GeminiModelOption({
+    required this.name,
+    required this.displayName,
+    required this.inputTokenLimit,
+    required this.outputTokenLimit,
+  });
+
+  /// Parses one entry of the closed `gemini-models` reply.
+  factory GeminiModelOption.fromJson(Object? value) {
+    const fields = <String>{
+      'name',
+      'displayName',
+      'inputTokenLimit',
+      'outputTokenLimit',
+    };
+    final json = ContractValidation.object(value, 'gemini model');
+    ContractValidation.requireFields(json, fields, 'gemini model');
+    ContractValidation.rejectUnknownFields(json, fields, 'gemini model');
+    return GeminiModelOption(
+      name: ContractValidation.requiredNonEmptyString(json, 'name'),
+      displayName: ContractValidation.requiredNonEmptyString(
+        json,
+        'displayName',
+      ),
+      inputTokenLimit:
+          ContractValidation.nullableNonNegativeInteger(
+            json,
+            'inputTokenLimit',
+          ) ??
+          0,
+      outputTokenLimit:
+          ContractValidation.nullableNonNegativeInteger(
+            json,
+            'outputTokenLimit',
+          ) ??
+          0,
+    );
+  }
+
+  /// Model identifier passed to the SDK, such as `gemini-3.6-flash`.
+  final String name;
+
+  /// The provider's own label for it.
+  final String displayName;
+
+  /// Largest prompt the model accepts, in tokens.
+  final int inputTokenLimit;
+
+  /// Largest reply the model produces, in tokens.
+  final int outputTokenLimit;
+}
+
 /// Typed envelope of a `translation` reply.
 final class TranslationResponse {
   /// Creates a parsed translation reply.

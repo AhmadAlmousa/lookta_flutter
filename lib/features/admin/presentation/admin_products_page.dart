@@ -366,7 +366,7 @@ class _ProductRow extends StatelessWidget {
             IconButton(
               tooltip: context.l10n.productReviewTitle,
               icon: const Icon(Icons.chevron_right),
-              onPressed: () => context.go('/admin/review/${product.id}'),
+              onPressed: () => context.push('/admin/review/${product.id}'),
             ),
           ],
         ),
