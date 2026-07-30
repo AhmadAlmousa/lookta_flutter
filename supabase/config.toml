@@ -413,6 +413,9 @@ verify_jwt = true
 [functions.ali-orders]
 verify_jwt = true
 
+[functions.ali-sync]
+verify_jwt = true
+
 # These endpoints perform their own bounded authentication because they also
 # accept publishable or server-secret keys.
 [functions.affiliate-link]
