@@ -1862,6 +1862,7 @@ export type Database = {
         Row: {
           admin_rating_override: number | null;
           admin_rating_reason: string | null;
+          ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
           category_id: string;
@@ -1897,6 +1898,7 @@ export type Database = {
         Insert: {
           admin_rating_override?: number | null;
           admin_rating_reason?: string | null;
+          ali_change_diff?: Json | null;
           ali_product_id: string;
           approved_at?: string | null;
           category_id: string;
@@ -1932,6 +1934,7 @@ export type Database = {
         Update: {
           admin_rating_override?: number | null;
           admin_rating_reason?: string | null;
+          ali_change_diff?: Json | null;
           ali_product_id?: string;
           approved_at?: string | null;
           category_id?: string;

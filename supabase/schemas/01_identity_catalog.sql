@@ -150,6 +150,12 @@ create table public.products (
   ),
   is_discovery_pinned boolean not null default false,
   snapshot_has_drift boolean not null default false,
+  -- Written only by `ali-sync`: `{ field: { from, to }, syncedAt }` for every
+  -- frozen column a live re-fetch disagreed with. The frozen columns
+  -- themselves are never touched — an administrator accepts or dismisses the
+  -- drift later (A5), which is the entire reason this column exists beside
+  -- `snapshot_has_drift`.
+  ali_change_diff jsonb,
   rejection_note text,
   editor_revision integer not null default 1 check (editor_revision > 0),
   submitted_at timestamptz,
