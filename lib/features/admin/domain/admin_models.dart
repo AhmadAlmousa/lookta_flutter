@@ -662,6 +662,84 @@ class TranslationCandidate {
   }
 }
 
+/// Whether a manually triggered job finished cleanly.
+enum JobRunStatus {
+  /// The job ran to completion.
+  succeeded('succeeded'),
+
+  /// The job ended in error.
+  failed('failed'),
+
+  /// A status this build does not recognize.
+  unknown('');
+
+  const JobRunStatus(this.wireName);
+
+  /// Value the `job_runs.status` column holds.
+  final String wireName;
+
+  /// Reads a server value without failing on an unrecognized status.
+  static JobRunStatus fromWire(Object? value) =>
+      JobRunStatus.values
+          .where((status) => status.wireName == value)
+          .firstOrNull ??
+      JobRunStatus.unknown;
+}
+
+/// Result of one manually triggered `ali-orders` or `ali-sync` run.
+///
+/// Both Edge Functions answer with this exact shape whether they succeed or
+/// fail, and also append a matching row to `job_runs`. Fields are read
+/// null-tolerant, the same convention every other server response in this file
+/// follows, because a job that fails before writing a count should still
+/// render rather than crash the dashboard.
+class JobRunResult {
+  /// Creates a job run result.
+  const JobRunResult({
+    required this.jobRunId,
+    required this.status,
+    this.scannedCount = 0,
+    this.changedCount = 0,
+    this.skippedCount = 0,
+    this.failedCount = 0,
+  });
+
+  /// Reads an Edge Function's completion payload.
+  factory JobRunResult.fromJson(Map<String, Object?> json) {
+    return JobRunResult(
+      jobRunId: json['job_run_id'] as String? ?? '',
+      status: JobRunStatus.fromWire(json['status']),
+      scannedCount: _count(json['scanned_count']),
+      changedCount: _count(json['changed_count']),
+      skippedCount: _count(json['skipped_count']),
+      failedCount: _count(json['failed_count']),
+    );
+  }
+
+  /// Identifier of the `job_runs` row this call appended.
+  final String jobRunId;
+
+  /// Whether the job succeeded or failed.
+  final JobRunStatus status;
+
+  /// Rows the job examined.
+  final int scannedCount;
+
+  /// Rows the job wrote a change to.
+  final int changedCount;
+
+  /// Rows the job left untouched because nothing had changed.
+  final int skippedCount;
+
+  /// Rows the job could not process.
+  final int failedCount;
+
+  /// Whether the job reported success.
+  bool get succeeded => status == JobRunStatus.succeeded;
+
+  static int _count(Object? value) => (value as num?)?.toInt() ?? 0;
+}
+
 /// One recorded administrator action.
 class AuditEvent {
   /// Creates an audit entry.

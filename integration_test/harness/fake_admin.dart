@@ -757,6 +757,29 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<JobRunResult> runAliOrdersSync() async {
+    _record('job.ali-orders', 'ali-orders');
+    return const JobRunResult(
+      jobRunId: '00000000-0000-4000-8000-000000000900',
+      status: JobRunStatus.succeeded,
+      scannedCount: 3,
+      changedCount: 1,
+    );
+  }
+
+  @override
+  Future<JobRunResult> runAliSync() async {
+    _record('job.ali-sync', 'ali-sync');
+    return const JobRunResult(
+      jobRunId: '00000000-0000-4000-8000-000000000901',
+      status: JobRunStatus.succeeded,
+      scannedCount: 3,
+      skippedCount: 2,
+      changedCount: 1,
+    );
+  }
+
+  @override
   Future<List<AuditEvent>> fetchAuditEvents({String? entityType}) async {
     return auditEvents
         .where((row) => entityType == null || row['entity_type'] == entityType)

@@ -878,6 +878,45 @@
       }
     }
   },
+  "jobsSectionTitle": "المهام",
+  "runAliSyncButton": "تشغيل مزامنة AliExpress",
+  "runAliOrdersButton": "سحب طلبات الأفلييت",
+  "jobAliSyncOutcome": "تم فحص {scanned}، مطابقة {matched}، وتغيير {changed}.",
+  "@jobAliSyncOutcome": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "matched": {
+        "type": "int"
+      },
+      "changed": {
+        "type": "int"
+      }
+    }
+  },
+  "jobAliOrdersOutcome": "تم سحب {scanned}، وحفظ {saved} طلبًا.",
+  "@jobAliOrdersOutcome": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "saved": {
+        "type": "int"
+      }
+    }
+  },
+  "jobFailed": "فشل: {failed} من {scanned} صفًا فشل.",
+  "@jobFailed": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "scanned": {
+        "type": "int"
+      }
+    }
+  },
   "waitingForHours": "منتظر {hours} ساعة",
   "@waitingForHours": {
     "placeholders": {

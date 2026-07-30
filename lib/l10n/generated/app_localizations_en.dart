@@ -1878,6 +1878,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get jobsSectionTitle => 'Jobs';
+
+  @override
+  String get runAliSyncButton => 'Run AliExpress sync';
+
+  @override
+  String get runAliOrdersButton => 'Pull affiliate orders';
+
+  @override
+  String jobAliSyncOutcome(int scanned, int matched, int changed) {
+    return 'Checked $scanned, matched $matched, flagged $changed changed.';
+  }
+
+  @override
+  String jobAliOrdersOutcome(int scanned, int saved) {
+    return 'Pulled $scanned, saved $saved orders.';
+  }
+
+  @override
+  String jobFailed(int failed, int scanned) {
+    return 'Failed: $failed of $scanned rows failed.';
+  }
+
+  @override
   String waitingForHours(int hours) {
     return 'waiting ${hours}h';
   }

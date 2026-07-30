@@ -1872,6 +1872,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get jobsSectionTitle => 'المهام';
+
+  @override
+  String get runAliSyncButton => 'تشغيل مزامنة AliExpress';
+
+  @override
+  String get runAliOrdersButton => 'سحب طلبات الأفلييت';
+
+  @override
+  String jobAliSyncOutcome(int scanned, int matched, int changed) {
+    return 'تم فحص $scanned، مطابقة $matched، وتغيير $changed.';
+  }
+
+  @override
+  String jobAliOrdersOutcome(int scanned, int saved) {
+    return 'تم سحب $scanned، وحفظ $saved طلبًا.';
+  }
+
+  @override
+  String jobFailed(int failed, int scanned) {
+    return 'فشل: $failed من $scanned صفًا فشل.';
+  }
+
+  @override
   String waitingForHours(int hours) {
     return 'منتظر $hours ساعة';
   }

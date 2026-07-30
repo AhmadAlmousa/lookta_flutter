@@ -3308,6 +3308,42 @@ abstract class AppLocalizations {
   /// **'Show {count} more'**
   String reviewQueueMore(int count);
 
+  /// No description provided for @jobsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get jobsSectionTitle;
+
+  /// No description provided for @runAliSyncButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Run AliExpress sync'**
+  String get runAliSyncButton;
+
+  /// No description provided for @runAliOrdersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull affiliate orders'**
+  String get runAliOrdersButton;
+
+  /// No description provided for @jobAliSyncOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {scanned}, matched {matched}, flagged {changed} changed.'**
+  String jobAliSyncOutcome(int scanned, int matched, int changed);
+
+  /// No description provided for @jobAliOrdersOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulled {scanned}, saved {saved} orders.'**
+  String jobAliOrdersOutcome(int scanned, int saved);
+
+  /// No description provided for @jobFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {failed} of {scanned} rows failed.'**
+  String jobFailed(int failed, int scanned);
+
   /// No description provided for @waitingForHours.
   ///
   /// In en, this message translates to:
