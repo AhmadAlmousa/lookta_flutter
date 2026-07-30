@@ -1125,10 +1125,21 @@ SDK, and two workspace defects that were one cause each**
 - **`flutter analyze` clean, 363 tests pass** (357 → 363), and
   `scripts/build-dev-apk.sh` assembles `app-arm64-v8a-dev-debug.apk` with the
   two new Firebase plugins.
-- **Not done here, and each is a deliberate stop:** the `gemini-models` function
-  is written but not deployed and `LOOKTA_GEMINI_API_KEY` is not set on the
-  project; the App Check debug token has to be registered from a real device
-  log; App Check enforcement for AI Logic is a console toggle; and `ai-assist`
+- **`gemini-models` is deployed and `LOOKTA_GEMINI_API_KEY` is set** on
+  `bblputvpaalqekxxican`; the endpoint answers 401 unauthenticated, which is the
+  `verify_jwt = true` gate doing its job.
+- **A sibling directory is a deploy trap worth knowing about.**
+  `/mnt/unraid/aliexpress_curator/lookta` is the older project and carries its
+  own `supabase/config.toml` with an overlapping but *older* function set — no
+  `gemini-models`. A `supabase functions deploy` run from there resolves that
+  config root and fails with `failed to read file: open
+  supabase/functions/gemini-models/index.ts: no such file or directory` followed
+  by a 400 about a missing entrypoint, having already registered a broken
+  version on the real project. Deploy from `lookta_flutter`, and pass
+  `--project-ref bblputvpaalqekxxican` so the target is never inferred.
+- **Not done here, and each is a deliberate stop:** the App Check debug token
+  has to be registered from a real device log before assist will run in a debug
+  build; App Check enforcement for AI Logic is a console toggle; and `ai-assist`
   plus `_shared/ai_text.ts` are now unreachable from Flutter but left in place,
   because deleting a tested server boundary is its own decision.
 
