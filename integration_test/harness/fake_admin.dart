@@ -3,6 +3,7 @@ import 'package:lookta/core/transport/media_health_contract.dart';
 import 'package:lookta/features/admin/data/admin_repository.dart';
 import 'package:lookta/features/admin/domain/admin_models.dart';
 import 'package:lookta/features/admin/domain/catalog_governance_models.dart';
+import 'package:lookta/features/admin/domain/drift_models.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
 
@@ -785,6 +786,87 @@ class FakeAdminRepository implements AdminRepository {
         .where((row) => entityType == null || row['entity_type'] == entityType)
         .map(AuditEvent.fromRow)
         .toList(growable: false);
+  }
+
+  /// `products` rows flagged `snapshot_has_drift`, with their gallery.
+  ///
+  /// Seeded so the drift queue is exercised populated rather than empty, and
+  /// with a price that fell so the price-drop treatment is reached.
+  final List<Map<String, Object?>> driftedProducts = <Map<String, Object?>>[
+    <String, Object?>{
+      'id': _uuid(30),
+      'slug': 'drifted-lamp',
+      'title_ar': 'Drifted lamp',
+      'price_currency': 'SAR',
+      'snapshot_has_drift': true,
+      'ali_change_diff': <String, Object?>{
+        'price_amount': <String, Object?>{'from': 129.0, 'to': 99.0},
+        'orders_30d': <String, Object?>{'from': 320, 'to': 410},
+        'syncedAt': '2026-08-03T09:00:00Z',
+      },
+      'product_media': <Object?>[
+        <String, Object?>{
+          'source_url': 'https://images.lookta.test/drifted-lamp.jpg',
+          'is_hero': true,
+          'sort_order': 0,
+        },
+      ],
+    },
+  ];
+
+  /// `affiliate_data_alerts` rows joined to their product, newest first.
+  final List<Map<String, Object?>> alerts = <Map<String, Object?>>[
+    <String, Object?>{
+      'id': _uuid(40),
+      'product_id': _uuid(30),
+      'alert_type': 'price',
+      'before_value': <String, Object?>{'price_amount': 129.0},
+      'after_value': <String, Object?>{'price_amount': 99.0},
+      'observed_at': '2026-08-03T09:00:00Z',
+      'acknowledged_at': null,
+      'products': <String, Object?>{
+        'title_ar': 'Drifted lamp',
+        'slug': 'drifted-lamp',
+      },
+    },
+  ];
+
+  @override
+  Future<List<DriftedProduct>> fetchDriftedProducts() async {
+    return driftedProducts.map(DriftedProduct.fromRow).toList(growable: false);
+  }
+
+  @override
+  Future<void> acceptDrift(DriftedProduct product) async {
+    _record('drift.accept', product.id);
+    final row = _row(driftedProducts, product.id);
+    if (row == null) return;
+    for (final change in product.changes) {
+      row[change.field.column] = change.to;
+    }
+    _clearDrift(row);
+  }
+
+  @override
+  Future<void> dismissDrift(String productId) async {
+    _record('drift.dismiss', productId);
+    final row = _row(driftedProducts, productId);
+    if (row == null) return;
+    _clearDrift(row);
+  }
+
+  @override
+  Future<List<AffiliateAlert>> fetchAffiliateAlerts() async {
+    return alerts.map(AffiliateAlert.fromRow).toList(growable: false);
+  }
+
+  /// Clears the flag and drops the row out of the queue's own filter.
+  ///
+  /// `editor_revision` is deliberately untouched, matching the live update.
+  void _clearDrift(Map<String, Object?> row) {
+    row['snapshot_has_drift'] = false;
+    row['ali_change_diff'] = null;
+    driftedProducts.remove(row);
   }
 
   Map<String, Object?> _product(String productId) =>

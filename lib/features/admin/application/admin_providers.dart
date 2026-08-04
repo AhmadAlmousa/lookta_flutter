@@ -7,6 +7,7 @@ import '../../curator/domain/curator_models.dart';
 import '../data/admin_repository.dart';
 import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
+import '../domain/drift_models.dart';
 import '../domain/operations_models.dart';
 
 /// Provides catalogue-wide access for the signed-in administrator.
@@ -209,4 +210,18 @@ final adminProviderGrantsProvider = FutureProvider<List<ProviderGrant>>((
 /// Recent administrator actions, most recent first.
 final adminAuditProvider = FutureProvider<List<AuditEvent>>((ref) async {
   return _require(ref).fetchAuditEvents();
+});
+
+/// Products whose frozen snapshot no longer matches the live listing.
+final driftedProductsProvider = FutureProvider<List<DriftedProduct>>((
+  ref,
+) async {
+  return _require(ref).fetchDriftedProducts();
+});
+
+/// Material changes the catalogue sync detected, newest first.
+final affiliateAlertsProvider = FutureProvider<List<AffiliateAlert>>((
+  ref,
+) async {
+  return _require(ref).fetchAffiliateAlerts();
 });

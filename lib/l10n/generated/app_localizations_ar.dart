@@ -2982,4 +2982,97 @@ class AppLocalizationsAr extends AppLocalizations {
   String aiModelTokenLimits(int input, int output) {
     return '$input دخل / $output خرج';
   }
+
+  @override
+  String get navSnapshots => 'انحراف اللقطة';
+
+  @override
+  String get snapshotsBody =>
+      'منتجات ابتعدت قيمها الحية على AliExpress عن اللقطة التحريرية المجمّدة. القبول ينسخ القيم الحية، والتجاهل يبقي اللقطة كما كُتبت.';
+
+  @override
+  String get snapshotsEmptyTitle => 'لا يوجد انحراف';
+
+  @override
+  String get snapshotsEmptyBody =>
+      'يظهر الانحراف هنا بعد مزامنة الكتالوج القادمة.';
+
+  @override
+  String get driftFieldPrice => 'السعر';
+
+  @override
+  String get driftFieldFeedback => 'التقييم الإيجابي';
+
+  @override
+  String get driftFieldOrders => 'الطلبات خلال 30 يومًا';
+
+  @override
+  String driftChangeLine(String field, String from, String to) {
+    return '$field: كان $from → $to';
+  }
+
+  @override
+  String driftPercentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get driftValueUnknown => 'غير مسجّل';
+
+  @override
+  String driftDetectedAt(String time) {
+    return 'رُصد في $time';
+  }
+
+  @override
+  String get driftDetectedUnknown => 'وقت الرصد غير مسجّل';
+
+  @override
+  String get driftAccept => 'قبول التحديث';
+
+  @override
+  String get driftDismiss => 'تجاهل';
+
+  @override
+  String get driftAccepted => 'تم تحديث اللقطة من القيم الحية.';
+
+  @override
+  String get driftDismissed => 'تم إبقاء اللقطة التحريرية.';
+
+  @override
+  String get navAffiliateAlerts => 'تنبيهات التسويق بالعمولة';
+
+  @override
+  String get affiliateAlertsBody =>
+      'تغيّرات السعر الجوهرية (5%)، وانخفاض العمولة (نقطة مئوية واحدة)، وانتهاء العروض، وتغيّرات التوفّر المؤكدة.';
+
+  @override
+  String get affiliateAlertsEmptyTitle => 'لا توجد تنبيهات بعد';
+
+  @override
+  String get affiliateAlertsEmptyBody =>
+      'تظهر التنبيهات هنا بعد مزامنة الكتالوج القادمة.';
+
+  @override
+  String get alertTypePrice => 'السعر';
+
+  @override
+  String get alertTypeCommission => 'العمولة';
+
+  @override
+  String get alertTypePromotionExpiry => 'انتهاء العرض';
+
+  @override
+  String get alertTypeAvailability => 'التوفّر';
+
+  @override
+  String get alertTypeUnknown => 'تنبيه غير معروف';
+
+  @override
+  String alertChangeLine(String before, String after) {
+    return 'كان $before → $after';
+  }
+
+  @override
+  String get alertValueMissing => 'غير مسجّل';
 }

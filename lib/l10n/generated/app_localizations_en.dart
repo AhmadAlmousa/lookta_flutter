@@ -3010,4 +3010,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiModelTokenLimits(int input, int output) {
     return '$input in / $output out';
   }
+
+  @override
+  String get navSnapshots => 'Snapshot drift';
+
+  @override
+  String get snapshotsBody =>
+      'Products whose live AliExpress values have moved away from the frozen editorial snapshot. Accept copies the live values in; Dismiss keeps the snapshot as written.';
+
+  @override
+  String get snapshotsEmptyTitle => 'Nothing has drifted';
+
+  @override
+  String get snapshotsEmptyBody =>
+      'Drift appears here after the next catalogue sync.';
+
+  @override
+  String get driftFieldPrice => 'Price';
+
+  @override
+  String get driftFieldFeedback => 'Positive feedback';
+
+  @override
+  String get driftFieldOrders => 'Orders in 30 days';
+
+  @override
+  String driftChangeLine(String field, String from, String to) {
+    return '$field: was $from → $to';
+  }
+
+  @override
+  String driftPercentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get driftValueUnknown => 'not recorded';
+
+  @override
+  String driftDetectedAt(String time) {
+    return 'Detected $time';
+  }
+
+  @override
+  String get driftDetectedUnknown => 'Detection time was not recorded';
+
+  @override
+  String get driftAccept => 'Accept update';
+
+  @override
+  String get driftDismiss => 'Dismiss';
+
+  @override
+  String get driftAccepted => 'Snapshot updated from the live values.';
+
+  @override
+  String get driftDismissed => 'Kept the editorial snapshot.';
+
+  @override
+  String get navAffiliateAlerts => 'Affiliate alerts';
+
+  @override
+  String get affiliateAlertsBody =>
+      'Material price changes (5%), commission drops (1pp), promotion expiry, and confirmed availability changes.';
+
+  @override
+  String get affiliateAlertsEmptyTitle => 'No alerts yet';
+
+  @override
+  String get affiliateAlertsEmptyBody =>
+      'Alerts appear here after the next catalogue sync.';
+
+  @override
+  String get alertTypePrice => 'Price';
+
+  @override
+  String get alertTypeCommission => 'Commission';
+
+  @override
+  String get alertTypePromotionExpiry => 'Promotion expiry';
+
+  @override
+  String get alertTypeAvailability => 'Availability';
+
+  @override
+  String get alertTypeUnknown => 'Unrecognized alert';
+
+  @override
+  String alertChangeLine(String before, String after) {
+    return 'was $before → $after';
+  }
+
+  @override
+  String get alertValueMissing => 'not recorded';
 }

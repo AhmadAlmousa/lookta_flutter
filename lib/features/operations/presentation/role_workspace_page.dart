@@ -411,4 +411,16 @@ const _adminDestinations = [
     Icons.auto_awesome_outlined,
     group: 'App global settings',
   ),
+  _WorkspaceDestination(
+    'snapshots',
+    'Snapshot drift',
+    Icons.compare_arrows_rounded,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
+    'affiliate-alerts',
+    'Affiliate alerts',
+    Icons.notifications_none_rounded,
+    group: 'Money and moderation',
+  ),
 ];
