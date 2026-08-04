@@ -400,6 +400,18 @@ const _adminDestinations = [
     group: 'Money and moderation',
   ),
   _WorkspaceDestination(
+    'snapshots',
+    'Snapshot drift',
+    Icons.compare_arrows_rounded,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
+    'affiliate-alerts',
+    'Affiliate alerts',
+    Icons.notifications_none_rounded,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
     'audit',
     'Audit history',
     Icons.history_toggle_off,
@@ -417,16 +429,15 @@ const _adminDestinations = [
     Icons.auto_awesome_outlined,
     group: 'App global settings',
   ),
-  _WorkspaceDestination(
-    'snapshots',
-    'Snapshot drift',
-    Icons.compare_arrows_rounded,
-    group: 'Money and moderation',
-  ),
-  _WorkspaceDestination(
-    'affiliate-alerts',
-    'Affiliate alerts',
-    Icons.notifications_none_rounded,
-    group: 'Money and moderation',
-  ),
 ];
+
+/// Group name of each administrator destination, in navigation order.
+///
+/// A heading is emitted wherever the group changes, so a group interrupted by
+/// another one renders its heading twice. Exposed so a test can hold that
+/// rule: appending a destination to the end of the list is the natural way to
+/// add one, and the natural way to break this.
+@visibleForTesting
+List<String> get adminDestinationGroups => _adminDestinations
+    .map((destination) => destination.group)
+    .toList(growable: false);
