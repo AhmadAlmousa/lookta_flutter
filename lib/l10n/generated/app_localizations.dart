@@ -2996,6 +2996,186 @@ abstract class AppLocalizations {
   /// **'What shoppers did with the catalogue, over a trailing window.'**
   String get engagementBody;
 
+  /// No description provided for @navEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get navEarnings;
+
+  /// No description provided for @earningsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What the catalogue earned, and how far shoppers got towards an order.'**
+  String get earningsBody;
+
+  /// No description provided for @earningsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders recorded yet'**
+  String get earningsEmptyTitle;
+
+  /// No description provided for @earningsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Commissions appear here after the next order pull.'**
+  String get earningsEmptyBody;
+
+  /// No description provided for @earningsOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get earningsOrders;
+
+  /// No description provided for @earningsSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get earningsSettled;
+
+  /// No description provided for @earningsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid'**
+  String get earningsInvalid;
+
+  /// No description provided for @earningsPaidGmv.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid (GMV)'**
+  String get earningsPaidGmv;
+
+  /// No description provided for @earningsEstimatedCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated commission'**
+  String get earningsEstimatedCommission;
+
+  /// No description provided for @earningsSettledCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled commission'**
+  String get earningsSettledCommission;
+
+  /// No description provided for @earningsAwaitingOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'After the next order pull'**
+  String get earningsAwaitingOrders;
+
+  /// No description provided for @earningsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get earningsMonthly;
+
+  /// No description provided for @earningsMonthlyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Each month appears here once it records an order.'**
+  String get earningsMonthlyEmpty;
+
+  /// No description provided for @earningsTopProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Top products'**
+  String get earningsTopProducts;
+
+  /// No description provided for @earningsTopProductsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Products appear here once an order names one.'**
+  String get earningsTopProductsEmpty;
+
+  /// No description provided for @earningsTopCurators.
+  ///
+  /// In en, this message translates to:
+  /// **'Top curators'**
+  String get earningsTopCurators;
+
+  /// No description provided for @earningsTopCuratorsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Curators appear here once an order names one of their products.'**
+  String get earningsTopCuratorsEmpty;
+
+  /// No description provided for @earningsUntitledProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled product'**
+  String get earningsUntitledProduct;
+
+  /// No description provided for @earningsUnnamedCurator.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed curator'**
+  String get earningsUnnamedCurator;
+
+  /// No description provided for @earningsOrderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No orders} =1{1 order} other{{count} orders}}'**
+  String earningsOrderCount(int count);
+
+  /// No description provided for @earningsFunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Funnel'**
+  String get earningsFunnel;
+
+  /// No description provided for @earningsImpressions.
+  ///
+  /// In en, this message translates to:
+  /// **'Impressions'**
+  String get earningsImpressions;
+
+  /// No description provided for @earningsAffiliateClicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Affiliate clicks'**
+  String get earningsAffiliateClicks;
+
+  /// No description provided for @earningsClickThroughRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Click-through rate'**
+  String get earningsClickThroughRate;
+
+  /// No description provided for @earningsAttributedOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Attributed orders'**
+  String get earningsAttributedOrders;
+
+  /// No description provided for @earningsAttributedCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Attributed commission'**
+  String get earningsAttributedCommission;
+
+  /// No description provided for @earningsAttributionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured: every affiliate link shares one tracking id, so no order can be traced back to a click.'**
+  String get earningsAttributionUnavailable;
+
+  /// No description provided for @earningsEstimatedPaidCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated paid commission'**
+  String get earningsEstimatedPaidCommission;
+
+  /// No description provided for @earningsEstimatedFinishedCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated finished commission'**
+  String get earningsEstimatedFinishedCommission;
+
+  /// No description provided for @earningsPullOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull latest orders'**
+  String get earningsPullOrders;
+
   /// No description provided for @analyticsWindow.
   ///
   /// In en, this message translates to:

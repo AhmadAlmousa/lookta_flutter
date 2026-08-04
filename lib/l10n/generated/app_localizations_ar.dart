@@ -1706,6 +1706,113 @@ class AppLocalizationsAr extends AppLocalizations {
   String get engagementBody => 'ما فعله المتسوّقون بالكتالوج خلال فترة محدّدة.';
 
   @override
+  String get navEarnings => 'الأرباح';
+
+  @override
+  String get earningsBody =>
+      'ما حقّقه الكتالوج من أرباح، وإلى أين وصل المتسوّقون في طريقهم إلى الطلب.';
+
+  @override
+  String get earningsEmptyTitle => 'لا طلبات مسجّلة بعد';
+
+  @override
+  String get earningsEmptyBody => 'تظهر العمولات هنا بعد سحب الطلبات القادم.';
+
+  @override
+  String get earningsOrders => 'الطلبات';
+
+  @override
+  String get earningsSettled => 'المسوّاة';
+
+  @override
+  String get earningsInvalid => 'الملغاة';
+
+  @override
+  String get earningsPaidGmv => 'المدفوع (إجمالي المبيعات)';
+
+  @override
+  String get earningsEstimatedCommission => 'العمولة التقديرية';
+
+  @override
+  String get earningsSettledCommission => 'العمولة المسوّاة';
+
+  @override
+  String get earningsAwaitingOrders => 'بعد سحب الطلبات القادم';
+
+  @override
+  String get earningsMonthly => 'شهريًا';
+
+  @override
+  String get earningsMonthlyEmpty => 'يظهر كل شهر هنا بمجرد تسجيله طلبًا.';
+
+  @override
+  String get earningsTopProducts => 'أعلى المنتجات';
+
+  @override
+  String get earningsTopProductsEmpty =>
+      'تظهر المنتجات هنا بمجرد أن يذكرها طلب.';
+
+  @override
+  String get earningsTopCurators => 'أعلى المنسّقين';
+
+  @override
+  String get earningsTopCuratorsEmpty =>
+      'يظهر المنسّقون هنا بمجرد أن يذكر طلبٌ أحد منتجاتهم.';
+
+  @override
+  String get earningsUntitledProduct => 'منتج بلا عنوان';
+
+  @override
+  String get earningsUnnamedCurator => 'منسّق بلا اسم';
+
+  @override
+  String earningsOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب',
+      many: '$count طلبًا',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+      zero: 'لا طلبات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get earningsFunnel => 'مسار التحويل';
+
+  @override
+  String get earningsImpressions => 'المشاهدات';
+
+  @override
+  String get earningsAffiliateClicks => 'نقرات الشراء';
+
+  @override
+  String get earningsClickThroughRate => 'معدّل النقر';
+
+  @override
+  String get earningsAttributedOrders => 'الطلبات المنسوبة';
+
+  @override
+  String get earningsAttributedCommission => 'العمولة المنسوبة';
+
+  @override
+  String get earningsAttributionUnavailable =>
+      'غير مقيس: كل روابط الشراء تتشارك معرّف تتبّع واحدًا، فلا يمكن ربط أي طلب بنقرة بعينها.';
+
+  @override
+  String get earningsEstimatedPaidCommission => 'العمولة التقديرية على المدفوع';
+
+  @override
+  String get earningsEstimatedFinishedCommission =>
+      'العمولة التقديرية على المكتمل';
+
+  @override
+  String get earningsPullOrders => 'اسحب أحدث الطلبات';
+
+  @override
   String get analyticsWindow => 'فترة التقرير';
 
   @override

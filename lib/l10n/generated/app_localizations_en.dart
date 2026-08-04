@@ -1702,6 +1702,112 @@ class AppLocalizationsEn extends AppLocalizations {
       'What shoppers did with the catalogue, over a trailing window.';
 
   @override
+  String get navEarnings => 'Earnings';
+
+  @override
+  String get earningsBody =>
+      'What the catalogue earned, and how far shoppers got towards an order.';
+
+  @override
+  String get earningsEmptyTitle => 'No orders recorded yet';
+
+  @override
+  String get earningsEmptyBody =>
+      'Commissions appear here after the next order pull.';
+
+  @override
+  String get earningsOrders => 'Orders';
+
+  @override
+  String get earningsSettled => 'Settled';
+
+  @override
+  String get earningsInvalid => 'Invalid';
+
+  @override
+  String get earningsPaidGmv => 'Paid (GMV)';
+
+  @override
+  String get earningsEstimatedCommission => 'Estimated commission';
+
+  @override
+  String get earningsSettledCommission => 'Settled commission';
+
+  @override
+  String get earningsAwaitingOrders => 'After the next order pull';
+
+  @override
+  String get earningsMonthly => 'Monthly';
+
+  @override
+  String get earningsMonthlyEmpty =>
+      'Each month appears here once it records an order.';
+
+  @override
+  String get earningsTopProducts => 'Top products';
+
+  @override
+  String get earningsTopProductsEmpty =>
+      'Products appear here once an order names one.';
+
+  @override
+  String get earningsTopCurators => 'Top curators';
+
+  @override
+  String get earningsTopCuratorsEmpty =>
+      'Curators appear here once an order names one of their products.';
+
+  @override
+  String get earningsUntitledProduct => 'Untitled product';
+
+  @override
+  String get earningsUnnamedCurator => 'Unnamed curator';
+
+  @override
+  String earningsOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders',
+      one: '1 order',
+      zero: 'No orders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get earningsFunnel => 'Funnel';
+
+  @override
+  String get earningsImpressions => 'Impressions';
+
+  @override
+  String get earningsAffiliateClicks => 'Affiliate clicks';
+
+  @override
+  String get earningsClickThroughRate => 'Click-through rate';
+
+  @override
+  String get earningsAttributedOrders => 'Attributed orders';
+
+  @override
+  String get earningsAttributedCommission => 'Attributed commission';
+
+  @override
+  String get earningsAttributionUnavailable =>
+      'Not measured: every affiliate link shares one tracking id, so no order can be traced back to a click.';
+
+  @override
+  String get earningsEstimatedPaidCommission => 'Estimated paid commission';
+
+  @override
+  String get earningsEstimatedFinishedCommission =>
+      'Estimated finished commission';
+
+  @override
+  String get earningsPullOrders => 'Pull latest orders';
+
+  @override
   String get analyticsWindow => 'Reporting period';
 
   @override

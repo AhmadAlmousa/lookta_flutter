@@ -4,6 +4,7 @@ import 'package:lookta/features/admin/data/admin_repository.dart';
 import 'package:lookta/features/admin/domain/admin_models.dart';
 import 'package:lookta/features/admin/domain/catalog_governance_models.dart';
 import 'package:lookta/features/admin/domain/drift_models.dart';
+import 'package:lookta/features/admin/domain/earnings_models.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
 
@@ -753,6 +754,107 @@ class FakeAdminRepository implements AdminRepository {
           'saves': 1,
           'clicks': 1,
         },
+      ],
+    });
+  }
+
+  /// `affiliate_earnings` rows, in the two currencies orders settle in.
+  ///
+  /// Amounts are strings here for the same reason they are strings on the
+  /// wire: the server sends `numeric` as text, and a double would lose the
+  /// cent before the page ever formats it.
+  final List<Map<String, Object?>> affiliateEarningsRows =
+      <Map<String, Object?>>[
+        <String, Object?>{
+          'month': '2026-08',
+          'currency_code': 'USD',
+          'orders': 2,
+          'commission': '12.40',
+        },
+        <String, Object?>{
+          'month': '2026-07',
+          'currency_code': 'SAR',
+          'orders': 1,
+          'commission': '30.00',
+        },
+      ];
+
+  @override
+  Future<AffiliateEarnings> fetchAffiliateEarnings({int days = 365}) async {
+    final commission = <Object?>[
+      for (final row in affiliateEarningsRows)
+        <String, Object?>{
+          'currency_code': row['currency_code'],
+          'amount': row['commission'],
+        },
+    ];
+    return AffiliateEarnings.fromJson(<String, Object?>{
+      'window_days': days,
+      'totals': <String, Object?>{
+        'orders': 3,
+        'settled_orders': 1,
+        'invalid_orders': 0,
+        'paid_amount': <Object?>[
+          <String, Object?>{'currency_code': 'USD', 'amount': '120.00'},
+          <String, Object?>{'currency_code': 'SAR', 'amount': '300.00'},
+        ],
+        'estimated_commission': commission,
+        'settled_commission': <Object?>[
+          <String, Object?>{'currency_code': 'SAR', 'amount': '30.00'},
+        ],
+      },
+      'monthly': <Object?>[
+        for (final row in affiliateEarningsRows)
+          <String, Object?>{
+            'month': row['month'],
+            'orders': row['orders'],
+            'commission': <Object?>[
+              <String, Object?>{
+                'currency_code': row['currency_code'],
+                'amount': row['commission'],
+              },
+            ],
+          },
+      ],
+      'top_products': <Object?>[
+        <String, Object?>{
+          'id': products.first['id'],
+          'name': products.first['title_ar'],
+          'orders': 2,
+          'commission': commission,
+        },
+      ],
+      'top_curators': <Object?>[
+        <String, Object?>{
+          'id': 'user-curator',
+          'name': 'Nadia',
+          'orders': 2,
+          'commission': commission,
+        },
+      ],
+    });
+  }
+
+  @override
+  Future<AffiliateFunnel> fetchAffiliateFunnel({int days = 365}) async {
+    return AffiliateFunnel.fromJson(<String, Object?>{
+      'window_days': days,
+      'impressions': 40,
+      'affiliate_clicks': 8,
+      'click_through_rate': 0.2,
+      'orders': 3,
+      // Zero and unavailable together, exactly as the server reports it
+      // while `affiliate-link` sends one static tracking id.
+      'attributed_orders': 0,
+      'attribution_available': false,
+      'attributed_commission': <Object?>[],
+      'settled_orders': 1,
+      'invalid_orders': 0,
+      'estimated_paid_commission': <Object?>[
+        <String, Object?>{'currency_code': 'USD', 'amount': '12.40'},
+      ],
+      'estimated_finished_commission': <Object?>[
+        <String, Object?>{'currency_code': 'SAR', 'amount': '30.00'},
       ],
     });
   }

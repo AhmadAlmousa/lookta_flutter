@@ -394,6 +394,12 @@ const _adminDestinations = [
     group: 'People',
   ),
   _WorkspaceDestination(
+    'earnings',
+    'Earnings',
+    Icons.payments_outlined,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
     'audit',
     'Audit history',
     Icons.history_toggle_off,

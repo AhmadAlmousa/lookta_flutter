@@ -810,6 +810,43 @@
   "navMediaHealth": "سلامة الصور",
   "navEngagement": "التفاعل",
   "engagementBody": "ما فعله المتسوّقون بالكتالوج خلال فترة محدّدة.",
+  "navEarnings": "الأرباح",
+  "earningsBody": "ما حقّقه الكتالوج من أرباح، وإلى أين وصل المتسوّقون في طريقهم إلى الطلب.",
+  "earningsEmptyTitle": "لا طلبات مسجّلة بعد",
+  "earningsEmptyBody": "تظهر العمولات هنا بعد سحب الطلبات القادم.",
+  "earningsOrders": "الطلبات",
+  "earningsSettled": "المسوّاة",
+  "earningsInvalid": "الملغاة",
+  "earningsPaidGmv": "المدفوع (إجمالي المبيعات)",
+  "earningsEstimatedCommission": "العمولة التقديرية",
+  "earningsSettledCommission": "العمولة المسوّاة",
+  "earningsAwaitingOrders": "بعد سحب الطلبات القادم",
+  "earningsMonthly": "شهريًا",
+  "earningsMonthlyEmpty": "يظهر كل شهر هنا بمجرد تسجيله طلبًا.",
+  "earningsTopProducts": "أعلى المنتجات",
+  "earningsTopProductsEmpty": "تظهر المنتجات هنا بمجرد أن يذكرها طلب.",
+  "earningsTopCurators": "أعلى المنسّقين",
+  "earningsTopCuratorsEmpty": "يظهر المنسّقون هنا بمجرد أن يذكر طلبٌ أحد منتجاتهم.",
+  "earningsUntitledProduct": "منتج بلا عنوان",
+  "earningsUnnamedCurator": "منسّق بلا اسم",
+  "earningsOrderCount": "{count, plural, =0{لا طلبات} =1{طلب واحد} =2{طلبان} few{{count} طلبات} many{{count} طلبًا} other{{count} طلب}}",
+  "@earningsOrderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "earningsFunnel": "مسار التحويل",
+  "earningsImpressions": "المشاهدات",
+  "earningsAffiliateClicks": "نقرات الشراء",
+  "earningsClickThroughRate": "معدّل النقر",
+  "earningsAttributedOrders": "الطلبات المنسوبة",
+  "earningsAttributedCommission": "العمولة المنسوبة",
+  "earningsAttributionUnavailable": "غير مقيس: كل روابط الشراء تتشارك معرّف تتبّع واحدًا، فلا يمكن ربط أي طلب بنقرة بعينها.",
+  "earningsEstimatedPaidCommission": "العمولة التقديرية على المدفوع",
+  "earningsEstimatedFinishedCommission": "العمولة التقديرية على المكتمل",
+  "earningsPullOrders": "اسحب أحدث الطلبات",
   "analyticsWindow": "فترة التقرير",
   "analyticsWindowDays": "آخر {days} يوماً",
   "@analyticsWindowDays": {

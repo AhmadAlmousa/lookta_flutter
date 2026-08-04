@@ -8,6 +8,7 @@ import '../data/admin_repository.dart';
 import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
 import '../domain/drift_models.dart';
+import '../domain/earnings_models.dart';
 import '../domain/operations_models.dart';
 
 /// Provides catalogue-wide access for the signed-in administrator.
@@ -93,7 +94,11 @@ final analyticsWindowProvider =
 /// and the engagement page can never disagree about the period they cover.
 class AnalyticsWindowController extends Notifier<int> {
   /// Windows an administrator can choose between.
-  static const options = <int>[7, 30, 90];
+  ///
+  /// A year is here for earnings: an affiliate order settles weeks after the
+  /// click that produced it, so a 30-day window can show a commission whose
+  /// order it has already scrolled past.
+  static const options = <int>[7, 30, 90, 365];
 
   @override
   int build() => 30;
@@ -120,6 +125,22 @@ final engagementStatsProvider = FutureProvider<EngagementStats>((ref) async {
   return _require(
     ref,
   ).fetchEngagementStats(days: ref.watch(analyticsWindowProvider));
+});
+
+/// Affiliate order counts and commission over the selected window.
+final affiliateEarningsProvider = FutureProvider<AffiliateEarnings>((
+  ref,
+) async {
+  return _require(
+    ref,
+  ).fetchAffiliateEarnings(days: ref.watch(analyticsWindowProvider));
+});
+
+/// The affiliate funnel over the selected window.
+final affiliateFunnelProvider = FutureProvider<AffiliateFunnel>((ref) async {
+  return _require(
+    ref,
+  ).fetchAffiliateFunnel(days: ref.watch(analyticsWindowProvider));
 });
 
 /// Every category, including hidden ones.
