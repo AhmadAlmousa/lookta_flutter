@@ -2144,6 +2144,102 @@ abstract class AppLocalizations {
   /// **'No products added yet.'**
   String get campaignItemsEmpty;
 
+  /// No description provided for @curatorPerformanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Affiliate performance'**
+  String get curatorPerformanceTitle;
+
+  /// No description provided for @curatorPerformanceWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'30-day model'**
+  String get curatorPerformanceWindow;
+
+  /// No description provided for @curatorPerformanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clicks are measured. Everything beside them is modelled from the orders AliExpress has reported, and stays an estimate until it settles.'**
+  String get curatorPerformanceBody;
+
+  /// No description provided for @curatorPerformanceEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to model yet'**
+  String get curatorPerformanceEmptyTitle;
+
+  /// No description provided for @curatorPerformanceEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings appear here after the next order pull.'**
+  String get curatorPerformanceEmptyBody;
+
+  /// No description provided for @curatorPerformancePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting orders'**
+  String get curatorPerformancePending;
+
+  /// No description provided for @curatorPerformanceCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Strongest categories by clicks'**
+  String get curatorPerformanceCategories;
+
+  /// No description provided for @statAttributedOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Attributed orders'**
+  String get statAttributedOrders;
+
+  /// No description provided for @statConversionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion rate'**
+  String get statConversionRate;
+
+  /// No description provided for @statAttributedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Attributed value (modelled)'**
+  String get statAttributedValue;
+
+  /// No description provided for @statEstimatedCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated commission (modelled)'**
+  String get statEstimatedCommission;
+
+  /// No description provided for @statSettledCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled commission'**
+  String get statSettledCommission;
+
+  /// No description provided for @categoryClicks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 click} other{{count} clicks}}'**
+  String categoryClicks(int count);
+
+  /// No description provided for @campaignPerformanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign performance'**
+  String get campaignPerformanceTitle;
+
+  /// No description provided for @campaignPerformanceAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders use last campaign click for the same product within 30 days.'**
+  String get campaignPerformanceAttribution;
+
+  /// No description provided for @campaignPerformanceEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign earnings appear here after the next order pull.'**
+  String get campaignPerformanceEmptyBody;
+
   /// No description provided for @campaignAddProduct.
   ///
   /// In en, this message translates to:

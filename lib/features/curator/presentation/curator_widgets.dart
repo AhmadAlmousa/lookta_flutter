@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
@@ -135,6 +136,110 @@ class StatusPill extends StatelessWidget {
         style: Theme.of(
           context,
         ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+}
+
+/// Formats a conversion rate, or names why there is not one yet.
+///
+/// A null rate means nothing was clicked, which is not the same as a rate of
+/// zero: one is an absence of traffic, the other a failure to convert it.
+String conversionRateLabel(BuildContext context, double? rate) => rate == null
+    ? context.l10n.curatorPerformancePending
+    : intl.NumberFormat.decimalPercentPattern(
+        locale: Localizations.localeOf(context).toString(),
+        decimalDigits: 1,
+      ).format(rate);
+
+/// Marks a panel's figures as a trailing-window model rather than a total.
+class PerformanceWindowChip extends StatelessWidget {
+  /// Creates the window chip.
+  const PerformanceWindowChip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.lookta.mutedInk;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
+      ),
+      child: Text(
+        context.l10n.curatorPerformanceWindow,
+        style: Theme.of(
+          context,
+        ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+}
+
+/// One money total per currency, or a line saying why there is none yet.
+///
+/// Orders settle in the buyer's currency, so two currencies stay two
+/// figures on the card: adding them together would produce a number that
+/// measures nothing. The amount is rendered from the server's own decimal
+/// text, never from a parsed `double`.
+class CuratorMoneyCard extends StatelessWidget {
+  /// Creates a money card labelled [label].
+  const CuratorMoneyCard({
+    required this.label,
+    required this.figures,
+    required this.accent,
+    super.key,
+  });
+
+  /// What the figures measure.
+  final String label;
+
+  /// One total per currency, empty until the first order settles.
+  final List<CuratorMoney> figures;
+
+  /// Accent stripe colour, always paired with [label].
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: 260,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: theme.cardTheme.color,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: context.lookta.deepShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 32,
+            height: 5,
+            decoration: BoxDecoration(
+              color: accent,
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (figures.isEmpty)
+            Text(
+              context.l10n.curatorPerformancePending,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: context.lookta.mutedInk,
+              ),
+            )
+          else
+            for (final money in figures)
+              Text(
+                '${money.currencyCode} ${money.amount}',
+                style: theme.textTheme.headlineSmall,
+              ),
+          const SizedBox(height: 6),
+          Text(label, style: theme.textTheme.bodyMedium),
+        ],
       ),
     );
   }

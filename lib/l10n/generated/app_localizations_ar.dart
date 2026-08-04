@@ -1222,6 +1222,70 @@ class AppLocalizationsAr extends AppLocalizations {
   String get campaignItemsEmpty => 'لم تُضف منتجات بعد.';
 
   @override
+  String get curatorPerformanceTitle => 'أداء الإحالة';
+
+  @override
+  String get curatorPerformanceWindow => 'نموذج ٣٠ يوماً';
+
+  @override
+  String get curatorPerformanceBody =>
+      'النقرات مقاسة فعلياً، أما ما عداها فمُقدَّر من الطلبات التي أبلغت عنها علي إكسبريس، ويبقى تقديراً حتى تتم تسويته.';
+
+  @override
+  String get curatorPerformanceEmptyTitle => 'لا توجد أرقام بعد';
+
+  @override
+  String get curatorPerformanceEmptyBody =>
+      'تظهر الأرباح هنا بعد جلب الطلبات القادم.';
+
+  @override
+  String get curatorPerformancePending => 'بانتظار الطلبات';
+
+  @override
+  String get curatorPerformanceCategories => 'أقوى التصنيفات حسب النقرات';
+
+  @override
+  String get statAttributedOrders => 'الطلبات المنسوبة';
+
+  @override
+  String get statConversionRate => 'معدل التحويل';
+
+  @override
+  String get statAttributedValue => 'القيمة المنسوبة (مُقدَّرة)';
+
+  @override
+  String get statEstimatedCommission => 'العمولة المقدَّرة';
+
+  @override
+  String get statSettledCommission => 'العمولة المسوّاة';
+
+  @override
+  String categoryClicks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نقرة',
+      many: '$count نقرة',
+      few: '$count نقرات',
+      two: 'نقرتان',
+      one: 'نقرة واحدة',
+      zero: 'لا نقرات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignPerformanceTitle => 'أداء الحملة';
+
+  @override
+  String get campaignPerformanceAttribution =>
+      'تُنسب الطلبات إلى آخر نقرة على الحملة للمنتج نفسه خلال ٣٠ يوماً.';
+
+  @override
+  String get campaignPerformanceEmptyBody =>
+      'تظهر أرباح الحملة هنا بعد جلب الطلبات القادم.';
+
+  @override
   String get campaignAddProduct => 'إضافة منتج';
 
   @override

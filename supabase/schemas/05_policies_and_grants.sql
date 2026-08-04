@@ -1393,6 +1393,18 @@ grant execute on function public.curator_metrics(integer)
 to authenticated;
 grant execute on function public.curator_product_stats(integer)
 to authenticated;
+-- The two performance reads decide entitlement inside the function as well:
+-- `curator_performance` answers for the caller unless an administrator names
+-- somebody else, and `campaign_performance` answers only for the campaign's
+-- owner or an administrator.
+revoke all on function public.curator_performance(integer, uuid)
+from public, anon, authenticated;
+grant execute on function public.curator_performance(integer, uuid)
+to authenticated;
+revoke all on function public.campaign_performance(uuid, integer)
+from public, anon, authenticated;
+grant execute on function public.campaign_performance(uuid, integer)
+to authenticated;
 grant execute on function public.set_product_publication(
   uuid,
   public.product_status,

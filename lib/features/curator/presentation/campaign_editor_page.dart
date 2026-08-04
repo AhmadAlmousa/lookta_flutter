@@ -7,6 +7,7 @@ import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
+import '../../operations/presentation/role_workspace_page.dart';
 import '../application/curator_providers.dart';
 import '../data/curator_repository.dart';
 import '../domain/campaign_models.dart';
@@ -243,6 +244,8 @@ class _CampaignFormState extends ConsumerState<_CampaignForm> {
           onSetStatus: _setStatus,
         ),
         const SizedBox(height: 28),
+        _CampaignPerformance(campaignId: campaign.id),
+        const SizedBox(height: 28),
         _CampaignItems(
           campaign: campaign,
           items: widget.data.items,
@@ -303,6 +306,97 @@ class _StatusActions extends StatelessWidget {
               ).textTheme.bodySmall?.copyWith(color: context.lookta.warning),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// What this campaign drew and, once orders are matched, what it earned.
+///
+/// The attribution model is spelled out in words underneath rather than left
+/// for the reader to infer, and it stays on the page even when the figures
+/// are empty: knowing how an order would be credited is what makes the
+/// zeros legible.
+class _CampaignPerformance extends ConsumerWidget {
+  const _CampaignPerformance({required this.campaignId});
+
+  final String campaignId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final performance = ref
+        .watch(campaignPerformanceProvider(campaignId))
+        .asData
+        ?.value;
+    if (performance == null) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.l10n.campaignPerformanceTitle,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            const PerformanceWindowChip(),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (performance.isEmpty)
+          LooktaEmptyState(
+            icon: Icons.insights_outlined,
+            title: context.l10n.curatorPerformanceEmptyTitle,
+            body: context.l10n.campaignPerformanceEmptyBody,
+          )
+        else
+          _CampaignFigures(performance: performance),
+        const SizedBox(height: 12),
+        Text(
+          context.l10n.campaignPerformanceAttribution,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+        ),
+      ],
+    );
+  }
+}
+
+class _CampaignFigures extends StatelessWidget {
+  const _CampaignFigures({required this.performance});
+
+  final CampaignPerformance performance;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 16,
+      runSpacing: 16,
+      children: [
+        WorkspaceMetricCard(
+          label: context.l10n.statClicks,
+          value: '${performance.clicks}',
+          accent: context.lookta.coral,
+        ),
+        WorkspaceMetricCard(
+          label: context.l10n.statAttributedOrders,
+          value: '${performance.attributedOrders}',
+          accent: context.lookta.mutedInk,
+        ),
+        WorkspaceMetricCard(
+          label: context.l10n.statConversionRate,
+          value: conversionRateLabel(context, performance.conversionRate),
+          accent: context.lookta.mutedInk,
+        ),
+        CuratorMoneyCard(
+          label: context.l10n.statEstimatedCommission,
+          figures: performance.estimatedCommission,
+          accent: context.lookta.mutedInk,
+        ),
       ],
     );
   }

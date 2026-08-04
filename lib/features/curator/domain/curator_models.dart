@@ -1070,3 +1070,219 @@ class CuratorProductReach {
   /// Outbound buy taps in the window.
   final int clicks;
 }
+
+/// One money total in the currency it was measured in.
+///
+/// The amount stays the server's own decimal text from the first read to the
+/// final render. Orders settle in the buyer's currency, so a figure only
+/// means anything beside the currency it was recorded in, and rounding it
+/// through a `double` on the way to the screen would throw away the
+/// precision `numeric(16, 2)` exists to keep.
+class CuratorMoney {
+  /// Creates one currency's total.
+  const CuratorMoney({required this.currencyCode, required this.amount});
+
+  /// Reads one `{ currency_code, amount }` row.
+  factory CuratorMoney.fromRow(Map<String, Object?> row) => CuratorMoney(
+    currencyCode: row['currency_code'] as String? ?? '',
+    amount: switch (row['amount']) {
+      final String amount => amount,
+      // The server casts every amount to text. A number arriving here would
+      // mean that contract had changed, so it is carried across as written
+      // rather than parsed into a `double` this class will not hold.
+      final num amount => '$amount',
+      _ => '0',
+    },
+  );
+
+  /// Reads a whole `[{ currency_code, amount }]` array.
+  ///
+  /// A missing or unreadable field reads as no figures at all rather than as
+  /// a zero: before the first order arrives the two mean different things.
+  static List<CuratorMoney> listFrom(Object? value) => switch (value) {
+    final List<Object?> rows => List.unmodifiable(
+      rows.whereType<Map<String, Object?>>().map(CuratorMoney.fromRow),
+    ),
+    _ => const <CuratorMoney>[],
+  };
+
+  /// Currency the amount was measured in.
+  final String currencyCode;
+
+  /// Amount, exactly as the server wrote it.
+  final String amount;
+}
+
+/// One category ranked by the outbound clicks it drew.
+class CuratorCategoryClicks {
+  /// Creates a ranked category row.
+  const CuratorCategoryClicks({
+    required this.categoryId,
+    required this.slug,
+    required this.name,
+    required this.clicks,
+  });
+
+  /// Reads one `top_categories` row.
+  factory CuratorCategoryClicks.fromRow(Map<String, Object?> row) {
+    return CuratorCategoryClicks(
+      categoryId: row['category_id'] as String? ?? '',
+      slug: row['slug'] as String? ?? '',
+      name: row['name_ar'] as String? ?? '',
+      clicks: (row['clicks'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Category identifier.
+  final String categoryId;
+
+  /// Public slug.
+  final String slug;
+
+  /// Category name, Arabic where the catalogue has it.
+  final String name;
+
+  /// Outbound clicks in the window.
+  final int clicks;
+}
+
+/// What a curator's work earned over a trailing window.
+///
+/// Only [clicks] and [topCategories] are measured. Everything else is
+/// modelled from the orders the provider has reported, and stays an estimate
+/// until [settledCommission] carries a figure.
+class CuratorPerformance {
+  /// Creates a curator's performance.
+  const CuratorPerformance({
+    required this.windowDays,
+    required this.clicks,
+    required this.attributedOrders,
+    required this.conversionRate,
+    required this.attributedGmv,
+    required this.estimatedCommission,
+    required this.settledCommission,
+    required this.topCategories,
+  });
+
+  /// Reads one `curator_performance` response.
+  factory CuratorPerformance.fromJson(Object? value) {
+    final json = value is Map<String, Object?>
+        ? value
+        : const <String, Object?>{};
+    return CuratorPerformance(
+      windowDays: (json['window_days'] as num?)?.toInt() ?? 30,
+      clicks: (json['clicks'] as num?)?.toInt() ?? 0,
+      attributedOrders: (json['attributed_orders'] as num?)?.toInt() ?? 0,
+      conversionRate: (json['conversion_rate'] as num?)?.toDouble(),
+      attributedGmv: CuratorMoney.listFrom(json['attributed_gmv']),
+      estimatedCommission: CuratorMoney.listFrom(json['estimated_commission']),
+      settledCommission: CuratorMoney.listFrom(json['settled_commission']),
+      topCategories: switch (json['top_categories']) {
+        final List<Object?> rows => List.unmodifiable(
+          rows.whereType<Map<String, Object?>>().map(
+            CuratorCategoryClicks.fromRow,
+          ),
+        ),
+        _ => const <CuratorCategoryClicks>[],
+      },
+    );
+  }
+
+  /// Days the window covers.
+  final int windowDays;
+
+  /// Outbound clicks on the curator's products.
+  final int clicks;
+
+  /// Orders the provider's feed could be matched back to a click.
+  final int attributedOrders;
+
+  /// Attributed orders per click, or null when nothing was clicked.
+  final double? conversionRate;
+
+  /// Order value, one figure per currency.
+  final List<CuratorMoney> attributedGmv;
+
+  /// Commission the provider has estimated, one figure per currency.
+  final List<CuratorMoney> estimatedCommission;
+
+  /// Commission the provider has settled, one figure per currency.
+  final List<CuratorMoney> settledCommission;
+
+  /// Categories drawing the most clicks, strongest first.
+  final List<CuratorCategoryClicks> topCategories;
+
+  /// Whether the window recorded nothing at all.
+  ///
+  /// Unlike the engagement panel, which hides itself on this, the performance
+  /// panel keeps rendering and says why it is empty: a bare zero would read
+  /// as a measurement of failure rather than as an absence of data.
+  bool get isEmpty =>
+      clicks == 0 &&
+      attributedOrders == 0 &&
+      attributedGmv.isEmpty &&
+      estimatedCommission.isEmpty &&
+      settledCommission.isEmpty;
+
+  /// Whether any order has been matched back to a click yet.
+  bool get hasAttribution => attributedOrders > 0;
+}
+
+/// What one campaign earned over a trailing window.
+class CampaignPerformance {
+  /// Creates a campaign's performance.
+  const CampaignPerformance({
+    required this.days,
+    required this.clicks,
+    required this.attributedOrders,
+    required this.conversionRate,
+    required this.attributedGmv,
+    required this.estimatedCommission,
+    required this.settledCommission,
+  });
+
+  /// Reads one `campaign_performance` response.
+  factory CampaignPerformance.fromJson(Object? value) {
+    final json = value is Map<String, Object?>
+        ? value
+        : const <String, Object?>{};
+    return CampaignPerformance(
+      days: (json['days'] as num?)?.toInt() ?? 30,
+      clicks: (json['clicks'] as num?)?.toInt() ?? 0,
+      attributedOrders: (json['attributed_orders'] as num?)?.toInt() ?? 0,
+      conversionRate: (json['conversion_rate'] as num?)?.toDouble(),
+      attributedGmv: CuratorMoney.listFrom(json['attributed_gmv']),
+      estimatedCommission: CuratorMoney.listFrom(json['estimated_commission']),
+      settledCommission: CuratorMoney.listFrom(json['settled_commission']),
+    );
+  }
+
+  /// Days the window covers.
+  final int days;
+
+  /// Outbound clicks carrying this campaign.
+  final int clicks;
+
+  /// Orders matched back to one of those clicks.
+  final int attributedOrders;
+
+  /// Attributed orders per click, or null when nothing was clicked.
+  final double? conversionRate;
+
+  /// Order value, one figure per currency.
+  final List<CuratorMoney> attributedGmv;
+
+  /// Commission the provider has estimated, one figure per currency.
+  final List<CuratorMoney> estimatedCommission;
+
+  /// Commission the provider has settled, one figure per currency.
+  final List<CuratorMoney> settledCommission;
+
+  /// Whether the window recorded nothing at all.
+  bool get isEmpty =>
+      clicks == 0 &&
+      attributedOrders == 0 &&
+      attributedGmv.isEmpty &&
+      estimatedCommission.isEmpty &&
+      settledCommission.isEmpty;
+}
