@@ -5257,6 +5257,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{input} in / {output} out'**
   String aiModelTokenLimits(int input, int output);
+
+  /// No description provided for @navSnapshots.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot drift'**
+  String get navSnapshots;
+
+  /// No description provided for @snapshotsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Products whose live AliExpress values have moved away from the frozen editorial snapshot. Accept copies the live values in; Dismiss keeps the snapshot as written.'**
+  String get snapshotsBody;
+
+  /// No description provided for @snapshotsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has drifted'**
+  String get snapshotsEmptyTitle;
+
+  /// No description provided for @snapshotsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drift appears here after the next catalogue sync.'**
+  String get snapshotsEmptyBody;
+
+  /// No description provided for @driftFieldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get driftFieldPrice;
+
+  /// No description provided for @driftFieldFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive feedback'**
+  String get driftFieldFeedback;
+
+  /// No description provided for @driftFieldOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders in 30 days'**
+  String get driftFieldOrders;
+
+  /// No description provided for @driftChangeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: was {from} → {to}'**
+  String driftChangeLine(String field, String from, String to);
+
+  /// No description provided for @driftPercentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String driftPercentValue(String value);
+
+  /// No description provided for @driftValueUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'not recorded'**
+  String get driftValueUnknown;
+
+  /// No description provided for @driftDetectedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected {time}'**
+  String driftDetectedAt(String time);
+
+  /// No description provided for @driftDetectedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection time was not recorded'**
+  String get driftDetectedUnknown;
+
+  /// No description provided for @driftAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept update'**
+  String get driftAccept;
+
+  /// No description provided for @driftDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get driftDismiss;
+
+  /// No description provided for @driftAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot updated from the live values.'**
+  String get driftAccepted;
+
+  /// No description provided for @driftDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept the editorial snapshot.'**
+  String get driftDismissed;
+
+  /// No description provided for @navAffiliateAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Affiliate alerts'**
+  String get navAffiliateAlerts;
+
+  /// No description provided for @affiliateAlertsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Material price changes (5%), commission drops (1pp), promotion expiry, and confirmed availability changes.'**
+  String get affiliateAlertsBody;
+
+  /// No description provided for @affiliateAlertsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts yet'**
+  String get affiliateAlertsEmptyTitle;
+
+  /// No description provided for @affiliateAlertsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts appear here after the next catalogue sync.'**
+  String get affiliateAlertsEmptyBody;
+
+  /// No description provided for @alertTypePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get alertTypePrice;
+
+  /// No description provided for @alertTypeCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get alertTypeCommission;
+
+  /// No description provided for @alertTypePromotionExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion expiry'**
+  String get alertTypePromotionExpiry;
+
+  /// No description provided for @alertTypeAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get alertTypeAvailability;
+
+  /// No description provided for @alertTypeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized alert'**
+  String get alertTypeUnknown;
+
+  /// No description provided for @alertChangeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'was {before} → {after}'**
+  String alertChangeLine(String before, String after);
+
+  /// No description provided for @alertValueMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'not recorded'**
+  String get alertValueMissing;
 }
 
 class _AppLocalizationsDelegate

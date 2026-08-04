@@ -7,6 +7,7 @@ import '../../curator/domain/curator_models.dart';
 import '../../operations/data/ai_repository.dart';
 import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
+import '../domain/drift_models.dart';
 import '../domain/operations_models.dart';
 
 /// Reads and mutates the whole catalogue on behalf of an administrator.
@@ -964,6 +965,72 @@ class AdminRepository {
   Future<JobRunResult> _invokeJob(String name) async {
     final data = await _invokeFunction(name, const <String, Object?>{});
     return JobRunResult.fromJson(data);
+  }
+
+  // --- Snapshot drift and alerts --------------------------------------------
+
+  /// Most alerts the feed shows at once.
+  ///
+  /// Declared beside its only reader rather than with the catalogue limits:
+  /// the feed is an operational tail, not a list anyone pages through.
+  static const alertLimit = 40;
+
+  static const _driftColumns =
+      'id, slug, title_ar, price_currency, ali_change_diff, '
+      'product_media(source_url, is_hero, sort_order)';
+
+  /// Loads products whose frozen snapshot no longer matches the live listing.
+  Future<List<DriftedProduct>> fetchDriftedProducts() {
+    return _guard(() async {
+      final rows = await _client
+          .from('products')
+          .select(_driftColumns)
+          .eq('snapshot_has_drift', true)
+          .order('updated_at', ascending: false)
+          .limit(productLimit);
+      return rows.map(DriftedProduct.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Copies each drifted value into its frozen column and clears the flag.
+  ///
+  /// The patch itself is [DriftedProduct.acceptPatch], which documents why
+  /// `editor_revision` is not in it.
+  Future<void> acceptDrift(DriftedProduct product) {
+    return _guard(() async {
+      await _client
+          .from('products')
+          .update(product.acceptPatch)
+          .eq('id', product.id);
+    });
+  }
+
+  /// Keeps the editorial snapshot as it stands and clears the flag.
+  Future<void> dismissDrift(String productId) {
+    return _guard(() async {
+      await _client
+          .from('products')
+          .update(DriftedProduct.dismissPatch)
+          .eq('id', productId);
+    });
+  }
+
+  /// Loads the newest affiliate alerts with the product each one names.
+  ///
+  /// The same events `ali-sync` also files as administrator notifications, so
+  /// this feed and the inbox describe one set of changes rather than two.
+  Future<List<AffiliateAlert>> fetchAffiliateAlerts() {
+    return _guard(() async {
+      final rows = await _client
+          .from('affiliate_data_alerts')
+          .select(
+            'id, product_id, alert_type, before_value, after_value, '
+            'observed_at, acknowledged_at, products(title_ar, slug)',
+          )
+          .order('observed_at', ascending: false)
+          .limit(alertLimit);
+      return rows.map(AffiliateAlert.fromRow).toList(growable: false);
+    });
   }
 
   // --- Transport ------------------------------------------------------------

@@ -1565,5 +1565,69 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navSnapshots": "Snapshot drift",
+  "snapshotsBody": "Products whose live AliExpress values have moved away from the frozen editorial snapshot. Accept copies the live values in; Dismiss keeps the snapshot as written.",
+  "snapshotsEmptyTitle": "Nothing has drifted",
+  "snapshotsEmptyBody": "Drift appears here after the next catalogue sync.",
+  "driftFieldPrice": "Price",
+  "driftFieldFeedback": "Positive feedback",
+  "driftFieldOrders": "Orders in 30 days",
+  "driftChangeLine": "{field}: was {from} → {to}",
+  "@driftChangeLine": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "driftPercentValue": "{value}%",
+  "@driftPercentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "driftValueUnknown": "not recorded",
+  "driftDetectedAt": "Detected {time}",
+  "@driftDetectedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "driftDetectedUnknown": "Detection time was not recorded",
+  "driftAccept": "Accept update",
+  "driftDismiss": "Dismiss",
+  "driftAccepted": "Snapshot updated from the live values.",
+  "driftDismissed": "Kept the editorial snapshot.",
+  "navAffiliateAlerts": "Affiliate alerts",
+  "affiliateAlertsBody": "Material price changes (5%), commission drops (1pp), promotion expiry, and confirmed availability changes.",
+  "affiliateAlertsEmptyTitle": "No alerts yet",
+  "affiliateAlertsEmptyBody": "Alerts appear here after the next catalogue sync.",
+  "alertTypePrice": "Price",
+  "alertTypeCommission": "Commission",
+  "alertTypePromotionExpiry": "Promotion expiry",
+  "alertTypeAvailability": "Availability",
+  "alertTypeUnknown": "Unrecognized alert",
+  "alertChangeLine": "was {before} → {after}",
+  "@alertChangeLine": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "alertValueMissing": "not recorded"
 }

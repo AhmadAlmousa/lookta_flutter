@@ -239,12 +239,12 @@ class _Overview extends StatelessWidget {
       (
         context.l10n.gapUnacknowledgedAlerts,
         overview.unacknowledgedAlertCount,
-        '/admin/products',
+        '/admin/affiliate-alerts',
       ),
       (
         context.l10n.gapDriftedProducts,
         overview.driftedProductCount,
-        '/admin/products',
+        '/admin/snapshots',
       ),
       (context.l10n.gapFailedJobs, overview.failedJobCount, '/admin/audit'),
       (

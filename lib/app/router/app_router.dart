@@ -7,8 +7,10 @@ import '../../features/account/presentation/profile_page.dart';
 import '../../features/admin/presentation/admin_dashboard.dart';
 import '../../features/admin/presentation/admin_products_page.dart';
 import '../../features/admin/presentation/admin_settings_page.dart';
+import '../../features/admin/presentation/admin_snapshots_page.dart';
 import '../../features/admin/presentation/admin_translations_page.dart';
 import '../../features/admin/presentation/admin_users_page.dart';
+import '../../features/admin/presentation/affiliate_alerts_page.dart';
 import '../../features/admin/presentation/ai_services_page.dart';
 import '../../features/admin/presentation/audit_page.dart';
 import '../../features/admin/presentation/broadcasts_page.dart';
@@ -372,6 +374,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => _admin(state, 'settings'),
           ),
           GoRoute(path: 'ai', builder: (context, state) => _admin(state, 'ai')),
+          GoRoute(
+            path: 'snapshots',
+            builder: (context, state) => _admin(state, 'snapshots'),
+          ),
+          GoRoute(
+            path: 'affiliate-alerts',
+            builder: (context, state) => _admin(state, 'affiliate-alerts'),
+          ),
         ],
       ),
     ],
@@ -411,6 +421,8 @@ Widget _admin(GoRouterState state, String section) {
     'audit' => const AuditPage(),
     'settings' => const AdminSettingsPage(),
     'ai' => const AiServicesPage(),
+    'snapshots' => const AdminSnapshotsPage(),
+    'affiliate-alerts' => const AffiliateAlertsPage(),
     _ => const AdminDashboard(),
   };
   return _guarded(
