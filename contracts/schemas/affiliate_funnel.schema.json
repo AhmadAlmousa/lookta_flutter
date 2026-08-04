@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/affiliate_funnel.schema.json",
+  "title": "Affiliate funnel",
+  "description": "Result of the administrator-only `public.affiliate_funnel(p_days)` RPC, from impression to settled commission. Money is decimal text and per currency, exactly as in `affiliate_earnings`: every amount is an array of `{currency_code, amount}` and no scalar total exists. Rates and counts are the numbers. `attribution_available` is false in every window today because `affiliate_orders.attributed_click_id` is null on every row, so the attributed figures read as unmeasured rather than as measured zeroes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "window_days",
+    "since",
+    "impressions",
+    "affiliate_clicks",
+    "click_through_rate",
+    "orders",
+    "attributed_orders",
+    "attribution_available",
+    "attributed_commission",
+    "settled_orders",
+    "invalid_orders",
+    "estimated_paid_commission",
+    "estimated_finished_commission"
+  ],
+  "properties": {
+    "window_days": { "type": "integer", "minimum": 1 },
+    "since": { "type": "string", "format": "date-time" },
+    "impressions": { "type": "integer", "minimum": 0 },
+    "affiliate_clicks": { "type": "integer", "minimum": 0 },
+    "click_through_rate": {
+      "description": "Clicks per impression, rounded to four places. Null when the window recorded no impression at all: with no denominator there is no rate, and \"nobody looked\" is a different answer from \"nobody clicked\". Never folded to zero.",
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "orders": { "type": "integer", "minimum": 0 },
+    "attributed_orders": { "type": "integer", "minimum": 0 },
+    "attribution_available": {
+      "description": "Whether per-click attribution measured anything at all. False while `affiliate-link` sends one static tracking id, so a reader says \"not available\" instead of drawing a zero.",
+      "type": "boolean"
+    },
+    "attributed_commission": { "$ref": "#/$defs/money" },
+    "settled_orders": { "type": "integer", "minimum": 0 },
+    "invalid_orders": { "type": "integer", "minimum": 0 },
+    "estimated_paid_commission": { "$ref": "#/$defs/money" },
+    "estimated_finished_commission": { "$ref": "#/$defs/money" }
+  },
+  "$defs": {
+    "money": {
+      "description": "One figure per settlement currency, empty when the window earned nothing. Two currencies stay two figures; there is no scalar equivalent of this array.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/amount" }
+    },
+    "amount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency_code", "amount"],
+      "properties": {
+        "currency_code": {
+          "description": "Null where the provider settled an order without naming a currency: `affiliate_orders.currency_code` is nullable, and such rows are grouped rather than dropped so the money stays visible.",
+          "type": ["string", "null"],
+          "pattern": "^[A-Z]{3}$"
+        },
+        "amount": {
+          "description": "Decimal text, never a number. Non-negative because every column summed here is constrained to be.",
+          "type": "string",
+          "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+        }
+      }
+    }
+  }
+}

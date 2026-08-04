@@ -2,9 +2,66 @@ import 'package:checks/checks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/features/admin/domain/earnings_models.dart';
 
+const _productId = '3f8d2c41-6f4a-4b0e-9a2f-15c7a9d0e311';
+const _curatorId = '9b1c7d52-2e3f-4a6b-8c9d-42f0a7b3c188';
+
 Map<String, Object?> _amount(String code, String value) => <String, Object?>{
   'currency_code': code,
   'amount': value,
+};
+
+/// A payload carrying every key `affiliate_earnings.schema.json` requires.
+Map<String, Object?> _contractEarnings() => <String, Object?>{
+  'window_days': 365,
+  'since': '2025-08-06T09:00:00+00:00',
+  'totals': <String, Object?>{
+    'orders': 4,
+    'settled_orders': 1,
+    'invalid_orders': 1,
+    'paid_amount': <Object?>[_amount('SAR', '300.50')],
+    'estimated_commission': <Object?>[_amount('SAR', '30.05')],
+    'settled_commission': <Object?>[_amount('SAR', '12.00')],
+  },
+  'monthly': <Object?>[
+    <String, Object?>{
+      'month': '2026-08',
+      'orders': 3,
+      'commission': <Object?>[_amount('SAR', '22.05')],
+    },
+  ],
+  'top_products': <Object?>[
+    <String, Object?>{
+      'id': _productId,
+      'name': 'مصباح نحاسي',
+      'orders': 3,
+      'commission': <Object?>[_amount('SAR', '22.05')],
+    },
+  ],
+  'top_curators': <Object?>[
+    <String, Object?>{
+      'id': _curatorId,
+      'name': 'Nadia',
+      'orders': 3,
+      'commission': <Object?>[_amount('SAR', '22.05')],
+    },
+  ],
+};
+
+/// A payload carrying every key `affiliate_funnel.schema.json` requires.
+Map<String, Object?> _contractFunnel() => <String, Object?>{
+  'window_days': 365,
+  'since': '2025-08-06T09:00:00+00:00',
+  'impressions': 40,
+  'affiliate_clicks': 8,
+  'click_through_rate': 0.2,
+  'orders': 3,
+  'attributed_orders': 0,
+  'attribution_available': false,
+  'attributed_commission': <Object?>[],
+  'settled_orders': 1,
+  'invalid_orders': 1,
+  'estimated_paid_commission': <Object?>[_amount('USD', '12.30')],
+  'estimated_finished_commission': <Object?>[_amount('SAR', '30.00')],
 };
 
 Map<String, Object?> _earnings() => <String, Object?>{
@@ -48,6 +105,24 @@ Map<String, Object?> _earnings() => <String, Object?>{
 
 void main() {
   group('AffiliateEarnings', () {
+    test('a payload shaped exactly like the contract parses whole', () {
+      // Mirrors affiliate_earnings.schema.json: every required key, money as
+      // decimal text in per-currency arrays, and no scalar total anywhere.
+      final earnings = AffiliateEarnings.fromJson(_contractEarnings());
+
+      check(earnings.windowDays).equals(365);
+      check(earnings.totals.orders).equals(4);
+      check(earnings.totals.paidAmount.single.currencyCode).equals('SAR');
+      check(earnings.totals.paidAmount.single.amount).equals('300.50');
+      check(earnings.monthly.single.month).equals('2026-08');
+      check(earnings.monthly.single.commission.single.amount).equals('22.05');
+      check(earnings.topProducts.single.id).equals(_productId);
+      check(earnings.topCurators.single.id).equals(_curatorId);
+      check(
+        earnings.topCurators.single.commission.single.currencyCode,
+      ).equals('SAR');
+    });
+
     test('reads totals, months, and both ranked lists', () {
       final earnings = AffiliateEarnings.fromJson(_earnings());
 
@@ -170,9 +245,51 @@ void main() {
       check(amount.currencyCode).isEmpty();
       check(amount.amount).equals('5.00');
     });
+
+    test('a numeric amount is refused rather than rendered as exact', () {
+      // The contract says text. A number means the server's `text` cast is
+      // gone and the cent is already lost, so this must fail where it can be
+      // seen rather than reach a screen looking exact.
+      check(
+        () => CurrencyAmount.fromRow(<String, Object?>{
+          'currency_code': 'SAR',
+          'amount': 19.9,
+        }),
+      ).throws<FormatException>();
+    });
+
+    test('a missing amount is refused rather than invented as zero', () {
+      check(
+        () => CurrencyAmount.fromRow(<String, Object?>{'currency_code': 'SAR'}),
+      ).throws<FormatException>();
+    });
   });
 
   group('AffiliateFunnel', () {
+    test('a payload shaped exactly like the contract parses whole', () {
+      // Mirrors affiliate_funnel.schema.json, in the state every window is in
+      // today: real clicks, and attribution empty because nothing measures it.
+      final funnel = AffiliateFunnel.fromJson(_contractFunnel());
+
+      check(funnel.windowDays).equals(365);
+      check(funnel.impressions).equals(40);
+      check(funnel.clickThroughRate).equals(0.2);
+      check(funnel.attributionAvailable).isFalse();
+      check(funnel.attributedCommission).isEmpty();
+      check(funnel.estimatedPaidCommission.single.amount).equals('12.30');
+      check(funnel.estimatedFinishedCommission.single.amount).equals('30.00');
+    });
+
+    test('a rate that is not a number is refused', () {
+      // A rate is a number and money is text; swapping the two is the one
+      // confusion this payload exists to prevent.
+      check(
+        () => AffiliateFunnel.fromJson(<String, Object?>{
+          'click_through_rate': '0.2',
+        }),
+      ).throws<FormatException>();
+    });
+
     test('reads every stage of the funnel', () {
       final funnel = AffiliateFunnel.fromJson(<String, Object?>{
         'window_days': 90,

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/curator_performance.schema.json",
+  "title": "Curator performance",
+  "description": "Result of `public.curator_performance(p_days, p_curator_id)`, which answers for the caller unless an administrator names another curator. Money is decimal text and per currency: each amount is an array of `{currency_code, amount}`, never a scalar total, because orders settle in the buyer's own currency. Only `clicks` and `top_categories` are measured today; every attributed figure stays empty while `affiliate_orders.attributed_click_id` is null on every row, which is an absence of measurement rather than a measurement of nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "window_days",
+    "since",
+    "curator_id",
+    "clicks",
+    "attributed_orders",
+    "conversion_rate",
+    "attributed_gmv",
+    "estimated_commission",
+    "settled_commission",
+    "top_categories"
+  ],
+  "properties": {
+    "window_days": { "type": "integer", "minimum": 1 },
+    "since": { "type": "string", "format": "date-time" },
+    "curator_id": {
+      "description": "The curator the figures are about, which is the caller unless an administrator asked about somebody else.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "clicks": { "type": "integer", "minimum": 0 },
+    "attributed_orders": { "type": "integer", "minimum": 0 },
+    "conversion_rate": {
+      "description": "Attributed orders per click, rounded to four places. Null when the window recorded no click at all: with no denominator there is no rate, and it is never folded to zero.",
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "attributed_gmv": { "$ref": "#/$defs/money" },
+    "estimated_commission": { "$ref": "#/$defs/money" },
+    "settled_commission": { "$ref": "#/$defs/money" },
+    "top_categories": {
+      "description": "Categories drawing the most outbound clicks, strongest first.",
+      "type": "array",
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/category" }
+    }
+  },
+  "$defs": {
+    "money": {
+      "description": "One figure per settlement currency, empty when nothing was attributed. Two currencies stay two figures; there is no scalar equivalent of this array.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/amount" }
+    },
+    "amount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency_code", "amount"],
+      "properties": {
+        "currency_code": {
+          "description": "Always present here: this function groups only the orders that named a settlement currency.",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "amount": {
+          "description": "Decimal text, never a number. Non-negative because every column summed here is constrained to be.",
+          "type": "string",
+          "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+        }
+      }
+    },
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category_id", "slug", "name_ar", "clicks"],
+      "properties": {
+        "category_id": { "type": "string", "format": "uuid" },
+        "slug": { "type": "string", "minLength": 1 },
+        "name_ar": {
+          "description": "Arabic category name where the catalogue holds a translation, and the governed default name otherwise. Never a bare identifier.",
+          "type": "string",
+          "minLength": 1
+        },
+        "clicks": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -23,4 +23,29 @@ consumer, so a second mapping layer would only duplicate the same fields:
 
 Both still validate through `lib/core/transport/contract_validation.dart`.
 
+The affiliate reporting RPCs are modelled by their feature domain for the same
+reason:
+
+- `affiliate_earnings.schema.json` and `affiliate_funnel.schema.json` →
+  `lib/features/admin/domain/earnings_models.dart`.
+- `curator_performance.schema.json` and `campaign_performance.schema.json` →
+  `lib/features/curator/domain/curator_models.dart`.
+
+Those four carry money, and each states the same two invariants so that
+breaking one fails against the contract rather than quietly on a screen. Money
+is decimal text, never a number, because the server casts `numeric(16, 2)` to
+`text` to keep the cent it stores exactly. Money is per currency: every amount
+is an array of `{currency_code, amount}`, and no scalar total exists to be
+summed across currencies. Rates are the numbers, and a rate with no
+denominator is null rather than zero.
+
+These four close `additionalProperties` because each is built by a single
+`jsonb_build_object`, so the emitted key set is known exactly and a new key is
+a deliberate contract change. Their Dart models still ignore a key they do not
+know: the schema binds the producer, while an already-installed build has to
+survive an additive server change. That asymmetry is intended, but a model may
+never accept a *value* the schema forbids, so both read money and rates
+through `lib/core/transport/contract_validation.dart` and refuse a numeric
+amount outright.
+
 Keep these models and their mirrored tests aligned whenever a contract changes.

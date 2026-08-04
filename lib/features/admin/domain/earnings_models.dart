@@ -14,6 +14,8 @@
 /// summing them would invent a third that means nothing.
 library;
 
+import '../../../core/transport/contract_validation.dart';
+
 /// One money figure in the single currency it was settled in.
 ///
 /// A value type, so two readings of the same figure compare equal.
@@ -26,10 +28,17 @@ class CurrencyAmount {
   /// A row with no currency code is kept rather than dropped: an order can
   /// reach the database before the provider names its settlement currency,
   /// and hiding the money would be the larger error.
+  ///
+  /// An amount that is not text is refused instead. A number means the
+  /// server's `text` cast is gone and the value has already lost the cent
+  /// `numeric(16, 2)` exists to keep, and a missing amount would have to be
+  /// invented; rendering either as though it were exact is the one failure
+  /// this model will not pass on silently.
   factory CurrencyAmount.fromRow(Map<String, Object?> row) {
     return CurrencyAmount(
-      currencyCode: row['currency_code'] as String? ?? '',
-      amount: row['amount'] as String? ?? '0',
+      currencyCode:
+          ContractValidation.nullableString(row, 'currency_code') ?? '',
+      amount: ContractValidation.requiredNonEmptyString(row, 'amount'),
     );
   }
 
@@ -255,7 +264,11 @@ class AffiliateFunnel {
       windowDays: (json['window_days'] as num?)?.toInt() ?? 365,
       impressions: (json['impressions'] as num?)?.toInt() ?? 0,
       affiliateClicks: (json['affiliate_clicks'] as num?)?.toInt() ?? 0,
-      clickThroughRate: (json['click_through_rate'] as num?)?.toDouble(),
+      clickThroughRate: ContractValidation.nullableNumber(
+        json,
+        'click_through_rate',
+        minimum: 0,
+      ),
       orders: (json['orders'] as num?)?.toInt() ?? 0,
       attributedOrders: (json['attributed_orders'] as num?)?.toInt() ?? 0,
       attributionAvailable: json['attribution_available'] == true,

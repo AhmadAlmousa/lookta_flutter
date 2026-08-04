@@ -2,8 +2,66 @@ import 'package:checks/checks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
 
+const _curatorId = '7c2a9e10-4d5b-4f8a-9b3c-1e6d0a4f2b57';
+const _categoryId = 'a41b6f83-9c07-4e2d-8f15-3b7c9d2e6a04';
+
+/// A payload carrying every key `curator_performance.schema.json` requires.
+Map<String, Object?> _contractPerformance() => <String, Object?>{
+  'window_days': 30,
+  'since': '2026-07-05T09:00:00+00:00',
+  'curator_id': _curatorId,
+  'clicks': 40,
+  'attributed_orders': 2,
+  'conversion_rate': 0.05,
+  'attributed_gmv': <Object?>[
+    <String, Object?>{'currency_code': 'SAR', 'amount': '410.25'},
+  ],
+  'estimated_commission': <Object?>[
+    <String, Object?>{'currency_code': 'SAR', 'amount': '20.50'},
+  ],
+  'settled_commission': <Object?>[],
+  'top_categories': <Object?>[
+    <String, Object?>{
+      'category_id': _categoryId,
+      'slug': 'audio',
+      'name_ar': 'الصوتيات',
+      'clicks': 12,
+    },
+  ],
+};
+
+/// A payload carrying every key `campaign_performance.schema.json` requires.
+///
+/// The window is named `days` here and `window_days` in the sibling contract,
+/// which is the wire's own asymmetry rather than a modelling choice.
+Map<String, Object?> _contractCampaign() => <String, Object?>{
+  'days': 30,
+  'clicks': 14,
+  'attributed_orders': 0,
+  'attributed_gmv': <Object?>[],
+  'estimated_commission': <Object?>[],
+  'settled_commission': <Object?>[],
+  'conversion_rate': 0,
+};
+
 void main() {
   group('curator performance', () {
+    test('a payload shaped exactly like the contract parses whole', () {
+      // Mirrors curator_performance.schema.json: money as decimal text in
+      // per-currency arrays, a rate as a number, and no scalar total.
+      final performance = CuratorPerformance.fromJson(_contractPerformance());
+
+      check(performance.windowDays).equals(30);
+      check(performance.clicks).equals(40);
+      check(performance.attributedOrders).equals(2);
+      check(performance.conversionRate).equals(0.05);
+      check(performance.attributedGmv.single.amount).equals('410.25');
+      check(performance.estimatedCommission.single.currencyCode).equals('SAR');
+      check(performance.settledCommission).isEmpty();
+      check(performance.topCategories.single.categoryId).equals(_categoryId);
+      check(performance.topCategories.single.clicks).equals(12);
+    });
+
     test('an untouched window is empty, and says so rather than zeroing', () {
       final performance = CuratorPerformance.fromJson(<String, Object?>{
         'window_days': 30,
@@ -66,16 +124,26 @@ void main() {
       check(performance.settledCommission.single.amount).equals('19.90');
     });
 
-    test('a number on the wire is carried across, never parsed as one', () {
-      // The server casts every amount to text, so this should not happen.
-      // If it ever does, the model still refuses to hold a `double`.
-      final performance = CuratorPerformance.fromJson(<String, Object?>{
-        'estimated_commission': <Object?>[
-          <String, Object?>{'currency_code': 'SAR', 'amount': 19.9},
-        ],
-      });
+    test('a number on the wire is refused, never rendered as exact', () {
+      // The server casts every amount to text, so this should not happen. If
+      // it ever does, the value has already been through a `double` and the
+      // cent is gone: showing "19.9" would state a figure that is not the
+      // one the column holds, so the read fails where it can be seen.
+      check(
+        () => CuratorPerformance.fromJson(<String, Object?>{
+          'estimated_commission': <Object?>[
+            <String, Object?>{'currency_code': 'SAR', 'amount': 19.9},
+          ],
+        }),
+      ).throws<FormatException>();
+    });
 
-      check(performance.estimatedCommission.single.amount).equals('19.9');
+    test('a rate that is not a number is refused', () {
+      check(
+        () => CuratorPerformance.fromJson(<String, Object?>{
+          'conversion_rate': '0.25',
+        }),
+      ).throws<FormatException>();
     });
 
     test('an unreadable response reads as an empty window', () {
@@ -104,6 +172,18 @@ void main() {
   });
 
   group('campaign performance', () {
+    test('a payload shaped exactly like the contract parses whole', () {
+      // Mirrors campaign_performance.schema.json, including its `days` key.
+      final performance = CampaignPerformance.fromJson(_contractCampaign());
+
+      check(performance.days).equals(30);
+      check(performance.clicks).equals(14);
+      check(performance.attributedOrders).equals(0);
+      check(performance.conversionRate).equals(0);
+      check(performance.attributedGmv).isEmpty();
+      check(performance.isEmpty).isFalse();
+    });
+
     test('an untouched campaign is empty', () {
       final performance = CampaignPerformance.fromJson(<String, Object?>{
         'days': 30,

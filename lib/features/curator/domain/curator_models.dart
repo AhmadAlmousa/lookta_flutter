@@ -7,6 +7,7 @@ library;
 
 import '../../../core/domain/media_crop.dart';
 import '../../../core/domain/money.dart';
+import '../../../core/transport/contract_validation.dart';
 
 /// Lifecycle state of a product in the editorial workflow.
 enum ProductWorkflowStatus {
@@ -1083,16 +1084,15 @@ class CuratorMoney {
   const CuratorMoney({required this.currencyCode, required this.amount});
 
   /// Reads one `{ currency_code, amount }` row.
+  ///
+  /// The server casts every amount to text, and an amount that arrives as
+  /// anything else is refused rather than carried across. A number has
+  /// already been through a `double` by the time it is read here, so the cent
+  /// `numeric(16, 2)` exists to keep is gone; stringifying it would put a
+  /// figure on screen that looks exact and is not.
   factory CuratorMoney.fromRow(Map<String, Object?> row) => CuratorMoney(
-    currencyCode: row['currency_code'] as String? ?? '',
-    amount: switch (row['amount']) {
-      final String amount => amount,
-      // The server casts every amount to text. A number arriving here would
-      // mean that contract had changed, so it is carried across as written
-      // rather than parsed into a `double` this class will not hold.
-      final num amount => '$amount',
-      _ => '0',
-    },
+    currencyCode: ContractValidation.nullableString(row, 'currency_code') ?? '',
+    amount: ContractValidation.requiredNonEmptyString(row, 'amount'),
   );
 
   /// Reads a whole `[{ currency_code, amount }]` array.
@@ -1173,7 +1173,11 @@ class CuratorPerformance {
       windowDays: (json['window_days'] as num?)?.toInt() ?? 30,
       clicks: (json['clicks'] as num?)?.toInt() ?? 0,
       attributedOrders: (json['attributed_orders'] as num?)?.toInt() ?? 0,
-      conversionRate: (json['conversion_rate'] as num?)?.toDouble(),
+      conversionRate: ContractValidation.nullableNumber(
+        json,
+        'conversion_rate',
+        minimum: 0,
+      ),
       attributedGmv: CuratorMoney.listFrom(json['attributed_gmv']),
       estimatedCommission: CuratorMoney.listFrom(json['estimated_commission']),
       settledCommission: CuratorMoney.listFrom(json['settled_commission']),
@@ -1250,7 +1254,11 @@ class CampaignPerformance {
       days: (json['days'] as num?)?.toInt() ?? 30,
       clicks: (json['clicks'] as num?)?.toInt() ?? 0,
       attributedOrders: (json['attributed_orders'] as num?)?.toInt() ?? 0,
-      conversionRate: (json['conversion_rate'] as num?)?.toDouble(),
+      conversionRate: ContractValidation.nullableNumber(
+        json,
+        'conversion_rate',
+        minimum: 0,
+      ),
       attributedGmv: CuratorMoney.listFrom(json['attributed_gmv']),
       estimatedCommission: CuratorMoney.listFrom(json['estimated_commission']),
       settledCommission: CuratorMoney.listFrom(json['settled_commission']),
