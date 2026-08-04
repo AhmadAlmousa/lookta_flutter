@@ -1457,3 +1457,11 @@ revoke all on function public.process_provider_grant_alerts()
 from public, anon, authenticated;
 grant execute on function public.process_provider_grant_alerts()
 to service_role;
+
+revoke all on function public.affiliate_earnings(integer)
+from public, anon, authenticated;
+grant execute on function public.affiliate_earnings(integer) to authenticated;
+
+revoke all on function public.affiliate_funnel(integer)
+from public, anon, authenticated;
+grant execute on function public.affiliate_funnel(integer) to authenticated;

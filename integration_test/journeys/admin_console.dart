@@ -29,6 +29,7 @@ void main() {
     '/admin/users',
     '/admin/broadcasts',
     '/admin/audit',
+    '/admin/earnings',
     '/admin/settings',
     '/admin/ai',
   ];

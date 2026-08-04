@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/navigation/internal_destination.dart';
 import '../../features/account/presentation/profile_page.dart';
 import '../../features/admin/presentation/admin_dashboard.dart';
+import '../../features/admin/presentation/admin_earnings_page.dart';
 import '../../features/admin/presentation/admin_products_page.dart';
 import '../../features/admin/presentation/admin_settings_page.dart';
 import '../../features/admin/presentation/admin_translations_page.dart';
@@ -368,6 +369,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => _admin(state, 'audit'),
           ),
           GoRoute(
+            path: 'earnings',
+            builder: (context, state) => _admin(state, 'earnings'),
+          ),
+          GoRoute(
             path: 'settings',
             builder: (context, state) => _admin(state, 'settings'),
           ),
@@ -409,6 +414,7 @@ Widget _admin(GoRouterState state, String section) {
     'users' => const AdminUsersPage(),
     'broadcasts' => const BroadcastsPage(),
     'audit' => const AuditPage(),
+    'earnings' => const AdminEarningsPage(),
     'settings' => const AdminSettingsPage(),
     'ai' => const AiServicesPage(),
     _ => const AdminDashboard(),

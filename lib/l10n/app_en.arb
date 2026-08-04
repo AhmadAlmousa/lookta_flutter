@@ -849,6 +849,43 @@
   "navMediaHealth": "Media health",
   "navEngagement": "Engagement",
   "engagementBody": "What shoppers did with the catalogue, over a trailing window.",
+  "navEarnings": "Earnings",
+  "earningsBody": "What the catalogue earned, and how far shoppers got towards an order.",
+  "earningsEmptyTitle": "No orders recorded yet",
+  "earningsEmptyBody": "Commissions appear here after the next order pull.",
+  "earningsOrders": "Orders",
+  "earningsSettled": "Settled",
+  "earningsInvalid": "Invalid",
+  "earningsPaidGmv": "Paid (GMV)",
+  "earningsEstimatedCommission": "Estimated commission",
+  "earningsSettledCommission": "Settled commission",
+  "earningsAwaitingOrders": "After the next order pull",
+  "earningsMonthly": "Monthly",
+  "earningsMonthlyEmpty": "Each month appears here once it records an order.",
+  "earningsTopProducts": "Top products",
+  "earningsTopProductsEmpty": "Products appear here once an order names one.",
+  "earningsTopCurators": "Top curators",
+  "earningsTopCuratorsEmpty": "Curators appear here once an order names one of their products.",
+  "earningsUntitledProduct": "Untitled product",
+  "earningsUnnamedCurator": "Unnamed curator",
+  "earningsOrderCount": "{count, plural, =0{No orders} =1{1 order} other{{count} orders}}",
+  "@earningsOrderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "earningsFunnel": "Funnel",
+  "earningsImpressions": "Impressions",
+  "earningsAffiliateClicks": "Affiliate clicks",
+  "earningsClickThroughRate": "Click-through rate",
+  "earningsAttributedOrders": "Attributed orders",
+  "earningsAttributedCommission": "Attributed commission",
+  "earningsAttributionUnavailable": "Not measured: every affiliate link shares one tracking id, so no order can be traced back to a click.",
+  "earningsEstimatedPaidCommission": "Estimated paid commission",
+  "earningsEstimatedFinishedCommission": "Estimated finished commission",
+  "earningsPullOrders": "Pull latest orders",
   "analyticsWindow": "Reporting period",
   "analyticsWindowDays": "Last {days} days",
   "@analyticsWindowDays": {

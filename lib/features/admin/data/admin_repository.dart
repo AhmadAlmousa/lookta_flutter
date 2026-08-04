@@ -7,6 +7,7 @@ import '../../curator/domain/curator_models.dart';
 import '../../operations/data/ai_repository.dart';
 import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
+import '../domain/earnings_models.dart';
 import '../domain/operations_models.dart';
 
 /// Reads and mutates the whole catalogue on behalf of an administrator.
@@ -923,6 +924,28 @@ class AdminRepository {
         params: <String, Object?>{'p_days': days},
       );
       return EngagementStats.fromJson(response);
+    });
+  }
+
+  /// Loads affiliate order counts and commission over a trailing window.
+  Future<AffiliateEarnings> fetchAffiliateEarnings({int days = 365}) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'affiliate_earnings',
+        params: <String, Object?>{'p_days': days},
+      );
+      return AffiliateEarnings.fromJson(response);
+    });
+  }
+
+  /// Loads the affiliate funnel over a trailing window.
+  Future<AffiliateFunnel> fetchAffiliateFunnel({int days = 365}) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'affiliate_funnel',
+        params: <String, Object?>{'p_days': days},
+      );
+      return AffiliateFunnel.fromJson(response);
     });
   }
 
