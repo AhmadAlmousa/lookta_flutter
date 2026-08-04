@@ -611,6 +611,29 @@
   "endCampaignEarly": "End campaign",
   "campaignItemsTitle": "Products in this campaign",
   "campaignItemsEmpty": "No products added yet.",
+  "curatorPerformanceTitle": "Affiliate performance",
+  "curatorPerformanceWindow": "30-day model",
+  "curatorPerformanceBody": "Clicks are measured. Everything beside them is modelled from the orders AliExpress has reported, and stays an estimate until it settles.",
+  "curatorPerformanceEmptyTitle": "Nothing to model yet",
+  "curatorPerformanceEmptyBody": "Earnings appear here after the next order pull.",
+  "curatorPerformancePending": "Awaiting orders",
+  "curatorPerformanceCategories": "Strongest categories by clicks",
+  "statAttributedOrders": "Attributed orders",
+  "statConversionRate": "Conversion rate",
+  "statAttributedValue": "Attributed value (modelled)",
+  "statEstimatedCommission": "Estimated commission (modelled)",
+  "statSettledCommission": "Settled commission",
+  "categoryClicks": "{count, plural, =1{1 click} other{{count} clicks}}",
+  "@categoryClicks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignPerformanceTitle": "Campaign performance",
+  "campaignPerformanceAttribution": "Orders use last campaign click for the same product within 30 days.",
+  "campaignPerformanceEmptyBody": "Campaign earnings appear here after the next order pull.",
   "campaignAddProduct": "Add product",
   "campaignRemoveProduct": "Remove",
   "campaignNoEligibleProducts": "No more approved products to add.",

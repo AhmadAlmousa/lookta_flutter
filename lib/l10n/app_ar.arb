@@ -549,6 +549,29 @@
   "endCampaignEarly": "إنهاء الحملة",
   "campaignItemsTitle": "المنتجات في هذه الحملة",
   "campaignItemsEmpty": "لم تُضف منتجات بعد.",
+  "curatorPerformanceTitle": "أداء الإحالة",
+  "curatorPerformanceWindow": "نموذج ٣٠ يوماً",
+  "curatorPerformanceBody": "النقرات مقاسة فعلياً، أما ما عداها فمُقدَّر من الطلبات التي أبلغت عنها علي إكسبريس، ويبقى تقديراً حتى تتم تسويته.",
+  "curatorPerformanceEmptyTitle": "لا توجد أرقام بعد",
+  "curatorPerformanceEmptyBody": "تظهر الأرباح هنا بعد جلب الطلبات القادم.",
+  "curatorPerformancePending": "بانتظار الطلبات",
+  "curatorPerformanceCategories": "أقوى التصنيفات حسب النقرات",
+  "statAttributedOrders": "الطلبات المنسوبة",
+  "statConversionRate": "معدل التحويل",
+  "statAttributedValue": "القيمة المنسوبة (مُقدَّرة)",
+  "statEstimatedCommission": "العمولة المقدَّرة",
+  "statSettledCommission": "العمولة المسوّاة",
+  "categoryClicks": "{count, plural, zero{لا نقرات} one{نقرة واحدة} two{نقرتان} few{{count} نقرات} many{{count} نقرة} other{{count} نقرة}}",
+  "@categoryClicks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignPerformanceTitle": "أداء الحملة",
+  "campaignPerformanceAttribution": "تُنسب الطلبات إلى آخر نقرة على الحملة للمنتج نفسه خلال ٣٠ يوماً.",
+  "campaignPerformanceEmptyBody": "تظهر أرباح الحملة هنا بعد جلب الطلبات القادم.",
   "campaignAddProduct": "إضافة منتج",
   "campaignRemoveProduct": "إزالة",
   "campaignNoEligibleProducts": "لا مزيد من المنتجات المعتمدة لإضافتها.",

@@ -73,6 +73,7 @@ class CuratorDashboard extends ConsumerWidget {
               const SizedBox(height: 28),
               const _SourceDrift(),
               const _Reach(),
+              const _Performance(),
               switch (workload) {
                 AsyncData(:final value) => _Workload(workload: value),
                 AsyncError() => LooktaInlineError(
@@ -192,6 +193,146 @@ class _Reach extends ConsumerWidget {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A 30-day model of what the curator's work earned.
+///
+/// This panel does the opposite of the one above it: where three zeros mean
+/// an absence of engagement worth hiding, an absence of *earnings* is worth
+/// stating, because it arrives on a job's schedule rather than the curator's.
+/// So it renders either way and names why it is empty.
+///
+/// Only the clicks are measured. Every figure beside them is modelled from
+/// what the provider has reported and is labelled as such, which is the
+/// panel's whole purpose rather than a caption on it.
+class _Performance extends ConsumerWidget {
+  const _Performance();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final performance = ref.watch(curatorPerformanceProvider).asData?.value;
+    if (performance == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.curatorPerformanceTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              const PerformanceWindowChip(),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.curatorPerformanceBody,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          ),
+          const SizedBox(height: 16),
+          if (performance.isEmpty)
+            LooktaEmptyState(
+              icon: Icons.insights_outlined,
+              title: context.l10n.curatorPerformanceEmptyTitle,
+              body: context.l10n.curatorPerformanceEmptyBody,
+            )
+          else ...[
+            _PerformanceFigures(performance: performance),
+            _TopCategories(categories: performance.topCategories),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PerformanceFigures extends StatelessWidget {
+  const _PerformanceFigures({required this.performance});
+
+  final CuratorPerformance performance;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 16,
+      runSpacing: 16,
+      children: [
+        WorkspaceMetricCard(
+          label: context.l10n.statClicks,
+          value: '${performance.clicks}',
+          accent: context.lookta.coral,
+        ),
+        WorkspaceMetricCard(
+          label: context.l10n.statAttributedOrders,
+          value: '${performance.attributedOrders}',
+          accent: context.lookta.mutedInk,
+        ),
+        WorkspaceMetricCard(
+          label: context.l10n.statConversionRate,
+          value: conversionRateLabel(context, performance.conversionRate),
+          accent: context.lookta.mutedInk,
+        ),
+        CuratorMoneyCard(
+          label: context.l10n.statAttributedValue,
+          figures: performance.attributedGmv,
+          accent: context.lookta.mutedInk,
+        ),
+        CuratorMoneyCard(
+          label: context.l10n.statEstimatedCommission,
+          figures: performance.estimatedCommission,
+          accent: context.lookta.mutedInk,
+        ),
+        CuratorMoneyCard(
+          label: context.l10n.statSettledCommission,
+          figures: performance.settledCommission,
+          accent: context.lookta.coral,
+        ),
+      ],
+    );
+  }
+}
+
+class _TopCategories extends StatelessWidget {
+  const _TopCategories({required this.categories});
+
+  final List<CuratorCategoryClicks> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    if (categories.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.curatorPerformanceCategories,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          for (final category in categories)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                '${category.name} · '
+                '${context.l10n.categoryClicks(category.clicks)}',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
         ],
       ),
     );

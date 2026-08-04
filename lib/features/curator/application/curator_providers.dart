@@ -57,6 +57,47 @@ final curatorReachProvider = FutureProvider<CuratorReach>((ref) async {
       : repository.fetchOwnReach();
 });
 
+/// What the curator's own work earned over the last 30 days.
+///
+/// Falls back to an empty window rather than failing when there is no
+/// backend, so a demo build renders the panel's own empty state instead of
+/// an error. The curator id is left null on purpose: the server reads it
+/// from the session, and only an administrator may name somebody else.
+final curatorPerformanceProvider = FutureProvider<CuratorPerformance>((
+  ref,
+) async {
+  final repository = ref.watch(curatorRepositoryProvider);
+  return repository == null
+      ? const CuratorPerformance(
+          windowDays: 30,
+          clicks: 0,
+          attributedOrders: 0,
+          conversionRate: null,
+          attributedGmv: <CuratorMoney>[],
+          estimatedCommission: <CuratorMoney>[],
+          settledCommission: <CuratorMoney>[],
+          topCategories: <CuratorCategoryClicks>[],
+        )
+      : repository.fetchOwnPerformance();
+});
+
+/// One campaign's clicks, attributed orders, and commission.
+final campaignPerformanceProvider =
+    FutureProvider.family<CampaignPerformance, String>((ref, campaignId) async {
+      final repository = ref.watch(curatorRepositoryProvider);
+      return repository == null
+          ? const CampaignPerformance(
+              days: 30,
+              clicks: 0,
+              attributedOrders: 0,
+              conversionRate: null,
+              attributedGmv: <CuratorMoney>[],
+              estimatedCommission: <CuratorMoney>[],
+              settledCommission: <CuratorMoney>[],
+            )
+          : repository.fetchCampaignPerformance(campaignId);
+    });
+
 /// Workload counts derived from the already-loaded product list.
 final curatorWorkloadProvider = FutureProvider<CuratorWorkload>((ref) async {
   return CuratorWorkload.of(await ref.watch(ownedProductsProvider.future));

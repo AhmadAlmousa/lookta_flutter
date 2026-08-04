@@ -1219,6 +1219,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get campaignItemsEmpty => 'No products added yet.';
 
   @override
+  String get curatorPerformanceTitle => 'Affiliate performance';
+
+  @override
+  String get curatorPerformanceWindow => '30-day model';
+
+  @override
+  String get curatorPerformanceBody =>
+      'Clicks are measured. Everything beside them is modelled from the orders AliExpress has reported, and stays an estimate until it settles.';
+
+  @override
+  String get curatorPerformanceEmptyTitle => 'Nothing to model yet';
+
+  @override
+  String get curatorPerformanceEmptyBody =>
+      'Earnings appear here after the next order pull.';
+
+  @override
+  String get curatorPerformancePending => 'Awaiting orders';
+
+  @override
+  String get curatorPerformanceCategories => 'Strongest categories by clicks';
+
+  @override
+  String get statAttributedOrders => 'Attributed orders';
+
+  @override
+  String get statConversionRate => 'Conversion rate';
+
+  @override
+  String get statAttributedValue => 'Attributed value (modelled)';
+
+  @override
+  String get statEstimatedCommission => 'Estimated commission (modelled)';
+
+  @override
+  String get statSettledCommission => 'Settled commission';
+
+  @override
+  String categoryClicks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clicks',
+      one: '1 click',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignPerformanceTitle => 'Campaign performance';
+
+  @override
+  String get campaignPerformanceAttribution =>
+      'Orders use last campaign click for the same product within 30 days.';
+
+  @override
+  String get campaignPerformanceEmptyBody =>
+      'Campaign earnings appear here after the next order pull.';
+
+  @override
   String get campaignAddProduct => 'Add product';
 
   @override

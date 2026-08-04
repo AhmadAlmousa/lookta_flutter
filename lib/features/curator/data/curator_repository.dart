@@ -492,6 +492,41 @@ class CuratorRepository {
     });
   }
 
+  /// Loads what the curator's work earned over a trailing window.
+  ///
+  /// [curatorId] is left null for the caller's own figures. Naming somebody
+  /// else is an administrator's privilege, and the server decides that: the
+  /// check lives inside the function, so a curator who asked for another
+  /// curator's earnings is refused rather than quietly given their own.
+  Future<CuratorPerformance> fetchOwnPerformance({
+    int days = 30,
+    String? curatorId,
+  }) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'curator_performance',
+        params: <String, Object?>{'p_days': days, 'p_curator_id': curatorId},
+      );
+      return CuratorPerformance.fromJson(response);
+    });
+  }
+
+  /// Loads clicks, attributed orders, and commission for one campaign.
+  ///
+  /// Scoped on the server to the campaign's owner and to an administrator.
+  Future<CampaignPerformance> fetchCampaignPerformance(
+    String campaignId, {
+    int days = 30,
+  }) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'campaign_performance',
+        params: <String, Object?>{'p_campaign_id': campaignId, 'p_days': days},
+      );
+      return CampaignPerformance.fromJson(response);
+    });
+  }
+
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();
