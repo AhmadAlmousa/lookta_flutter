@@ -1022,7 +1022,7 @@ justifies a migration.
 | C7 | ~~Add gallery image by URL~~ | **Done 31 July 2026.** A field beneath the gallery + `private.is_approved_media_url` + a `product_media` check constraint | — | the host rule went on the **column**, not into `save_product_draft`: `create_product_draft` inserts media too and had no host check at all. All 77 existing rows already satisfied it, so it is validated rather than `not valid` |
 | C8 | ~~"Submit anyway" over warnings~~ | **Done 31 July 2026.** New `SubmissionWarning` + a confirm on the editor's submit action | — | **the four existing blockers could not be split**: `submit_product` re-checks and refuses every one, so an override would only produce a `23514`. The warnings are new and advisory — no tags, a single image, Arabic-only copy — shown only when nothing is blocking |
 | C9 | ~~Bulk import uses source-category mapping~~ | **Done 28 July 2026.** `ali-ingest` records the source category and answers with the mapped one; `discover_page.dart` prefers it over the batch choice | — | **the table was live and administered but empty: nothing wrote it.** Filed as client wiring, it needed the writer first, which is why the lookup lives in the Edge Function rather than in the client — the mapping table is administrator-only under row-level security |
-| C10 | AI image editing | `image-edit` (deployed) from the editor gallery; **plus a migration** | decision 21, A12 | the most involved curator item; sequence it last. Generated images must be visibly marked, and the function's own `human_fidelity_review_required` must surface as a standing caution |
+| C10 | ~~AI image editing~~ | **Done 8 August 2026.** `_shared/ai_image.ts` + migration `20260808130000`; an action on the editor gallery | decision 21, A12 | the provider is **Gemini through the existing OpenAI-compatible layer**, as a multimodal chat completion rather than an images endpoint — so the preset table, the provider-name refusal and the fallback pair all applied unchanged and no second vendor was introduced. Decision 21's storage reversal needed **both** halves to be safe, proved live: the path must be the shape `image-edit` writes for *this* product, and the object must actually exist. The `ai_generated` provenance is written by the function, never carried in the patch. Three judgements are encoded: a generated image is never made hero, cannot itself be edited, and its fidelity caution is a standing submission warning rather than a dismissible notice. **It has still never met a real model** — `ai_image` holds no key and its `provider_name` is the seeded label `"AI image"`, which the router refuses |
 | C11 | ~~Variants~~ | **Done 29 July 2026.** Migration `20260804090000` adds a `variants` key to `save_product_draft`; `CuratorVariant` + `normalizedVariants`/`movedVariant`/`removedVariant`/`variantsPatch`; `fetchVariants`; a `_Variants` panel on `product_editor_page.dart` | — | variants are **imported, not authored** per decision 25, so the patch carries **identifiers only** — a label or price able to travel from a client would be a way to rewrite what the provider said, which `source_variant_id` and `source_metadata` exist to preserve. Modelled on the gallery's id-preserving delete/update, **not** the tag set's delete-all, which would have discarded that identity on the first save. **The carry this row recorded was already gone**: D4 made `createDraft`'s `p_variants` a defaulted parameter and both call sites pass `preview.variants`, so only the editing surface was missing. **No new policy**: `product_variants_visible_read` already delegates to `products_public_or_owned_read`, so an owner could always *read* their own options; only the write was absent |
 
 | T1 | ~~Arabic ↔ English in the editor~~ | **Done 29 July 2026.** A direction control on `product_editor_page.dart` calling `translate_fields` | — | **No migration.** A direction is chosen, one side is read out of form state, and the other is written back into it, because one `save_product_draft` patch already carries both. Blank fields are never sent, so a reply cannot blank the target, and an empty source side returns before the service is called. English → Arabic is offered first for the reason decision 30 gives: the provider's English title is stored in `title_ar` on every import |
@@ -1058,7 +1058,7 @@ Ordered by value per unit of work, respecting dependencies.
 | ~~5~~ | ~~A1, A2 + **D5**, **A15**~~ | **Done 30 July 2026.** Built as three parallel agents against one agreed response contract — `{ job_run_id, status, scanned_count, changed_count, skipped_count, failed_count }` — so neither function had to wait for the other or for the screen. Two schema surprises: the behaviour doc's `products.ali_changed` does not exist and never needed to (`snapshot_has_drift` was already there and already read by C4 and `admin_catalog_overview`), and `ali_product_snapshots` is **not** the history table — `ali_product_observations` already accumulates one row per write, so A2 needed exactly one new column and no key change. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide, so A1 has run against no real order yet |
 | ~~6~~ | ~~A3, A5, A6, C3, C5~~ | **Done 4 August 2026.** Three parallel agents in isolated worktrees, split so only additive edits met: A3, then A5+A6, then C3+C5. Four RPCs in two migrations, five surfaces, 363 → 428 tests. **Every one of the five renders its empty state against the live project today** — 0 affiliate orders, 0 alerts, 0 drifted products, and 0 `job_runs` rows, because wave 5's two jobs have still never been run for real and the AE-Affiliate order permission has still not arrived. That is the wave's honest result: the screens are correct and the tables are empty, so what each one had to get right was naming *why* it is empty rather than printing a zero |
 | ~~7~~ | ~~A4, A8, A9, A10~~ | **Done 5 August 2026.** Four agents were dispatched in parallel and all four died on a spend limit; the wave was finished sequentially from what they left — one complete-but-uncommitted item, one migration with no client, and two that had left nothing. 428 → 506 tests, four new surfaces, seven RPCs and one cron processor in four migrations. The wave's own lesson is narrower than wave 6's: it is not enough for a screen to name why it is empty, the **contract** has to make the zero unrepresentable, which is why every unmeasurable figure here is null with a reason code and A8's commission rates are typed `null` outright |
-| 8 | C10, `recompute_scores`, job visibility, CI, curator journey, web parity | **Part one done 5 August 2026**: `recompute_scores` shipped and `ali-sync`/`ali-orders` were deployed. Dispatched as four parallel agents and **all four died on the monthly spend limit** — as wave 7's four did — so the rest is sequential work. C10 still needs the decision 21 migration and an `ai_image` provider name that resolves |
+| 8 | ~~C10~~, ~~`recompute_scores`~~, job visibility, CI, curator journey, web parity | **C10 and `recompute_scores` done; C10 closes the backlog's last curator item and Phase 7.** Part one 5 August 2026: `recompute_scores` shipped and `ali-sync`/`ali-orders` were deployed. Dispatched as four parallel agents and **all four died on the monthly spend limit** — as wave 7's four did — so the rest is sequential work. C10 still needs the decision 21 migration and an `ai_image` provider name that resolves |
 | — | D6 | Awaiting a product decision on how many numbers a product page should carry |
 
 ## Verification log
@@ -1155,13 +1155,51 @@ sequential.**
   `Deno.env.set` itself, so it has always needed `--allow-env`. The principle
   is worth keeping and the file is the exception; making it injectable rather
   than env-driven is a follow-up, not a thing to assert.
-- **Still open in wave 8**: C10's client half — the decision 21 migration
-  narrowing `save_product_draft`'s `storage_path` refusal, the two contracts,
-  the repository, and the editor surface with its generated-image mark and
-  standing fidelity caution — plus the `job_runs` reading surface, CI, the
-  curator-authoring journey, and the two web parity gaps. **C10 cannot be
-  exercised live until `ai_image` holds a resolvable provider name and a key**;
-  it has neither, and `"AI image"` is a display label the router refuses.
+- **C10's client half is built, and Phase 7 has no remaining item.** Migration
+  `20260808130000` narrows the refusal decision 21 named; two contracts, a
+  `GeneratedImage` transport model, `ImageEditRepository` and an editor action
+  complete it. 527 tests pass.
+- **Both halves of the storage rule were needed, and that was proved rather
+  than argued.** Executed live as the owning curator through the real RPC: the
+  staged object is accepted and lands with `source_url` null and a server-written
+  `ai_generated` provenance; a well-formed path with no object, a
+  non-generated prefix, and another product's folder are each refused `22023`.
+  The pattern alone would let a client invent a plausible path; the existence
+  check alone would let it attach any object in the bucket to a product it
+  owns.
+- **Three product judgements are encoded rather than left to the operator.** A
+  generated image is never made hero — promoting one to the photograph a
+  shopper sees first is a decision, and making it silently would be the worst
+  thing this action could do. A generated image cannot itself be edited, which
+  would compound one model's invention with another's. And the fidelity
+  caution is a **standing submission warning**, not a dismissible notice,
+  because it does not stop being true.
+- **The provenance is written by the function, never carried in the patch.**
+  Every surface marks the image by it, so a client able to set it could launder
+  a generated photograph into an ordinary one.
+- **A test-harness fact worth recording**: the first widget test to render a
+  non-empty gallery never settled. `LooktaSkeleton`, the placeholder under
+  `CachedNetworkImage`, repeats forever unless `MediaQuery.disableAnimationsOf`
+  is true — so any test that renders a network image must run with reduced
+  motion. No editor test had ever done it, because every existing one uses an
+  empty gallery.
+- **Still open in wave 8**: the `job_runs` reading surface, CI, the
+  curator-authoring journey, and the two web parity gaps. **C10 still cannot be
+  exercised against a real model**: `ai_image` holds no key, and its
+  `provider_name` is the seeded display label `"AI image"`, which the router
+  refuses. Both are settings on `/admin/ai`, not code.
+- **The migration ledger needed repairing twice, for a reason worth naming.**
+  `apply_migration` stamps a row with the *generation* timestamp, so three
+  attempts at one file left `20260805143550`, `20260805143727` and
+  `20260805144033` — versions that sort *below* `20260807120000`, which is why
+  a `where version >= '20260808'` check found nothing and reported a clean
+  ledger. `supabase db push --dry-run` found them by comparing against the
+  files. The ledger now matches the migration directory exactly.
+- **`supabase db push` still cannot deploy**: the dry run reads the ledger, but
+  the real push fails at `Failed to connect`, so the direct Postgres route is
+  still closed and the management API remains the only way in. Lifting that
+  restriction would make a deploy one command and remove the ledger repair
+  entirely.
 
 **5 August 2026 — the deploy gap is closed for migrations. All seven
 are live, and deploying found a defect nothing else could have.**
@@ -3320,10 +3358,12 @@ route, and saved-search/watchlist state survives restart and auth refresh.
   calendar (**A9**) are not. C5's click side is already recorded correctly —
   phase 4 carries the campaign identifier into product events — so only the
   order side waits on A1.
-- [ ] Implement curator AI actions only as reviewed suggestions; preserve
+- [x] Implement curator AI actions only as reviewed suggestions; preserve
   source facts and label generated content (**C1** draft and per-field improve,
-  **C10** image editing). Both functions are already deployed with no Dart
-  caller, so this is client work plus contracts. Product comparison and
+  **C10** image editing). Both are built: C1/T1 write into form state, and C10
+  stages a generated object that joins the gallery only through
+  `save_product_draft`. Generated images are marked in words and carry a
+  standing fidelity caution as a submission warning. Product comparison and
   smart-match features are retired scope and must not be reintroduced.
 
 **Exit check:** a curator can share a URL, create/reopen/edit/submit a draft,
@@ -3343,7 +3383,7 @@ work that landed.
 | ~~Revision history~~ | ~~`product_revisions` is written on every save and submit, so nothing is lost; only the reading surface is missing.~~ | **Reading surface built 28 July 2026.** Restore/compare still needs a curator ask. |
 | ~~Discover products and bulk import~~ | ~~Needs the `ali-discover` Edge Function, which does not exist.~~ | **Built 29 July 2026** on the one entitled discovery method. Source-category mapping waits on phase 8. |
 | ~~Campaign management~~ | ~~Independent of the draft lifecycle; `process_product_campaign_schedule` already runs.~~ | **Draft/schedule/cancel/end built 28 July 2026.** Metrics and the promotion calendar still need their own RPCs. |
-| Reviewed AI actions | `ai-assist` is deployed but unwired. Generated text must be labelled and reviewed, which is its own interface. | The editorial fields become the bottleneck. |
+| ~~Reviewed AI actions~~ | ~~`ai-assist` is deployed but unwired. Generated text must be labelled and reviewed, which is its own interface.~~ | **Text built 29 July 2026 (C1, T1); images built 8 August 2026 (C10).** Generated images are marked in words and carry a standing fidelity caution. |
 | Dashboard catalog health, response time, and earnings | Every one needs a curator statistics RPC that does not exist yet. Workload counts are derived client-side from the products already loaded. | The curator statistics and performance RPCs listed under "Missing backend contracts" are implemented. |
 
 ### 8. Administrator experience
