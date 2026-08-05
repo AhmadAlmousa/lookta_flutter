@@ -1040,6 +1040,18 @@
       }
     }
   },
+  "runRecomputeScoresButton": "Recompute discovery scores",
+  "jobRecomputeScoresOutcome": "Scored {scanned}, {changed} moved.",
+  "@jobRecomputeScoresOutcome": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "changed": {
+        "type": "int"
+      }
+    }
+  },
   "jobFailed": "Failed: {failed} of {scanned} rows failed.",
   "@jobFailed": {
     "placeholders": {

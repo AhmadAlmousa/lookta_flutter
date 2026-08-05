@@ -81,6 +81,68 @@ void main() {
       expect(find.text('Pulled 12, saved 9 orders.'), findsOneWidget);
     });
 
+    testWidgets('recomputing scores reports scored and moved counts', (
+      tester,
+    ) async {
+      final repository = _FakeAdminRepository(
+        scoreRun: const JobRunResult(
+          jobRunId: 'run-3',
+          status: JobRunStatus.succeeded,
+          scannedCount: 13,
+          changedCount: 1,
+          skippedCount: 12,
+        ),
+      );
+      await tester.pumpWidget(
+        _Harness(repository: repository, child: const AdminDashboard()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Recompute discovery scores'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Recompute discovery scores'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Scored 13, 1 moved.'), findsOneWidget);
+      // The other two buttons are independently stateful and still enabled.
+      for (final label in const [
+        'Run AliExpress sync',
+        'Pull affiliate orders',
+      ]) {
+        expect(
+          tester
+              .widget<FilledButton>(find.widgetWithText(FilledButton, label))
+              .onPressed,
+          isNotNull,
+        );
+      }
+    });
+
+    testWidgets('a failed score run reports the failure, not a success', (
+      tester,
+    ) async {
+      final repository = _FakeAdminRepository(
+        scoreRun: const JobRunResult(
+          jobRunId: 'run-4',
+          status: JobRunStatus.failed,
+          scannedCount: 13,
+          failedCount: 13,
+        ),
+      );
+      await tester.pumpWidget(
+        _Harness(repository: repository, child: const AdminDashboard()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Recompute discovery scores'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Recompute discovery scores'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Failed: 13 of 13 rows failed.'), findsOneWidget);
+      expect(find.text('Scored 13, 0 moved.'), findsNothing);
+    });
+
     testWidgets('a transport failure renders the generic mapped message', (
       tester,
     ) async {
@@ -145,10 +207,16 @@ class _FakeAuthController extends AuthController {
 }
 
 class _FakeAdminRepository implements AdminRepository {
-  _FakeAdminRepository({this.aliSync, this.aliOrders, this.aliSyncFailure});
+  _FakeAdminRepository({
+    this.aliSync,
+    this.aliOrders,
+    this.scoreRun,
+    this.aliSyncFailure,
+  });
 
   final JobRunResult? aliSync;
   final JobRunResult? aliOrders;
+  final JobRunResult? scoreRun;
   final AppFailure? aliSyncFailure;
 
   @override
@@ -159,6 +227,9 @@ class _FakeAdminRepository implements AdminRepository {
 
   @override
   Future<JobRunResult> runAliOrdersSync() async => aliOrders!;
+
+  @override
+  Future<JobRunResult> recomputeScores() async => scoreRun!;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

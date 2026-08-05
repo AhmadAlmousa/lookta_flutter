@@ -989,6 +989,19 @@ class AdminRepository {
     return _invokeJob('ali-sync');
   }
 
+  /// Recomputes `products.discovery_score` for every approved product.
+  ///
+  /// An RPC rather than an Edge Function, unlike the two jobs above: this one
+  /// reads nothing outside Postgres, so it needs no provider secret and
+  /// decision 22's reason for a function does not apply. It answers with the
+  /// same completion payload, so one reader serves all three.
+  Future<JobRunResult> recomputeScores() {
+    return _guard(() async {
+      final json = await _client.rpc<Map<String, Object?>>('recompute_scores');
+      return JobRunResult.fromJson(json);
+    });
+  }
+
   Future<JobRunResult> _invokeJob(String name) async {
     final data = await _invokeFunction(name, const <String, Object?>{});
     return JobRunResult.fromJson(data);

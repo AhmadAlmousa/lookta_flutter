@@ -78,12 +78,13 @@ class AdminDashboard extends ConsumerWidget {
   }
 }
 
-/// Manual triggers for the two backend jobs, since neither is scheduled yet.
+/// Manual triggers for the three backend jobs, since none is scheduled yet.
 ///
 /// Decision 22: `ali-orders` and `ali-sync` both need the AliExpress app
 /// secret, so neither can move into SQL, and scheduling an Edge Function still
 /// needs the service key in Vault. Until that is provisioned, this section is
-/// their only caller.
+/// their only caller. `recompute_scores` needs no secret and is an RPC, but it
+/// is triggered from here too so all three jobs are pressed in one place.
 class _JobsSection extends StatelessWidget {
   const _JobsSection();
 
@@ -117,6 +118,16 @@ class _JobsSection extends StatelessWidget {
                 run: (repository) => repository.runAliOrdersSync(),
                 describeSuccess: (context, result) =>
                     context.l10n.jobAliOrdersOutcome(
+                      result.scannedCount,
+                      result.changedCount,
+                    ),
+              ),
+              const SizedBox(height: 16),
+              _JobButton(
+                label: context.l10n.runRecomputeScoresButton,
+                run: (repository) => repository.recomputeScores(),
+                describeSuccess: (context, result) =>
+                    context.l10n.jobRecomputeScoresOutcome(
                       result.scannedCount,
                       result.changedCount,
                     ),

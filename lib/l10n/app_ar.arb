@@ -978,6 +978,18 @@
       }
     }
   },
+  "runRecomputeScoresButton": "إعادة حساب درجات الاكتشاف",
+  "jobRecomputeScoresOutcome": "تم تقييم {scanned}، وتغيّرت {changed}.",
+  "@jobRecomputeScoresOutcome": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "changed": {
+        "type": "int"
+      }
+    }
+  },
   "jobFailed": "فشل: {failed} من {scanned} صفًا فشل.",
   "@jobFailed": {
     "placeholders": {

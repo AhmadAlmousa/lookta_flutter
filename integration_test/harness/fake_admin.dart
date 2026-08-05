@@ -887,6 +887,18 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<JobRunResult> recomputeScores() async {
+    _record('job.recompute-scores', 'recompute_scores');
+    return const JobRunResult(
+      jobRunId: '00000000-0000-4000-8000-000000000902',
+      status: JobRunStatus.succeeded,
+      scannedCount: 3,
+      skippedCount: 2,
+      changedCount: 1,
+    );
+  }
+
+  @override
   Future<List<AuditEvent>> fetchAuditEvents({String? entityType}) async {
     return auditEvents
         .where((row) => entityType == null || row['entity_type'] == entityType)
