@@ -61,6 +61,15 @@ of the same rule: its three commission rates are typed `null`, not
 that screen and this database has no source for any of them. A build that
 starts sending a number there is a contract change, not a data change.
 
+One operational contract carries no analytics at all, only a schedule:
+
+- `analytics_report_subscription.schema.json` →
+  `lib/features/admin/domain/report_subscription.dart`.
+
+Its `subscription` is nullable by design — never having subscribed is the
+ordinary first visit — and `next_send_at` is always the server's, because an
+hour in an IANA zone is not a fixed offset from UTC.
+
 They add one invariant the money contracts do not need. **An unmeasurable
 figure is null and carries a reason code beside it, never zero.** The
 distinction is the whole point of the screens above them: "measured, and it

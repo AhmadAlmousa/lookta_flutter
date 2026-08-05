@@ -1774,5 +1774,39 @@
   "shopLowestPrice": "الأرخص",
   "shopHighestPrice": "الأغلى",
   "shopCatalogueValue": "قيمة الرف",
-  "shopNoPrice": "لا سعر"
+  "shopNoPrice": "لا سعر",
+  "navReports": "التقارير المجدولة",
+  "reportsBody": "ملخّص دوري للكتالوج، يُرسل وفق جدول تختاره.",
+  "reportsStatus": "جدولك",
+  "reportsNoneYet": "لا يوجد لديك تقرير مجدول بعد. اختر تكراراً أدناه للبدء.",
+  "reportsState": "الحالة",
+  "reportsActive": "يعمل",
+  "reportsPaused": "متوقّف",
+  "reportsNextSend": "التقرير التالي",
+  "reportsLastSend": "آخر تقرير",
+  "reportsNotScheduled": "غير مجدول",
+  "reportsNeverSent": "لم يُرسل بعد",
+  "reportsTimezone": "الأوقات بتوقيت {timezone}، وتُحسب على الخادم لتبقى صحيحة عبر تغيّرات التوقيت الصيفي.",
+  "@reportsTimezone": {
+    "placeholders": {
+      "timezone": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsSchedule": "موعد الإرسال",
+  "reportsFrequency": "التكرار",
+  "reportsWeekly": "كل أسبوع",
+  "reportsMonthly": "كل شهر، في أوّله",
+  "reportsWeekday": "اليوم",
+  "reportsHour": "الساعة",
+  "reportsDelivery": "الإرسال إلى",
+  "reportsDeliveryInApp": "الإشعارات داخل التطبيق",
+  "reportsDeliveryDevice": "هذا الجهاز",
+  "reportsDeliveryBoth": "كلاهما",
+  "reportsSave": "حفظ الجدول",
+  "reportsCancel": "إيقاف التقارير",
+  "reportsContents": "محتوى التقرير",
+  "reportsContentsBody": "أعداد الكتالوج: كم منتجاً يوجد، وكم منها معتمد، وكم ينتظر المراجعة، ومن كم متجراً جاءت.",
+  "reportsContentsGap": "لا يتضمّن الأرباح. لم يُستورد أي طلب إحالة قط، فلا يوجد شيء مقاس لعرضه — والملخّص يقول ذلك بدل إرسال صف من الأصفار وفق جدول."
 }

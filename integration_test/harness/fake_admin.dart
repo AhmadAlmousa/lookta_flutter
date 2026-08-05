@@ -7,6 +7,7 @@ import 'package:lookta/features/admin/domain/drift_models.dart';
 import 'package:lookta/features/admin/domain/earnings_models.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
 import 'package:lookta/features/admin/domain/product_analytics.dart';
+import 'package:lookta/features/admin/domain/report_subscription.dart';
 import 'package:lookta/features/admin/domain/shop_analytics.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
 import 'package:lookta/features/operations/domain/promotion_calendar.dart';
@@ -1207,6 +1208,50 @@ class FakeAdminRepository implements AdminRepository {
       'level': historyPoints.isEmpty ? 'none' : 'low',
       'stale': true,
     });
+  }
+
+  // --- Scheduled reports (A10) ------------------------------------------
+
+  /// The stored schedule, as the wire row the RPC would answer with.
+  Map<String, Object?>? reportSubscription;
+
+  @override
+  Future<ReportSubscription?> fetchReportSubscription() async {
+    return ReportSubscription.readReply(<String, Object?>{
+      'subscription': reportSubscription,
+    });
+  }
+
+  @override
+  Future<ReportSubscription?> saveReportSubscription({
+    required ReportFrequency frequency,
+    required int hour,
+    required String timezone,
+    int? weekday,
+    ReportDelivery delivery = ReportDelivery.inApp,
+  }) async {
+    reportSubscription = <String, Object?>{
+      'id': _uuid(90),
+      'frequency': frequency.code,
+      // Discarded on a monthly schedule, exactly as the server discards it.
+      'weekday': frequency == ReportFrequency.weekly ? weekday : null,
+      'hour': hour,
+      'timezone': timezone,
+      'delivery': delivery.code,
+      'is_active': true,
+      'last_sent_at': (reportSubscription?['last_sent_at']),
+      'next_send_at': DateTime.now()
+          .add(const Duration(days: 1))
+          .toUtc()
+          .toIso8601String(),
+    };
+    return fetchReportSubscription();
+  }
+
+  @override
+  Future<ReportSubscription?> cancelReportSubscription() async {
+    reportSubscription?['is_active'] = false;
+    return fetchReportSubscription();
   }
 
   // --- Shop analytics (A8) ----------------------------------------------

@@ -1523,3 +1523,27 @@ revoke all on function public.shop_analytics(integer, integer)
 from public, anon, authenticated;
 grant execute on function
   public.shop_analytics(integer, integer) to authenticated;
+
+-- The three subscription reads and writes are administrator-only and
+-- scope themselves to the caller; the processor is service_role only.
+
+revoke all on function public.analytics_report_subscription()
+from public, anon, authenticated;
+grant execute on function
+  public.analytics_report_subscription() to authenticated;
+
+revoke all on function public.save_analytics_report_subscription(
+  text, smallint, text, smallint, text
+) from public, anon, authenticated;
+grant execute on function public.save_analytics_report_subscription(
+  text, smallint, text, smallint, text
+) to authenticated;
+
+revoke all on function public.cancel_analytics_report_subscription()
+from public, anon, authenticated;
+grant execute on function
+  public.cancel_analytics_report_subscription() to authenticated;
+
+revoke all on function public.process_analytics_reports()
+from public, anon, authenticated;
+grant execute on function public.process_analytics_reports() to service_role;

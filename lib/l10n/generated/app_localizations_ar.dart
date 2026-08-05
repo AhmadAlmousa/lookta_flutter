@@ -3711,4 +3711,90 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shopNoPrice => 'لا سعر';
+
+  @override
+  String get navReports => 'التقارير المجدولة';
+
+  @override
+  String get reportsBody => 'ملخّص دوري للكتالوج، يُرسل وفق جدول تختاره.';
+
+  @override
+  String get reportsStatus => 'جدولك';
+
+  @override
+  String get reportsNoneYet =>
+      'لا يوجد لديك تقرير مجدول بعد. اختر تكراراً أدناه للبدء.';
+
+  @override
+  String get reportsState => 'الحالة';
+
+  @override
+  String get reportsActive => 'يعمل';
+
+  @override
+  String get reportsPaused => 'متوقّف';
+
+  @override
+  String get reportsNextSend => 'التقرير التالي';
+
+  @override
+  String get reportsLastSend => 'آخر تقرير';
+
+  @override
+  String get reportsNotScheduled => 'غير مجدول';
+
+  @override
+  String get reportsNeverSent => 'لم يُرسل بعد';
+
+  @override
+  String reportsTimezone(String timezone) {
+    return 'الأوقات بتوقيت $timezone، وتُحسب على الخادم لتبقى صحيحة عبر تغيّرات التوقيت الصيفي.';
+  }
+
+  @override
+  String get reportsSchedule => 'موعد الإرسال';
+
+  @override
+  String get reportsFrequency => 'التكرار';
+
+  @override
+  String get reportsWeekly => 'كل أسبوع';
+
+  @override
+  String get reportsMonthly => 'كل شهر، في أوّله';
+
+  @override
+  String get reportsWeekday => 'اليوم';
+
+  @override
+  String get reportsHour => 'الساعة';
+
+  @override
+  String get reportsDelivery => 'الإرسال إلى';
+
+  @override
+  String get reportsDeliveryInApp => 'الإشعارات داخل التطبيق';
+
+  @override
+  String get reportsDeliveryDevice => 'هذا الجهاز';
+
+  @override
+  String get reportsDeliveryBoth => 'كلاهما';
+
+  @override
+  String get reportsSave => 'حفظ الجدول';
+
+  @override
+  String get reportsCancel => 'إيقاف التقارير';
+
+  @override
+  String get reportsContents => 'محتوى التقرير';
+
+  @override
+  String get reportsContentsBody =>
+      'أعداد الكتالوج: كم منتجاً يوجد، وكم منها معتمد، وكم ينتظر المراجعة، ومن كم متجراً جاءت.';
+
+  @override
+  String get reportsContentsGap =>
+      'لا يتضمّن الأرباح. لم يُستورد أي طلب إحالة قط، فلا يوجد شيء مقاس لعرضه — والملخّص يقول ذلك بدل إرسال صف من الأصفار وفق جدول.';
 }

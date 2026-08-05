@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/analytics_report_subscription.schema.json",
+  "title": "Analytics report subscription",
+  "description": "Reply of `public.analytics_report_subscription()`, `save_analytics_report_subscription(...)` and `cancel_analytics_report_subscription()`: the calling administrator's own scheduled report, or none. `subscription` is null when they have never subscribed, which is the ordinary first visit to the screen rather than an error. There is at most one per administrator, enforced by a unique constraint on `user_id` that this feature added — the table had only its primary key, so the specified `on conflict (user_id)` upsert had nothing to conflict on. `next_send_at` is always computed on the server: a schedule is expressed as an hour in an IANA timezone, and that is not a fixed offset from UTC, so a client calculating it would calculate it in the wrong zone. `weekday` is null on a monthly schedule, where the server discards it rather than storing a value the row does not use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subscription"
+  ],
+  "properties": {
+    "subscription": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "frequency",
+        "weekday",
+        "hour",
+        "timezone",
+        "delivery",
+        "is_active",
+        "last_sent_at",
+        "next_send_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "frequency": {
+          "type": "string",
+          "enum": [
+            "weekly",
+            "monthly"
+          ]
+        },
+        "weekday": {
+          "description": "Sunday is zero, matching the column's check constraint and `extract(dow)`. Null on a monthly schedule.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 6
+        },
+        "hour": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "timezone": {
+          "description": "An IANA zone name, validated against the server's own timezone database rather than a list kept in the client.",
+          "type": "string"
+        },
+        "delivery": {
+          "type": "string",
+          "enum": [
+            "in_app",
+            "device",
+            "both"
+          ]
+        },
+        "is_active": {
+          "description": "Cancelling deactivates rather than deletes, so turning the report back on does not ask for a schedule already chosen.",
+          "type": "boolean"
+        },
+        "last_sent_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "next_send_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

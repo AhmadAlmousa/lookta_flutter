@@ -430,6 +430,12 @@ const _adminDestinations = [
     group: 'Money and moderation',
   ),
   _WorkspaceDestination(
+    'reports',
+    'Scheduled reports',
+    Icons.schedule_send_outlined,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
     'audit',
     'Audit history',
     Icons.history_toggle_off,

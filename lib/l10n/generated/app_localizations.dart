@@ -6541,6 +6541,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No price'**
   String get shopNoPrice;
+
+  /// No description provided for @navReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled reports'**
+  String get navReports;
+
+  /// No description provided for @reportsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A recurring digest of the catalogue, delivered on a schedule you choose.'**
+  String get reportsBody;
+
+  /// No description provided for @reportsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Your schedule'**
+  String get reportsStatus;
+
+  /// No description provided for @reportsNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no scheduled report yet. Choose a frequency below to start one.'**
+  String get reportsNoneYet;
+
+  /// No description provided for @reportsState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get reportsState;
+
+  /// No description provided for @reportsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get reportsActive;
+
+  /// No description provided for @reportsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get reportsPaused;
+
+  /// No description provided for @reportsNextSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Next report'**
+  String get reportsNextSend;
+
+  /// No description provided for @reportsLastSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Last report'**
+  String get reportsLastSend;
+
+  /// No description provided for @reportsNotScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not scheduled'**
+  String get reportsNotScheduled;
+
+  /// No description provided for @reportsNeverSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet'**
+  String get reportsNeverSent;
+
+  /// No description provided for @reportsTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are in {timezone}, and are calculated on the server so they stay correct across daylight saving changes.'**
+  String reportsTimezone(String timezone);
+
+  /// No description provided for @reportsSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'When to send'**
+  String get reportsSchedule;
+
+  /// No description provided for @reportsFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get reportsFrequency;
+
+  /// No description provided for @reportsWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get reportsWeekly;
+
+  /// No description provided for @reportsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month, on the first'**
+  String get reportsMonthly;
+
+  /// No description provided for @reportsWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get reportsWeekday;
+
+  /// No description provided for @reportsHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get reportsHour;
+
+  /// No description provided for @reportsDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get reportsDelivery;
+
+  /// No description provided for @reportsDeliveryInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications in the app'**
+  String get reportsDeliveryInApp;
+
+  /// No description provided for @reportsDeliveryDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get reportsDeliveryDevice;
+
+  /// No description provided for @reportsDeliveryBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get reportsDeliveryBoth;
+
+  /// No description provided for @reportsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save schedule'**
+  String get reportsSave;
+
+  /// No description provided for @reportsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause reports'**
+  String get reportsCancel;
+
+  /// No description provided for @reportsContents.
+  ///
+  /// In en, this message translates to:
+  /// **'What the report contains'**
+  String get reportsContents;
+
+  /// No description provided for @reportsContentsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue counts: how many products exist, how many are approved, how many are waiting for review, and how many shops they came from.'**
+  String get reportsContentsBody;
+
+  /// No description provided for @reportsContentsGap.
+  ///
+  /// In en, this message translates to:
+  /// **'It does not include earnings. No affiliate order has ever been ingested, so there is nothing measured to report — the digest says so rather than sending a row of zeroes on a schedule.'**
+  String get reportsContentsGap;
 }
 
 class _AppLocalizationsDelegate

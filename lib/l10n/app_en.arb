@@ -1911,5 +1911,39 @@
   "shopLowestPrice": "Cheapest",
   "shopHighestPrice": "Dearest",
   "shopCatalogueValue": "Shelf value",
-  "shopNoPrice": "No price"
+  "shopNoPrice": "No price",
+  "navReports": "Scheduled reports",
+  "reportsBody": "A recurring digest of the catalogue, delivered on a schedule you choose.",
+  "reportsStatus": "Your schedule",
+  "reportsNoneYet": "You have no scheduled report yet. Choose a frequency below to start one.",
+  "reportsState": "State",
+  "reportsActive": "Running",
+  "reportsPaused": "Paused",
+  "reportsNextSend": "Next report",
+  "reportsLastSend": "Last report",
+  "reportsNotScheduled": "Not scheduled",
+  "reportsNeverSent": "Not sent yet",
+  "reportsTimezone": "Times are in {timezone}, and are calculated on the server so they stay correct across daylight saving changes.",
+  "@reportsTimezone": {
+    "placeholders": {
+      "timezone": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsSchedule": "When to send",
+  "reportsFrequency": "How often",
+  "reportsWeekly": "Every week",
+  "reportsMonthly": "Every month, on the first",
+  "reportsWeekday": "Day",
+  "reportsHour": "Hour",
+  "reportsDelivery": "Deliver to",
+  "reportsDeliveryInApp": "Notifications in the app",
+  "reportsDeliveryDevice": "This device",
+  "reportsDeliveryBoth": "Both",
+  "reportsSave": "Save schedule",
+  "reportsCancel": "Pause reports",
+  "reportsContents": "What the report contains",
+  "reportsContentsBody": "Catalogue counts: how many products exist, how many are approved, how many are waiting for review, and how many shops they came from.",
+  "reportsContentsGap": "It does not include earnings. No affiliate order has ever been ingested, so there is nothing measured to report — the digest says so rather than sending a row of zeroes on a schedule."
 }

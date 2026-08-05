@@ -12,6 +12,7 @@ import '../domain/drift_models.dart';
 import '../domain/earnings_models.dart';
 import '../domain/operations_models.dart';
 import '../domain/product_analytics.dart';
+import '../domain/report_subscription.dart';
 import '../domain/shop_analytics.dart';
 
 /// Provides catalogue-wide access for the signed-in administrator.
@@ -500,4 +501,13 @@ final shopAnalyticsProvider = FutureProvider<ShopAnalytics>((ref) async {
   return _require(
     ref,
   ).fetchShopAnalytics(days: ref.watch(analyticsWindowProvider));
+});
+
+// --- Scheduled reports (A10) --------------------------------------------
+
+/// The calling administrator's own scheduled report, or null for none.
+final reportSubscriptionProvider = FutureProvider<ReportSubscription?>((
+  ref,
+) async {
+  return _require(ref).fetchReportSubscription();
 });

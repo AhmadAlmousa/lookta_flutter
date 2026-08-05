@@ -9,6 +9,7 @@ import '../../features/admin/presentation/admin_dashboard.dart';
 import '../../features/admin/presentation/admin_earnings_page.dart';
 import '../../features/admin/presentation/admin_product_analytics_page.dart';
 import '../../features/admin/presentation/admin_products_page.dart';
+import '../../features/admin/presentation/admin_reports_page.dart';
 import '../../features/admin/presentation/admin_settings_page.dart';
 import '../../features/admin/presentation/admin_shop_analytics_page.dart';
 import '../../features/admin/presentation/admin_snapshots_page.dart';
@@ -406,6 +407,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => _admin(state, 'shop-analytics'),
           ),
           GoRoute(
+            path: 'reports',
+            builder: (context, state) => _admin(state, 'reports'),
+          ),
+          GoRoute(
             path: 'users',
             builder: (context, state) => _admin(state, 'users'),
           ),
@@ -471,6 +476,7 @@ Widget _admin(GoRouterState state, String section) {
     'promotion-calendar' => const PromotionCalendarPage(),
     'analytics' => const AdminAnalyticsPage(),
     'shop-analytics' => const AdminShopAnalyticsPage(),
+    'reports' => const AdminReportsPage(),
     'users' => const AdminUsersPage(),
     'broadcasts' => const BroadcastsPage(),
     'audit' => const AuditPage(),

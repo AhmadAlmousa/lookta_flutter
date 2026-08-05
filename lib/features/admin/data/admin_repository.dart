@@ -12,6 +12,7 @@ import '../domain/drift_models.dart';
 import '../domain/earnings_models.dart';
 import '../domain/operations_models.dart';
 import '../domain/product_analytics.dart';
+import '../domain/report_subscription.dart';
 import '../domain/shop_analytics.dart';
 
 /// Reads and mutates the whole catalogue on behalf of an administrator.
@@ -1256,6 +1257,54 @@ class AdminRepository {
         params: <String, Object?>{'p_product_id': productId},
       );
       return ProductConfidence.fromJson(response);
+    });
+  }
+
+  // --- Scheduled reports (A10) ------------------------------------------
+
+  /// Loads the calling administrator's own schedule, if they have one.
+  Future<ReportSubscription?> fetchReportSubscription() {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'analytics_report_subscription',
+      );
+      return ReportSubscription.readReply(response);
+    });
+  }
+
+  /// Creates or replaces the calling administrator's schedule.
+  ///
+  /// [weekday] is ignored by the server on a monthly schedule, and required
+  /// on a weekly one.
+  Future<ReportSubscription?> saveReportSubscription({
+    required ReportFrequency frequency,
+    required int hour,
+    required String timezone,
+    int? weekday,
+    ReportDelivery delivery = ReportDelivery.inApp,
+  }) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'save_analytics_report_subscription',
+        params: <String, Object?>{
+          'p_frequency': frequency.code,
+          'p_hour': hour,
+          'p_timezone': timezone,
+          'p_weekday': weekday,
+          'p_delivery': delivery.code,
+        },
+      );
+      return ReportSubscription.readReply(response);
+    });
+  }
+
+  /// Stops the calling administrator's schedule without forgetting it.
+  Future<ReportSubscription?> cancelReportSubscription() {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'cancel_analytics_report_subscription',
+      );
+      return ReportSubscription.readReply(response);
     });
   }
 

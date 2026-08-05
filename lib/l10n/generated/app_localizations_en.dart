@@ -3740,4 +3740,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopNoPrice => 'No price';
+
+  @override
+  String get navReports => 'Scheduled reports';
+
+  @override
+  String get reportsBody =>
+      'A recurring digest of the catalogue, delivered on a schedule you choose.';
+
+  @override
+  String get reportsStatus => 'Your schedule';
+
+  @override
+  String get reportsNoneYet =>
+      'You have no scheduled report yet. Choose a frequency below to start one.';
+
+  @override
+  String get reportsState => 'State';
+
+  @override
+  String get reportsActive => 'Running';
+
+  @override
+  String get reportsPaused => 'Paused';
+
+  @override
+  String get reportsNextSend => 'Next report';
+
+  @override
+  String get reportsLastSend => 'Last report';
+
+  @override
+  String get reportsNotScheduled => 'Not scheduled';
+
+  @override
+  String get reportsNeverSent => 'Not sent yet';
+
+  @override
+  String reportsTimezone(String timezone) {
+    return 'Times are in $timezone, and are calculated on the server so they stay correct across daylight saving changes.';
+  }
+
+  @override
+  String get reportsSchedule => 'When to send';
+
+  @override
+  String get reportsFrequency => 'How often';
+
+  @override
+  String get reportsWeekly => 'Every week';
+
+  @override
+  String get reportsMonthly => 'Every month, on the first';
+
+  @override
+  String get reportsWeekday => 'Day';
+
+  @override
+  String get reportsHour => 'Hour';
+
+  @override
+  String get reportsDelivery => 'Deliver to';
+
+  @override
+  String get reportsDeliveryInApp => 'Notifications in the app';
+
+  @override
+  String get reportsDeliveryDevice => 'This device';
+
+  @override
+  String get reportsDeliveryBoth => 'Both';
+
+  @override
+  String get reportsSave => 'Save schedule';
+
+  @override
+  String get reportsCancel => 'Pause reports';
+
+  @override
+  String get reportsContents => 'What the report contains';
+
+  @override
+  String get reportsContentsBody =>
+      'Catalogue counts: how many products exist, how many are approved, how many are waiting for review, and how many shops they came from.';
+
+  @override
+  String get reportsContentsGap =>
+      'It does not include earnings. No affiliate order has ever been ingested, so there is nothing measured to report — the digest says so rather than sending a row of zeroes on a schedule.';
 }
