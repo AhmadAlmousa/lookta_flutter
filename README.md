@@ -104,6 +104,15 @@ at runtime.
 
 ## Verification
 
+Every command below also runs in CI on each push and pull request
+(`.github/workflows/ci.yml`), in five jobs: analyze and test, an Android
+build, the web catalogue, the Edge Functions, and a schema reset. The workflow
+runs the same commands documented here rather than its own variants, so a
+failure there reproduces locally by typing what this section says. Two gates
+exist only in CI because neither is convenient by hand: the development APK
+build, and a Docker-backed `supabase db reset` that applies all migrations to
+an empty database in order.
+
 Run the core checks before handing off a change:
 
 ```shell

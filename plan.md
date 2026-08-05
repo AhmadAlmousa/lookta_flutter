@@ -1058,8 +1058,35 @@ Ordered by value per unit of work, respecting dependencies.
 | ~~5~~ | ~~A1, A2 + **D5**, **A15**~~ | **Done 30 July 2026.** Built as three parallel agents against one agreed response contract — `{ job_run_id, status, scanned_count, changed_count, skipped_count, failed_count }` — so neither function had to wait for the other or for the screen. Two schema surprises: the behaviour doc's `products.ali_changed` does not exist and never needed to (`snapshot_has_drift` was already there and already read by C4 and `admin_catalog_overview`), and `ali_product_snapshots` is **not** the history table — `ali_product_observations` already accumulates one row per write, so A2 needed exactly one new column and no key change. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide, so A1 has run against no real order yet |
 | ~~6~~ | ~~A3, A5, A6, C3, C5~~ | **Done 4 August 2026.** Three parallel agents in isolated worktrees, split so only additive edits met: A3, then A5+A6, then C3+C5. Four RPCs in two migrations, five surfaces, 363 → 428 tests. **Every one of the five renders its empty state against the live project today** — 0 affiliate orders, 0 alerts, 0 drifted products, and 0 `job_runs` rows, because wave 5's two jobs have still never been run for real and the AE-Affiliate order permission has still not arrived. That is the wave's honest result: the screens are correct and the tables are empty, so what each one had to get right was naming *why* it is empty rather than printing a zero |
 | ~~7~~ | ~~A4, A8, A9, A10~~ | **Done 5 August 2026.** Four agents were dispatched in parallel and all four died on a spend limit; the wave was finished sequentially from what they left — one complete-but-uncommitted item, one migration with no client, and two that had left nothing. 428 → 506 tests, four new surfaces, seven RPCs and one cron processor in four migrations. The wave's own lesson is narrower than wave 6's: it is not enough for a screen to name why it is empty, the **contract** has to make the zero unrepresentable, which is why every unmeasurable figure here is null with a reason code and A8's commission rates are typed `null` outright |
-| 8 | ~~C10~~, ~~`recompute_scores`~~, job visibility, CI, curator journey, web parity | **C10 and `recompute_scores` done; C10 closes the backlog's last curator item and Phase 7.** Part one 5 August 2026: `recompute_scores` shipped and `ali-sync`/`ali-orders` were deployed. Dispatched as four parallel agents and **all four died on the monthly spend limit** — as wave 7's four did — so the rest is sequential work. C10 still needs the decision 21 migration and an `ai_image` provider name that resolves |
+| 8 | ~~C10~~, ~~`recompute_scores`~~, ~~CI~~, job visibility, curator journey, web parity | **C10, `recompute_scores` and CI done.** C10 closed the backlog's last curator item and Phase 7. Part one 5 August 2026: `recompute_scores` shipped and `ali-sync`/`ali-orders` were deployed. Dispatched as four parallel agents and **all four died on the monthly spend limit** — as wave 7's four did — so the rest is sequential work. CI landed 5 August 2026 and took phase 9's unrun schema reset with it. Three more parallel agents were then dispatched for job visibility, the curator journey and web parity, and **stopped by the operator mid-flight — parallel agents are not how this repository wants to be worked.** Their partial work is preserved on branches, recorded below; the remaining three items are sequential, one at a time |
 | — | D6 | Awaiting a product decision on how many numbers a product page should carry |
+
+#### Wave 8's stopped agents, and where their work is
+
+Three agents were dispatched in parallel for the wave's last three items and
+stopped by the operator before any of them finished. Nothing is lost, but
+none of it is on `main` and none of it has ever been analyzed, formatted or
+tested — treat every branch below as a sketch to read, not a change to merge.
+All three branched from `3357f37`, which is **nine commits behind** the `main`
+they were meant to extend, so each needs rebasing before it means anything.
+
+| Item | Branch | What exists | What is missing |
+|---|---|---|---|
+| Job visibility | `worktree-agent-a5fe20b2a4078ba1d` | `lib/features/admin/domain/job_run.dart` (289 lines), the `job_runs` read on `admin_repository`, its providers, and a shared Jobs widget lifted out of `admin_dashboard.dart` | the `/admin/jobs` page itself, the destination registration, and every test |
+| Curator journey | `worktree-agent-a9587212e8ceca898` | `integration_test/harness/fake_curator.dart` (863 lines), `fake_ali_ingest.dart`, and the `app_harness` wiring | the journey file — the actual deliverable — and its two entry-point registrations |
+| Web parity | `worktree-agent-a149771134b8eef3c` | nothing; it was still reading the tree when it stopped | all of it |
+
+The **decision that outlived them** is worth keeping either way: Arabic prices
+render Latin digits on the web and Arabic-Indic in the app, and phase 11 asked
+for one decision rather than a fix in either direction. It is now made —
+**Latin digits everywhere**, so the app changes and the web stays. That is a
+shared formatting helper plus every `NumberFormat`/`DateFormat` call site, not
+money alone: converting prices and leaving counts and dates in Arabic-Indic
+would make the inconsistency worse than it is today.
+
+The other thing to carry forward: `test/features/admin/presentation/admin_jobs_test.dart`
+**already exists** and covers A15's three dashboard buttons. A job-visibility
+surface extends that file's subject; it does not start from nothing.
 
 ## Verification log
 
@@ -3575,13 +3602,32 @@ product link resolved to a 404. Verified against the hosted project.
   guest/shopper) over a harness that boots the real `LooktaApp`. Still to do:
   a curator-authoring journey, and a run against configured staging — every
   journey today runs on the credential-free demo build.
-- [ ] Run `dart format`, `dart analyze`, `flutter test`, Flutter builds,
+- [x] Run `dart format`, `dart analyze`, `flutter test`, Flutter builds,
   `npm run check`, `npm run build`, frozen Deno checks, Deno formatting/lint,
   schema reset/migration verification, and contract validation in CI. The
   runner must install `clang`: `croppy` builds a native asset for the host and
   `flutter test` fails without it. See decision 14. The Deno tests
   need no permissions, which is deliberate — see the 28 July media-guard
   entry. The command is in the README.
+  **Done 5 August 2026.** `.github/workflows/ci.yml` runs five jobs on every
+  push and pull request: analyze/test (with `clang` installed and
+  `--fatal-infos`, which the tree already passes), the development APK build,
+  the web catalogue, the Edge Functions, and a Docker-backed schema reset.
+  Each job runs the command the README documents rather than a CI-only
+  variant. Two of these had **never been run at all**: the APK build needs
+  `config/app_config.json`, which is deliberately untracked, so the job stages
+  the committed example — a build gate only needs the file to parse; and
+  `supabase db start && db reset && db lint` applies all 46 migrations to an
+  empty database in order, which closes the last unmet clause of phase 9's
+  exit check. Contract validation became a **test**, not a CI-only script:
+  `test/core/transport/contract_schemas_test.dart` walks
+  `contracts/schemas` and holds that each of the 31 documents parses, declares
+  the 2020-12 vocabulary, and carries an `$id` matching its own file name — 94
+  checks. A schema copied without changing its `$id` was the one drift nothing
+  caught, because the identifier is what a consumer resolves and no other file
+  reads it. Node is pinned to 24 rather than the `engines` floor of 22:
+  `npm test` is `node --test lib/*.test.ts`, which needs unflagged type
+  stripping.
 - [ ] Instrument structured logs, Crashlytics/performance (when enabled),
   sanitized error reporting, and funnel metrics without leaking secrets or PII.
 - [ ] Complete release checklists for Android flavors, store/privacy copy,
