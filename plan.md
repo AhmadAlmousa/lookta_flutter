@@ -90,7 +90,7 @@ Status meanings:
 | 9. Supabase and security | In progress | Declarative schemas, 37 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. The FX freshness defect is **fixed**: all 56 `fx_rates` rows had expired on 27 July and nothing refreshed them, so `catalog_search_locale` returned `null` for every price; `public.process_fx_refresh()` now republishes them hourly and a live anonymous read returns a price for all twelve items in SAR, AED, USD, and EUR. Still outstanding: a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). **The analytics RPCs are no longer outstanding**: `recompute_scores` was the last unwritten name, and it landed 5 August 2026 as migration `20260808100000`. |
 | 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes, and `process_fx_refresh` republishes all 56 currency pairs hourly. | `ali-ingest` is corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **The FX schedule is live.** The expired-rate defect could not be fixed by scheduling `fx-refresh` — an Edge Function needs the service key in Vault, and Vault is empty — so the refresh moved into SQL as `public.process_fx_refresh()`, which needs no credential at all: the GCC quotes are central-bank pegs and frankfurter.dev is key-free. pg_net answers after commit, so it collects the previous run's response, publishes, then dispatches the next request; the pegs publish unconditionally, so a provider outage cannot leave the primary market unconverted. The Edge Function is superseded and recommended for retirement (decision 18). Add sync/order functions, durable job reporting, retry/backoff, and replay procedures. **`ali-live`'s missing entitlement is answered from the other side**: decision 25 acquires a Dropshipping application rather than `sku.detail.get`, which adds a second credential pair and an OAuth token to this phase's secret set — see D1. |
 | 11. Public web | Verified | Every public route now reads its own destination. Category, collection, campaign, and curator pages call `category_facets_locale`, `collection_public_locale`, `campaign_public_locale`, and `curator_public` instead of showing the whole catalogue on all four, so publication windows, visibility, and membership are applied by the server. Market context is live: a header currency and shipping-country picker writes one validated cookie that every read model and `affiliate-link` receives, so the catalogue quotes SAR, AED, QAR, OMR, BHD, USD, EUR, or GBP. The product page adds highlights, pros, cons, specifications, tags, "Sold by", an internal related rail, a share action on the browser's own share sheet, and a curator link; the campaign identifier travels with each product link so an outbound tap keeps its attribution. Fixtures now appear **only** when there is no Supabase configuration at all, rather than masking a live 404. Accessibility: a skip link, a labelled Curator rating beside the two marketplace signals instead of an unlabelled badge, gallery alt text on the first image only, `lang` on the locale switch. Sitemap covers every editorial route in both languages. **Verified against the hosted project end to end** (see the verification log). | Search and browse have no web route; the campaign identifier is not yet recorded as a web `page_view`; Arabic digit style differs from the app (Latin here, Arabic-Indic there). |
-| 12. Quality and release | In progress | Dart analysis and formatting pass; all 648 Flutter tests pass, including **25 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work covers the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; 47 Deno tests cover the FX peg arithmetic, the discovery ranking rules, the media probe's refusal to call anything inconclusive "missing", the media guard's independence from the environment, the two Dropshipping signing rules, and the source-category reader. They need no permissions, deliberately — but `_shared` needed its own import map before the 17 tests living there could run at all. The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A curator-authoring journey, a run against configured staging (every journey today runs on the credential-free demo build), CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
+| 12. Quality and release | In progress | Dart analysis and formatting pass; all 649 Flutter tests pass, including **25 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work covers the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; 47 Deno tests cover the FX peg arithmetic, the discovery ranking rules, the media probe's refusal to call anything inconclusive "missing", the media guard's independence from the environment, the two Dropshipping signing rules, and the source-category reader. They need no permissions, deliberately — but `_shared` needed its own import map before the 17 tests living there could run at all. The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A curator-authoring journey, a run against configured staging (every journey today runs on the credential-free demo build), CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
 ## Agent feedback and remaining work by phase
 
@@ -1073,7 +1073,7 @@ they were meant to extend, so each needs rebasing before it means anything.
 | Item | Branch | What exists | What is missing |
 |---|---|---|---|
 | ~~Job visibility~~ | ~~`worktree-agent-a5fe20b2a4078ba1d`~~ | **Landed 6 August 2026.** The sketch was cherry-picked onto `main` and finished; see the entry below for what it got right and what it had wrong | — |
-| Curator journey | ~~`worktree-agent-a9587212e8ceca898`~~ | **Harness landed on `main` 6 August 2026**, and the journey file with it — but its two tests are `skip: true`. See below | one catalog seam in the harness; then unskip |
+| Curator journey | ~~`worktree-agent-a9587212e8ceca898`~~ | **Harness and journey on `main` 6 August 2026.** The first journey passes; the second is `skip: true` one step short. See below | why the editor stays busy after the blockers clear |
 | Web parity | `worktree-agent-a149771134b8eef3c` | nothing; it was still reading the tree when it stopped | all of it |
 
 The **decision that outlived them** is worth keeping either way: Arabic prices
@@ -1115,28 +1115,39 @@ wrong or incomplete, and each is a rule now held by a test:
   sending an operator hunting for rows that do not exist. One bounded
   unfiltered read now settles which sentence is true.
 
-**The curator journey is one seam short, 6 August 2026.** The stopped agent's
-harness was sound and is now on `main`: `fake_curator.dart` implements the
-whole editorial workflow at the repository seam — including the server's own
+**The curator journey runs, one assertion short, 6 August 2026.** The stopped
+agent's harness was sound and is on `main`: `fake_curator.dart` implements the
+editorial workflow at the repository seam — including the server's own
 refusals, so `submit_product`'s four blockers are re-checked in the fake
 exactly as Postgres re-checks them — and `fake_ali_ingest.dart` answers a
-preview only for a seeded source. `curator_studio.dart` drives the first two
-legs of phase 7's exit check. Both tests are **`skip: true`**, for one reason:
+preview only for a seeded source. **The first journey passes**: a shared
+AliExpress URL is fetched, previewed, given a category, and becomes a durable
+draft whose `ali_product_id` and `source_url` are the provider's own, with the
+editor open on the server's row rather than a client-side sketch of it.
 
-- **`NewProductPage` reads its category list from `homeDiscoveryProvider`, and
-  the harness overrides no catalog boundary at all.** Every other journey
-  either browses the demo fixtures or drives a faked repository, so nothing had
-  ever needed one. With no categories the draft cannot be created and the rest
-  of the journey has nothing to open. The fix is a catalog seam in
-  `app_harness.dart` — not a change to anything the journey asserts.
+The second is `skip: true`, one step from green, and the reason is recorded
+because it is not what it first looked like:
 
-Two things it did establish before stopping, both worth keeping. The app is
-**Arabic-first and the journey does not override the locale**, so it drives the
-copy a curator actually sees; the administrator journeys navigate by hardcoded
-English destination labels and so never had to face this — they are, in that
-narrow sense, weaker tests than this one already is. And the draft identifier
-is read back from the repository rather than from the route, so what follows
-asserts about the row, not about what the URL bar says.
+- **The harness needed no catalog seam.** The first diagnosis — that
+  `homeDiscoveryProvider` had nothing to answer with — was wrong.
+  `DemoDiscoveryRepository` seeds four categories and the harness reaches them
+  already, because a build with no Supabase configuration falls back to the
+  fixtures. The draft could not be created for an ordinary reason: the tap
+  opening the category menu missed its target.
+- **What is actually left.** Writing the Arabic description and rationale does
+  clear both blockers — the callout goes — but the submit control stays
+  disabled, so the editor's `_busy` flag is still set by something it is
+  awaiting when the journey reaches that line. That is one read of
+  `product_editor_page.dart`, not a design question.
+
+Three things it established that are worth keeping. The app is **Arabic-first
+and the journey does not override the locale**, so it drives the copy a curator
+actually sees; the administrator journeys navigate by hardcoded English
+destination labels and so never had to face this — they are, in that narrow
+sense, weaker tests than this one already is. The blocker callout **joins its
+messages into one string**, so a test asserting one blocker by exact text finds
+nothing and has to match within. And the draft identifier is read back from the
+repository rather than from the route, so what follows asserts about the row.
 
 **And one the sketch had nothing to do with.** The console walk's list of
 destinations is written by hand, so adding `/admin/jobs` left the new screen

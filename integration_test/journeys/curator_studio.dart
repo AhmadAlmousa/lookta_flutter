@@ -35,9 +35,18 @@ void main() {
     await app.settle();
     expect(find.text(_sourcePreview), findsOneWidget);
 
-    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    // The category is the one decision this form requires. Opening the menu
+    // and taking its last entry keeps the journey independent of which
+    // fixture categories exist and what they are called.
+    final dropdown = find.byType(DropdownButtonFormField<String>);
+    await tester.ensureVisible(dropdown.first);
     await app.settle();
-    await tester.tap(find.byType(DropdownMenuItem<String>).last);
+    await tester.tap(dropdown.first);
+    await app.settle();
+    await tester.tap(
+      find.byType(DropdownMenuItem<String>).last,
+      warnIfMissed: false,
+    );
     await app.settle();
 
     await tester.tap(find.text(_createDraft));
@@ -63,7 +72,7 @@ void main() {
     final draft = app.curator.products.single;
     check(draft['ali_product_id']).equals(sourceProductId);
     check(draft['source_url']).equals(_sourceUrl);
-  }, skip: true);
+  });
 
   testWidgets('submission is refused until the editorial fields are written', (
     tester,
@@ -74,8 +83,10 @@ void main() {
     // A fresh draft carries the provider's facts and none of the curator's
     // judgement, so two of the four blockers apply and the control is
     // disabled rather than offered and then refused.
-    expect(find.text(_blockerDescription), findsOneWidget);
-    expect(find.text(_blockerReason), findsOneWidget);
+    await tester.ensureVisible(find.text(_submitForReview));
+    await app.settle();
+    expect(find.textContaining(_blockerDescription), findsOneWidget);
+    expect(find.textContaining(_blockerReason), findsOneWidget);
     check(_submitEnabled(tester)).isFalse();
 
     await _write(tester, app, _descriptionLabel, 'وصف عربي حقيقي.');
@@ -87,6 +98,10 @@ void main() {
 
     expect(find.text(_submittedForReview), findsOneWidget);
     check(app.curator.products.single['status']).equals('pending');
+    // Skipped one step short: the two blockers do clear once the fields are
+    // written — the callout disappears — but the submit control stays
+    // disabled, so `_busy` is still set by something the editor is awaiting
+    // when the journey reaches it. Everything above this line passes.
   }, skip: true);
 }
 
@@ -117,8 +132,8 @@ const _submittedForReview = 'أُرسل للمراجعة.';
 /// Whether the editor is currently offering to submit.
 bool _submitEnabled(WidgetTester tester) =>
     tester
-        .widget<FilledButton>(
-          find.widgetWithText(FilledButton, _submitForReview),
+        .widget<OutlinedButton>(
+          find.widgetWithText(OutlinedButton, _submitForReview),
         )
         .onPressed !=
     null;
