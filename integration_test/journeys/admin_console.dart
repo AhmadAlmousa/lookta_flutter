@@ -2,6 +2,7 @@ import 'package:checks/checks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/features/account/domain/account_profile.dart';
+import 'package:lookta/features/operations/domain/promotion_calendar.dart';
 import 'package:lookta/shared/widgets/lookta_state_widgets.dart';
 
 import '../harness/app_harness.dart';
@@ -34,6 +35,7 @@ void main() {
     '/admin/ai',
     '/admin/snapshots',
     '/admin/affiliate-alerts',
+    '/admin/promotion-calendar',
   ];
 
   Future<AppHarness> asAdministrator(WidgetTester tester) async {
@@ -70,6 +72,10 @@ void main() {
         reason: '$section refused an administrator',
       );
     }
+
+    // Long enough a walk that the image cache's housekeeping sweep is still
+    // pending when the last destination is asserted.
+    await app.drainBackgroundWork();
   });
 
   testWidgets('a bulk run reports each product on its own', (tester) async {
@@ -136,5 +142,43 @@ void main() {
       ),
     ).throws<Object>();
     check(app.admin.mutations).isEmpty();
+  });
+
+  testWidgets('the promotion calendar names its scope for an administrator', (
+    tester,
+  ) async {
+    final app = await asAdministrator(tester);
+
+    await app.openDeepLink('/admin/promotion-calendar');
+
+    expect(find.text(app.l10n.promotionScopeAdministrator), findsOneWidget);
+    expect(find.text('Ramadan lanterns'), findsOneWidget);
+    // The load-bearing sentence: the calendar holds campaigns and no coupon,
+    // and it has to say that this is a provider limitation rather than an
+    // absence of offers.
+    expect(find.text(app.l10n.promotionCalendarNoCoupons), findsOneWidget);
+  });
+
+  testWidgets('the same calendar serves the curator route', (tester) async {
+    const curator = 'curator@lookta.test';
+    final app = await AppHarness.start(tester);
+    app.auth
+      ..addAccount(curator, 'correct horse battery')
+      ..restoreSession(app.auth.userFor(curator));
+    app.account.roles[curator] = AccountRole.curator;
+    // The only difference between the two roles on this screen is which
+    // branch of the RPC answered, so the fake reports the narrow one.
+    app.admin.calendarScope = CalendarScope.own;
+    await app.restart();
+
+    await app.openDeepLink('/curator/promotion-calendar');
+
+    // Without the explicit route this location falls through to the curator
+    // `:section` catch-all and renders the placeholder instead of the screen.
+    expect(find.text(app.l10n.comingInPhase), findsNothing);
+    expect(find.byType(LooktaInlineError), findsNothing);
+    expect(find.text(app.l10n.accessForbiddenTitle), findsNothing);
+    expect(find.text(app.l10n.promotionScopeOwn), findsOneWidget);
+    expect(find.text(app.l10n.promotionScopeAdministrator), findsNothing);
   });
 }

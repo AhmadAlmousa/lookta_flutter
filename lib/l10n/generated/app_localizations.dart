@@ -5630,6 +5630,150 @@ abstract class AppLocalizations {
   /// **'Kept the editorial snapshot.'**
   String get driftDismissed;
 
+  /// No description provided for @navPromotionCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion calendar'**
+  String get navPromotionCalendar;
+
+  /// No description provided for @promotionCalendarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon and campaign windows about to close, soonest first.'**
+  String get promotionCalendarBody;
+
+  /// No description provided for @promotionScopeAdministrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Every campaign and coupon in the catalogue.'**
+  String get promotionScopeAdministrator;
+
+  /// No description provided for @promotionScopeOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own campaigns, and coupons on the products you own.'**
+  String get promotionScopeOwn;
+
+  /// No description provided for @promotionFilterUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get promotionFilterUpcoming;
+
+  /// No description provided for @promotionFilterExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get promotionFilterExpired;
+
+  /// No description provided for @promotionFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get promotionFilterAll;
+
+  /// No description provided for @promotionKindCoupon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon'**
+  String get promotionKindCoupon;
+
+  /// No description provided for @promotionKindCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get promotionKindCampaign;
+
+  /// No description provided for @promotionKindUnrecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized entry'**
+  String get promotionKindUnrecognized;
+
+  /// No description provided for @promotionExpiredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get promotionExpiredBadge;
+
+  /// No description provided for @promotionDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String promotionDaysLeft(int days);
+
+  /// No description provided for @promotionNoEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get promotionNoEndDate;
+
+  /// No description provided for @promotionWindowEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String promotionWindowEnds(String date);
+
+  /// No description provided for @promotionWindowEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String promotionWindowEnded(String date);
+
+  /// No description provided for @promotionCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get promotionCodeLabel;
+
+  /// No description provided for @promotionCountryMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No market recorded'**
+  String get promotionCountryMissing;
+
+  /// No description provided for @promotionCurrencyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No currency recorded'**
+  String get promotionCurrencyMissing;
+
+  /// No description provided for @promotionTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {limit} entries are shown.'**
+  String promotionTruncated(int limit);
+
+  /// No description provided for @promotionCalendarEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing expires yet'**
+  String get promotionCalendarEmptyTitle;
+
+  /// No description provided for @promotionCalendarEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No campaign carries an end date yet, and no coupon has ever been cached. Coupons are absent for a reason rather than by chance: the AliExpress promotion API supports no Gulf market, so it is never asked about the countries this catalogue sells to. Campaigns you schedule appear here.'**
+  String get promotionCalendarEmptyBody;
+
+  /// No description provided for @promotionCalendarNoCoupons.
+  ///
+  /// In en, this message translates to:
+  /// **'No coupons here, and none are expected: the AliExpress promotion API supports no Gulf market, so nothing is cached for this audience. This calendar holds campaign windows.'**
+  String get promotionCalendarNoCoupons;
+
+  /// No description provided for @promotionFilterEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this view'**
+  String get promotionFilterEmptyTitle;
+
+  /// No description provided for @promotionFilterEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose All to see every entry the calendar holds.'**
+  String get promotionFilterEmptyBody;
+
   /// No description provided for @navAffiliateAlerts.
   ///
   /// In en, this message translates to:

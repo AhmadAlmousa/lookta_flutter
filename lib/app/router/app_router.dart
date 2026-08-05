@@ -48,6 +48,7 @@ import '../../features/engagement/presentation/notifications_page.dart';
 import '../../features/engagement/presentation/saved_searches_page.dart';
 import '../../features/engagement/presentation/watchlists_page.dart';
 import '../../features/operations/presentation/new_product_page.dart';
+import '../../features/operations/presentation/promotion_calendar_page.dart';
 import '../../features/operations/presentation/role_workspace_page.dart';
 import '../../features/shell/presentation/shopper_shell.dart';
 import '../../l10n/l10n.dart';
@@ -257,6 +258,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               CampaignEditorPage(campaignId: state.pathParameters['id'] ?? ''),
             ),
           ),
+          // Declared explicitly, and before the catch-all below, because
+          // `:section` would otherwise match `promotion-calendar` and render
+          // the workspace shell with no module inside it.
+          GoRoute(
+            path: 'promotion-calendar',
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.curator,
+              const RoleWorkspacePage(
+                role: WorkspaceRole.curator,
+                activeDestination: 'promotion-calendar',
+                child: PromotionCalendarPage(),
+              ),
+            ),
+          ),
           GoRoute(
             path: ':section',
             builder: (context, state) => _guarded(
@@ -359,6 +375,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => _admin(state, 'translations'),
           ),
           GoRoute(
+            path: 'promotion-calendar',
+            builder: (context, state) => _admin(state, 'promotion-calendar'),
+          ),
+          GoRoute(
             path: 'users',
             builder: (context, state) => _admin(state, 'users'),
           ),
@@ -421,6 +441,7 @@ Widget _admin(GoRouterState state, String section) {
     'curator-metrics' => const CuratorMetricsPage(),
     'engagement' => const EngagementPage(),
     'translations' => const AdminTranslationsPage(),
+    'promotion-calendar' => const PromotionCalendarPage(),
     'users' => const AdminUsersPage(),
     'broadcasts' => const BroadcastsPage(),
     'audit' => const AuditPage(),

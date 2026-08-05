@@ -2863,6 +2863,161 @@ begin
 end;
 $$;
 
+-- Coupons and campaigns about to expire, soonest first (A9).
+--
+-- The authorisation is the whole reason this is `plpgsql` rather than a view.
+-- `security definer` turns row-level security off for the body, so scoping a
+-- caller cannot be left to the policies on either table: it has to be written
+-- here. This function serves two roles from one definition, so it must not
+-- assert an administrator unconditionally the way the console's other reads
+-- do. The rule instead:
+--
+--   * An administrator sees every coupon and every campaign.
+--   * A curator sees only campaigns they own (`product_campaigns.owner_id`)
+--     and only coupons cached against products they own. A coupon whose
+--     product row is gone has no owner, so the left join yields a null
+--     `owner_id`, `owner_id = caller` is null rather than true, and the
+--     curator does not see it. That is the intended reading of the null.
+--
+-- Three shapes the behaviour note did not anticipate, each forced by the
+-- schema: `affiliate_promotions` has no `title`, so `benefit` — its only
+-- human-readable, `not null` description — is the entry's title; neither
+-- table carries a currency, so a coupon reports the currency its product's
+-- price is denominated in and a campaign reports null rather than a guess;
+-- and `product_id` is nullable, so the join is a left join and an orphaned
+-- coupon stays visible to an administrator with a null slug.
+--
+-- Sorted by `ends_at` with nulls last. An entry with no end date never
+-- expires, so it cannot be placed on a timeline; it sorts to the bottom and
+-- the interface labels it rather than inventing a countdown for it.
+--
+-- Nothing here publishes an amount, so no `numeric` is cast and no money
+-- crosses this boundary at all.
+create or replace function public.promotion_expiry_calendar()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  caller uuid := (select auth.uid());
+  is_admin boolean;
+  entry_limit constant integer := 500;
+  coupon_total bigint;
+  campaign_total bigint;
+  entries jsonb;
+begin
+  if caller is null then
+    raise exception using
+      errcode = '42501',
+      message = 'A signed-in curator or administrator is required.';
+  end if;
+
+  is_admin := private.is_administrator();
+
+  with coupon as (
+    select
+      promotion.id as id,
+      'coupon' as kind,
+      promotion.product_id as product_id,
+      product.slug as slug,
+      product.title_ar as product_title,
+      promotion.benefit as title,
+      promotion.code as code,
+      promotion.starts_at as starts_at,
+      promotion.ends_at as ends_at,
+      promotion.country_code as country_code,
+      product.price_currency as currency_code
+    from public.affiliate_promotions promotion
+    left join public.products product
+      on product.id = promotion.product_id
+    -- A withdrawn coupon is not an upcoming expiry, and showing one would
+    -- invite an operator to act on an offer the provider already pulled.
+    where promotion.is_active
+      and (is_admin or product.owner_id = caller)
+  ),
+  campaign as (
+    select
+      campaign_row.id as id,
+      'campaign' as kind,
+      null::uuid as product_id,
+      campaign_row.slug as slug,
+      null::text as product_title,
+      campaign_row.default_title as title,
+      null::text as code,
+      campaign_row.starts_at as starts_at,
+      campaign_row.ends_at as ends_at,
+      null::text as country_code,
+      null::text as currency_code
+    from public.product_campaigns campaign_row
+    -- Every status except archived: a draft's window is still something its
+    -- owner planned, and the calendar is about windows rather than about
+    -- publication. An archived campaign is finished by definition.
+    where campaign_row.archived_at is null
+      and campaign_row.status <> 'archived'::public.campaign_status
+      and (is_admin or campaign_row.owner_id = caller)
+  ),
+  merged as (
+    select * from coupon
+    union all
+    select * from campaign
+  ),
+  ordered as (
+    select *
+    from merged
+    order by merged.ends_at asc nulls last, merged.title asc
+    limit entry_limit
+  )
+  select
+    (select count(*) from coupon),
+    (select count(*) from campaign),
+    coalesce(
+      (
+        select jsonb_agg(
+          jsonb_build_object(
+            'id', ordered.id,
+            'kind', ordered.kind,
+            'product_id', ordered.product_id,
+            'slug', ordered.slug,
+            'product_title', ordered.product_title,
+            'title', ordered.title,
+            'code', ordered.code,
+            'starts_at', ordered.starts_at,
+            'ends_at', ordered.ends_at,
+            'country_code', ordered.country_code,
+            'currency_code', ordered.currency_code
+          )
+          order by ordered.ends_at asc nulls last, ordered.title asc
+        )
+        from ordered
+      ),
+      '[]'::jsonb
+    )
+  into coupon_total, campaign_total, entries;
+
+  -- The two totals count what this caller may see before the bound is
+  -- applied, which is what lets the interface distinguish "no coupon has
+  -- ever been cached" from "coupons exist, none of them upcoming". Without
+  -- them an empty list has no explanation, and an unexplained empty screen
+  -- is the failure this surface exists to avoid.
+  return jsonb_build_object(
+    'generated_at', now(),
+    'scope', case when is_admin then 'administrator' else 'own' end,
+    'entry_limit', entry_limit,
+    'truncated', (coupon_total + campaign_total) > entry_limit,
+    'coupon_total', coupon_total,
+    'campaign_total', campaign_total,
+    'entries', entries
+  );
+end;
+$$;
+
+comment on function public.promotion_expiry_calendar() is
+  'Coupon and campaign expiries, soonest first. An administrator sees every '
+  'row; a curator sees only campaigns they own and coupons on products they '
+  'own. Scope is decided here because security definer bypasses RLS.';
+
 create or replace function public.clear_provider_key(p_provider_kind text)
 returns void
 language plpgsql

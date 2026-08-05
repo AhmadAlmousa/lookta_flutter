@@ -252,15 +252,30 @@ class AppHarness {
 
   Element get _context => tester.element(find.byType(Navigator).first);
 
+  /// Runs out the background work a journey started but never asserts on.
+  ///
+  /// The image cache reads its index from a real sqlite file and then
+  /// schedules a housekeeping sweep ten seconds out. Both steps are
+  /// asynchronous, so the sweep can be scheduled well after the navigation
+  /// that caused it, and a journey that visits enough screens ends its body
+  /// with the sweep still pending — which fails the test.
+  ///
+  /// This has to be called from the test body. The pending-timer check runs
+  /// at the end of the body, *before* `tearDown`, so draining in teardown is
+  /// always too late. Each sweep gives the sqlite read real time to land and
+  /// then advances the fake clock past the ten seconds it asks for; the loop
+  /// covers a read that only schedules its timer once an earlier one fired.
+  Future<void> drainBackgroundWork() async {
+    for (var sweep = 0; sweep < 3; sweep++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(seconds: 11));
+    }
+  }
+
   Future<void> _dispose() async {
-    // The image cache schedules a housekeeping sweep ten seconds out. It is
-    // not part of any journey, but a timer still pending when the test ends
-    // fails the test, so it is run out here rather than left to fire.
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pump(const Duration(seconds: 11));
     await push.dispose();
     await auth.dispose();
     await database.close();

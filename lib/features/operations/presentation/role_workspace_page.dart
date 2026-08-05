@@ -412,6 +412,12 @@ const _adminDestinations = [
     group: 'Money and moderation',
   ),
   _WorkspaceDestination(
+    'promotion-calendar',
+    'Promotion calendar',
+    Icons.calendar_month_outlined,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
     'audit',
     'Audit history',
     Icons.history_toggle_off,

@@ -5,6 +5,7 @@ import '../../../core/transport/media_health_contract.dart';
 import '../../curator/data/curator_repository.dart';
 import '../../curator/domain/curator_models.dart';
 import '../../operations/data/ai_repository.dart';
+import '../../operations/domain/promotion_calendar.dart';
 import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
 import '../domain/drift_models.dart';
@@ -1128,6 +1129,25 @@ class AdminRepository {
         cause: error,
       );
     }
+  }
+
+  /// Loads coupon and campaign expiries, soonest first.
+  ///
+  /// The one read on this repository that is not administrator-only. The RPC
+  /// is granted to every signed-in account and decides scope in its own body,
+  /// so the same call answers with the whole catalogue for an administrator
+  /// and with the caller's own rows for a curator. That is why the promotion
+  /// calendar can be one screen at two routes rather than two screens.
+  ///
+  /// It lives here rather than on the curator repository because this class
+  /// is already the seam every workspace journey fakes, and duplicating the
+  /// call on both repositories would give one server function two clients
+  /// that could drift apart.
+  Future<PromotionCalendar> fetchPromotionCalendar() {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>('promotion_expiry_calendar');
+      return PromotionCalendar.fromJson(response);
+    });
   }
 }
 

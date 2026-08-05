@@ -31,6 +31,19 @@ reason:
 - `curator_performance.schema.json` and `campaign_performance.schema.json` →
   `lib/features/curator/domain/curator_models.dart`.
 
+One operational RPC is modelled the same way and deliberately carries no money
+at all:
+
+- `promotion_expiry_calendar.schema.json` →
+  `lib/features/operations/domain/promotion_calendar.dart`.
+
+It reports expiry windows, coupon codes, and markets, so no `numeric` is cast
+and the decimal-text rule below has nothing to bind. What it does state
+instead is the authorisation split, because one `security definer` definition
+serves two roles: `scope` names which branch answered, and every field a
+source table simply does not record — a campaign's currency, a coupon's
+missing product — is null rather than filled in.
+
 Those four carry money, and each states the same two invariants so that
 breaking one fails against the contract rather than quietly on a screen. Money
 is decimal text, never a number, because the server casts `numeric(16, 2)` to

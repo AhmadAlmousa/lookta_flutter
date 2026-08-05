@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/promotion_expiry_calendar.schema.json",
+  "title": "Promotion expiry calendar",
+  "description": "Result of `public.promotion_expiry_calendar()`, one timeline merging the provider's cached coupons with this platform's own campaign windows, soonest expiry first. The function is `security definer`, so it scopes the caller in its own body rather than through row-level security: an administrator sees every row, a curator sees only campaigns they own and coupons cached against products they own. `scope` reports which of the two happened. No amount is published anywhere in this payload — the calendar reports windows, codes, and markets, so no money crosses this boundary and no decimal-text rule applies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "scope",
+    "entry_limit",
+    "truncated",
+    "coupon_total",
+    "campaign_total",
+    "entries"
+  ],
+  "properties": {
+    "generated_at": {
+      "description": "When the server built this answer, which is what every countdown on the screen is measured against.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "description": "Which authorisation branch produced the list. `administrator` is every row in both tables; `own` is the caller's own campaigns and the coupons on their own products.",
+      "type": "string",
+      "enum": ["administrator", "own"]
+    },
+    "entry_limit": {
+      "description": "Most entries the function will return. Bounded inside the body rather than by a parameter, so the signature stays zero-argument and a client cannot ask for an unbounded read.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "truncated": {
+      "description": "Whether the caller had more visible rows than `entry_limit`. Reported rather than applied silently: a calendar that quietly dropped the far end would be wrong in exactly the way nobody would notice.",
+      "type": "boolean"
+    },
+    "coupon_total": {
+      "description": "Active coupons visible to this caller before `entry_limit` is applied. Present so an empty list can be explained: zero here means no coupon has ever been cached, which is the expected reading for a GCC audience because the provider's promotion API supports no GCC market. A non-zero total with no upcoming entry means something different and the interface must be able to tell them apart.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "campaign_total": {
+      "description": "Non-archived campaigns visible to this caller before `entry_limit` is applied.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "entries": {
+      "description": "Coupons and campaigns interleaved, ordered by `ends_at` ascending with the undated last, then by title.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "product_id",
+        "slug",
+        "product_title",
+        "title",
+        "code",
+        "starts_at",
+        "ends_at",
+        "country_code",
+        "currency_code"
+      ],
+      "properties": {
+        "id": {
+          "description": "The `affiliate_promotions` or `product_campaigns` row identifier. Unique only within its own `kind`.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "kind": {
+          "description": "Which table the entry came from, and therefore where tapping it goes: a coupon opens its product, a campaign opens the campaigns screen.",
+          "type": "string",
+          "enum": ["coupon", "campaign"]
+        },
+        "product_id": {
+          "description": "The product a coupon was cached against. Always null for a campaign, and null for a coupon whose product row is gone — `affiliate_promotions.product_id` is nullable.",
+          "type": ["string", "null"],
+          "format": "uuid"
+        },
+        "slug": {
+          "description": "The product slug for a coupon and the campaign slug for a campaign. Null when a coupon has no product left, in which case the entry cannot navigate and must not pretend it can.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "product_title": {
+          "description": "Arabic product title for a coupon. Always null for a campaign, which shows its slug instead.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "title": {
+          "description": "`affiliate_promotions.benefit` for a coupon and `product_campaigns.default_title` for a campaign. There is no `title` column on the promotion table; the benefit is its only human-readable description and is `not null`, so it is what the calendar shows.",
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "description": "The coupon code to enter at checkout, null when the offer needs none. Always null for a campaign.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "starts_at": {
+          "description": "When the window opens. Nullable in both source tables.",
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "ends_at": {
+          "description": "When the window closes, and the value the whole list is sorted by. Null means the entry has no end date at all: it never expires, sorts last, and its countdown is named rather than computed.",
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "country_code": {
+          "description": "The market a coupon applies to. Always null for a campaign, which is not scoped to one market.",
+          "type": ["string", "null"],
+          "pattern": "^[A-Z]{2}$"
+        },
+        "currency_code": {
+          "description": "Neither source table records a currency. A coupon therefore reports the currency its product's price is denominated in, which is nullable on `products`, and a campaign reports null because it spans the catalogue and names no single currency. Null is an absent fact, not a zero, and the interface says so rather than filling it in.",
+          "type": ["string", "null"],
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  }
+}
