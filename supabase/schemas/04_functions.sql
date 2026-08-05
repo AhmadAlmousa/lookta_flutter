@@ -5464,3 +5464,270 @@ $$;
 
 comment on function public.process_analytics_reports() is
   'Sends every scheduled analytics report that has come due.';
+
+create or replace function public.recompute_scores()
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  run_id uuid;
+  run_status public.queue_status := 'succeeded';
+  scanned integer := 0;
+  changed integer := 0;
+  skipped integer := 0;
+  failed integer := 0;
+  unmeasurable integer := 0;
+  max_outbound integer;
+  max_views integer;
+  max_orders integer;
+  has_rating boolean;
+  has_recency boolean;
+  weight_total numeric;
+  used text[];
+  dropped jsonb := '{}'::jsonb;
+  samples jsonb := '[]'::jsonb;
+  failure_message text;
+begin
+  perform private.assert_administrator();
+
+  -- Inserted before the work and outside the protected block, so a run that
+  -- fails still leaves the record of having been attempted: the exception
+  -- block below is a subtransaction, and rolling it back cannot undo a row
+  -- written before it opened.
+  insert into public.job_runs (job_name, status, started_at)
+  values ('recompute_scores', 'running', now())
+  returning id into run_id;
+
+  begin
+    select count(*)
+    into scanned
+    from public.products product
+    where product.status = 'approved';
+
+    select
+      max(private.outbound_interest_7d(product.id)),
+      max((
+        select count(*)
+        from public.product_events event
+        where event.product_id = product.id
+          and event.event_type = 'view'
+          and event.occurred_at >= now() - interval '7 days'
+      )),
+      max(product.orders_30d),
+      bool_or(
+        coalesce(product.admin_rating_override, product.curator_rating)
+          is not null
+      ),
+      bool_or(product.approved_at is not null)
+    into max_outbound, max_views, max_orders, has_rating, has_recency
+    from public.products product
+    where product.status = 'approved';
+
+    -- Every appended name is cast explicitly. `text[] || 'literal'` resolves
+    -- to `anyarray || anyarray`, not `anyarray || anyelement`, so an uncast
+    -- literal is parsed as an array literal and raises `malformed array
+    -- literal` — at run time, which a `create or replace` only parses past.
+    used := array[]::text[];
+
+    if coalesce(has_rating, false) then
+      used := used || 'curator_rating'::text;
+    else
+      dropped := dropped || jsonb_build_object(
+        'curator_rating',
+        'No approved product carries a curator rating or an administrator '
+        'override, so there is nothing to rank on.'
+      );
+    end if;
+
+    if coalesce(has_recency, false) then
+      used := used || 'approval_recency'::text;
+    else
+      dropped := dropped || jsonb_build_object(
+        'approval_recency',
+        'No approved product records when it was approved.'
+      );
+    end if;
+
+    if coalesce(max_outbound, 0) > 0 then
+      used := used || 'outbound_interest_7d'::text;
+    else
+      dropped := dropped || jsonb_build_object(
+        'outbound_interest_7d',
+        'No product recorded an outbound tap in the last 7 days, so there '
+        'is no maximum to rank against.'
+      );
+    end if;
+
+    if coalesce(max_views, 0) > 0 then
+      used := used || 'views_7d'::text;
+    else
+      dropped := dropped || jsonb_build_object(
+        'views_7d',
+        'No product was viewed in the last 7 days, so there is no maximum '
+        'to rank against.'
+      );
+    end if;
+
+    if coalesce(max_orders, 0) > 0 then
+      used := used || 'source_orders_30d'::text;
+    else
+      dropped := dropped || jsonb_build_object(
+        'source_orders_30d',
+        'No approved product carries a source order count, so there is no '
+        'maximum to rank against.'
+      );
+    end if;
+
+    -- One denominator for every row. It counts the components the *catalogue*
+    -- can measure, never the ones this row happens to have, so a product with
+    -- a gap is scored against the same scale as a product without one.
+    weight_total :=
+      case when coalesce(has_rating, false) then 0.35 else 0 end
+      + case when coalesce(max_outbound, 0) > 0 then 0.25 else 0 end
+      + case when coalesce(max_views, 0) > 0 then 0.10 else 0 end
+      + case when coalesce(max_orders, 0) > 0 then 0.20 else 0 end
+      + case when coalesce(has_recency, false) then 0.10 else 0 end;
+
+    with signal as (
+      select
+        product.id,
+        coalesce(product.admin_rating_override, product.curator_rating)
+          as rating,
+        product.orders_30d as source_orders,
+        product.approved_at,
+        private.outbound_interest_7d(product.id) as outbound,
+        (
+          select count(*)
+          from public.product_events event
+          where event.product_id = product.id
+            and event.event_type = 'view'
+            and event.occurred_at >= now() - interval '7 days'
+        ) as view_count
+      from public.products product
+      where product.status = 'approved'
+    ),
+    weighted as (
+      select
+        signal.id,
+        (
+          case
+            when signal.rating is not null then 0.35 * (signal.rating / 5.0)
+            else 0
+          end
+          + case
+              when coalesce(max_outbound, 0) > 0
+                then 0.25 * (signal.outbound::numeric / max_outbound)
+              else 0
+            end
+          + case
+              when coalesce(max_views, 0) > 0
+                then 0.10 * (signal.view_count::numeric / max_views)
+              else 0
+            end
+          + case
+              when signal.source_orders is not null
+                and coalesce(max_orders, 0) > 0
+                then 0.20 * (
+                  ln((1 + signal.source_orders)::numeric)
+                  / ln((1 + max_orders)::numeric)
+                )
+              else 0
+            end
+          + case
+              when signal.approved_at is not null
+                then 0.10 * greatest(
+                  0,
+                  1 - extract(
+                    epoch from (now() - signal.approved_at)
+                  ) / 2592000
+                )
+              else 0
+            end
+        ) as weighted_total
+      from signal
+    ),
+    scored as (
+      select
+        weighted.id,
+        case
+          when weight_total > 0
+            then least(
+              100,
+              round(100 * weighted.weighted_total / weight_total, 2)
+            )
+          else null
+        end as score
+      from weighted
+    ),
+    written as (
+      update public.products target
+      set discovery_score = scored.score
+      from scored
+      where target.id = scored.id
+        and scored.score is not null
+        and target.discovery_score is distinct from scored.score
+      returning target.id
+    )
+    select
+      (select count(*) from written),
+      (select count(*) from scored where scored.score is null)
+    into changed, unmeasurable;
+
+    -- Everything examined and not written: rows already carrying the computed
+    -- value, and rows with nothing measurable about them at all.
+    skipped := scanned - changed;
+  exception
+    when others then
+      get stacked diagnostics failure_message = message_text;
+      run_status := 'failed';
+      -- The same `[{ message }]` shape `ali-orders` writes on its own failure
+      -- path, so one reader renders every job's samples.
+      samples := jsonb_build_array(
+        jsonb_build_object('message', failure_message)
+      );
+      failed := scanned;
+      changed := 0;
+      skipped := 0;
+      unmeasurable := 0;
+  end;
+
+  update public.job_runs
+  set
+    status = run_status,
+    finished_at = now(),
+    scanned_count = scanned,
+    changed_count = changed,
+    skipped_count = skipped,
+    failed_count = failed,
+    error_samples = samples,
+    -- Not a cursor: this job finishes in one pass. It is what a reader needs
+    -- to account for the numbers — which signals were in the formula, which
+    -- were dropped and why, and how many products had no measurable signal.
+    cursor_state = jsonb_build_object(
+      'components_used', to_jsonb(coalesce(used, array[]::text[])),
+      'components_dropped', dropped,
+      'unmeasurable_product_count', unmeasurable,
+      'window_days', 7
+    )
+  where id = run_id;
+
+  return jsonb_build_object(
+    'job_run_id', run_id,
+    'status', run_status::text,
+    'scanned_count', scanned,
+    'changed_count', changed,
+    'skipped_count', skipped,
+    'failed_count', failed
+  );
+end;
+$$;
+
+comment on function public.recompute_scores() is
+  'Recomputes products.discovery_score for every approved product from the '
+  'signals this database actually holds, appends its own job_runs row, and '
+  'answers with the same job contract ali-sync and ali-orders answer with. '
+  'A component that cannot be measured is dropped from the formula and named '
+  'in cursor_state rather than contributing a zero.';

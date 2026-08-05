@@ -1547,3 +1547,10 @@ grant execute on function
 revoke all on function public.process_analytics_reports()
 from public, anon, authenticated;
 grant execute on function public.process_analytics_reports() to service_role;
+
+-- `recompute_scores` is administrator-only, asserted inside its own
+-- body, and is the third of the three manually triggered jobs.
+
+revoke all on function public.recompute_scores()
+from public, anon, authenticated;
+grant execute on function public.recompute_scores() to authenticated;
