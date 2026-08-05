@@ -1073,7 +1073,7 @@ they were meant to extend, so each needs rebasing before it means anything.
 | Item | Branch | What exists | What is missing |
 |---|---|---|---|
 | ~~Job visibility~~ | ~~`worktree-agent-a5fe20b2a4078ba1d`~~ | **Landed 6 August 2026.** The sketch was cherry-picked onto `main` and finished; see the entry below for what it got right and what it had wrong | — |
-| Curator journey | `worktree-agent-a9587212e8ceca898` | `integration_test/harness/fake_curator.dart` (863 lines), `fake_ali_ingest.dart`, and the `app_harness` wiring | the journey file — the actual deliverable — and its two entry-point registrations |
+| Curator journey | ~~`worktree-agent-a9587212e8ceca898`~~ | **Harness landed on `main` 6 August 2026**, and the journey file with it — but its two tests are `skip: true`. See below | one catalog seam in the harness; then unskip |
 | Web parity | `worktree-agent-a149771134b8eef3c` | nothing; it was still reading the tree when it stopped | all of it |
 
 The **decision that outlived them** is worth keeping either way: Arabic prices
@@ -1114,6 +1114,29 @@ wrong or incomplete, and each is a rule now held by a test:
   `job_runs` has never held a row. It said "No run matches these filters",
   sending an operator hunting for rows that do not exist. One bounded
   unfiltered read now settles which sentence is true.
+
+**The curator journey is one seam short, 6 August 2026.** The stopped agent's
+harness was sound and is now on `main`: `fake_curator.dart` implements the
+whole editorial workflow at the repository seam — including the server's own
+refusals, so `submit_product`'s four blockers are re-checked in the fake
+exactly as Postgres re-checks them — and `fake_ali_ingest.dart` answers a
+preview only for a seeded source. `curator_studio.dart` drives the first two
+legs of phase 7's exit check. Both tests are **`skip: true`**, for one reason:
+
+- **`NewProductPage` reads its category list from `homeDiscoveryProvider`, and
+  the harness overrides no catalog boundary at all.** Every other journey
+  either browses the demo fixtures or drives a faked repository, so nothing had
+  ever needed one. With no categories the draft cannot be created and the rest
+  of the journey has nothing to open. The fix is a catalog seam in
+  `app_harness.dart` — not a change to anything the journey asserts.
+
+Two things it did establish before stopping, both worth keeping. The app is
+**Arabic-first and the journey does not override the locale**, so it drives the
+copy a curator actually sees; the administrator journeys navigate by hardcoded
+English destination labels and so never had to face this — they are, in that
+narrow sense, weaker tests than this one already is. And the draft identifier
+is read back from the repository rather than from the route, so what follows
+asserts about the row, not about what the URL bar says.
 
 **And one the sketch had nothing to do with.** The console walk's list of
 destinations is written by hand, so adding `/admin/jobs` left the new screen

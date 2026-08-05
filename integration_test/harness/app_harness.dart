@@ -13,20 +13,26 @@ import 'package:lookta/features/account/application/account_providers.dart';
 import 'package:lookta/features/admin/application/admin_providers.dart';
 import 'package:lookta/features/auth/application/auth_controller.dart';
 import 'package:lookta/features/catalog/application/catalog_providers.dart';
+import 'package:lookta/features/curator/application/curator_providers.dart';
 import 'package:lookta/features/engagement/application/device_notifications.dart';
 import 'package:lookta/features/engagement/application/engagement_providers.dart';
+import 'package:lookta/features/operations/application/ali_ingest_provider.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 
 import 'fake_account.dart';
 import 'fake_admin.dart';
+import 'fake_ali_ingest.dart';
 import 'fake_auth.dart';
+import 'fake_curator.dart';
 import 'fake_engagement.dart';
 import 'fake_push.dart';
 import 'fake_saved_products.dart';
 
 export 'fake_account.dart';
 export 'fake_admin.dart';
+export 'fake_ali_ingest.dart';
 export 'fake_auth.dart';
+export 'fake_curator.dart';
 export 'fake_engagement.dart';
 export 'fake_push.dart';
 export 'fake_saved_products.dart';
@@ -46,6 +52,8 @@ class AppHarness {
     required this.account,
     required this.engagement,
     required this.admin,
+    required this.curator,
+    required this.aliIngest,
     required this.push,
     required this.savedProducts,
   });
@@ -71,6 +79,8 @@ class AppHarness {
     FakeAccountRepository? account,
     FakeEngagementRepository? engagement,
     FakeAdminRepository? admin,
+    FakeCuratorRepository? curator,
+    FakeAliIngestRepository? aliIngest,
     FakePushMessaging? push,
     FakeSavedProductsRepository? savedProducts,
   }) async {
@@ -82,6 +92,8 @@ class AppHarness {
       account: account ?? FakeAccountRepository(),
       engagement: engagement ?? FakeEngagementRepository(),
       admin: admin ?? FakeAdminRepository(),
+      curator: curator ?? FakeCuratorRepository(),
+      aliIngest: aliIngest ?? FakeAliIngestRepository(),
       push: push ?? FakePushMessaging(),
       savedProducts: savedProducts ?? FakeSavedProductsRepository(),
     );
@@ -137,6 +149,15 @@ class AppHarness {
   /// Catalogue governance state for administrator journeys.
   final FakeAdminRepository admin;
 
+  /// The editorial workflow the signed-in curator owns.
+  ///
+  /// Empty by default, so a journey that never authors anything sees the same
+  /// workspace a curator with no products would.
+  final FakeCuratorRepository curator;
+
+  /// The `ali-ingest` source preview, answering only for a seeded source.
+  final FakeAliIngestRepository aliIngest;
+
   /// Device messaging, so a tapped push can be delivered by hand.
   final FakePushMessaging push;
 
@@ -153,6 +174,8 @@ class AppHarness {
           accountRepositoryProvider.overrideWithValue(account),
           engagementRepositoryProvider.overrideWithValue(engagement),
           adminRepositoryProvider.overrideWithValue(admin),
+          curatorRepositoryProvider.overrideWithValue(curator),
+          aliIngestRepositoryProvider.overrideWithValue(aliIngest),
           pushMessagingProvider.overrideWithValue(push),
           savedProductsRepositoryProvider.overrideWithValue(savedProducts),
         ],

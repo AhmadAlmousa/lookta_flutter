@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../integration_test/journeys/admin_console.dart' as admin_console;
+import '../integration_test/journeys/curator_studio.dart' as curator_studio;
 import '../integration_test/journeys/engagement.dart' as engagement;
 import '../integration_test/journeys/role_transitions.dart' as role_transitions;
 import '../integration_test/journeys/shopper.dart' as shopper;
@@ -16,5 +17,6 @@ void main() {
   group('role transitions', role_transitions.main);
   group('engagement', engagement.main);
   group('admin console', admin_console.main);
+  group('curator studio', curator_studio.main);
   group('shopper', shopper.main);
 }
