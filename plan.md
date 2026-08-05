@@ -1064,8 +1064,63 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**5 August 2026 (latest) — the deploy gap: production is three migrations and
-two Edge Functions behind this repository**
+**5 August 2026 (latest) — the deploy gap is closed for migrations. All seven
+are live, and deploying found a defect nothing else could have.**
+
+The seven pending migrations were applied to `bblputvpaalqekxxican` and
+verified by execution, not by inspection. This supersedes the entry below,
+which is kept because its lesson stands.
+
+- **What is now live**: `ali_change_diff` on `products`; the sixteen functions
+  of waves 5–7; the `analytics_report_subscriptions` unique constraint on
+  `user_id`; and the `lookta-analytics-reports` cron job on minute 50, which
+  makes six active processors.
+- **Every function was executed, not merely created.** This is the point.
+  `create or replace function` on a plpgsql body is a *parse*, not a
+  compile — an unresolved column inside the body surfaces only when the
+  function runs. Impersonating a real administrator through
+  `request.jwt.claims` and calling each one returned: 14 tracked products and
+  $8,810.16 estimated value from `admin_analytics_products`; 14 leaderboard
+  rows with a top score of 50.00 over 2 of 6 measured components; 12 shops;
+  3 affiliate clicks in the funnel; `orders_available` false; an
+  administrator-scoped calendar with 0 entries; and 0 reports sent by
+  `process_analytics_reports`. Every figure matches what the screens were
+  built to render.
+- **The defect only a deploy could find.** With the functions live,
+  `opportunity_leaderboard` returned component reasons the client did not
+  know — `no_commission_source`, `no_market_snapshot`,
+  `needs_two_observations`, `no_order_reading`, `no_demand_ceiling`,
+  `no_clicks` — all of which fell through `AnalyticsGap` to `unknown` and
+  rendered the generic "Not measured" instead of the sentence naming the
+  absence. The cause was writing the Dart model and the six contract schemas
+  from wave 7's design notes rather than from the migration itself, including
+  inventing a `no_attribution` code no function emits. Fixed, with a test
+  that now locks the full emitted set. **A contract written from a plan and
+  never checked against the producer is a guess.**
+- **The migration ledger needed repairing, and would have bitten later.**
+  Applying through the management API stamps each row with the *generation*
+  timestamp, not the migration's filename version — so the ledger read
+  `20260805093753` where the file is `20260805090000`, and the next
+  `supabase db push` would have seen all seven as pending and tried to
+  re-apply them. The versions were corrected to match the filenames exactly.
+- **Why the API and not the CLI.** `supabase db push` cannot reach this
+  project: the direct Postgres connection is refused by Network Restrictions,
+  and no database password is available locally. **Allowing the IP in the
+  dashboard would make every future deploy a single command from disk**, at a
+  fraction of the cost and with correct ledger versions for free. Worth doing
+  before the next wave.
+- **Two things deliberately not done.** The Edge Functions `ali-orders` and
+  `ali-sync` are still not deployed, so the "Jobs" buttons still 404 and the
+  observation history stays empty — that was not part of this request. And
+  the security advisor's `security definer` warnings were reviewed rather than
+  acted on: every one is this codebase's established pattern — granted to
+  `authenticated`, asserting authorisation inside its own body — and the seven
+  new functions sit alongside roughly twenty-five pre-existing ones. No
+  regression was introduced.
+
+**5 August 2026 — the deploy gap: production was three migrations and
+two Edge Functions behind this repository** *(superseded above for the
+migrations; the Edge Functions are still outstanding)*
 
 Found while setting up wave 7, by checking the live project rather than the
 repository. It corrects the 4 August entry below, and it is the most important
@@ -1180,12 +1235,13 @@ is clean.
   and an undated entry deliberately says "No end date" twice; the countdown is
   now keyed per entry. The duplication was correct and the assertion was
   wrong — worth remembering before "fixing" a screen to satisfy a test.
-- **Still not deployed, and the gap is now wider.** Everything above sits on
-  top of the deploy gap recorded immediately above this entry. Production is
-  now **seven migrations and two Edge Functions behind** this repository, and
-  the four surfaces wave 7 added raise against it exactly as the five from
-  waves 5 and 6 do. Nothing here changes that decision; it enlarges what is
-  waiting on it.
+- **Deployed 5 August 2026, immediately after this wave closed.** All seven
+  pending migrations are live and every function was executed against real
+  data rather than merely created — see the deploy entry above, which also
+  records the reason-code defect that only running them could surface. The
+  two Edge Functions `ali-orders` and `ali-sync` remain undeployed, so the
+  observation history stays empty and every growth figure still reads
+  `no_observations`.
 
 **4 August 2026 — wave 6: five surfaces over tables that are all
 still empty**
