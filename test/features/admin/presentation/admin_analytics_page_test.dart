@@ -241,13 +241,9 @@ void main() {
                   {
                     'name': 'monetization',
                     'value': null,
-                    'reason': 'not_stored',
+                    'reason': 'no_commission_source',
                   },
-                  {
-                    'name': 'conversion',
-                    'value': null,
-                    'reason': 'no_attribution',
-                  },
+                  {'name': 'conversion', 'value': null, 'reason': 'no_clicks'},
                   {'name': 'market_fit', 'value': 100.0, 'reason': null},
                   {
                     'name': 'stability',

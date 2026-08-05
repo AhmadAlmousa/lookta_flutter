@@ -1653,7 +1653,6 @@
   "analyticsGapInsufficient": "لا يوجد سجل كافٍ للمقارنة.",
   "analyticsGapNoOrderReadings": "لم تسجّل أي قراءة عدد طلبات.",
   "analyticsGapZeroBaseline": "القراءة الأقدم لم تسجّل أي طلب.",
-  "analyticsGapNoAttribution": "لم يُربط أي طلب بنقرة.",
   "analyticsGapNotStored": "هذه القيمة غير مخزّنة في قاعدة البيانات إطلاقاً.",
   "analyticsCountriesEmptyTitle": "لا طلبات للتصنيف",
   "analyticsCountriesEmptyBody": "لم يُستورد أي طلب إحالة، فلا توجد دولة شحن للتجميع حسبها. هذه مهمة لم تُشغَّل، وليست سوقاً لم تشترِ.",
@@ -1808,5 +1807,8 @@
   "reportsCancel": "إيقاف التقارير",
   "reportsContents": "محتوى التقرير",
   "reportsContentsBody": "أعداد الكتالوج: كم منتجاً يوجد، وكم منها معتمد، وكم ينتظر المراجعة، ومن كم متجراً جاءت.",
-  "reportsContentsGap": "لا يتضمّن الأرباح. لم يُستورد أي طلب إحالة قط، فلا يوجد شيء مقاس لعرضه — والملخّص يقول ذلك بدل إرسال صف من الأصفار وفق جدول."
+  "reportsContentsGap": "لا يتضمّن الأرباح. لم يُستورد أي طلب إحالة قط، فلا يوجد شيء مقاس لعرضه — والملخّص يقول ذلك بدل إرسال صف من الأصفار وفق جدول.",
+  "analyticsGapNoDemandCeiling": "لا يحمل أي منتج قراءة طلب للمقارنة بها.",
+  "analyticsGapNoClicks": "لم يُنقر على شيء، فلا توجد نسبة لحسابها.",
+  "analyticsGapNoMarketSnapshot": "لا توجد لقطة سوق لهذه الدولة وهذه العملة."
 }

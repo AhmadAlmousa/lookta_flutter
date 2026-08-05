@@ -49,21 +49,10 @@
           "const": false
         },
         "reason": {
-          "description": "Why the figure beside it is null. Null when it was measured.",
-          "type": [
-            "string",
-            "null"
-          ],
+          "description": "Always `not_stored`: no commission rate has a source in this database.",
+          "type": "string",
           "enum": [
-            "no_observations",
-            "insufficient_history",
-            "single_observation",
-            "no_baseline",
-            "no_order_readings",
-            "zero_baseline",
-            "no_attribution",
-            "not_stored",
-            null
+            "not_stored"
           ]
         },
         "rates": {
@@ -92,21 +81,10 @@
                 "description": "Always null: no commission rate is stored in this database."
               },
               "reason": {
-                "description": "Why the figure beside it is null. Null when it was measured.",
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "description": "Always `not_stored`.",
+                "type": "string",
                 "enum": [
-                  "no_observations",
-                  "insufficient_history",
-                  "single_observation",
-                  "no_baseline",
-                  "no_order_readings",
-                  "zero_baseline",
-                  "no_attribution",
-                  "not_stored",
-                  null
+                  "not_stored"
                 ]
               }
             }
@@ -172,13 +150,8 @@
               "null"
             ],
             "enum": [
-              "no_observations",
-              "insufficient_history",
-              "single_observation",
-              "no_baseline",
               "no_order_readings",
-              "zero_baseline",
-              "no_attribution",
+              "no_observations",
               "not_stored",
               null
             ]
@@ -198,13 +171,8 @@
               "null"
             ],
             "enum": [
-              "no_observations",
-              "insufficient_history",
-              "single_observation",
-              "no_baseline",
               "no_order_readings",
-              "zero_baseline",
-              "no_attribution",
+              "no_observations",
               "not_stored",
               null
             ]

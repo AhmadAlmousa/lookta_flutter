@@ -3513,9 +3513,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The earlier reading recorded no orders.';
 
   @override
-  String get analyticsGapNoAttribution => 'No order has been traced to a tap.';
-
-  @override
   String get analyticsGapNotStored =>
       'This value is not stored anywhere in this database.';
 
@@ -3827,4 +3824,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportsContentsGap =>
       'It does not include earnings. No affiliate order has ever been ingested, so there is nothing measured to report — the digest says so rather than sending a row of zeroes on a schedule.';
+
+  @override
+  String get analyticsGapNoDemandCeiling =>
+      'No product carries a demand reading to compare against.';
+
+  @override
+  String get analyticsGapNoClicks =>
+      'Nothing was tapped, so there is no rate to compute.';
+
+  @override
+  String get analyticsGapNoMarketSnapshot =>
+      'No market snapshot exists for this country and currency.';
 }

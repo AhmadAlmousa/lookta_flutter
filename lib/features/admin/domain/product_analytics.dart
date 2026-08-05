@@ -28,8 +28,8 @@ import 'earnings_models.dart';
 ///
 /// The distinction that matters is between a reason that time will fix and
 /// one it will not: [noObservations] and [insufficientHistory] resolve once
-/// `ali-sync` has run twice, while [notStored] never will, because the value
-/// has no source in this database at all.
+/// `ali-sync` has run twice, while [noCommissionSource] and [notStored] never
+/// will, because the value has no source in this database at all.
 enum AnalyticsGap {
   /// The history table is empty, because `ali-sync` has never run.
   noObservations,
@@ -49,8 +49,24 @@ enum AnalyticsGap {
   /// The baseline recorded zero orders, so growth would divide by zero.
   zeroBaseline,
 
-  /// No affiliate order has been attributed to a click.
-  noAttribution,
+  /// There is history, but fewer than the two readings a comparison needs.
+  needsTwoObservations,
+
+  /// The single product reading recorded no order count.
+  noOrderReading,
+
+  /// No product in the catalogue carries a demand reading, so a relative
+  /// scale has no top to measure against.
+  noDemandCeiling,
+
+  /// Nothing was clicked, so a conversion rate has no denominator.
+  noClicks,
+
+  /// No market snapshot exists for the requested country and currency.
+  noMarketSnapshot,
+
+  /// No commission rate is recorded anywhere in this database.
+  noCommissionSource,
 
   /// The value is not stored anywhere in this database, and will not be
   /// until the provider grants the permission that carries it.
@@ -60,6 +76,11 @@ enum AnalyticsGap {
   unknown;
 
   /// Reads a server reason code, or null when the figure was measured.
+  ///
+  /// Every code here is one the deployed functions actually emit, checked
+  /// against the live project rather than assumed: `admin_analytics_products`
+  /// produces the growth reasons, `opportunity_leaderboard` the six component
+  /// reasons, and `shop_analytics` the two it shares plus [notStored].
   static AnalyticsGap? fromCode(Object? value) {
     if (value == null) return null;
     return switch (value) {
@@ -69,7 +90,12 @@ enum AnalyticsGap {
       'no_baseline' => AnalyticsGap.noBaseline,
       'no_order_readings' => AnalyticsGap.noOrderReadings,
       'zero_baseline' => AnalyticsGap.zeroBaseline,
-      'no_attribution' => AnalyticsGap.noAttribution,
+      'needs_two_observations' => AnalyticsGap.needsTwoObservations,
+      'no_order_reading' => AnalyticsGap.noOrderReading,
+      'no_demand_ceiling' => AnalyticsGap.noDemandCeiling,
+      'no_clicks' => AnalyticsGap.noClicks,
+      'no_market_snapshot' => AnalyticsGap.noMarketSnapshot,
+      'no_commission_source' => AnalyticsGap.noCommissionSource,
       'not_stored' => AnalyticsGap.notStored,
       _ => AnalyticsGap.unknown,
     };

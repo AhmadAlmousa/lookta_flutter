@@ -1790,7 +1790,6 @@
   "analyticsGapInsufficient": "Not enough history to compare against.",
   "analyticsGapNoOrderReadings": "No reading recorded an order count.",
   "analyticsGapZeroBaseline": "The earlier reading recorded no orders.",
-  "analyticsGapNoAttribution": "No order has been traced to a tap.",
   "analyticsGapNotStored": "This value is not stored anywhere in this database.",
   "analyticsCountriesEmptyTitle": "No orders to break down",
   "analyticsCountriesEmptyBody": "No affiliate order has been ingested, so there is no ship-to country to group by. This is a job that has not run, not a market that never bought.",
@@ -1945,5 +1944,8 @@
   "reportsCancel": "Pause reports",
   "reportsContents": "What the report contains",
   "reportsContentsBody": "Catalogue counts: how many products exist, how many are approved, how many are waiting for review, and how many shops they came from.",
-  "reportsContentsGap": "It does not include earnings. No affiliate order has ever been ingested, so there is nothing measured to report — the digest says so rather than sending a row of zeroes on a schedule."
+  "reportsContentsGap": "It does not include earnings. No affiliate order has ever been ingested, so there is nothing measured to report — the digest says so rather than sending a row of zeroes on a schedule.",
+  "analyticsGapNoDemandCeiling": "No product carries a demand reading to compare against.",
+  "analyticsGapNoClicks": "Nothing was tapped, so there is no rate to compute.",
+  "analyticsGapNoMarketSnapshot": "No market snapshot exists for this country and currency."
 }

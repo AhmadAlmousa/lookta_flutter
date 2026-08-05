@@ -3485,9 +3485,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get analyticsGapZeroBaseline => 'القراءة الأقدم لم تسجّل أي طلب.';
 
   @override
-  String get analyticsGapNoAttribution => 'لم يُربط أي طلب بنقرة.';
-
-  @override
   String get analyticsGapNotStored =>
       'هذه القيمة غير مخزّنة في قاعدة البيانات إطلاقاً.';
 
@@ -3797,4 +3794,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reportsContentsGap =>
       'لا يتضمّن الأرباح. لم يُستورد أي طلب إحالة قط، فلا يوجد شيء مقاس لعرضه — والملخّص يقول ذلك بدل إرسال صف من الأصفار وفق جدول.';
+
+  @override
+  String get analyticsGapNoDemandCeiling =>
+      'لا يحمل أي منتج قراءة طلب للمقارنة بها.';
+
+  @override
+  String get analyticsGapNoClicks => 'لم يُنقر على شيء، فلا توجد نسبة لحسابها.';
+
+  @override
+  String get analyticsGapNoMarketSnapshot =>
+      'لا توجد لقطة سوق لهذه الدولة وهذه العملة.';
 }

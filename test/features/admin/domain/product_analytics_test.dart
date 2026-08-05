@@ -50,6 +50,49 @@ Map<String, Object?> _row({
 };
 
 void main() {
+  group('AnalyticsGap', () {
+    test('every reason code the deployed functions emit is understood', () {
+      // Read off the live project after wave 7 was deployed, not invented
+      // here. A code that falls through to `unknown` renders the generic
+      // "Not measured" instead of the sentence that names the absence, which
+      // is the whole value of the reason travelling with the null.
+      const emitted = <String>[
+        // admin_analytics_products.growth_reason
+        'no_observations',
+        'insufficient_history',
+        'single_observation',
+        'no_baseline',
+        'no_order_readings',
+        'zero_baseline',
+        // opportunity_leaderboard component reasons
+        'needs_two_observations',
+        'no_commission_source',
+        'no_order_reading',
+        'no_demand_ceiling',
+        'no_clicks',
+        'no_market_snapshot',
+        // shop_analytics
+        'not_stored',
+      ];
+
+      for (final code in emitted) {
+        check(
+            because: '$code must map to a named gap, not unknown',
+            AnalyticsGap.fromCode(code),
+          )
+          ..isNotNull()
+          ..not((gap) => gap.equals(AnalyticsGap.unknown));
+      }
+    });
+
+    test('a measured figure has no reason, and an unseen code is unknown', () {
+      check(AnalyticsGap.fromCode(null)).isNull();
+      check(
+        AnalyticsGap.fromCode('a_code_from_a_later_server'),
+      ).equals(AnalyticsGap.unknown);
+    });
+  });
+
   group('ProductAnalytics', () {
     test('keeps an unmeasured growth null and keeps its reason beside it', () {
       final analytics = ProductAnalytics.fromJson(<String, Object?>{
@@ -159,8 +202,12 @@ void main() {
             'components': const <Object?>[
               {'name': 'demand', 'value': 80.0, 'reason': null},
               {'name': 'momentum', 'value': null, 'reason': 'no_observations'},
-              {'name': 'monetization', 'value': null, 'reason': 'not_stored'},
-              {'name': 'conversion', 'value': null, 'reason': 'no_attribution'},
+              {
+                'name': 'monetization',
+                'value': null,
+                'reason': 'no_commission_source',
+              },
+              {'name': 'conversion', 'value': null, 'reason': 'no_clicks'},
               {'name': 'market_fit', 'value': 100.0, 'reason': null},
               {'name': 'stability', 'value': null, 'reason': 'no_observations'},
             ],
@@ -184,7 +231,7 @@ void main() {
       // Commission has no source in this database at all, which is a
       // different absence from one a job will eventually fill.
       check(row.commissionPercent).isNull();
-      check(row.components[2].gap).equals(AnalyticsGap.notStored);
+      check(row.components[2].gap).equals(AnalyticsGap.noCommissionSource);
       check(row.components[1].gap).equals(AnalyticsGap.noObservations);
     });
   });

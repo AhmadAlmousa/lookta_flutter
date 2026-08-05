@@ -234,20 +234,19 @@
                   "maximum": 100
                 },
                 "reason": {
-                  "description": "Why the figure beside it is null. Absent or null when it was measured.",
+                  "description": "Why the component beside it is null. These are the codes `opportunity_leaderboard` actually emits. `no_commission_source` is the one that never closes: no commission rate is recorded anywhere in this database, so that component is null always rather than null yet.",
                   "type": [
                     "string",
                     "null"
                   ],
                   "enum": [
                     "no_observations",
-                    "insufficient_history",
-                    "single_observation",
-                    "no_baseline",
-                    "no_order_readings",
-                    "zero_baseline",
-                    "no_attribution",
-                    "not_stored",
+                    "needs_two_observations",
+                    "no_commission_source",
+                    "no_order_reading",
+                    "no_demand_ceiling",
+                    "no_clicks",
+                    "no_market_snapshot",
                     null
                   ]
                 }

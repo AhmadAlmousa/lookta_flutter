@@ -875,10 +875,16 @@ String _gapText(BuildContext context, AnalyticsGap? gap) {
     AnalyticsGap.noObservations => l10n.analyticsGapNoObservations,
     AnalyticsGap.insufficientHistory ||
     AnalyticsGap.singleObservation ||
+    AnalyticsGap.needsTwoObservations ||
     AnalyticsGap.noBaseline => l10n.analyticsGapInsufficient,
-    AnalyticsGap.noOrderReadings => l10n.analyticsGapNoOrderReadings,
+    AnalyticsGap.noOrderReadings ||
+    AnalyticsGap.noOrderReading => l10n.analyticsGapNoOrderReadings,
     AnalyticsGap.zeroBaseline => l10n.analyticsGapZeroBaseline,
-    AnalyticsGap.noAttribution => l10n.analyticsGapNoAttribution,
+    AnalyticsGap.noDemandCeiling => l10n.analyticsGapNoDemandCeiling,
+    AnalyticsGap.noClicks => l10n.analyticsGapNoClicks,
+    AnalyticsGap.noMarketSnapshot => l10n.analyticsGapNoMarketSnapshot,
+    // The two that no job will ever close, kept apart from the rest.
+    AnalyticsGap.noCommissionSource ||
     AnalyticsGap.notStored => l10n.analyticsGapNotStored,
     _ => l10n.analyticsNotMeasured,
   };

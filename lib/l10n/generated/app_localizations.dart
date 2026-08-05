@@ -6128,12 +6128,6 @@ abstract class AppLocalizations {
   /// **'The earlier reading recorded no orders.'**
   String get analyticsGapZeroBaseline;
 
-  /// No description provided for @analyticsGapNoAttribution.
-  ///
-  /// In en, this message translates to:
-  /// **'No order has been traced to a tap.'**
-  String get analyticsGapNoAttribution;
-
   /// No description provided for @analyticsGapNotStored.
   ///
   /// In en, this message translates to:
@@ -6703,6 +6697,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It does not include earnings. No affiliate order has ever been ingested, so there is nothing measured to report — the digest says so rather than sending a row of zeroes on a schedule.'**
   String get reportsContentsGap;
+
+  /// No description provided for @analyticsGapNoDemandCeiling.
+  ///
+  /// In en, this message translates to:
+  /// **'No product carries a demand reading to compare against.'**
+  String get analyticsGapNoDemandCeiling;
+
+  /// No description provided for @analyticsGapNoClicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was tapped, so there is no rate to compute.'**
+  String get analyticsGapNoClicks;
+
+  /// No description provided for @analyticsGapNoMarketSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'No market snapshot exists for this country and currency.'**
+  String get analyticsGapNoMarketSnapshot;
 }
 
 class _AppLocalizationsDelegate
