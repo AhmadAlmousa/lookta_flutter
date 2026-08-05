@@ -3234,6 +3234,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driftDismissed => 'Kept the editorial snapshot.';
 
   @override
+  String get navPromotionCalendar => 'Promotion calendar';
+
+  @override
+  String get promotionCalendarBody =>
+      'Coupon and campaign windows about to close, soonest first.';
+
+  @override
+  String get promotionScopeAdministrator =>
+      'Every campaign and coupon in the catalogue.';
+
+  @override
+  String get promotionScopeOwn =>
+      'Your own campaigns, and coupons on the products you own.';
+
+  @override
+  String get promotionFilterUpcoming => 'Upcoming';
+
+  @override
+  String get promotionFilterExpired => 'Expired';
+
+  @override
+  String get promotionFilterAll => 'All';
+
+  @override
+  String get promotionKindCoupon => 'Coupon';
+
+  @override
+  String get promotionKindCampaign => 'Campaign';
+
+  @override
+  String get promotionKindUnrecognized => 'Unrecognized entry';
+
+  @override
+  String get promotionExpiredBadge => 'Expired';
+
+  @override
+  String promotionDaysLeft(int days) {
+    return '${days}d';
+  }
+
+  @override
+  String get promotionNoEndDate => 'No end date';
+
+  @override
+  String promotionWindowEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String promotionWindowEnded(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get promotionCodeLabel => 'Code';
+
+  @override
+  String get promotionCountryMissing => 'No market recorded';
+
+  @override
+  String get promotionCurrencyMissing => 'No currency recorded';
+
+  @override
+  String promotionTruncated(int limit) {
+    return 'Only the first $limit entries are shown.';
+  }
+
+  @override
+  String get promotionCalendarEmptyTitle => 'Nothing expires yet';
+
+  @override
+  String get promotionCalendarEmptyBody =>
+      'No campaign carries an end date yet, and no coupon has ever been cached. Coupons are absent for a reason rather than by chance: the AliExpress promotion API supports no Gulf market, so it is never asked about the countries this catalogue sells to. Campaigns you schedule appear here.';
+
+  @override
+  String get promotionCalendarNoCoupons =>
+      'No coupons here, and none are expected: the AliExpress promotion API supports no Gulf market, so nothing is cached for this audience. This calendar holds campaign windows.';
+
+  @override
+  String get promotionFilterEmptyTitle => 'Nothing in this view';
+
+  @override
+  String get promotionFilterEmptyBody =>
+      'Choose All to see every entry the calendar holds.';
+
+  @override
   String get navAffiliateAlerts => 'Affiliate alerts';
 
   @override

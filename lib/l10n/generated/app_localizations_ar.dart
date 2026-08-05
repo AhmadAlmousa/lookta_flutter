@@ -3211,6 +3211,91 @@ class AppLocalizationsAr extends AppLocalizations {
   String get driftDismissed => 'تم إبقاء اللقطة التحريرية.';
 
   @override
+  String get navPromotionCalendar => 'تقويم العروض';
+
+  @override
+  String get promotionCalendarBody =>
+      'نوافذ الكوبونات والحملات التي توشك على الانتهاء، الأقرب أولًا.';
+
+  @override
+  String get promotionScopeAdministrator =>
+      'كل الحملات والكوبونات في الكتالوج.';
+
+  @override
+  String get promotionScopeOwn => 'حملاتك أنت، وكوبونات المنتجات التي تملكها.';
+
+  @override
+  String get promotionFilterUpcoming => 'قادمة';
+
+  @override
+  String get promotionFilterExpired => 'منتهية';
+
+  @override
+  String get promotionFilterAll => 'الكل';
+
+  @override
+  String get promotionKindCoupon => 'كوبون';
+
+  @override
+  String get promotionKindCampaign => 'حملة';
+
+  @override
+  String get promotionKindUnrecognized => 'عنصر غير معروف';
+
+  @override
+  String get promotionExpiredBadge => 'منتهٍ';
+
+  @override
+  String promotionDaysLeft(int days) {
+    return '$days يوم';
+  }
+
+  @override
+  String get promotionNoEndDate => 'بلا تاريخ انتهاء';
+
+  @override
+  String promotionWindowEnds(String date) {
+    return 'ينتهي في $date';
+  }
+
+  @override
+  String promotionWindowEnded(String date) {
+    return 'انتهى في $date';
+  }
+
+  @override
+  String get promotionCodeLabel => 'الرمز';
+
+  @override
+  String get promotionCountryMissing => 'السوق غير مسجّل';
+
+  @override
+  String get promotionCurrencyMissing => 'العملة غير مسجّلة';
+
+  @override
+  String promotionTruncated(int limit) {
+    return 'تُعرض أول $limit عنصر فقط.';
+  }
+
+  @override
+  String get promotionCalendarEmptyTitle => 'لا شيء ينتهي بعد';
+
+  @override
+  String get promotionCalendarEmptyBody =>
+      'لا توجد حملة لها تاريخ انتهاء بعد، ولم يُخزَّن أي كوبون قط. غياب الكوبونات له سبب وليس مصادفة: واجهة عروض علي إكسبريس لا تدعم أي سوق خليجي، فلا تُسأل أصلًا عن الدول التي يبيع لها هذا الكتالوج. وستظهر هنا الحملات التي تجدولها.';
+
+  @override
+  String get promotionCalendarNoCoupons =>
+      'لا كوبونات هنا، ولا يُتوقع ظهورها: واجهة عروض علي إكسبريس لا تدعم أي سوق خليجي، فلا يُخزَّن شيء لهذا الجمهور. هذا التقويم يعرض نوافذ الحملات.';
+
+  @override
+  String get promotionFilterEmptyTitle => 'لا شيء في هذا العرض';
+
+  @override
+  String get promotionFilterEmptyBody =>
+      'اختر «الكل» لعرض كل ما يحتويه التقويم.';
+
+  @override
   String get navAffiliateAlerts => 'تنبيهات التسويق بالعمولة';
 
   @override

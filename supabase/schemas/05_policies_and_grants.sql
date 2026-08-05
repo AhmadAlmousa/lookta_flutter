@@ -1465,6 +1465,16 @@ revoke all on function public.provider_grant_status() from public, anon;
 grant execute on function public.provider_grant_status()
 to authenticated, service_role;
 
+-- `promotion_expiry_calendar` is granted to every signed-in account rather
+-- than to administrators alone, because one definition serves both the
+-- administrator console and the curator workspace. It is safe to widen only
+-- because the function scopes the caller itself: `security definer` bypasses
+-- the policies on `affiliate_promotions` and `product_campaigns`, so a
+-- curator is narrowed to their own rows inside the body, not out here.
+revoke all on function public.promotion_expiry_calendar()
+from public, anon, authenticated;
+grant execute on function public.promotion_expiry_calendar() to authenticated;
+
 revoke all on function public.process_provider_grant_alerts()
 from public, anon, authenticated;
 grant execute on function public.process_provider_grant_alerts()

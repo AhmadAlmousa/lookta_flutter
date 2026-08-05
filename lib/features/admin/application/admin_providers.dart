@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../app/app_config.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../curator/domain/curator_models.dart';
+import '../../operations/domain/promotion_calendar.dart';
 import '../data/admin_repository.dart';
 import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
@@ -245,4 +246,21 @@ final affiliateAlertsProvider = FutureProvider<List<AffiliateAlert>>((
   ref,
 ) async {
   return _require(ref).fetchAffiliateAlerts();
+});
+
+/// Coupon and campaign expiries the caller is entitled to, soonest first.
+///
+/// Watched by one screen mounted at both `/admin/promotion-calendar` and
+/// `/curator/promotion-calendar`, so this deliberately does not go through
+/// [_require]: a curator has a repository too, and the RPC narrows them to
+/// their own rows itself. An unconfigured build returns
+/// [PromotionCalendar.empty] rather than throwing, so a demo session renders
+/// the screen's own empty state instead of an error a curator cannot act on.
+final promotionCalendarProvider = FutureProvider<PromotionCalendar>((
+  ref,
+) async {
+  final repository = ref.watch(adminRepositoryProvider);
+  return repository == null
+      ? PromotionCalendar.empty
+      : repository.fetchPromotionCalendar();
 });

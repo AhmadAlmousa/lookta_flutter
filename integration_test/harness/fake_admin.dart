@@ -7,6 +7,7 @@ import 'package:lookta/features/admin/domain/drift_models.dart';
 import 'package:lookta/features/admin/domain/earnings_models.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
+import 'package:lookta/features/operations/domain/promotion_calendar.dart';
 
 /// The catalogue an administrator governs, held in memory as wire rows.
 ///
@@ -992,6 +993,51 @@ class FakeAdminRepository implements AdminRepository {
       'entity_id': identifier,
       'profiles': <String, Object?>{'display_name': 'Administrator'},
       'created_at': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
+
+  /// `promotion_expiry_calendar()` entry rows, soonest expiry first.
+  ///
+  /// Seeded with one campaign and no coupon, which is what the live database
+  /// produces for this audience: the promotion API supports no Gulf market,
+  /// so nothing is ever cached. A journey that walked a coupon-rich calendar
+  /// would be walking a screen no operator here will see.
+  final List<Map<String, Object?>> calendarEntries = <Map<String, Object?>>[
+    <String, Object?>{
+      'id': '00000000-0000-4000-8000-00000000c001',
+      'kind': 'campaign',
+      'product_id': null,
+      'slug': 'ramadan-lanterns',
+      'product_title': null,
+      'title': 'Ramadan lanterns',
+      'code': null,
+      'starts_at': '2026-08-01T09:00:00Z',
+      'ends_at': '2026-12-31T09:00:00Z',
+      'country_code': null,
+      'currency_code': null,
+    },
+  ];
+
+  /// Which authorisation branch the fake server answers with.
+  ///
+  /// Set to [CalendarScope.own] to walk the curator route, which is the only
+  /// difference between the two roles on this screen.
+  CalendarScope calendarScope = CalendarScope.administrator;
+
+  @override
+  Future<PromotionCalendar> fetchPromotionCalendar() async {
+    return PromotionCalendar.fromJson(<String, Object?>{
+      'generated_at': DateTime.now().toUtc().toIso8601String(),
+      'scope': calendarScope.wireName,
+      'entry_limit': 500,
+      'truncated': false,
+      'coupon_total': calendarEntries
+          .where((row) => row['kind'] == 'coupon')
+          .length,
+      'campaign_total': calendarEntries
+          .where((row) => row['kind'] == 'campaign')
+          .length,
+      'entries': calendarEntries,
     });
   }
 

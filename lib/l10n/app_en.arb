@@ -1669,6 +1669,58 @@
   "driftDismiss": "Dismiss",
   "driftAccepted": "Snapshot updated from the live values.",
   "driftDismissed": "Kept the editorial snapshot.",
+  "navPromotionCalendar": "Promotion calendar",
+  "promotionCalendarBody": "Coupon and campaign windows about to close, soonest first.",
+  "promotionScopeAdministrator": "Every campaign and coupon in the catalogue.",
+  "promotionScopeOwn": "Your own campaigns, and coupons on the products you own.",
+  "promotionFilterUpcoming": "Upcoming",
+  "promotionFilterExpired": "Expired",
+  "promotionFilterAll": "All",
+  "promotionKindCoupon": "Coupon",
+  "promotionKindCampaign": "Campaign",
+  "promotionKindUnrecognized": "Unrecognized entry",
+  "promotionExpiredBadge": "Expired",
+  "promotionDaysLeft": "{days}d",
+  "@promotionDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "promotionNoEndDate": "No end date",
+  "promotionWindowEnds": "Ends {date}",
+  "@promotionWindowEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionWindowEnded": "Ended {date}",
+  "@promotionWindowEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionCodeLabel": "Code",
+  "promotionCountryMissing": "No market recorded",
+  "promotionCurrencyMissing": "No currency recorded",
+  "promotionTruncated": "Only the first {limit} entries are shown.",
+  "@promotionTruncated": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "promotionCalendarEmptyTitle": "Nothing expires yet",
+  "promotionCalendarEmptyBody": "No campaign carries an end date yet, and no coupon has ever been cached. Coupons are absent for a reason rather than by chance: the AliExpress promotion API supports no Gulf market, so it is never asked about the countries this catalogue sells to. Campaigns you schedule appear here.",
+  "promotionCalendarNoCoupons": "No coupons here, and none are expected: the AliExpress promotion API supports no Gulf market, so nothing is cached for this audience. This calendar holds campaign windows.",
+  "promotionFilterEmptyTitle": "Nothing in this view",
+  "promotionFilterEmptyBody": "Choose All to see every entry the calendar holds.",
   "navAffiliateAlerts": "Affiliate alerts",
   "affiliateAlertsBody": "Material price changes (5%), commission drops (1pp), promotion expiry, and confirmed availability changes.",
   "affiliateAlertsEmptyTitle": "No alerts yet",
