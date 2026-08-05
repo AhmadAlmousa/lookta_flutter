@@ -3614,6 +3614,18 @@ abstract class AppLocalizations {
   /// **'Pulled {scanned}, saved {saved} orders.'**
   String jobAliOrdersOutcome(int scanned, int saved);
 
+  /// No description provided for @runRecomputeScoresButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Recompute discovery scores'**
+  String get runRecomputeScoresButton;
+
+  /// No description provided for @jobRecomputeScoresOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Scored {scanned}, {changed} moved.'**
+  String jobRecomputeScoresOutcome(int scanned, int changed);
+
   /// No description provided for @jobFailed.
   ///
   /// In en, this message translates to:

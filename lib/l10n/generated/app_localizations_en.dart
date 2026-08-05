@@ -2063,6 +2063,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get runRecomputeScoresButton => 'Recompute discovery scores';
+
+  @override
+  String jobRecomputeScoresOutcome(int scanned, int changed) {
+    return 'Scored $scanned, $changed moved.';
+  }
+
+  @override
   String jobFailed(int failed, int scanned) {
     return 'Failed: $failed of $scanned rows failed.';
   }

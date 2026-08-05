@@ -2062,6 +2062,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get runRecomputeScoresButton => 'إعادة حساب درجات الاكتشاف';
+
+  @override
+  String jobRecomputeScoresOutcome(int scanned, int changed) {
+    return 'تم تقييم $scanned، وتغيّرت $changed.';
+  }
+
+  @override
   String jobFailed(int failed, int scanned) {
     return 'فشل: $failed من $scanned صفًا فشل.';
   }
