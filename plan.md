@@ -90,7 +90,7 @@ Status meanings:
 | 9. Supabase and security | In progress | Declarative schemas, 37 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. The FX freshness defect is **fixed**: all 56 `fx_rates` rows had expired on 27 July and nothing refreshed them, so `catalog_search_locale` returned `null` for every price; `public.process_fx_refresh()` now republishes them hourly and a live anonymous read returns a price for all twelve items in SAR, AED, USD, and EUR. Still outstanding: a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). **The analytics RPCs are no longer outstanding**: `recompute_scores` was the last unwritten name, and it landed 5 August 2026 as migration `20260808100000`. |
 | 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes, and `process_fx_refresh` republishes all 56 currency pairs hourly. | `ali-ingest` is corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **The FX schedule is live.** The expired-rate defect could not be fixed by scheduling `fx-refresh` — an Edge Function needs the service key in Vault, and Vault is empty — so the refresh moved into SQL as `public.process_fx_refresh()`, which needs no credential at all: the GCC quotes are central-bank pegs and frankfurter.dev is key-free. pg_net answers after commit, so it collects the previous run's response, publishes, then dispatches the next request; the pegs publish unconditionally, so a provider outage cannot leave the primary market unconverted. The Edge Function is superseded and recommended for retirement (decision 18). Add sync/order functions, durable job reporting, retry/backoff, and replay procedures. **`ali-live`'s missing entitlement is answered from the other side**: decision 25 acquires a Dropshipping application rather than `sku.detail.get`, which adds a second credential pair and an OAuth token to this phase's secret set — see D1. |
 | 11. Public web | Verified | Every public route now reads its own destination. Category, collection, campaign, and curator pages call `category_facets_locale`, `collection_public_locale`, `campaign_public_locale`, and `curator_public` instead of showing the whole catalogue on all four, so publication windows, visibility, and membership are applied by the server. Market context is live: a header currency and shipping-country picker writes one validated cookie that every read model and `affiliate-link` receives, so the catalogue quotes SAR, AED, QAR, OMR, BHD, USD, EUR, or GBP. The product page adds highlights, pros, cons, specifications, tags, "Sold by", an internal related rail, a share action on the browser's own share sheet, and a curator link; the campaign identifier travels with each product link so an outbound tap keeps its attribution. Fixtures now appear **only** when there is no Supabase configuration at all, rather than masking a live 404. Accessibility: a skip link, a labelled Curator rating beside the two marketplace signals instead of an unlabelled badge, gallery alt text on the first image only, `lang` on the locale switch. Sitemap covers every editorial route in both languages. **Verified against the hosted project end to end** (see the verification log). | Search and browse have no web route; the campaign identifier is not yet recorded as a web `page_view`; Arabic digit style differs from the app (Latin here, Arabic-Indic there). |
-| 12. Quality and release | In progress | Dart analysis and formatting pass; all 438 Flutter tests pass, including **25 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work covers the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; 47 Deno tests cover the FX peg arithmetic, the discovery ranking rules, the media probe's refusal to call anything inconclusive "missing", the media guard's independence from the environment, the two Dropshipping signing rules, and the source-category reader. They need no permissions, deliberately — but `_shared` needed its own import map before the 17 tests living there could run at all. The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A curator-authoring journey, a run against configured staging (every journey today runs on the credential-free demo build), CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
+| 12. Quality and release | In progress | Dart analysis and formatting pass; all 648 Flutter tests pass, including **25 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work covers the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; 47 Deno tests cover the FX peg arithmetic, the discovery ranking rules, the media probe's refusal to call anything inconclusive "missing", the media guard's independence from the environment, the two Dropshipping signing rules, and the source-category reader. They need no permissions, deliberately — but `_shared` needed its own import map before the 17 tests living there could run at all. The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A curator-authoring journey, a run against configured staging (every journey today runs on the credential-free demo build), CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
 
 ## Agent feedback and remaining work by phase
 
@@ -1058,7 +1058,7 @@ Ordered by value per unit of work, respecting dependencies.
 | ~~5~~ | ~~A1, A2 + **D5**, **A15**~~ | **Done 30 July 2026.** Built as three parallel agents against one agreed response contract — `{ job_run_id, status, scanned_count, changed_count, skipped_count, failed_count }` — so neither function had to wait for the other or for the screen. Two schema surprises: the behaviour doc's `products.ali_changed` does not exist and never needed to (`snapshot_has_drift` was already there and already read by C4 and `admin_catalog_overview`), and `ali_product_snapshots` is **not** the history table — `ali_product_observations` already accumulates one row per write, so A2 needed exactly one new column and no key change. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide, so A1 has run against no real order yet |
 | ~~6~~ | ~~A3, A5, A6, C3, C5~~ | **Done 4 August 2026.** Three parallel agents in isolated worktrees, split so only additive edits met: A3, then A5+A6, then C3+C5. Four RPCs in two migrations, five surfaces, 363 → 428 tests. **Every one of the five renders its empty state against the live project today** — 0 affiliate orders, 0 alerts, 0 drifted products, and 0 `job_runs` rows, because wave 5's two jobs have still never been run for real and the AE-Affiliate order permission has still not arrived. That is the wave's honest result: the screens are correct and the tables are empty, so what each one had to get right was naming *why* it is empty rather than printing a zero |
 | ~~7~~ | ~~A4, A8, A9, A10~~ | **Done 5 August 2026.** Four agents were dispatched in parallel and all four died on a spend limit; the wave was finished sequentially from what they left — one complete-but-uncommitted item, one migration with no client, and two that had left nothing. 428 → 506 tests, four new surfaces, seven RPCs and one cron processor in four migrations. The wave's own lesson is narrower than wave 6's: it is not enough for a screen to name why it is empty, the **contract** has to make the zero unrepresentable, which is why every unmeasurable figure here is null with a reason code and A8's commission rates are typed `null` outright |
-| 8 | ~~C10~~, ~~`recompute_scores`~~, ~~CI~~, job visibility, curator journey, web parity | **C10, `recompute_scores` and CI done.** C10 closed the backlog's last curator item and Phase 7. Part one 5 August 2026: `recompute_scores` shipped and `ali-sync`/`ali-orders` were deployed. Dispatched as four parallel agents and **all four died on the monthly spend limit** — as wave 7's four did — so the rest is sequential work. CI landed 5 August 2026 and took phase 9's unrun schema reset with it. Three more parallel agents were then dispatched for job visibility, the curator journey and web parity, and **stopped by the operator mid-flight — parallel agents are not how this repository wants to be worked.** Their partial work is preserved on branches, recorded below; the remaining three items are sequential, one at a time |
+| 8 | ~~C10~~, ~~`recompute_scores`~~, ~~CI~~, ~~job visibility~~, curator journey, web parity | **C10, `recompute_scores`, CI and job visibility done.** C10 closed the backlog's last curator item and Phase 7. Part one 5 August 2026: `recompute_scores` shipped and `ali-sync`/`ali-orders` were deployed. Dispatched as four parallel agents and **all four died on the monthly spend limit** — as wave 7's four did — so the rest is sequential work. CI landed 5 August 2026 and took phase 9's unrun schema reset with it. Three more parallel agents were then dispatched for job visibility, the curator journey and web parity, and **stopped by the operator mid-flight — parallel agents are not how this repository wants to be worked.** Their partial work is preserved on branches, recorded below; the remaining three items are sequential, one at a time |
 | — | D6 | Awaiting a product decision on how many numbers a product page should carry |
 
 #### Wave 8's stopped agents, and where their work is
@@ -1072,7 +1072,7 @@ they were meant to extend, so each needs rebasing before it means anything.
 
 | Item | Branch | What exists | What is missing |
 |---|---|---|---|
-| Job visibility | `worktree-agent-a5fe20b2a4078ba1d` | `lib/features/admin/domain/job_run.dart` (289 lines), the `job_runs` read on `admin_repository`, its providers, and a shared Jobs widget lifted out of `admin_dashboard.dart` | the `/admin/jobs` page itself, the destination registration, and every test |
+| ~~Job visibility~~ | ~~`worktree-agent-a5fe20b2a4078ba1d`~~ | **Landed 6 August 2026.** The sketch was cherry-picked onto `main` and finished; see the entry below for what it got right and what it had wrong | — |
 | Curator journey | `worktree-agent-a9587212e8ceca898` | `integration_test/harness/fake_curator.dart` (863 lines), `fake_ali_ingest.dart`, and the `app_harness` wiring | the journey file — the actual deliverable — and its two entry-point registrations |
 | Web parity | `worktree-agent-a149771134b8eef3c` | nothing; it was still reading the tree when it stopped | all of it |
 
@@ -1087,6 +1087,42 @@ would make the inconsistency worse than it is today.
 The other thing to carry forward: `test/features/admin/presentation/admin_jobs_test.dart`
 **already exists** and covers A15's three dashboard buttons. A job-visibility
 surface extends that file's subject; it does not start from nothing.
+
+**What finishing the job-visibility sketch found, 6 August 2026.** The branch
+was worth keeping — its research was real, and two of its findings would have
+been easy to miss: `error_samples` carries *two* shapes (`ali-sync` appends
+plain strings, `ali-orders` and `recompute_scores` append `{"message": …}`),
+and `process_provider_grant_alerts` exists as a seventh cron job. Both were
+verified against the functions rather than taken on trust. Three things were
+wrong or incomplete, and each is a rule now held by a test:
+
+- **`recompute_scores` was missing from the job catalogue entirely.** It is
+  the one SQL function that keeps a run record — it inserts its row `running`
+  before the work, outside the exception block, so a run that fails still
+  leaves evidence of having been attempted. Missing it would have rendered its
+  runs as an unrecognized job name. This is also why `JobRunStatus` had to
+  gain `queued` and `running`: `public.queue_status` has four values and the
+  enum modelled two.
+- **The attention predicate and the server filter selected different rows.**
+  The client marked unknown-status runs and runs with error samples; the
+  server asked for `status.eq.failed,failed_count.gt.0`. Either way round that
+  is a screen whose "failures only" hides a row it has flagged. They are now
+  one rule, with a test that fails if they diverge.
+- **The default filter made an empty table lie.** The list opens narrowed to
+  failures, so an empty result means either "nothing failed" or "nothing has
+  ever run" — and against this project it is always the second, since
+  `job_runs` has never held a row. It said "No run matches these filters",
+  sending an operator hunting for rows that do not exist. One bounded
+  unfiltered read now settles which sentence is true.
+
+**And one the sketch had nothing to do with.** The console walk's list of
+destinations is written by hand, so adding `/admin/jobs` left the new screen
+unwalked while all 647 tests still passed — the same shape as wave 6's
+duplicate heading, and invisible for the same reason. `adminDestinationNames`
+is now exported beside `adminDestinationGroups`, and a test holds the walk to
+the real navigation list. The dashboard's failed-job count also pointed at
+`/admin/audit`, which records administrator actions and has never held a job
+failure; it now opens the screen that reads the table it counts.
 
 ## Verification log
 
@@ -3552,8 +3588,23 @@ the accepted `security definer` class plus one console toggle
 - [ ] Configure and verify scheduled jobs for catalogue sync, market/snapshot
   refresh, campaign transitions, saved-search/watchlist delivery, reports,
   notifications, affiliate sync, FX refresh, and cleanup.
-- [ ] Add dead-letter/error inspection through `job_runs`, alerts, and safe
+- [x] Add dead-letter/error inspection through `job_runs`, alerts, and safe
   re-run procedures; make all scheduled operations idempotent.
+  **Done 6 August 2026.** `/admin/jobs` is the console's twenty-fifth surface
+  and the first thing ever to read `job_runs` — the table had been written by
+  three jobs and read by nobody but the dashboard's failed-count. **No
+  migration**: `job_runs_admin_all` and the blanket `authenticated` grant
+  already covered it, checked in `05_policies_and_grants.sql` rather than
+  assumed. Two halves, because the table answers only half the question. The
+  run list triages — filters by job, by status, and a failures-only default,
+  all applied by the server, with error samples and `cursor_state` behind a
+  disclosure. The catalogue beneath it states what the table cannot: **only
+  three of the nine jobs write a run row at all**, and they are exactly the
+  three the dashboard can trigger. The six cron processors report to `pg_cron`
+  and leave nothing, so a failure of one is invisible here — which is why an
+  empty list must not read as "the schedules are healthy". Re-runs reuse the
+  dashboard's own `JobTriggerButton`, lifted into `admin_widgets.dart`, so the
+  two surfaces cannot drift in how they report a run.
 - [ ] Maintain accurate AliExpress attribution and order-status history while
   never exposing private affiliate/order records to shoppers or curators.
 

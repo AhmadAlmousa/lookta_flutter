@@ -10,6 +10,7 @@ import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
 import '../domain/drift_models.dart';
 import '../domain/earnings_models.dart';
+import '../domain/job_run.dart';
 import '../domain/operations_models.dart';
 import '../domain/product_analytics.dart';
 import '../domain/report_subscription.dart';
@@ -510,4 +511,57 @@ final reportSubscriptionProvider = FutureProvider<ReportSubscription?>((
   ref,
 ) async {
   return _require(ref).fetchReportSubscription();
+});
+
+// --- Job visibility -----------------------------------------------------
+
+/// What the job run list is scoped to.
+final jobRunFilterProvider =
+    NotifierProvider<JobRunFilterController, JobRunFilter>(
+      JobRunFilterController.new,
+    );
+
+/// Holds the run list's filters.
+///
+/// A controller rather than a family argument so the filter survives the read
+/// being invalidated: re-running a job refreshes the list without silently
+/// widening it back to every run.
+class JobRunFilterController extends Notifier<JobRunFilter> {
+  @override
+  JobRunFilter build() => const JobRunFilter();
+
+  /// Narrows to one job, or to every job when [jobName] is null.
+  void selectJob(String? jobName) =>
+      state = state.copyWith(jobName: jobName, clearJobName: jobName == null);
+
+  /// Narrows to one status, or to every status when [status] is null.
+  void selectStatus(JobRunStatus? status) =>
+      state = state.copyWith(status: status, clearStatus: status == null);
+
+  /// Keeps only the runs that reported trouble, or stops doing so.
+  void showAttentionOnly(bool value) =>
+      state = state.copyWith(attentionOnly: value);
+}
+
+/// Recorded job runs matching the current filter, newest first.
+final jobRunsProvider = FutureProvider<List<JobRun>>((ref) async {
+  final filter = ref.watch(jobRunFilterProvider);
+  return _require(ref).fetchJobRuns(
+    jobName: filter.jobName,
+    status: filter.status,
+    attentionOnly: filter.attentionOnly,
+  );
+});
+
+/// Whether `job_runs` holds any row at all, ignoring every filter.
+///
+/// The list opens narrowed to failures, so an empty result is ambiguous: it
+/// means either "nothing has ever run" or "nothing failed". Those deserve
+/// opposite sentences, and against this project the first is the true one —
+/// the table has never held a row. One bounded read settles it rather than
+/// letting the screen guess, and it is only ever watched when the list came
+/// back empty.
+final anyJobRunProvider = FutureProvider<bool>((ref) async {
+  final runs = await _require(ref).fetchJobRuns(limit: 1);
+  return runs.isNotEmpty;
 });

@@ -662,8 +662,19 @@ class TranslationCandidate {
   }
 }
 
-/// Whether a manually triggered job finished cleanly.
+/// State of one recorded job run.
+///
+/// All four values of `public.queue_status` are here, not only the two an
+/// Edge Function answers with: a row is inserted `running` before the work
+/// starts, so a run whose function died mid-flight stays `running` forever and
+/// is exactly the stalled case `/admin/jobs` exists to surface.
 enum JobRunStatus {
+  /// Recorded, but not started.
+  queued('queued'),
+
+  /// Started and not yet finished — or abandoned mid-flight.
+  running('running'),
+
   /// The job ran to completion.
   succeeded('succeeded'),
 
@@ -671,12 +682,20 @@ enum JobRunStatus {
   failed('failed'),
 
   /// A status this build does not recognize.
+  ///
+  /// The safest reading of a widened enum: an unfamiliar value is never shown
+  /// as success, so a new terminal state cannot be triaged as "nothing to do
+  /// here" by a build that has never heard of it.
   unknown('');
 
   const JobRunStatus(this.wireName);
 
   /// Value the `job_runs.status` column holds.
   final String wireName;
+
+  /// Whether this state means the run is over.
+  bool get isFinished =>
+      this == JobRunStatus.succeeded || this == JobRunStatus.failed;
 
   /// Reads a server value without failing on an unrecognized status.
   static JobRunStatus fromWire(Object? value) =>

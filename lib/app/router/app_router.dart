@@ -7,6 +7,7 @@ import '../../features/account/presentation/profile_page.dart';
 import '../../features/admin/presentation/admin_analytics_page.dart';
 import '../../features/admin/presentation/admin_dashboard.dart';
 import '../../features/admin/presentation/admin_earnings_page.dart';
+import '../../features/admin/presentation/admin_jobs_page.dart';
 import '../../features/admin/presentation/admin_product_analytics_page.dart';
 import '../../features/admin/presentation/admin_products_page.dart';
 import '../../features/admin/presentation/admin_reports_page.dart';
@@ -439,6 +440,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'affiliate-alerts',
             builder: (context, state) => _admin(state, 'affiliate-alerts'),
           ),
+          GoRoute(
+            path: 'jobs',
+            builder: (context, state) => _admin(state, 'jobs'),
+          ),
         ],
       ),
     ],
@@ -485,6 +490,7 @@ Widget _admin(GoRouterState state, String section) {
     'ai' => const AiServicesPage(),
     'snapshots' => const AdminSnapshotsPage(),
     'affiliate-alerts' => const AffiliateAlertsPage(),
+    'jobs' => const AdminJobsPage(),
     _ => const AdminDashboard(),
   };
   return _guarded(

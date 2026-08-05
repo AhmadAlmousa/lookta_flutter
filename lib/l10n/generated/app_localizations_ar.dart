@@ -3841,4 +3841,123 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get warningGeneratedImage =>
       'يحتوي هذا المعرض على صورة منشأة بالذكاء الاصطناعي. تأكد أنها ما زالت تمثل المنتج الحقيقي قبل الإرسال.';
+
+  @override
+  String get navJobs => 'المهام والتشغيلات';
+
+  @override
+  String get adminJobsBody =>
+      'ما سجّلته مهام الخادم، وأيّها يمكن تشغيله من هنا مرة أخرى.';
+
+  @override
+  String get jobFilterJob => 'المهمة';
+
+  @override
+  String get jobFilterAnyJob => 'كل المهام';
+
+  @override
+  String get jobFilterStatus => 'الحالة';
+
+  @override
+  String get jobFilterAnyStatus => 'كل الحالات';
+
+  @override
+  String get jobFilterFailuresOnly => 'الإخفاقات فقط';
+
+  @override
+  String get jobNeedsAttention => 'يحتاج انتباهًا';
+
+  @override
+  String get jobStatusQueued => 'في الانتظار';
+
+  @override
+  String get jobStatusRunning => 'قيد التشغيل';
+
+  @override
+  String get jobStatusSucceeded => 'نجحت';
+
+  @override
+  String get jobStatusFailed => 'فشلت';
+
+  @override
+  String get jobStatusUnknown => 'حالة غير معروفة';
+
+  @override
+  String get jobRunStalled => 'بدأت ولم تُبلغ عن انتهائها.';
+
+  @override
+  String get jobRunDuration => 'المدة';
+
+  @override
+  String get jobRunIdempotencyKey => 'مفتاح عدم التكرار';
+
+  @override
+  String get jobRunErrors => 'الأخطاء التي احتفظت بها';
+
+  @override
+  String get jobRunCursorState => 'ما سجّلته';
+
+  @override
+  String get jobRunsEmptyTitle => 'لا توجد تشغيلات مسجّلة';
+
+  @override
+  String get jobRunsEmptyBody =>
+      'ثلاث مهام فقط تكتب سجل تشغيل، ولم تكتب أي منها بعد. أما المعالجات المجدولة أدناه فتُبلغ cron بدلًا من ذلك، لذا فبقاء هذه القائمة فارغة ليس دليلًا على أنها عملت.';
+
+  @override
+  String get jobRunsEmptyFilteredBody =>
+      'لا يوجد تشغيل يطابق هذه المرشّحات. وسّعها لعرض البقية.';
+
+  @override
+  String get jobCatalogueTitle => 'كل المهام';
+
+  @override
+  String get jobCatalogueBody =>
+      'المهام التي يعرفها هذا الإصدار. الثلاث التي لها زر فقط تسجّل تشغيلًا؛ وبقيتها تُبلغ cron ولا تترك شيئًا هنا، لذا فإخفاق إحداها غير مرئي في هذه الشاشة.';
+
+  @override
+  String get jobRecordsRuns => 'تسجّل تشغيلًا هنا.';
+
+  @override
+  String get jobRecordsNoRuns => 'لا تسجّل شيئًا هنا.';
+
+  @override
+  String get jobCronOnly => 'مجدولة فقط — لا يمكن لأي عميل تشغيلها.';
+
+  @override
+  String get jobNameAliSync => 'مزامنة الكتالوج وكشف الانحراف';
+
+  @override
+  String get jobNameAliOrders => 'سحب طلبات الأفلييت';
+
+  @override
+  String get jobNameRecomputeScores => 'إعادة حساب درجات الاكتشاف';
+
+  @override
+  String get jobNameCampaignSchedule => 'تحوّلات جدولة الحملات';
+
+  @override
+  String get jobNameSavedSearchDeliveries => 'إرسال عمليات البحث المحفوظة';
+
+  @override
+  String get jobNameProductWatchlists => 'تنبيهات قوائم المتابعة';
+
+  @override
+  String get jobNameFxRefresh => 'تحديث أسعار الصرف';
+
+  @override
+  String get jobNameProviderGrantAlerts => 'تنبيهات تفويض المزوّد';
+
+  @override
+  String get jobNameAnalyticsReports => 'ملخّصات التقارير المجدولة';
+
+  @override
+  String jobRunCounts(int scanned, int changed, int skipped, int failed) {
+    return 'فُحص $scanned، وتغيّر $changed، وتُخطّي $skipped، وفشل $failed.';
+  }
+
+  @override
+  String jobRunSeconds(int seconds) {
+    return '$seconds ث';
+  }
 }

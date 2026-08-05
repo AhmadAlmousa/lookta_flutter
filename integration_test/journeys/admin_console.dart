@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/features/account/domain/account_profile.dart';
 import 'package:lookta/features/operations/domain/promotion_calendar.dart';
+import 'package:lookta/features/operations/presentation/role_workspace_page.dart';
 import 'package:lookta/shared/widgets/lookta_state_widgets.dart';
 
 import '../harness/app_harness.dart';
@@ -29,6 +30,7 @@ void main() {
     '/admin/translations',
     '/admin/users',
     '/admin/broadcasts',
+    '/admin/jobs',
     '/admin/audit',
     '/admin/earnings',
     '/admin/settings',
@@ -40,6 +42,19 @@ void main() {
     '/admin/shop-analytics',
     '/admin/reports',
   ];
+
+  test('the walk covers every destination the console navigation lists', () {
+    // The list above is written by hand, so nothing but this stops a new
+    // destination from shipping unwalked while the walk still passes. The
+    // dashboard is the one destination whose route is not its own name: it is
+    // the console's index, so it answers at `/admin`.
+    expect(
+      adminDestinationNames
+          .map((path) => path == 'dashboard' ? '/admin' : '/admin/$path')
+          .toSet(),
+      everyElement(isIn(sections)),
+    );
+  });
 
   Future<AppHarness> asAdministrator(WidgetTester tester) async {
     final app = await AppHarness.start(tester);

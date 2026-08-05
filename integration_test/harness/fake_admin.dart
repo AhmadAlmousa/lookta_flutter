@@ -5,6 +5,7 @@ import 'package:lookta/features/admin/domain/admin_models.dart';
 import 'package:lookta/features/admin/domain/catalog_governance_models.dart';
 import 'package:lookta/features/admin/domain/drift_models.dart';
 import 'package:lookta/features/admin/domain/earnings_models.dart';
+import 'package:lookta/features/admin/domain/job_run.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
 import 'package:lookta/features/admin/domain/product_analytics.dart';
 import 'package:lookta/features/admin/domain/report_subscription.dart';
@@ -976,6 +977,82 @@ class FakeAdminRepository implements AdminRepository {
   @override
   Future<List<AffiliateAlert>> fetchAffiliateAlerts() async {
     return alerts.map(AffiliateAlert.fromRow).toList(growable: false);
+  }
+
+  /// `job_runs` rows, newest first.
+  ///
+  /// One of each shape the three writers actually produce: a clean success, a
+  /// success that still counted per-item failures, and an outright failure.
+  /// The middle row is the one the screen exists for, and it is also the row
+  /// that separates a correct attention filter from `status = failed`.
+  final List<Map<String, Object?>> jobRuns = <Map<String, Object?>>[
+    <String, Object?>{
+      'id': _uuid(60),
+      'job_name': 'ali-sync',
+      'status': 'succeeded',
+      'scanned_count': 40,
+      'changed_count': 3,
+      'skipped_count': 37,
+      'failed_count': 0,
+      'error_samples': <Object?>[],
+      'cursor_state': null,
+      'started_at': '2026-08-05T09:00:00Z',
+      'finished_at': '2026-08-05T09:00:12Z',
+      'created_at': '2026-08-05T09:00:00Z',
+    },
+    <String, Object?>{
+      'id': _uuid(61),
+      'job_name': 'ali-orders',
+      'status': 'succeeded',
+      'scanned_count': 8,
+      'changed_count': 6,
+      'skipped_count': 0,
+      'failed_count': 2,
+      // `ali-orders` keeps objects; `ali-sync` keeps plain strings.
+      'error_samples': <Object?>[
+        <String, Object?>{'message': 'Order 9001 had no matching product.'},
+      ],
+      'cursor_state': <String, Object?>{'next_offset': 24},
+      'started_at': '2026-08-05T08:00:00Z',
+      'finished_at': '2026-08-05T08:00:30Z',
+      'created_at': '2026-08-05T08:00:00Z',
+    },
+    <String, Object?>{
+      'id': _uuid(62),
+      'job_name': 'recompute_scores',
+      'status': 'failed',
+      'scanned_count': 12,
+      'changed_count': 0,
+      'skipped_count': 0,
+      'failed_count': 12,
+      'error_samples': <Object?>['division by zero'],
+      'cursor_state': <String, Object?>{'dropped': <String, Object?>{}},
+      'started_at': '2026-08-05T07:00:00Z',
+      'finished_at': '2026-08-05T07:00:02Z',
+      'created_at': '2026-08-05T07:00:00Z',
+    },
+  ];
+
+  @override
+  Future<List<JobRun>> fetchJobRuns({
+    String? jobName,
+    JobRunStatus? status,
+    bool attentionOnly = false,
+    int limit = AdminRepository.jobRunLimit,
+  }) async {
+    // Applied here rather than over the parsed objects, because the live read
+    // filters on the server and the journey should exercise the same order of
+    // operations.
+    final matching = jobRuns.where((row) {
+      if (jobName != null && row['job_name'] != jobName) return false;
+      if (status != null && row['status'] != status.wireName) return false;
+      if (attentionOnly) {
+        final failed = (row['failed_count'] as num?)?.toInt() ?? 0;
+        if (row['status'] != 'failed' && failed == 0) return false;
+      }
+      return true;
+    });
+    return matching.take(limit).map(JobRun.fromRow).toList(growable: false);
   }
 
   /// Clears the flag and drops the row out of the queue's own filter.

@@ -8,6 +8,7 @@ import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../curator/presentation/curator_widgets.dart';
 import '../application/admin_providers.dart';
+import '../data/admin_repository.dart';
 import '../domain/admin_models.dart';
 
 /// Renders one asynchronous administrator read with its three other states.
@@ -383,6 +384,105 @@ class AnalyticsWindowPicker extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Runs one backend job once and reports what came back.
+///
+/// The single caller of `runAliSync`/`runAliOrdersSync` in the console, shared
+/// by the dashboard's Jobs section and `/admin/jobs`, so a second surface
+/// offering a re-run cannot drift from the first in how it reports one.
+///
+/// Independently stateful: the button owns its own busy flag and its own last
+/// outcome, so running one job never disables another beside it.
+class JobTriggerButton extends ConsumerStatefulWidget {
+  /// Creates a job trigger.
+  const JobTriggerButton({
+    required this.label,
+    required this.run,
+    required this.describeSuccess,
+    this.onCompleted,
+    super.key,
+  });
+
+  /// Button label.
+  final String label;
+
+  /// Invokes the job through the repository.
+  final Future<JobRunResult> Function(AdminRepository repository) run;
+
+  /// Formats a completed run's counts into the reporting sentence.
+  final String Function(BuildContext context, JobRunResult result)
+  describeSuccess;
+
+  /// Invalidates whatever a completed run made stale.
+  ///
+  /// Called for a failed run too: a failure appends a `job_runs` row exactly
+  /// as a success does, and that row is the one worth reloading.
+  final VoidCallback? onCompleted;
+
+  @override
+  ConsumerState<JobTriggerButton> createState() => _JobTriggerButtonState();
+}
+
+class _JobTriggerButtonState extends ConsumerState<JobTriggerButton> {
+  var _busy = false;
+  String? _outcome;
+  var _outcomeFailed = false;
+
+  Future<void> _run() async {
+    final repository = ref.read(adminRepositoryProvider);
+    if (repository == null) return;
+    setState(() => _busy = true);
+    try {
+      final result = await widget.run(repository);
+      if (!mounted) return;
+      setState(() {
+        _outcomeFailed = !result.succeeded;
+        _outcome = _outcomeFailed
+            ? context.l10n.jobFailed(result.failedCount, result.scannedCount)
+            : widget.describeSuccess(context, result);
+      });
+      widget.onCompleted?.call();
+    } on AppFailure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _outcomeFailed = true;
+        _outcome = curatorFailureMessage(context, failure);
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FilledButton(
+          onPressed: _busy ? null : _run,
+          child: _busy
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(widget.label),
+        ),
+        if (_outcome case final text?) ...[
+          const SizedBox(height: 6),
+          Text(
+            text,
+            style: TextStyle(
+              color: _outcomeFailed
+                  ? context.lookta.danger
+                  : context.lookta.success,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

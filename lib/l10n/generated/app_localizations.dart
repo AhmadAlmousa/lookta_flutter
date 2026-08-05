@@ -6775,6 +6775,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This gallery contains an AI-generated image. Confirm it still represents the real product before submitting.'**
   String get warningGeneratedImage;
+
+  /// No description provided for @navJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs and runs'**
+  String get navJobs;
+
+  /// No description provided for @adminJobsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What the backend jobs recorded, and which of them can be started again from here.'**
+  String get adminJobsBody;
+
+  /// No description provided for @jobFilterJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get jobFilterJob;
+
+  /// No description provided for @jobFilterAnyJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Any job'**
+  String get jobFilterAnyJob;
+
+  /// No description provided for @jobFilterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get jobFilterStatus;
+
+  /// No description provided for @jobFilterAnyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Any status'**
+  String get jobFilterAnyStatus;
+
+  /// No description provided for @jobFilterFailuresOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Failures only'**
+  String get jobFilterFailuresOnly;
+
+  /// No description provided for @jobNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get jobNeedsAttention;
+
+  /// No description provided for @jobStatusQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get jobStatusQueued;
+
+  /// No description provided for @jobStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get jobStatusRunning;
+
+  /// No description provided for @jobStatusSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get jobStatusSucceeded;
+
+  /// No description provided for @jobStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get jobStatusFailed;
+
+  /// No description provided for @jobStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized status'**
+  String get jobStatusUnknown;
+
+  /// No description provided for @jobRunStalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Started but never reported finishing.'**
+  String get jobRunStalled;
+
+  /// No description provided for @jobRunDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get jobRunDuration;
+
+  /// No description provided for @jobRunIdempotencyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Idempotency key'**
+  String get jobRunIdempotencyKey;
+
+  /// No description provided for @jobRunErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors it kept'**
+  String get jobRunErrors;
+
+  /// No description provided for @jobRunCursorState.
+  ///
+  /// In en, this message translates to:
+  /// **'What it recorded'**
+  String get jobRunCursorState;
+
+  /// No description provided for @jobRunsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No runs recorded'**
+  String get jobRunsEmptyTitle;
+
+  /// No description provided for @jobRunsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only three jobs write run records, and none has written one yet. The scheduled processors below report to cron instead, so this list staying empty is not evidence that they ran.'**
+  String get jobRunsEmptyBody;
+
+  /// No description provided for @jobRunsEmptyFilteredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No run matches these filters. Widen them to see the rest.'**
+  String get jobRunsEmptyFilteredBody;
+
+  /// No description provided for @jobCatalogueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every job'**
+  String get jobCatalogueTitle;
+
+  /// No description provided for @jobCatalogueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The jobs this build knows of. Only the three with a button record a run; the rest report to cron and leave nothing here, so a failure of one of those is invisible on this screen.'**
+  String get jobCatalogueBody;
+
+  /// No description provided for @jobRecordsRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Records a run here.'**
+  String get jobRecordsRuns;
+
+  /// No description provided for @jobRecordsNoRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Records nothing here.'**
+  String get jobRecordsNoRuns;
+
+  /// No description provided for @jobCronOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled only — no client may start it.'**
+  String get jobCronOnly;
+
+  /// No description provided for @jobNameAliSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue sync and drift detection'**
+  String get jobNameAliSync;
+
+  /// No description provided for @jobNameAliOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Affiliate order pull'**
+  String get jobNameAliOrders;
+
+  /// No description provided for @jobNameRecomputeScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovery score recompute'**
+  String get jobNameRecomputeScores;
+
+  /// No description provided for @jobNameCampaignSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign schedule transitions'**
+  String get jobNameCampaignSchedule;
+
+  /// No description provided for @jobNameSavedSearchDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved-search deliveries'**
+  String get jobNameSavedSearchDeliveries;
+
+  /// No description provided for @jobNameProductWatchlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist alerts'**
+  String get jobNameProductWatchlists;
+
+  /// No description provided for @jobNameFxRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency rate refresh'**
+  String get jobNameFxRefresh;
+
+  /// No description provided for @jobNameProviderGrantAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider authorization alerts'**
+  String get jobNameProviderGrantAlerts;
+
+  /// No description provided for @jobNameAnalyticsReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled report digests'**
+  String get jobNameAnalyticsReports;
+
+  /// No description provided for @jobRunCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned {scanned}, changed {changed}, skipped {skipped}, failed {failed}.'**
+  String jobRunCounts(int scanned, int changed, int skipped, int failed);
+
+  /// No description provided for @jobRunSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String jobRunSeconds(int seconds);
 }
 
 class _AppLocalizationsDelegate

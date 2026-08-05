@@ -1830,5 +1830,65 @@
   "generatedImageLabel": "منشأة بالذكاء الاصطناعي",
   "generatedImageCaution": "تأكد أنها ما زالت تعرض المنتج الذي سيصل إلى المتسوق.",
   "imageGeneratedNotice": "أُضيفت الصورة المنشأة إلى المعرض. احفظ المسودة للاحتفاظ بها.",
-  "warningGeneratedImage": "يحتوي هذا المعرض على صورة منشأة بالذكاء الاصطناعي. تأكد أنها ما زالت تمثل المنتج الحقيقي قبل الإرسال."
+  "warningGeneratedImage": "يحتوي هذا المعرض على صورة منشأة بالذكاء الاصطناعي. تأكد أنها ما زالت تمثل المنتج الحقيقي قبل الإرسال.",
+  "navJobs": "المهام والتشغيلات",
+  "adminJobsBody": "ما سجّلته مهام الخادم، وأيّها يمكن تشغيله من هنا مرة أخرى.",
+  "jobFilterJob": "المهمة",
+  "jobFilterAnyJob": "كل المهام",
+  "jobFilterStatus": "الحالة",
+  "jobFilterAnyStatus": "كل الحالات",
+  "jobFilterFailuresOnly": "الإخفاقات فقط",
+  "jobNeedsAttention": "يحتاج انتباهًا",
+  "jobStatusQueued": "في الانتظار",
+  "jobStatusRunning": "قيد التشغيل",
+  "jobStatusSucceeded": "نجحت",
+  "jobStatusFailed": "فشلت",
+  "jobStatusUnknown": "حالة غير معروفة",
+  "jobRunStalled": "بدأت ولم تُبلغ عن انتهائها.",
+  "jobRunDuration": "المدة",
+  "jobRunIdempotencyKey": "مفتاح عدم التكرار",
+  "jobRunErrors": "الأخطاء التي احتفظت بها",
+  "jobRunCursorState": "ما سجّلته",
+  "jobRunsEmptyTitle": "لا توجد تشغيلات مسجّلة",
+  "jobRunsEmptyBody": "ثلاث مهام فقط تكتب سجل تشغيل، ولم تكتب أي منها بعد. أما المعالجات المجدولة أدناه فتُبلغ cron بدلًا من ذلك، لذا فبقاء هذه القائمة فارغة ليس دليلًا على أنها عملت.",
+  "jobRunsEmptyFilteredBody": "لا يوجد تشغيل يطابق هذه المرشّحات. وسّعها لعرض البقية.",
+  "jobCatalogueTitle": "كل المهام",
+  "jobCatalogueBody": "المهام التي يعرفها هذا الإصدار. الثلاث التي لها زر فقط تسجّل تشغيلًا؛ وبقيتها تُبلغ cron ولا تترك شيئًا هنا، لذا فإخفاق إحداها غير مرئي في هذه الشاشة.",
+  "jobRecordsRuns": "تسجّل تشغيلًا هنا.",
+  "jobRecordsNoRuns": "لا تسجّل شيئًا هنا.",
+  "jobCronOnly": "مجدولة فقط — لا يمكن لأي عميل تشغيلها.",
+  "jobNameAliSync": "مزامنة الكتالوج وكشف الانحراف",
+  "jobNameAliOrders": "سحب طلبات الأفلييت",
+  "jobNameRecomputeScores": "إعادة حساب درجات الاكتشاف",
+  "jobNameCampaignSchedule": "تحوّلات جدولة الحملات",
+  "jobNameSavedSearchDeliveries": "إرسال عمليات البحث المحفوظة",
+  "jobNameProductWatchlists": "تنبيهات قوائم المتابعة",
+  "jobNameFxRefresh": "تحديث أسعار الصرف",
+  "jobNameProviderGrantAlerts": "تنبيهات تفويض المزوّد",
+  "jobNameAnalyticsReports": "ملخّصات التقارير المجدولة",
+  "jobRunCounts": "فُحص {scanned}، وتغيّر {changed}، وتُخطّي {skipped}، وفشل {failed}.",
+  "@jobRunCounts": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "changed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "jobRunSeconds": "{seconds} ث",
+  "@jobRunSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

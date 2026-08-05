@@ -3872,4 +3872,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warningGeneratedImage =>
       'This gallery contains an AI-generated image. Confirm it still represents the real product before submitting.';
+
+  @override
+  String get navJobs => 'Jobs and runs';
+
+  @override
+  String get adminJobsBody =>
+      'What the backend jobs recorded, and which of them can be started again from here.';
+
+  @override
+  String get jobFilterJob => 'Job';
+
+  @override
+  String get jobFilterAnyJob => 'Any job';
+
+  @override
+  String get jobFilterStatus => 'Status';
+
+  @override
+  String get jobFilterAnyStatus => 'Any status';
+
+  @override
+  String get jobFilterFailuresOnly => 'Failures only';
+
+  @override
+  String get jobNeedsAttention => 'Needs attention';
+
+  @override
+  String get jobStatusQueued => 'Queued';
+
+  @override
+  String get jobStatusRunning => 'Running';
+
+  @override
+  String get jobStatusSucceeded => 'Succeeded';
+
+  @override
+  String get jobStatusFailed => 'Failed';
+
+  @override
+  String get jobStatusUnknown => 'Unrecognized status';
+
+  @override
+  String get jobRunStalled => 'Started but never reported finishing.';
+
+  @override
+  String get jobRunDuration => 'Duration';
+
+  @override
+  String get jobRunIdempotencyKey => 'Idempotency key';
+
+  @override
+  String get jobRunErrors => 'Errors it kept';
+
+  @override
+  String get jobRunCursorState => 'What it recorded';
+
+  @override
+  String get jobRunsEmptyTitle => 'No runs recorded';
+
+  @override
+  String get jobRunsEmptyBody =>
+      'Only three jobs write run records, and none has written one yet. The scheduled processors below report to cron instead, so this list staying empty is not evidence that they ran.';
+
+  @override
+  String get jobRunsEmptyFilteredBody =>
+      'No run matches these filters. Widen them to see the rest.';
+
+  @override
+  String get jobCatalogueTitle => 'Every job';
+
+  @override
+  String get jobCatalogueBody =>
+      'The jobs this build knows of. Only the three with a button record a run; the rest report to cron and leave nothing here, so a failure of one of those is invisible on this screen.';
+
+  @override
+  String get jobRecordsRuns => 'Records a run here.';
+
+  @override
+  String get jobRecordsNoRuns => 'Records nothing here.';
+
+  @override
+  String get jobCronOnly => 'Scheduled only — no client may start it.';
+
+  @override
+  String get jobNameAliSync => 'Catalogue sync and drift detection';
+
+  @override
+  String get jobNameAliOrders => 'Affiliate order pull';
+
+  @override
+  String get jobNameRecomputeScores => 'Discovery score recompute';
+
+  @override
+  String get jobNameCampaignSchedule => 'Campaign schedule transitions';
+
+  @override
+  String get jobNameSavedSearchDeliveries => 'Saved-search deliveries';
+
+  @override
+  String get jobNameProductWatchlists => 'Watchlist alerts';
+
+  @override
+  String get jobNameFxRefresh => 'Currency rate refresh';
+
+  @override
+  String get jobNameProviderGrantAlerts => 'Provider authorization alerts';
+
+  @override
+  String get jobNameAnalyticsReports => 'Scheduled report digests';
+
+  @override
+  String jobRunCounts(int scanned, int changed, int skipped, int failed) {
+    return 'Scanned $scanned, changed $changed, skipped $skipped, failed $failed.';
+  }
+
+  @override
+  String jobRunSeconds(int seconds) {
+    return '${seconds}s';
+  }
 }

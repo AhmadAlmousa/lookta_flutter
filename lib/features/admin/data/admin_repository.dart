@@ -10,6 +10,7 @@ import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
 import '../domain/drift_models.dart';
 import '../domain/earnings_models.dart';
+import '../domain/job_run.dart';
 import '../domain/operations_models.dart';
 import '../domain/product_analytics.dart';
 import '../domain/report_subscription.dart';
@@ -1005,6 +1006,47 @@ class AdminRepository {
   Future<JobRunResult> _invokeJob(String name) async {
     final data = await _invokeFunction(name, const <String, Object?>{});
     return JobRunResult.fromJson(data);
+  }
+
+  /// Most run records one triage page loads at once.
+  static const jobRunLimit = 100;
+
+  static const _jobRunColumns =
+      'id, job_name, status, idempotency_key, scanned_count, changed_count, '
+      'skipped_count, failed_count, error_samples, cursor_state, '
+      'started_at, finished_at, created_at';
+
+  /// Loads recorded job runs, newest first.
+  ///
+  /// A plain PostgREST read: `job_runs_admin_all` already covers the table and
+  /// nothing on this screen aggregates, so no RPC and no migration is
+  /// involved. Every filter is applied by the server rather than over a loaded
+  /// page, because the failure being triaged is often not among the newest
+  /// hundred rows.
+  Future<List<JobRun>> fetchJobRuns({
+    String? jobName,
+    JobRunStatus? status,
+    bool attentionOnly = false,
+    int limit = jobRunLimit,
+  }) {
+    return _guard(() async {
+      var query = _client.from('job_runs').select(_jobRunColumns);
+      if (jobName != null && jobName.isNotEmpty) {
+        query = query.eq('job_name', jobName);
+      }
+      if (status != null && status != JobRunStatus.unknown) {
+        query = query.eq('status', status.wireName);
+      }
+      if (attentionOnly) {
+        // A succeeded run carrying a `failed_count` is the case that matters
+        // most here, so this cannot narrow to `status = failed` alone.
+        query = query.or('status.eq.failed,failed_count.gt.0');
+      }
+      final rows = await query
+          .order('created_at', ascending: false)
+          .limit(limit);
+      return rows.map(JobRun.fromRow).toList(growable: false);
+    });
   }
 
   // --- Snapshot drift and alerts --------------------------------------------

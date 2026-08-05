@@ -436,6 +436,12 @@ const _adminDestinations = [
     group: 'Money and moderation',
   ),
   _WorkspaceDestination(
+    'jobs',
+    'Jobs and runs',
+    Icons.run_circle_outlined,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
     'audit',
     'Audit history',
     Icons.history_toggle_off,
@@ -454,6 +460,18 @@ const _adminDestinations = [
     group: 'App global settings',
   ),
 ];
+
+/// Route name of each administrator destination, in navigation order.
+///
+/// Exposed for the same reason the group sequence is: the console walk asserts
+/// every destination loads, and its list of routes is written by hand. Without
+/// something holding the two together, adding a destination and forgetting the
+/// walk leaves the new screen unwalked while every test still passes — which
+/// is precisely what adding `jobs` did before this getter existed.
+@visibleForTesting
+List<String> get adminDestinationNames => _adminDestinations
+    .map((destination) => destination.path)
+    .toList(growable: false);
 
 /// Group name of each administrator destination, in navigation order.
 ///

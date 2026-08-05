@@ -1967,5 +1967,65 @@
   "generatedImageLabel": "AI-generated",
   "generatedImageCaution": "Check this still shows the product a shopper will receive.",
   "imageGeneratedNotice": "Generated image added to the gallery. Save the draft to keep it.",
-  "warningGeneratedImage": "This gallery contains an AI-generated image. Confirm it still represents the real product before submitting."
+  "warningGeneratedImage": "This gallery contains an AI-generated image. Confirm it still represents the real product before submitting.",
+  "navJobs": "Jobs and runs",
+  "adminJobsBody": "What the backend jobs recorded, and which of them can be started again from here.",
+  "jobFilterJob": "Job",
+  "jobFilterAnyJob": "Any job",
+  "jobFilterStatus": "Status",
+  "jobFilterAnyStatus": "Any status",
+  "jobFilterFailuresOnly": "Failures only",
+  "jobNeedsAttention": "Needs attention",
+  "jobStatusQueued": "Queued",
+  "jobStatusRunning": "Running",
+  "jobStatusSucceeded": "Succeeded",
+  "jobStatusFailed": "Failed",
+  "jobStatusUnknown": "Unrecognized status",
+  "jobRunStalled": "Started but never reported finishing.",
+  "jobRunDuration": "Duration",
+  "jobRunIdempotencyKey": "Idempotency key",
+  "jobRunErrors": "Errors it kept",
+  "jobRunCursorState": "What it recorded",
+  "jobRunsEmptyTitle": "No runs recorded",
+  "jobRunsEmptyBody": "Only three jobs write run records, and none has written one yet. The scheduled processors below report to cron instead, so this list staying empty is not evidence that they ran.",
+  "jobRunsEmptyFilteredBody": "No run matches these filters. Widen them to see the rest.",
+  "jobCatalogueTitle": "Every job",
+  "jobCatalogueBody": "The jobs this build knows of. Only the three with a button record a run; the rest report to cron and leave nothing here, so a failure of one of those is invisible on this screen.",
+  "jobRecordsRuns": "Records a run here.",
+  "jobRecordsNoRuns": "Records nothing here.",
+  "jobCronOnly": "Scheduled only — no client may start it.",
+  "jobNameAliSync": "Catalogue sync and drift detection",
+  "jobNameAliOrders": "Affiliate order pull",
+  "jobNameRecomputeScores": "Discovery score recompute",
+  "jobNameCampaignSchedule": "Campaign schedule transitions",
+  "jobNameSavedSearchDeliveries": "Saved-search deliveries",
+  "jobNameProductWatchlists": "Watchlist alerts",
+  "jobNameFxRefresh": "Currency rate refresh",
+  "jobNameProviderGrantAlerts": "Provider authorization alerts",
+  "jobNameAnalyticsReports": "Scheduled report digests",
+  "jobRunCounts": "Scanned {scanned}, changed {changed}, skipped {skipped}, failed {failed}.",
+  "@jobRunCounts": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "changed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "jobRunSeconds": "{seconds}s",
+  "@jobRunSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }
