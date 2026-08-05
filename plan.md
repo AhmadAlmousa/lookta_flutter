@@ -1134,11 +1134,13 @@ because it is not what it first looked like:
   already, because a build with no Supabase configuration falls back to the
   fixtures. The draft could not be created for an ordinary reason: the tap
   opening the category menu missed its target.
-- **What is actually left.** Writing the Arabic description and rationale does
-  clear both blockers — the callout goes — but the submit control stays
-  disabled, so the editor's `_busy` flag is still set by something it is
-  awaiting when the journey reaches that line. That is one read of
-  `product_editor_page.dart`, not a design question.
+- **What is actually left.** The submit control is still disabled after the
+  Arabic description and rationale are written, and **`_busy` is not the
+  reason**: it is set only inside the editor's action wrapper and cleared in
+  that wrapper's `finally`, so at rest it is false. A blocker is therefore
+  still set. The reading that all of them had cleared came from a diagnostic
+  dump truncated before the callout, so it proved nothing either way. Next
+  step: print the callout itself rather than infer from its absence.
 
 Three things it established that are worth keeping. The app is **Arabic-first
 and the journey does not override the locale**, so it drives the copy a curator

@@ -98,10 +98,11 @@ void main() {
 
     expect(find.text(_submittedForReview), findsOneWidget);
     check(app.curator.products.single['status']).equals('pending');
-    // Skipped one step short: the two blockers do clear once the fields are
-    // written — the callout disappears — but the submit control stays
-    // disabled, so `_busy` is still set by something the editor is awaiting
-    // when the journey reaches it. Everything above this line passes.
+    // Skipped one step short. The submit control is still disabled here, and
+    // `_busy` is not why: it is set only inside the editor's action wrapper
+    // and cleared in that wrapper's `finally`, so at rest it is false. So a
+    // blocker is still set — the earlier reading that all of them had cleared
+    // came from a dump truncated before the callout. Everything above passes.
   }, skip: true);
 }
 
