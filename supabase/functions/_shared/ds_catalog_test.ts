@@ -17,7 +17,7 @@ const reply = {
       evaluate_rate: "96.4%",
       sales_count: "312",
       detail: "<div>seller html</div>",
-      mobile_detail: "{\"version\":\"2.0.0\"}",
+      mobile_detail: '{"version":"2.0.0"}',
     },
     ae_item_sku_info_dtos: {
       ae_item_sku_info_d_t_o: [
@@ -59,7 +59,8 @@ const reply = {
       ],
     },
     ae_multimedia_info_dto: {
-      image_urls: "https://ae01.example.com/a.jpg;https://ae01.example.com/b.jpg",
+      image_urls:
+        "https://ae01.example.com/a.jpg;https://ae01.example.com/b.jpg",
       media_url: "//video.example.com/clip.mp4",
     },
     ae_store_info: {

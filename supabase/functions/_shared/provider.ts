@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { completeText } from "./ai_text.ts";
+import { editImage } from "./ai_image.ts";
+import { completeText, readEnv } from "./ai_text.ts";
 import { translateContent } from "./azure_translate.ts";
 import type { Database } from "./database.types.ts";
 import { HttpError } from "./http.ts";
@@ -85,18 +86,27 @@ export async function callProviderGateway(
   payload: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
   const route = routeOf(payload);
-  if (route === "image") {
-    // C10 is the last delivery wave and no image provider has been chosen, so
-    // this refuses honestly instead of guessing a vendor's edit API.
-    throw new HttpError(
-      501,
-      "provider_not_configured",
-      "Image editing is not configured yet.",
-    );
-  }
-
   const routing = await readProviderRouting(supabaseAdmin, providerKind);
-  const apiKey = routing?.apiKey ?? Deno.env.get(apiKeyEnvironmentKey) ?? null;
+  const apiKey = routing?.apiKey ?? readEnv(apiKeyEnvironmentKey) ?? null;
+
+  if (route === "image") {
+    // C10 chose the chat-completions route rather than a vendor images
+    // endpoint, so image editing reuses the same preset table, provider-name
+    // refusal and fallback pair the text route uses. See `ai_image.ts`.
+    if (!apiKey) {
+      throw new HttpError(
+        503,
+        "provider_not_configured",
+        `No key is configured for ${providerKind}.`,
+      );
+    }
+    return editImage(payload, {
+      providerName: routing?.providerName ?? null,
+      modelName: routing?.modelName ?? null,
+      fallbackProviderName: routing?.fallbackProviderName ?? null,
+      fallbackModelName: routing?.fallbackModelName ?? null,
+    }, apiKey);
+  }
 
   if (route === "translation") {
     // Azure carries its own credentials and has no model to choose, so this

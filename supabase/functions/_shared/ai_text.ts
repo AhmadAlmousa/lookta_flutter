@@ -25,6 +25,38 @@ const presets: Record<string, string> = {
   together: "https://api.together.xyz/v1",
 };
 
+/// Reads a deployment secret, tolerating a runtime that forbids the read.
+///
+/// `Deno.env.get` throws `NotCapable` without `--allow-env`, and the Edge
+/// Function tests are run with **no permissions at all** on purpose — the
+/// README's reasoning is that a suite which has to be granted something will
+/// eventually be run without it and misreport. Before this existed, every test
+/// that reached [providerBaseUrl] with a resolvable name died on that throw,
+/// so ten of the thirty-six tests in this directory were failing on `main`
+/// while appearing to be about provider routing.
+///
+/// An absent secret and an unreadable one mean the same thing to every caller
+/// here: there is no configured value, fall back.
+export function readEnv(name: string): string | undefined {
+  try {
+    return Deno.env.get(name);
+  } catch {
+    return undefined;
+  }
+}
+
+/// Provider names an administrator may configure, in one place.
+///
+/// Exported because a refusal that does not name the permitted set is not
+/// actionable: `/admin/ai` writes `provider_name` as free text, and the live
+/// database has held both a URL and a display label in that column, neither of
+/// which resolves. Anything naming the valid values — a message, a picker —
+/// should read them from here rather than repeating the list.
+export const presetProviderNames: readonly string[] = [
+  ...Object.keys(presets),
+  "custom",
+];
+
 /// The JSON keys each action must answer with.
 ///
 /// Without this the reply shape is whatever the model chose on the day, and
@@ -53,15 +85,20 @@ export const outputShapes: Record<string, string> = {
 export function providerBaseUrl(provider: string): string {
   const name = provider.trim().toLowerCase();
   if (!/^[a-z][a-z0-9_]{0,30}$/.test(name)) {
+    // Naming the permitted set matters more here than anywhere else: this is
+    // reached when an administrator typed something reasonable-looking into a
+    // free-text field — a URL, or the display label the row was seeded with —
+    // and the old message told them only that it was wrong.
     throw new HttpError(
       503,
       "provider_not_configured",
-      "The configured provider name is not usable.",
+      `"${provider}" is not a provider name. Set one of ` +
+        `${presetProviderNames.join(", ")} on /admin/ai.`,
     );
   }
   const baseUrl = name === "custom"
-    ? Deno.env.get("CUSTOM_BASE_URL") ?? ""
-    : Deno.env.get(`${name.toUpperCase()}_BASE_URL`) ?? presets[name] ?? "";
+    ? readEnv("CUSTOM_BASE_URL") ?? ""
+    : readEnv(`${name.toUpperCase()}_BASE_URL`) ?? presets[name] ?? "";
   if (!baseUrl) {
     throw new HttpError(
       503,
@@ -115,7 +152,7 @@ export async function completeText(
       payload,
       fallback,
       routing.fallbackModelName,
-      Deno.env.get(`${fallback.trim().toUpperCase()}_API_KEY`) ?? apiKey,
+      readEnv(`${fallback.trim().toUpperCase()}_API_KEY`) ?? apiKey,
     );
   }
 }
@@ -128,7 +165,7 @@ async function attemptText(
 ): Promise<Record<string, unknown>> {
   const baseUrl = providerBaseUrl(provider);
   const model = modelName ??
-    Deno.env.get(`${provider.trim().toUpperCase()}_MODEL`);
+    readEnv(`${provider.trim().toUpperCase()}_MODEL`);
   if (!model) {
     throw new HttpError(
       503,

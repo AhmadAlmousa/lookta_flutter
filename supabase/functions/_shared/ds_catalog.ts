@@ -172,7 +172,9 @@ function propertiesFrom(
 
 function mediaFrom(result: Record<string, unknown>): string[] {
   const raw = findProviderValue(result, ["image_urls", "product_image_urls"]);
-  const candidates = typeof raw === "string" ? raw.split(/[;,]/) : listFrom(raw);
+  const candidates = typeof raw === "string"
+    ? raw.split(/[;,]/)
+    : listFrom(raw);
   const media: string[] = [];
   for (const candidate of candidates) {
     const url = httpsFrom(candidate);
@@ -189,7 +191,9 @@ function mediaFrom(result: Record<string, unknown>): string[] {
 /// them. Keeping them would preserve a sanitization question forever and carry
 /// most of the payload's bytes for a field no code may read, so the evidence
 /// is stored without them.
-function evidenceFrom(result: Record<string, unknown>): Record<string, unknown> {
+function evidenceFrom(
+  result: Record<string, unknown>,
+): Record<string, unknown> {
   const payload = structuredClone(result);
   const strip = (node: unknown, depth: number): void => {
     if (depth > 6 || !node || typeof node !== "object") return;
@@ -219,9 +223,8 @@ export function normalizeDsCatalog(result: Record<string, unknown>): DsCatalog {
     media: mediaFrom(result),
     video: httpsFrom(findProviderValue(result, ["media_url", "video_url"])),
     storeName: stringFrom(findProviderValue(result, ["store_name"])),
-    storeCountry:
-      stringFrom(findProviderValue(result, ["store_country_code"]))
-        ?.toUpperCase() ?? null,
+    storeCountry: stringFrom(findProviderValue(result, ["store_country_code"]))
+      ?.toUpperCase() ?? null,
     // The provider reports this as a percentage in some replies and a rate in
     // others; anything at or below one is read as a rate so a 98% store is
     // never recorded as 0.98%.
