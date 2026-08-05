@@ -6727,6 +6727,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No market snapshot exists for this country and currency.'**
   String get analyticsGapNoMarketSnapshot;
+
+  /// No description provided for @editImageWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit image with AI'**
+  String get editImageWithAi;
+
+  /// No description provided for @editImageWithAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The edited image is added to the gallery as a new, clearly marked image. The original is untouched, and nothing is saved until you save the draft.'**
+  String get editImageWithAiBody;
+
+  /// No description provided for @editImageInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'What should change?'**
+  String get editImageInstruction;
+
+  /// No description provided for @generateImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get generateImage;
+
+  /// No description provided for @generatedImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-generated'**
+  String get generatedImageLabel;
+
+  /// No description provided for @generatedImageCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this still shows the product a shopper will receive.'**
+  String get generatedImageCaution;
+
+  /// No description provided for @imageGeneratedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated image added to the gallery. Save the draft to keep it.'**
+  String get imageGeneratedNotice;
+
+  /// No description provided for @warningGeneratedImage.
+  ///
+  /// In en, this message translates to:
+  /// **'This gallery contains an AI-generated image. Confirm it still represents the real product before submitting.'**
+  String get warningGeneratedImage;
 }
 
 class _AppLocalizationsDelegate

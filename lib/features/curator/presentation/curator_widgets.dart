@@ -103,6 +103,7 @@ String submissionWarningMessage(BuildContext context, SubmissionWarning why) =>
       SubmissionWarning.noTags => context.l10n.warningNoTags,
       SubmissionWarning.singleImage => context.l10n.warningSingleImage,
       SubmissionWarning.noTranslation => context.l10n.warningNoTranslation,
+      SubmissionWarning.generatedImage => context.l10n.warningGeneratedImage,
     };
 
 String submissionBlockerMessage(BuildContext context, SubmissionBlocker why) =>

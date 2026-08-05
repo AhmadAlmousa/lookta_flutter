@@ -66,7 +66,9 @@ class CuratorRepository {
     return _guard(() async {
       final rows = await _client
           .from('product_media')
-          .select('id, source_url, sort_order, is_hero, crop_metadata')
+          .select(
+            'id, source_url, storage_path, sort_order, is_hero, crop_metadata, provenance',
+          )
           .eq('product_id', productId)
           .order('is_hero', ascending: false)
           .order('sort_order', ascending: true);

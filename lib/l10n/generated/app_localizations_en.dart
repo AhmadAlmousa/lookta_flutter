@@ -3844,4 +3844,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get analyticsGapNoMarketSnapshot =>
       'No market snapshot exists for this country and currency.';
+
+  @override
+  String get editImageWithAi => 'Edit image with AI';
+
+  @override
+  String get editImageWithAiBody =>
+      'The edited image is added to the gallery as a new, clearly marked image. The original is untouched, and nothing is saved until you save the draft.';
+
+  @override
+  String get editImageInstruction => 'What should change?';
+
+  @override
+  String get generateImage => 'Generate';
+
+  @override
+  String get generatedImageLabel => 'AI-generated';
+
+  @override
+  String get generatedImageCaution =>
+      'Check this still shows the product a shopper will receive.';
+
+  @override
+  String get imageGeneratedNotice =>
+      'Generated image added to the gallery. Save the draft to keep it.';
+
+  @override
+  String get warningGeneratedImage =>
+      'This gallery contains an AI-generated image. Confirm it still represents the real product before submitting.';
 }

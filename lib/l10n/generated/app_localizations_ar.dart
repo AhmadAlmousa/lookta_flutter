@@ -3813,4 +3813,32 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get analyticsGapNoMarketSnapshot =>
       'لا توجد لقطة سوق لهذه الدولة وهذه العملة.';
+
+  @override
+  String get editImageWithAi => 'تحرير الصورة بالذكاء الاصطناعي';
+
+  @override
+  String get editImageWithAiBody =>
+      'تُضاف الصورة المحرَّرة إلى المعرض كصورة جديدة تحمل علامة واضحة. الصورة الأصلية تبقى كما هي، ولا يُحفظ شيء حتى تحفظ المسودة.';
+
+  @override
+  String get editImageInstruction => 'ما الذي تريد تغييره؟';
+
+  @override
+  String get generateImage => 'إنشاء';
+
+  @override
+  String get generatedImageLabel => 'منشأة بالذكاء الاصطناعي';
+
+  @override
+  String get generatedImageCaution =>
+      'تأكد أنها ما زالت تعرض المنتج الذي سيصل إلى المتسوق.';
+
+  @override
+  String get imageGeneratedNotice =>
+      'أُضيفت الصورة المنشأة إلى المعرض. احفظ المسودة للاحتفاظ بها.';
+
+  @override
+  String get warningGeneratedImage =>
+      'يحتوي هذا المعرض على صورة منشأة بالذكاء الاصطناعي. تأكد أنها ما زالت تمثل المنتج الحقيقي قبل الإرسال.';
 }

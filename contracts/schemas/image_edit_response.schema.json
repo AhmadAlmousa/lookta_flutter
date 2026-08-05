@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/image_edit_response.schema.json",
+  "title": "Image edit response",
+  "description": "Reply from `image-edit`. The generated object is already staged in the `product-media` bucket when this returns; it becomes part of the gallery only through the `save_product_draft` the curator was going to make anyway.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["storage_path", "mime_type", "provenance"],
+  "properties": {
+    "storage_path": {
+      "type": "string",
+      "pattern": "^[0-9a-f-]{36}/generated/[0-9a-f-]{36}\\.(jpg|jpeg|png|webp)$",
+      "description": "Object key inside `product-media`. `save_product_draft` accepts this shape only for the product whose folder it names, and only when the object really exists."
+    },
+    "mime_type": {
+      "type": "string",
+      "enum": ["image/jpeg", "image/png", "image/webp"],
+      "description": "Type of the generated image. The function refuses anything else before it uploads."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generated", "human_fidelity_review_required"],
+      "description": "Where the image came from. Advisory to the client: the authoritative provenance is written by `save_product_draft` itself, so a client cannot record a generated image as an ordinary one.",
+      "properties": {
+        "generated": {
+          "const": true,
+          "description": "Always true. This endpoint has no other kind of output."
+        },
+        "provider": {
+          "type": "string",
+          "description": "Provider name that answered, as configured on /admin/ai."
+        },
+        "model": {
+          "type": ["string", "null"],
+          "description": "Model that produced the image, when the provider named one."
+        },
+        "human_fidelity_review_required": {
+          "const": true,
+          "description": "Always true. A person must confirm the edited photograph still represents the real product; the editor keeps this as a standing caution rather than a dismissible notice."
+        }
+      }
+    }
+  }
+}

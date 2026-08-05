@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/image_edit_request.schema.json",
+  "title": "Image edit request",
+  "description": "Body of the `image-edit` Edge Function. The source image is named by URL rather than uploaded: the function downloads it server-side, so a client never sends pixels and cannot substitute an image the product does not already display.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product_id", "source_url", "instruction"],
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Product being edited. Must be in `draft` or `rejected`; the function refuses anything else."
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "description": "Address of the image to edit. Fetched server-side and constrained to the approved media hosts."
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "What to change. The model is instructed never to alter a product feature, a logo, or printed text."
+    }
+  }
+}

@@ -1959,5 +1959,13 @@
   "reportsContentsGap": "It does not include earnings. No affiliate order has ever been ingested, so there is nothing measured to report — the digest says so rather than sending a row of zeroes on a schedule.",
   "analyticsGapNoDemandCeiling": "No product carries a demand reading to compare against.",
   "analyticsGapNoClicks": "Nothing was tapped, so there is no rate to compute.",
-  "analyticsGapNoMarketSnapshot": "No market snapshot exists for this country and currency."
+  "analyticsGapNoMarketSnapshot": "No market snapshot exists for this country and currency.",
+  "editImageWithAi": "Edit image with AI",
+  "editImageWithAiBody": "The edited image is added to the gallery as a new, clearly marked image. The original is untouched, and nothing is saved until you save the draft.",
+  "editImageInstruction": "What should change?",
+  "generateImage": "Generate",
+  "generatedImageLabel": "AI-generated",
+  "generatedImageCaution": "Check this still shows the product a shopper will receive.",
+  "imageGeneratedNotice": "Generated image added to the gallery. Save the draft to keep it.",
+  "warningGeneratedImage": "This gallery contains an AI-generated image. Confirm it still represents the real product before submitting."
 }

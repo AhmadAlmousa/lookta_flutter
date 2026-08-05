@@ -6,9 +6,12 @@ import '../../../core/transport/ai_contract.dart';
 import '../data/ai_model_repository.dart';
 import '../data/ai_repository.dart';
 import '../data/firebase_ai_repository.dart';
+import '../data/image_edit_repository.dart';
 
 export '../data/ai_repository.dart' show AiException, AiRepository;
 export '../data/firebase_ai_repository.dart' show FirebaseAiRepository;
+export '../data/image_edit_repository.dart'
+    show ImageEditRepository, SupabaseImageEditRepository;
 
 /// Provides the store for the one model choice the assisted surfaces share.
 ///
@@ -48,6 +51,23 @@ final aiModelCatalogueProvider = FutureProvider<List<GeminiModelOption>>((
 ) async {
   final repository = ref.watch(aiModelRepositoryProvider);
   return repository == null ? const [] : repository.catalogue();
+});
+
+/// Provides the image-edit boundary, or null when there is no backend.
+///
+/// Null rather than throwing, unlike [aiRepositoryProvider]: the gallery is
+/// rendered on the credential-free demo build and the editing action simply
+/// is not offered there, whereas the assist panel exists to be pressed and so
+/// has something to refuse with.
+final imageEditRepositoryProvider = Provider<ImageEditRepository?>((ref) {
+  if (!ref.watch(appConfigProvider).hasSupabase) {
+    return null;
+  }
+  try {
+    return SupabaseImageEditRepository(Supabase.instance.client);
+  } on StateError {
+    return null;
+  }
 });
 
 /// Provides the configured AI repository.

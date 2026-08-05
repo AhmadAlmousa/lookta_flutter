@@ -548,8 +548,14 @@ begin
 
     -- Lookta displays provider images from their own URLs and never re-hosts
     -- them; a curator's framing is stored as `crop_metadata` and applied on
-    -- load. Stored objects wait for a feature that genuinely produces new
-    -- pixels, such as background removal, so the editor cannot create one.
+    -- load. This refused every `storage_path` outright, because nothing
+    -- produced new pixels. C10 does, so decision 21's reversal condition is
+    -- met and a stored object is accepted here for the first time — but only
+    -- the exact object `image-edit` writes for *this* product, and only if it
+    -- is really in the bucket. Without both halves a client could attach any
+    -- object in storage to a product it owns, or record a row pointing at
+    -- nothing, and the gallery would render a broken image with no way to
+    -- tell which.
     if exists (
       select 1
       from jsonb_to_recordset(p_patch -> 'media') as item(
@@ -558,10 +564,41 @@ begin
       )
       where item.id is null
         and item.storage_path is not null
+        and (
+          item.storage_path !~ (
+            '^' || p_product_id::text
+            || '/generated/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$'
+          )
+          or not exists (
+            select 1
+            from storage.objects object
+            where object.bucket_id = 'product-media'
+              and object.name = item.storage_path
+          )
+        )
     ) then
       raise exception using
         errcode = '22023',
-        message = 'Stored images are not created from the editor.';
+        message = 'A stored image must be one this product generated.';
+    end if;
+
+    -- `product_media` already refuses a row that carries neither or both, but
+    -- as a `23514` naming a constraint. Refusing here says which of the two a
+    -- new image is missing, at the point the curator can still see it.
+    if exists (
+      select 1
+      from jsonb_to_recordset(p_patch -> 'media') as item(
+        id uuid,
+        source_url text,
+        storage_path text
+      )
+      where item.id is null
+        and num_nonnulls(item.source_url, item.storage_path) <> 1
+    ) then
+      raise exception using
+        errcode = '22023',
+        message = 'A new image needs exactly one of a source URL or a '
+          || 'generated image.';
     end if;
 
     -- A crop reaching past the image would render as a stretched edge, so the
@@ -644,6 +681,7 @@ begin
     insert into public.product_media (
       product_id,
       source_url,
+      storage_path,
       sort_order,
       is_hero,
       crop_metadata,
@@ -652,17 +690,30 @@ begin
     select
       p_product_id,
       item.source_url,
+      item.storage_path,
       item.sort_order,
       item.is_hero,
       coalesce(item.crop, '{}'::jsonb),
-      jsonb_build_object(
-        'origin', 'curator_added',
-        'actor_id', (select auth.uid())
-      )
+      -- The generated origin is written by the server, never carried in the
+      -- patch: it is what every later surface reads to mark the image and to
+      -- keep the fidelity caution standing, so a client able to set it could
+      -- launder a generated photograph into an ordinary one.
+      case
+        when item.storage_path is not null then jsonb_build_object(
+          'origin', 'ai_generated',
+          'actor_id', (select auth.uid()),
+          'human_fidelity_review_required', true
+        )
+        else jsonb_build_object(
+          'origin', 'curator_added',
+          'actor_id', (select auth.uid())
+        )
+      end
     from jsonb_to_recordset(p_patch -> 'media')
       as item(
         id uuid,
         source_url text,
+        storage_path text,
         sort_order integer,
         is_hero boolean,
         crop jsonb

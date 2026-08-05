@@ -76,22 +76,8 @@ class SupabaseAiRepository implements AiRepository {
     }
   }
 
-  Future<Object?> _invoke(String name, Map<String, Object?> body) async {
-    final FunctionResponse response;
-    try {
-      response = await _client.functions.invoke(name, body: body);
-    } on FunctionException catch (error) {
-      throw AiException(_message(error.details) ?? _fallback(error.status));
-    }
-    final data = response.data;
-    if (data is Map<Object?, Object?> &&
-        data['error'] is Map<Object?, Object?>) {
-      throw AiException(
-        _message(data) ?? 'The AI service refused the request.',
-      );
-    }
-    return data;
-  }
+  Future<Object?> _invoke(String name, Map<String, Object?> body) =>
+      invokeAssistedFunction(_client, name, body);
 
   /// The server's own explanation, which is safe to show here.
   ///
@@ -116,6 +102,35 @@ class SupabaseAiRepository implements AiRepository {
     501 => 'This AI action has no provider configured yet.',
     _ => 'The AI service is unavailable. Try again shortly.',
   };
+}
+
+/// Calls one assisted Edge Function and raises [AiException] on refusal.
+///
+/// Shared with `image_edit_repository.dart` rather than copied: these surfaces
+/// are staff-only, so all of them show the server's own explanation, and a
+/// second copy of that rule would be a second place for it to stop being true.
+Future<Object?> invokeAssistedFunction(
+  SupabaseClient client,
+  String name,
+  Map<String, Object?> body,
+) async {
+  final FunctionResponse response;
+  try {
+    response = await client.functions.invoke(name, body: body);
+  } on FunctionException catch (error) {
+    throw AiException(
+      SupabaseAiRepository._message(error.details) ??
+          SupabaseAiRepository._fallback(error.status),
+    );
+  }
+  final data = response.data;
+  if (data is Map<Object?, Object?> && data['error'] is Map<Object?, Object?>) {
+    throw AiException(
+      SupabaseAiRepository._message(data) ??
+          'The AI service refused the request.',
+    );
+  }
+  return data;
 }
 
 /// A safe error surfaced by an AI-assisted flow.

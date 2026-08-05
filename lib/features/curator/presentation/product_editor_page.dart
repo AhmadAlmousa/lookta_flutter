@@ -92,6 +92,13 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   String? _aiNotice;
   String? _serverDetail;
 
+  /// Preview addresses for generated images, keyed by storage path.
+  ///
+  /// `product-media` is private, so a stored object has no address the gallery
+  /// can render. These are resolved once when the editor opens and again after
+  /// each generation, rather than per rebuild.
+  final _generatedUrls = <String, String>{};
+
   CuratorProduct get _product => widget.data.product;
 
   /// The Arabic side of the form, in the shape a translation reads and writes.
@@ -117,6 +124,13 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           : stored;
     }
     _media = normalizedMedia(widget.data.media);
+    // A generated image already in the gallery has no address until one is
+    // signed, so this runs on open rather than only after a generation.
+    if (_media.any((item) => item.storagePath != null)) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _resolveGeneratedUrls(),
+      );
+    }
     _variants = normalizedVariants(widget.data.variants);
     _tagIds.addAll(widget.data.selectedTagIds);
     // Every language the patch will replace needs a form, or saving would
@@ -194,7 +208,87 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     translationCount: _translations.values
         .where((fields) => fields.read().isWritten)
         .length,
+    hasGeneratedImage: _media.any((item) => item.isGenerated),
   );
+
+  /// Resolves preview addresses for every generated image without one.
+  ///
+  /// Failures are swallowed to a missing thumbnail rather than an error state:
+  /// the gallery row still names the image, its position and its origin, so a
+  /// preview that will not load costs the curator a picture and not the
+  /// ability to reorder, re-hero or remove it.
+  Future<void> _resolveGeneratedUrls() async {
+    final repository = ref.read(imageEditRepositoryProvider);
+    if (repository == null) return;
+    final pending = _media
+        .map((item) => item.storagePath)
+        .nonNulls
+        .where((path) => !_generatedUrls.containsKey(path))
+        .toSet();
+    for (final path in pending) {
+      try {
+        final url = await repository.displayUrl(path);
+        if (!mounted) return;
+        setState(() => _generatedUrls[path] = url);
+      } on AiException {
+        continue;
+      }
+    }
+  }
+
+  /// Sends one gallery image to `image-edit` and stages what comes back.
+  ///
+  /// The generated object exists in storage the moment this returns, but the
+  /// product does not change: the image joins the gallery as an unsaved entry
+  /// and reaches Postgres only through the save the curator was going to make
+  /// anyway. That is the same rule the assist panel follows, and the reason
+  /// undoing a generation is removing a row rather than a server call.
+  ///
+  /// The new image is never made hero automatically. Promoting a generated
+  /// photograph to the one a shopper sees first is a judgement, and doing it
+  /// silently would be the single most consequential thing this action could
+  /// get wrong.
+  Future<void> _editImage(CuratorMedia item) async {
+    final repository = ref.read(imageEditRepositoryProvider);
+    final source = item.sourceUrl;
+    if (repository == null || source == null) return;
+    final instruction = await showDialog<String>(
+      context: context,
+      builder: (context) => const _ImageInstructionDialog(),
+    );
+    if (instruction == null || !mounted) return;
+
+    setState(() {
+      _aiBusy = true;
+      _aiNotice = null;
+    });
+    try {
+      final generated = await repository.edit(
+        productId: _product.id,
+        sourceUrl: source,
+        instruction: instruction,
+      );
+      if (!mounted) return;
+      setState(() {
+        _media = normalizedMedia([
+          ..._media,
+          CuratorMedia(
+            isHero: false,
+            sortOrder: _media.length,
+            storagePath: generated.storagePath,
+            isGenerated: true,
+          ),
+        ]);
+        _aiNotice = context.l10n.imageGeneratedNotice;
+      });
+      await _resolveGeneratedUrls();
+    } on AiException catch (error) {
+      if (!mounted) return;
+      setState(() => _aiNotice = error.message);
+    } finally {
+      if (mounted) setState(() => _aiBusy = false);
+    }
+  }
 
   /// Reframes one image, storing only the rectangle the curator chose.
   ///
@@ -546,6 +640,14 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 setState(() => _media = removedMedia(_media, key)),
             onCrop: _cropImage,
             onAdd: (url) => setState(() => _media = addedMedia(_media, url)),
+            generatedUrls: _generatedUrls,
+            onEditImage:
+                product.isEditable &&
+                    !_busy &&
+                    !_aiBusy &&
+                    ref.read(imageEditRepositoryProvider) != null
+                ? _editImage
+                : null,
           ),
           const SizedBox(height: 26),
           _Variants(
@@ -978,6 +1080,8 @@ class _Gallery extends StatelessWidget {
     required this.onRemove,
     required this.onCrop,
     required this.onAdd,
+    required this.generatedUrls,
+    this.onEditImage,
   });
 
   final List<CuratorMedia> media;
@@ -987,6 +1091,12 @@ class _Gallery extends StatelessWidget {
   final ValueChanged<String> onRemove;
   final ValueChanged<CuratorMedia> onCrop;
   final ValueChanged<String> onAdd;
+
+  /// Preview addresses for generated images, keyed by storage path.
+  final Map<String, String> generatedUrls;
+
+  /// Sends one image for AI editing, or null where no backend is configured.
+  final ValueChanged<CuratorMedia>? onEditImage;
 
   @override
   Widget build(BuildContext context) {
@@ -1028,10 +1138,14 @@ class _Gallery extends StatelessWidget {
                 position: index,
                 total: media.length,
                 editable: editable,
+                previewUrl: item.storagePath == null
+                    ? item.sourceUrl
+                    : generatedUrls[item.storagePath],
                 onMove: onMove,
                 onHero: onHero,
                 onRemove: onRemove,
                 onCrop: onCrop,
+                onEditImage: onEditImage,
               ),
           if (editable) ...[
             const SizedBox(height: 14),
@@ -1122,6 +1236,8 @@ class _MediaRow extends StatelessWidget {
     required this.onHero,
     required this.onRemove,
     required this.onCrop,
+    required this.previewUrl,
+    this.onEditImage,
     super.key,
   });
 
@@ -1129,10 +1245,15 @@ class _MediaRow extends StatelessWidget {
   final int position;
   final int total;
   final bool editable;
+
+  /// Address this row can render, or null while one is being resolved.
+  final String? previewUrl;
+
   final void Function(int from, int to) onMove;
   final ValueChanged<String> onHero;
   final ValueChanged<String> onRemove;
   final ValueChanged<CuratorMedia> onCrop;
+  final ValueChanged<CuratorMedia>? onEditImage;
 
   @override
   Widget build(BuildContext context) {
@@ -1149,10 +1270,10 @@ class _MediaRow extends StatelessWidget {
             height: 84,
             // The thumbnail applies the stored crop, so the row shows the
             // framing the catalogue will publish rather than the raw image.
-            child: item.sourceUrl == null
+            child: previewUrl == null
                 ? const LooktaSkeleton(width: 84, height: 84)
                 : LooktaImage.network(
-                    item.sourceUrl!,
+                    previewUrl!,
                     semanticLabel: context.l10n.imagePosition(
                       position + 1,
                       total,
@@ -1167,14 +1288,27 @@ class _MediaRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  // Stated in words so the hero is not signalled by position
-                  // or colour alone.
-                  item.isHero
-                      ? '${context.l10n.heroImage} · $framing'
-                      : '${context.l10n.imagePosition(position + 1, total)} · '
-                            '$framing',
+                  // Stated in words so neither the hero nor a generated image
+                  // is signalled by position or colour alone.
+                  [
+                    if (item.isHero)
+                      context.l10n.heroImage
+                    else
+                      context.l10n.imagePosition(position + 1, total),
+                    framing,
+                    if (item.isGenerated) context.l10n.generatedImageLabel,
+                  ].join(' · '),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
+                if (item.isGenerated) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    context.l10n.generatedImageCaution,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.lookta.mutedInk,
+                    ),
+                  ),
+                ],
                 if (editable) ...[
                   const SizedBox(height: 4),
                   Wrap(
@@ -1204,6 +1338,16 @@ class _MediaRow extends StatelessWidget {
                         icon: const Icon(Icons.crop_rotate_outlined),
                         tooltip: context.l10n.cropImage,
                       ),
+                      // Offered only on a provider photograph: editing a
+                      // generated image would compound one model's invention
+                      // with another's, and the source evidence would be two
+                      // steps away rather than one.
+                      if (onEditImage != null && !item.isGenerated)
+                        IconButton(
+                          onPressed: () => onEditImage!(item),
+                          icon: const Icon(Icons.auto_fix_high_outlined),
+                          tooltip: context.l10n.editImageWithAi,
+                        ),
                       IconButton(
                         onPressed: () => onRemove(item.key),
                         icon: const Icon(Icons.delete_outline),
@@ -1953,5 +2097,67 @@ void _applyCopy(_CopyFields fields, Map<String, Object?> content) {
 void _applyLines(TextEditingController controller, List<String> lines) {
   if (lines.isNotEmpty) {
     controller.text = lines.join('\n');
+  }
+}
+
+/// Asks what to change before an image is sent for editing.
+///
+/// A dialog rather than an inline field because generating costs a provider
+/// call and produces an object in storage: the curator should have said what
+/// they wanted before either happens, not discovered it by pressing a button.
+class _ImageInstructionDialog extends StatefulWidget {
+  const _ImageInstructionDialog();
+
+  @override
+  State<_ImageInstructionDialog> createState() =>
+      _ImageInstructionDialogState();
+}
+
+class _ImageInstructionDialogState extends State<_ImageInstructionDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.editImageWithAi),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.editImageWithAiBody,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            maxLength: 2000,
+            maxLines: 3,
+            decoration: InputDecoration(labelText: l10n.editImageInstruction),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _controller.text.trim().isEmpty
+              ? null
+              : () => Navigator.of(context).pop(_controller.text.trim()),
+          child: Text(l10n.generateImage),
+        ),
+      ],
+    );
   }
 }

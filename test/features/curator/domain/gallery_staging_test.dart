@@ -134,6 +134,7 @@ void main() {
         {
           'id': 'a',
           'source_url': 'https://example.com/a.jpg',
+          'storage_path': null,
           'sort_order': 0,
           'is_hero': true,
           'crop': <String, double>{},
@@ -141,11 +142,49 @@ void main() {
         {
           'id': 'b',
           'source_url': 'https://example.com/b.jpg',
+          'storage_path': null,
           'sort_order': 1,
           'is_hero': false,
           'crop': {'x': 0.1, 'y': 0.2, 'width': 0.5, 'height': 0.5},
         },
       ]);
+    });
+
+    test('a generated image travels as a path with no source URL', () {
+      // `product_media` allows exactly one of the two, and
+      // `save_product_draft` accepts a stored path only where `id` is null.
+      const generated = CuratorMedia(
+        isHero: false,
+        sortOrder: 1,
+        storagePath:
+            '11111111-1111-4111-8111-111111111111/generated/'
+            '22222222-2222-4222-8222-222222222222.png',
+        isGenerated: true,
+      );
+
+      final patch = mediaPatch([_source('a', isHero: true), generated]);
+
+      expect(patch.last['id'], isNull);
+      expect(patch.last['source_url'], isNull);
+      expect(patch.last['storage_path'], generated.storagePath);
+    });
+
+    test('a generated image keeps its origin through a reorder', () {
+      // Reordering rebuilds every entry, and the origin is what the editor
+      // marks the image by, so losing it here would silently unmark it.
+      const generated = CuratorMedia(
+        isHero: false,
+        sortOrder: 1,
+        storagePath:
+            '11111111-1111-4111-8111-111111111111/generated/'
+            '22222222-2222-4222-8222-222222222222.png',
+        isGenerated: true,
+      );
+
+      final moved = movedMedia([_source('a', isHero: true), generated], 1, 0);
+
+      expect(moved.first.isGenerated, isTrue);
+      expect(moved.first.storagePath, generated.storagePath);
     });
 
     test('`save_product_draft` always receives exactly one hero', () {

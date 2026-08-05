@@ -214,6 +214,14 @@ enum SubmissionWarning {
 
   /// No non-Arabic copy, so an English reader sees Arabic.
   noTranslation,
+
+  /// The gallery contains an AI-generated photograph.
+  ///
+  /// A warning rather than a blocker, and one that cannot be cleared by
+  /// editing: it is a standing statement that a person must confirm the image
+  /// still shows the product a shopper will receive. `image-edit` returns
+  /// `human_fidelity_review_required` on every reply for the same reason.
+  generatedImage,
 }
 
 /// Quality warnings for a draft about to be submitted.
@@ -224,10 +232,12 @@ List<SubmissionWarning> submissionWarnings({
   required int tagCount,
   required int imageCount,
   required int translationCount,
+  bool hasGeneratedImage = false,
 }) => <SubmissionWarning>[
   if (tagCount == 0) SubmissionWarning.noTags,
   if (imageCount == 1) SubmissionWarning.singleImage,
   if (translationCount == 0) SubmissionWarning.noTranslation,
+  if (hasGeneratedImage) SubmissionWarning.generatedImage,
 ];
 
 /// Kind of value one template field accepts.
@@ -399,6 +409,8 @@ class CuratorMedia {
     required this.sortOrder,
     this.id,
     this.sourceUrl,
+    this.storagePath,
+    this.isGenerated = false,
     this.crop,
   });
 
@@ -408,8 +420,19 @@ class CuratorMedia {
     isHero: row['is_hero'] as bool? ?? false,
     sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
     sourceUrl: row['source_url'] as String?,
+    storagePath: row['storage_path'] as String?,
+    isGenerated: _generated(row['provenance']),
     crop: MediaCrop.fromJson(row['crop_metadata']),
   );
+
+  /// Whether `save_product_draft` recorded this image as AI-generated.
+  ///
+  /// Read from the server's own provenance, never inferred from the presence
+  /// of a stored path: the origin is what every surface marks the image by, so
+  /// it has to come from the writer that is allowed to set it.
+  static bool _generated(Object? provenance) =>
+      provenance is Map<Object?, Object?> &&
+      provenance['origin'] == 'ai_generated';
 
   /// Stable media identifier, absent until the gallery change is saved.
   final String? id;
@@ -420,15 +443,28 @@ class CuratorMedia {
   /// Display order within the product gallery.
   final int sortOrder;
 
-  /// Provider image address.
+  /// Provider image address, for an image displayed from its own host.
   final String? sourceUrl;
+
+  /// Object key in `product-media`, for an image this product generated.
+  ///
+  /// Exactly one of this and [sourceUrl] is ever set: Lookta does not re-host
+  /// provider photographs, so a stored object can only be one C10 produced.
+  final String? storagePath;
+
+  /// Whether this image was produced by AI rather than by the seller.
+  ///
+  /// Marked wherever the image appears, and the reason the editor keeps a
+  /// standing caution: a generated photograph is still a claim about what a
+  /// shopper will receive, and a person has to confirm it.
+  final bool isGenerated;
 
   /// Curator framing applied on load, when one was recorded.
   final MediaCrop? crop;
 
   /// Identity within an unsaved gallery, where a new image has no server
   /// identifier yet.
-  String get key => id ?? sourceUrl ?? '';
+  String get key => id ?? sourceUrl ?? storagePath ?? '';
 
   /// Copies this image with individual fields replaced.
   ///
@@ -443,6 +479,8 @@ class CuratorMedia {
     isHero: isHero ?? this.isHero,
     sortOrder: sortOrder ?? this.sortOrder,
     sourceUrl: sourceUrl,
+    storagePath: storagePath,
+    isGenerated: isGenerated,
     crop: crop == null ? this.crop : crop.value,
   );
 }
@@ -567,6 +605,10 @@ List<Map<String, Object?>> mediaPatch(List<CuratorMedia> media) =>
         <String, Object?>{
           'id': item.id,
           'source_url': item.sourceUrl,
+          // Only ever set on a new item: `save_product_draft` accepts a stored
+          // path exclusively where `id` is null, and refuses any path that is
+          // not an object this product generated.
+          'storage_path': item.storagePath,
           'sort_order': item.sortOrder,
           'is_hero': item.isHero,
           'crop': item.crop?.toJson() ?? const <String, double>{},
