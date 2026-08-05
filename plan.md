@@ -1132,8 +1132,36 @@ sequential.**
   refused by its own configuration** before it reaches a provider. That belongs
   to C10, and `provider_name` doing double duty as both a display label and a
   routing key is the reason it can happen at all.
-- **Still open in wave 8**: C10 itself, the `job_runs` reading surface, CI, the
-  curator-authoring journey, and the two web parity gaps.
+- **C10's server half is built and deployed.** `callProviderGateway` refused
+  every image payload with a 501 because no vendor had been chosen; the choice
+  is **Gemini through the existing OpenAI-compatible layer**, so `_shared/ai_image.ts`
+  builds a multimodal chat completion rather than calling an images endpoint.
+  That reuses the preset table, the provider-name refusal, the fallback pair
+  and the key resolution unchanged — **no second vendor and no new credential
+  kind**. Prose instead of pixels is a refusal rather than a partial success,
+  and an output type outside the three allowed, or an oversized one, is refused
+  at the boundary that spoke to the provider. Twelve new tests, all needing no
+  permissions. `image-edit` redeployed.
+- **Two gates were already red on `main`, and this work sits on both.**
+  `providerBaseUrl` read `Deno.env.get`, which throws `NotCapable` without
+  `--allow-env`, so **ten of the thirty-six `_shared` tests were failing** under
+  the no-permissions command the README prescribes — while looking like
+  provider-routing failures. Every deployment-secret read now goes through
+  `readEnv`, which treats unreadable and absent alike. And `ds_catalog.ts` had
+  drifted out of `deno fmt`, so the formatting gate was red too. The directory
+  is now 49 green with `--allow-env`.
+- **One claim in this plan was wrong and is corrected**: the Edge Function
+  tests do *not* all run without permissions. `provider_test.ts` calls
+  `Deno.env.set` itself, so it has always needed `--allow-env`. The principle
+  is worth keeping and the file is the exception; making it injectable rather
+  than env-driven is a follow-up, not a thing to assert.
+- **Still open in wave 8**: C10's client half — the decision 21 migration
+  narrowing `save_product_draft`'s `storage_path` refusal, the two contracts,
+  the repository, and the editor surface with its generated-image mark and
+  standing fidelity caution — plus the `job_runs` reading surface, CI, the
+  curator-authoring journey, and the two web parity gaps. **C10 cannot be
+  exercised live until `ai_image` holds a resolvable provider name and a key**;
+  it has neither, and `"AI image"` is a display label the router refuses.
 
 **5 August 2026 — the deploy gap is closed for migrations. All seven
 are live, and deploying found a defect nothing else could have.**
