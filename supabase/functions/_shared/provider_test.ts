@@ -252,7 +252,11 @@ Deno.test("an administrator cannot name an address, only a provider", () => {
   }
 });
 
-Deno.test("image editing refuses rather than guessing a vendor", async () => {
+Deno.test("image editing refuses when no image model is configured", async () => {
+  // This used to assert a blanket 501: C10 had chosen no vendor, so every
+  // image payload was refused before any credential was read. It now routes
+  // like the other two, and the refusal it keeps is the honest one — a grant
+  // with a key but no image model cannot call anything.
   let code = "";
   try {
     await capture(
@@ -264,7 +268,24 @@ Deno.test("image editing refuses rather than guessing a vendor", async () => {
   } catch (error) {
     code = (error as { code?: string }).code ?? String(error);
   }
-  assertEqual(code, "provider_not_configured", "501 refusal");
+  assertEqual(code, "provider_not_configured", "no image model");
+});
+
+Deno.test("an image payload with no key at all is refused", async () => {
+  // The state `ai_image` is actually in on the live project: a row exists,
+  // carries the seeded display label, and holds no key.
+  let code = "";
+  try {
+    await capture(
+      { provider_name: "AI image" },
+      null,
+      { instruction: "brighten", image: { base64: "x" } },
+      () => modelReply({}),
+    );
+  } catch (error) {
+    code = (error as { code?: string }).code ?? String(error);
+  }
+  assertEqual(code, "provider_not_configured", "no key");
 });
 
 Deno.test("every action ai-assist accepts has an answer shape", () => {
