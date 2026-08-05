@@ -11,6 +11,7 @@ import '../domain/catalog_governance_models.dart';
 import '../domain/drift_models.dart';
 import '../domain/earnings_models.dart';
 import '../domain/operations_models.dart';
+import '../domain/product_analytics.dart';
 
 /// Reads and mutates the whole catalogue on behalf of an administrator.
 ///
@@ -1147,6 +1148,113 @@ class AdminRepository {
     return _guard(() async {
       final response = await _client.rpc<Object?>('promotion_expiry_calendar');
       return PromotionCalendar.fromJson(response);
+    });
+  }
+
+  // --- Product analytics (A4) -------------------------------------------
+
+  /// Loads the filtered product analytics table.
+  ///
+  /// Every filter is optional and every one is passed through, including the
+  /// nulls: the RPC reads a null as "no filter", so omitting a key and
+  /// sending it null mean the same thing, and sending them all keeps this
+  /// call's shape identical whichever filters the screen has set.
+  Future<ProductAnalytics> fetchProductAnalytics({
+    String status = 'all',
+    String? categoryId,
+    String? subcategoryId,
+    ProductAnalyticsSort sort = ProductAnalyticsSort.orders30d,
+    GrowthPeriod growthPeriod = GrowthPeriod.month,
+    double? minPrice,
+    double? maxPrice,
+    int? minOrders,
+    double? minGrowth,
+    int days = 30,
+    int limit = 50,
+    int offset = 0,
+  }) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'admin_analytics_products',
+        params: <String, Object?>{
+          'p_status': status,
+          'p_category_id': categoryId,
+          'p_subcategory_id': subcategoryId,
+          'p_sort': sort.code,
+          'p_growth_period': growthPeriod.code,
+          'p_min_price': minPrice,
+          'p_max_price': maxPrice,
+          'p_min_orders': minOrders,
+          'p_min_growth': minGrowth,
+          'p_days': days,
+          'p_limit': limit,
+          'p_offset': offset,
+        },
+      );
+      return ProductAnalytics.fromJson(response);
+    });
+  }
+
+  /// Loads attributed orders grouped by the country they shipped to.
+  Future<CountryAnalytics> fetchCountryAnalytics({
+    String? country,
+    int days = 365,
+    int limit = 50,
+  }) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'admin_analytics_countries',
+        params: <String, Object?>{
+          'p_country': country,
+          'p_days': days,
+          'p_limit': limit,
+        },
+      );
+      return CountryAnalytics.fromJson(response);
+    });
+  }
+
+  /// Loads products ranked by their opportunity score in one market.
+  Future<OpportunityLeaderboard> fetchOpportunityLeaderboard({
+    String country = 'SA',
+    String currency = 'SAR',
+    int limit = 20,
+  }) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'opportunity_leaderboard',
+        params: <String, Object?>{
+          'p_country': country,
+          'p_currency': currency,
+          'p_limit': limit,
+        },
+      );
+      return OpportunityLeaderboard.fromJson(response);
+    });
+  }
+
+  /// Loads one product's recorded observations over a window.
+  Future<ProductHistory> fetchProductHistory(
+    String productId, {
+    int days = 30,
+  }) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'admin_product_history',
+        params: <String, Object?>{'p_product_id': productId, 'p_days': days},
+      );
+      return ProductHistory.fromJson(response);
+    });
+  }
+
+  /// Loads how much history exists for one product.
+  Future<ProductConfidence> fetchProductConfidence(String productId) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'admin_product_confidence',
+        params: <String, Object?>{'p_product_id': productId},
+      );
+      return ProductConfidence.fromJson(response);
     });
   }
 }

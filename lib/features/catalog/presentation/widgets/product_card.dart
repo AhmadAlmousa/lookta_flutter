@@ -22,8 +22,10 @@ const marketBadgeVerticalPadding = 3.0;
 ///
 /// Forced, because a fallback font — Arabic glyphs on a Latin build — would
 /// otherwise render a line taller than the row the grid already reserved.
-StrutStyle marketBadgeStrut(TextStyle? style) =>
-    StrutStyle.fromTextStyle(style ?? const TextStyle(), forceStrutHeight: true);
+StrutStyle marketBadgeStrut(TextStyle? style) => StrutStyle.fromTextStyle(
+  style ?? const TextStyle(),
+  forceStrutHeight: true,
+);
 
 /// Extra card height a badge row needs, or zero when no card will show one.
 ///

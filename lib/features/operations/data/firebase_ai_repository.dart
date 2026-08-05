@@ -141,8 +141,9 @@ class FirebaseAiRepository implements AiRepository {
   /// is not available" and "App Check rejected this device" need different
   /// responses, and a single generic notice would hide which one happened.
   static String _message(FirebaseAIException error) => switch (error) {
-    InvalidApiKey() => 'Firebase rejected this app. Check that App Check is '
-        'registered for this build.',
+    InvalidApiKey() =>
+      'Firebase rejected this app. Check that App Check is '
+          'registered for this build.',
     UnsupportedUserLocation() => 'Gemini is not available in this region.',
     ServiceApiNotEnabled() => error.message,
     QuotaExceeded() => 'The Gemini quota is exhausted. Try again later.',

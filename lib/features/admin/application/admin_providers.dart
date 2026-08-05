@@ -11,6 +11,7 @@ import '../domain/catalog_governance_models.dart';
 import '../domain/drift_models.dart';
 import '../domain/earnings_models.dart';
 import '../domain/operations_models.dart';
+import '../domain/product_analytics.dart';
 
 /// Provides catalogue-wide access for the signed-in administrator.
 ///
@@ -264,3 +265,229 @@ final promotionCalendarProvider = FutureProvider<PromotionCalendar>((
       ? PromotionCalendar.empty
       : repository.fetchPromotionCalendar();
 });
+
+// --- Product analytics (A4) ---------------------------------------------
+
+/// Every filter the product analytics table can be narrowed by.
+///
+/// One immutable value rather than a provider per filter, so a change to two
+/// filters at once issues one request instead of two, and so the page offset
+/// can be reset alongside the filter that invalidated it.
+class ProductAnalyticsFilter {
+  /// Creates a filter set.
+  const ProductAnalyticsFilter({
+    this.status = 'all',
+    this.categoryId,
+    this.subcategoryId,
+    this.sort = ProductAnalyticsSort.orders30d,
+    this.growthPeriod = GrowthPeriod.month,
+    this.minPrice,
+    this.maxPrice,
+    this.minOrders,
+    this.minGrowth,
+    this.offset = 0,
+  });
+
+  /// Lifecycle status, or `all`.
+  final String status;
+
+  /// The category to narrow to, including its children.
+  final String? categoryId;
+
+  /// A single subcategory to narrow to.
+  final String? subcategoryId;
+
+  /// The key rows are ordered by.
+  final ProductAnalyticsSort sort;
+
+  /// The period growth is compared across.
+  final GrowthPeriod growthPeriod;
+
+  /// The lowest price to include.
+  final double? minPrice;
+
+  /// The highest price to include.
+  final double? maxPrice;
+
+  /// The lowest provider order count to include.
+  final int? minOrders;
+
+  /// The lowest growth percentage to include.
+  ///
+  /// Setting this excludes every unmeasured row rather than treating a null
+  /// as zero: asking for "at least 5% growth" is asking for a measurement.
+  final double? minGrowth;
+
+  /// How many rows to skip.
+  final int offset;
+
+  /// How many rows one page holds.
+  static const pageSize = 50;
+
+  /// Returns a copy with the given changes, resetting the page.
+  ///
+  /// Any change to what is being filtered invalidates the offset — page three
+  /// of the old result is not page three of the new one — so every caller
+  /// except [atOffset] starts again at the first page.
+  ProductAnalyticsFilter copyWith({
+    String? status,
+    Object? categoryId = _unset,
+    Object? subcategoryId = _unset,
+    ProductAnalyticsSort? sort,
+    GrowthPeriod? growthPeriod,
+    Object? minPrice = _unset,
+    Object? maxPrice = _unset,
+    Object? minOrders = _unset,
+    Object? minGrowth = _unset,
+  }) {
+    return ProductAnalyticsFilter(
+      status: status ?? this.status,
+      categoryId: categoryId == _unset
+          ? this.categoryId
+          : categoryId as String?,
+      subcategoryId: subcategoryId == _unset
+          ? this.subcategoryId
+          : subcategoryId as String?,
+      sort: sort ?? this.sort,
+      growthPeriod: growthPeriod ?? this.growthPeriod,
+      minPrice: minPrice == _unset ? this.minPrice : minPrice as double?,
+      maxPrice: maxPrice == _unset ? this.maxPrice : maxPrice as double?,
+      minOrders: minOrders == _unset ? this.minOrders : minOrders as int?,
+      minGrowth: minGrowth == _unset ? this.minGrowth : minGrowth as double?,
+    );
+  }
+
+  /// Returns a copy showing the page starting at [offset].
+  ProductAnalyticsFilter atOffset(int offset) {
+    return ProductAnalyticsFilter(
+      status: status,
+      categoryId: categoryId,
+      subcategoryId: subcategoryId,
+      sort: sort,
+      growthPeriod: growthPeriod,
+      minPrice: minPrice,
+      maxPrice: maxPrice,
+      minOrders: minOrders,
+      minGrowth: minGrowth,
+      offset: offset < 0 ? 0 : offset,
+    );
+  }
+
+  /// Whether anything has been narrowed at all.
+  bool get isNarrowed =>
+      status != 'all' ||
+      categoryId != null ||
+      subcategoryId != null ||
+      minPrice != null ||
+      maxPrice != null ||
+      minOrders != null ||
+      minGrowth != null;
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProductAnalyticsFilter &&
+        other.status == status &&
+        other.categoryId == categoryId &&
+        other.subcategoryId == subcategoryId &&
+        other.sort == sort &&
+        other.growthPeriod == growthPeriod &&
+        other.minPrice == minPrice &&
+        other.maxPrice == maxPrice &&
+        other.minOrders == minOrders &&
+        other.minGrowth == minGrowth &&
+        other.offset == offset;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    status,
+    categoryId,
+    subcategoryId,
+    sort,
+    growthPeriod,
+    minPrice,
+    maxPrice,
+    minOrders,
+    minGrowth,
+    offset,
+  );
+}
+
+const _unset = Object();
+
+/// Holds the filters the product analytics table is reading through.
+class ProductAnalyticsFilterController
+    extends Notifier<ProductAnalyticsFilter> {
+  @override
+  ProductAnalyticsFilter build() => const ProductAnalyticsFilter();
+
+  /// Replaces the whole filter set.
+  void replace(ProductAnalyticsFilter filter) => state = filter;
+
+  /// Moves to the page starting at [offset].
+  void showPage(int offset) => state = state.atOffset(offset);
+
+  /// Clears every filter, keeping the sort and period the reader chose.
+  void clear() {
+    state = ProductAnalyticsFilter(
+      sort: state.sort,
+      growthPeriod: state.growthPeriod,
+    );
+  }
+}
+
+/// The filters the product analytics table is reading through.
+final productAnalyticsFilterProvider =
+    NotifierProvider<ProductAnalyticsFilterController, ProductAnalyticsFilter>(
+      ProductAnalyticsFilterController.new,
+    );
+
+/// The filtered product table, over the selected window.
+final productAnalyticsProvider = FutureProvider<ProductAnalytics>((ref) async {
+  final filter = ref.watch(productAnalyticsFilterProvider);
+  return _require(ref).fetchProductAnalytics(
+    status: filter.status,
+    categoryId: filter.categoryId,
+    subcategoryId: filter.subcategoryId,
+    sort: filter.sort,
+    growthPeriod: filter.growthPeriod,
+    minPrice: filter.minPrice,
+    maxPrice: filter.maxPrice,
+    minOrders: filter.minOrders,
+    minGrowth: filter.minGrowth,
+    days: ref.watch(analyticsWindowProvider),
+    limit: ProductAnalyticsFilter.pageSize,
+    offset: filter.offset,
+  );
+});
+
+/// Attributed orders grouped by ship-to country.
+///
+/// A year rather than the shared window, for the reason earnings uses one: an
+/// affiliate order settles weeks after the click that produced it.
+final countryAnalyticsProvider = FutureProvider<CountryAnalytics>((ref) async {
+  return _require(ref).fetchCountryAnalytics(days: 365);
+});
+
+/// Products ranked by their opportunity score in the default market.
+final opportunityLeaderboardProvider = FutureProvider<OpportunityLeaderboard>((
+  ref,
+) async {
+  return _require(ref).fetchOpportunityLeaderboard();
+});
+
+/// One product's recorded observations over the selected window.
+final productHistoryProvider = FutureProvider.family<ProductHistory, String>((
+  ref,
+  productId,
+) async {
+  return _require(
+    ref,
+  ).fetchProductHistory(productId, days: ref.watch(analyticsWindowProvider));
+});
+
+/// How much history exists for one product.
+final productConfidenceProvider =
+    FutureProvider.family<ProductConfidence, String>((ref, productId) async {
+      return _require(ref).fetchProductConfidence(productId);
+    });

@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/admin_analytics_products.schema.json",
+  "title": "Administrator product analytics",
+  "description": "Result of `public.admin_analytics_products(...)`: a filtered, sorted, paginated product table with a catalogue-wide summary. Money is decimal text and per currency. Every unmeasurable figure is null with a reason code beside it, never zero — `growth_percent` is null on every row until `ali-sync` has run twice, and `growth_reason` says which absence it is. `estimated_value` is a price multiplied by a provider order count and is never settled money.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "window_days",
+    "since",
+    "growth_period",
+    "sort",
+    "total",
+    "summary",
+    "items"
+  ],
+  "properties": {
+    "window_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "since": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "growth_period": {
+      "type": "string",
+      "enum": [
+        "week",
+        "month",
+        "year"
+      ]
+    },
+    "sort": {
+      "type": "string",
+      "enum": [
+        "orders_30d",
+        "growth",
+        "estimated_value",
+        "price_low",
+        "price_high"
+      ]
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tracked_products",
+        "orders_30d",
+        "products_with_orders",
+        "attributed_orders",
+        "attributed_units",
+        "attribution_available",
+        "attributed_gmv",
+        "estimated_value",
+        "latest_observed_at",
+        "observation_count",
+        "growth_available",
+        "growth_unavailable_reason"
+      ],
+      "properties": {
+        "tracked_products": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orders_30d": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "products_with_orders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attributed_orders": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "attributed_units": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "attribution_available": {
+          "description": "False while `affiliate-link` sends one static tracking id, so attributed figures are unmeasured rather than zero.",
+          "type": "boolean"
+        },
+        "attributed_gmv": {
+          "description": "Money, per currency. Decimal text, never a number.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency_code",
+              "amount"
+            ],
+            "properties": {
+              "currency_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            }
+          }
+        },
+        "estimated_value": {
+          "description": "Money, per currency. Decimal text, never a number.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency_code",
+              "amount"
+            ],
+            "properties": {
+              "currency_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            }
+          }
+        },
+        "latest_observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "observation_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "growth_available": {
+          "type": "boolean"
+        },
+        "growth_unavailable_reason": {
+          "description": "Why the figure beside it is null. Absent or null when it was measured.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "no_observations",
+            "insufficient_history",
+            "single_observation",
+            "no_baseline",
+            "no_order_readings",
+            "zero_baseline",
+            "no_attribution",
+            "not_stored",
+            null
+          ]
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "status",
+          "category_id",
+          "category_name",
+          "parent_category_id",
+          "parent_category_name",
+          "hero_image_url",
+          "source_shop_name",
+          "orders_30d",
+          "growth_percent",
+          "growth_reason",
+          "observations",
+          "last_observed_at",
+          "price",
+          "estimated_value",
+          "top_ship_to_country"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "category_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parent_category_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "parent_category_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hero_image_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_shop_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orders_30d": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "growth_percent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "growth_reason": {
+            "description": "Why the figure beside it is null. Absent or null when it was measured.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_observations",
+              "insufficient_history",
+              "single_observation",
+              "no_baseline",
+              "no_order_readings",
+              "zero_baseline",
+              "no_attribution",
+              "not_stored",
+              null
+            ]
+          },
+          "observations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "price": {
+            "description": "Money, per currency. Decimal text, never a number.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "currency_code",
+                "amount"
+              ],
+              "properties": {
+                "currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+                }
+              }
+            }
+          },
+          "estimated_value": {
+            "description": "Money, per currency. Decimal text, never a number.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "currency_code",
+                "amount"
+              ],
+              "properties": {
+                "currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+                }
+              }
+            }
+          },
+          "top_ship_to_country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

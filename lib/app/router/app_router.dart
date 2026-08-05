@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/navigation/internal_destination.dart';
 import '../../features/account/presentation/profile_page.dart';
+import '../../features/admin/presentation/admin_analytics_page.dart';
 import '../../features/admin/presentation/admin_dashboard.dart';
 import '../../features/admin/presentation/admin_earnings_page.dart';
+import '../../features/admin/presentation/admin_product_analytics_page.dart';
 import '../../features/admin/presentation/admin_products_page.dart';
 import '../../features/admin/presentation/admin_settings_page.dart';
 import '../../features/admin/presentation/admin_snapshots_page.dart';
@@ -378,6 +380,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'promotion-calendar',
             builder: (context, state) => _admin(state, 'promotion-calendar'),
           ),
+          // The detail route is declared before the list's own section so a
+          // product identifier can never be read as a section name.
+          GoRoute(
+            path: 'analytics/:id',
+            builder: (context, state) => _guarded(
+              state,
+              RoleRequirement.administrator,
+              RoleWorkspacePage(
+                role: WorkspaceRole.administrator,
+                activeDestination: 'analytics',
+                child: AdminProductAnalyticsPage(
+                  productId: state.pathParameters['id'] ?? '',
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: 'analytics',
+            builder: (context, state) => _admin(state, 'analytics'),
+          ),
           GoRoute(
             path: 'users',
             builder: (context, state) => _admin(state, 'users'),
@@ -442,6 +464,7 @@ Widget _admin(GoRouterState state, String section) {
     'engagement' => const EngagementPage(),
     'translations' => const AdminTranslationsPage(),
     'promotion-calendar' => const PromotionCalendarPage(),
+    'analytics' => const AdminAnalyticsPage(),
     'users' => const AdminUsersPage(),
     'broadcasts' => const BroadcastsPage(),
     'audit' => const AuditPage(),

@@ -137,10 +137,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Editorial model'), findsOneWidget);
-    expect(
-      find.text(FirebaseAiRepository.defaultModelName),
-      findsOneWidget,
-    );
+    expect(find.text(FirebaseAiRepository.defaultModelName), findsOneWidget);
     // Test before Save: the catalogue lists withdrawn models that fail only on
     // a real call, so saving one unverified is the trap this ordering avoids.
     expect(find.widgetWithText(OutlinedButton, 'Test'), findsOneWidget);
@@ -199,7 +196,10 @@ class _Harness extends StatelessWidget {
         ),
         adminRepositoryProvider.overrideWithValue(repository),
         adminProviderGrantsProvider.overrideWith(
-          (ref) => <ProviderGrant>[_grant, ...(services ?? const <ProviderGrant>[_service])],
+          (ref) => <ProviderGrant>[
+            _grant,
+            ...(services ?? const <ProviderGrant>[_service]),
+          ],
         ),
         adminSettingsProvider.overrideWith(
           (ref) => const InterfaceSettings(

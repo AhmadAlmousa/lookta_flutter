@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/admin_product_history.schema.json",
+  "title": "Administrator product history",
+  "description": "Result of `public.admin_product_history(p_product_id, p_days)`: one product's recorded price and demand observations, oldest first. Money is decimal text and per currency. `lowest_price` and `highest_price` come from the observations, so both are empty rather than equal to the current price when nothing was recorded — a low that is really today's price would read as a fact about the price history.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "window_days",
+    "since",
+    "product",
+    "points"
+  ],
+  "properties": {
+    "window_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "since": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "status",
+        "category_name",
+        "parent_category_name",
+        "source_shop_name",
+        "orders_30d",
+        "hero_image_url",
+        "price",
+        "lowest_price",
+        "highest_price",
+        "latest_observed_orders_30d"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "slug": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "category_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parent_category_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_shop_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "orders_30d": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "hero_image_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "price": {
+          "description": "Money, per currency. Decimal text, never a number.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency_code",
+              "amount"
+            ],
+            "properties": {
+              "currency_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            }
+          }
+        },
+        "lowest_price": {
+          "description": "Money, per currency. Decimal text, never a number.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency_code",
+              "amount"
+            ],
+            "properties": {
+              "currency_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            }
+          }
+        },
+        "highest_price": {
+          "description": "Money, per currency. Decimal text, never a number.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency_code",
+              "amount"
+            ],
+            "properties": {
+              "currency_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            }
+          }
+        },
+        "latest_observed_orders_30d": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "observed_at",
+          "orders_30d",
+          "availability",
+          "positive_feedback_percent",
+          "price"
+        ],
+        "properties": {
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "orders_30d": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "availability": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "positive_feedback_percent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "price": {
+            "description": "Money, per currency. Decimal text, never a number.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "currency_code",
+                "amount"
+              ],
+              "properties": {
+                "currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1741,5 +1741,148 @@
       }
     }
   },
-  "alertValueMissing": "not recorded"
+  "alertValueMissing": "not recorded",
+  "navAnalytics": "Product analytics",
+  "analyticsBody": "Which products are worth merchandising, and what this database can actually prove.",
+  "analyticsViewProducts": "Products",
+  "analyticsViewCountries": "Countries",
+  "analyticsViewOpportunities": "Opportunities",
+  "analyticsFilters": "Filters",
+  "analyticsSort": "Sort by",
+  "analyticsSortOrders": "Orders (30 days)",
+  "analyticsSortGrowth": "Growth",
+  "analyticsSortEstimatedValue": "Estimated value",
+  "analyticsSortPriceLow": "Price, lowest first",
+  "analyticsSortPriceHigh": "Price, highest first",
+  "analyticsGrowthPeriod": "Compare across",
+  "analyticsPeriodWeek": "A week",
+  "analyticsPeriodMonth": "A month",
+  "analyticsPeriodYear": "A year",
+  "analyticsMinPrice": "Min price",
+  "analyticsMaxPrice": "Max price",
+  "analyticsMinOrders": "Min orders",
+  "analyticsMinGrowth": "Min growth %",
+  "analyticsMinGrowthWarning": "A minimum growth excludes every product whose growth has not been measured, which today is all of them.",
+  "analyticsClearFilters": "Clear filters",
+  "analyticsSummary": "Across these filters",
+  "analyticsTrackedProducts": "Products",
+  "analyticsOrders30d": "Orders (30 days)",
+  "analyticsProductsWithOrders": "With an order count",
+  "analyticsObservations": "Readings",
+  "analyticsEstimatedValue": "Estimated value",
+  "analyticsEstimatedValueNote": "An estimate: the current price multiplied by the order count AliExpress reports. None of this money was settled.",
+  "analyticsAttributedGmv": "Attributed sales",
+  "analyticsAttributionUnavailable": "No order can be traced to the tap that produced it: the affiliate link sends one tracking identifier for every product, so attributed sales are unmeasured rather than zero.",
+  "analyticsNotMeasured": "Not measured",
+  "analyticsNoPrice": "No price",
+  "analyticsPrice": "Price",
+  "analyticsUntitled": "Untitled product",
+  "analyticsPrevious": "Previous",
+  "analyticsNext": "Next",
+  "analyticsEmptyTitle": "No products yet",
+  "analyticsEmptyBody": "The catalogue is empty, so there is nothing to measure.",
+  "analyticsFilteredEmptyTitle": "Nothing matches these filters",
+  "analyticsFilteredEmptyBody": "Widen or clear the filters to see the catalogue again.",
+  "analyticsGrowthNoObservations": "Growth is unmeasured: the product sync has never run, so this database holds no second reading to compare against.",
+  "analyticsGrowthInsufficient": "Growth is unmeasured: there is history, but not yet two readings a full period apart.",
+  "analyticsGrowthUnavailable": "Growth is unmeasured for every product in this view.",
+  "analyticsGapNoObservations": "The product sync has never run.",
+  "analyticsGapInsufficient": "Not enough history to compare against.",
+  "analyticsGapNoOrderReadings": "No reading recorded an order count.",
+  "analyticsGapZeroBaseline": "The earlier reading recorded no orders.",
+  "analyticsGapNoAttribution": "No order has been traced to a tap.",
+  "analyticsGapNotStored": "This value is not stored anywhere in this database.",
+  "analyticsCountriesEmptyTitle": "No orders to break down",
+  "analyticsCountriesEmptyBody": "No affiliate order has been ingested, so there is no ship-to country to group by. This is a job that has not run, not a market that never bought.",
+  "analyticsCountryTotals": "Across every country",
+  "analyticsOrders": "Orders",
+  "analyticsUnits": "Units",
+  "analyticsProducts": "Products",
+  "analyticsGmv": "Sales",
+  "analyticsCommission": "Commission",
+  "analyticsCountryUnknown": "No country recorded",
+  "analyticsOpportunityEmptyTitle": "Nothing to rank yet",
+  "analyticsOpportunityEmptyBody": "No product carries a measurable component, so no score can be composed.",
+  "analyticsMeasuredComponents": "{measured} of {total} components measured",
+  "@analyticsMeasuredComponents": {
+    "placeholders": {
+      "measured": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCountrySubtitle": "{orders} orders · {units} units · {products} products",
+  "@analyticsCountrySubtitle": {
+    "placeholders": {
+      "orders": {
+        "type": "int"
+      },
+      "units": {
+        "type": "int"
+      },
+      "products": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsOpportunityMarket": "Scored for {country}, priced in {currency}.",
+  "@analyticsOpportunityMarket": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsComponentDemand": "Demand",
+  "analyticsComponentMomentum": "Momentum",
+  "analyticsComponentMonetization": "Commission",
+  "analyticsComponentConversion": "Conversion",
+  "analyticsComponentMarketFit": "Market fit",
+  "analyticsComponentStability": "Stability",
+  "analyticsComponentUnknown": "Unrecognized",
+  "analyticsPageOf": "{first}–{last} of {total}",
+  "@analyticsPageOf": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsHistoryTitle": "Product history",
+  "analyticsHistoryBody": "What this database has recorded about one product over time.",
+  "analyticsHistoryEmptyTitle": "Nothing recorded yet",
+  "analyticsHistoryEmptyBody": "No reading has ever been taken for this product, so there is no price or demand history to show.",
+  "analyticsConfidence": "History coverage",
+  "analyticsConfidenceLevel": "Coverage",
+  "analyticsConfidenceReadings": "Readings",
+  "analyticsConfidenceSpan": "Spanning",
+  "analyticsConfidenceMeaning": "This measures how long this database has watched the product. It says nothing about whether the product is any good.",
+  "analyticsConfidenceStale": "The newest reading is over a week old.",
+  "analyticsConfidenceNone": "None",
+  "analyticsConfidenceLow": "Low",
+  "analyticsConfidenceMedium": "Medium",
+  "analyticsConfidenceHigh": "High",
+  "analyticsReadings": "Readings",
+  "analyticsLowestPrice": "Lowest seen",
+  "analyticsHighestPrice": "Highest seen",
+  "analyticsDays": "{days} days",
+  "@analyticsDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

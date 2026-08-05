@@ -1604,5 +1604,148 @@
   "alertTypeAvailability": "التوفّر",
   "alertTypeUnknown": "تنبيه غير معروف",
   "alertChangeLine": "كان {before} → {after}",
-  "alertValueMissing": "غير مسجّل"
+  "alertValueMissing": "غير مسجّل",
+  "navAnalytics": "تحليلات المنتجات",
+  "analyticsBody": "أي المنتجات تستحق العرض، وما الذي تستطيع قاعدة البيانات إثباته فعلاً.",
+  "analyticsViewProducts": "المنتجات",
+  "analyticsViewCountries": "الدول",
+  "analyticsViewOpportunities": "الفرص",
+  "analyticsFilters": "عوامل التصفية",
+  "analyticsSort": "الترتيب حسب",
+  "analyticsSortOrders": "الطلبات (٣٠ يوماً)",
+  "analyticsSortGrowth": "النمو",
+  "analyticsSortEstimatedValue": "القيمة التقديرية",
+  "analyticsSortPriceLow": "السعر، الأقل أولاً",
+  "analyticsSortPriceHigh": "السعر، الأعلى أولاً",
+  "analyticsGrowthPeriod": "المقارنة عبر",
+  "analyticsPeriodWeek": "أسبوع",
+  "analyticsPeriodMonth": "شهر",
+  "analyticsPeriodYear": "سنة",
+  "analyticsMinPrice": "أدنى سعر",
+  "analyticsMaxPrice": "أعلى سعر",
+  "analyticsMinOrders": "أدنى عدد طلبات",
+  "analyticsMinGrowth": "أدنى نمو ٪",
+  "analyticsMinGrowthWarning": "تحديد حد أدنى للنمو يستبعد كل منتج لم يُقَس نموه، وهو اليوم كل المنتجات.",
+  "analyticsClearFilters": "مسح عوامل التصفية",
+  "analyticsSummary": "ضمن هذه التصفية",
+  "analyticsTrackedProducts": "المنتجات",
+  "analyticsOrders30d": "الطلبات (٣٠ يوماً)",
+  "analyticsProductsWithOrders": "لديها عدد طلبات",
+  "analyticsObservations": "القراءات",
+  "analyticsEstimatedValue": "القيمة التقديرية",
+  "analyticsEstimatedValueNote": "تقدير: السعر الحالي مضروباً في عدد الطلبات الذي تذكره AliExpress. لم يُحصَّل أي من هذا المال.",
+  "analyticsAttributedGmv": "المبيعات المنسوبة",
+  "analyticsAttributionUnavailable": "لا يمكن ربط أي طلب بالنقرة التي أنتجته: رابط الإحالة يرسل معرّف تتبع واحداً لكل المنتجات، لذا فالمبيعات المنسوبة غير مقاسة وليست صفراً.",
+  "analyticsNotMeasured": "غير مقاس",
+  "analyticsNoPrice": "لا سعر",
+  "analyticsPrice": "السعر",
+  "analyticsUntitled": "منتج بلا عنوان",
+  "analyticsPrevious": "السابق",
+  "analyticsNext": "التالي",
+  "analyticsEmptyTitle": "لا منتجات بعد",
+  "analyticsEmptyBody": "الكتالوج فارغ، فلا شيء يمكن قياسه.",
+  "analyticsFilteredEmptyTitle": "لا شيء يطابق هذه التصفية",
+  "analyticsFilteredEmptyBody": "وسّع التصفية أو امسحها لرؤية الكتالوج مرة أخرى.",
+  "analyticsGrowthNoObservations": "النمو غير مقاس: لم تُشغَّل مزامنة المنتجات قط، فلا توجد قراءة ثانية للمقارنة بها.",
+  "analyticsGrowthInsufficient": "النمو غير مقاس: يوجد سجل، لكن لا توجد قراءتان تفصل بينهما فترة كاملة.",
+  "analyticsGrowthUnavailable": "النمو غير مقاس لكل منتج في هذا العرض.",
+  "analyticsGapNoObservations": "لم تُشغَّل مزامنة المنتجات قط.",
+  "analyticsGapInsufficient": "لا يوجد سجل كافٍ للمقارنة.",
+  "analyticsGapNoOrderReadings": "لم تسجّل أي قراءة عدد طلبات.",
+  "analyticsGapZeroBaseline": "القراءة الأقدم لم تسجّل أي طلب.",
+  "analyticsGapNoAttribution": "لم يُربط أي طلب بنقرة.",
+  "analyticsGapNotStored": "هذه القيمة غير مخزّنة في قاعدة البيانات إطلاقاً.",
+  "analyticsCountriesEmptyTitle": "لا طلبات للتصنيف",
+  "analyticsCountriesEmptyBody": "لم يُستورد أي طلب إحالة، فلا توجد دولة شحن للتجميع حسبها. هذه مهمة لم تُشغَّل، وليست سوقاً لم تشترِ.",
+  "analyticsCountryTotals": "عبر كل الدول",
+  "analyticsOrders": "الطلبات",
+  "analyticsUnits": "القطع",
+  "analyticsProducts": "المنتجات",
+  "analyticsGmv": "المبيعات",
+  "analyticsCommission": "العمولة",
+  "analyticsCountryUnknown": "لا دولة مسجّلة",
+  "analyticsOpportunityEmptyTitle": "لا شيء للترتيب بعد",
+  "analyticsOpportunityEmptyBody": "لا يحمل أي منتج مكوّناً قابلاً للقياس، فلا يمكن تكوين درجة.",
+  "analyticsMeasuredComponents": "{measured} من {total} مكوّنات مقاسة",
+  "@analyticsMeasuredComponents": {
+    "placeholders": {
+      "measured": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCountrySubtitle": "{orders} طلب · {units} قطعة · {products} منتج",
+  "@analyticsCountrySubtitle": {
+    "placeholders": {
+      "orders": {
+        "type": "int"
+      },
+      "units": {
+        "type": "int"
+      },
+      "products": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsOpportunityMarket": "محسوبة لـ {country}، بأسعار {currency}.",
+  "@analyticsOpportunityMarket": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsComponentDemand": "الطلب",
+  "analyticsComponentMomentum": "الزخم",
+  "analyticsComponentMonetization": "العمولة",
+  "analyticsComponentConversion": "التحويل",
+  "analyticsComponentMarketFit": "ملاءمة السوق",
+  "analyticsComponentStability": "الاستقرار",
+  "analyticsComponentUnknown": "غير معروف",
+  "analyticsPageOf": "{first}–{last} من {total}",
+  "@analyticsPageOf": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsHistoryTitle": "سجل المنتج",
+  "analyticsHistoryBody": "ما سجّلته قاعدة البيانات عن منتج واحد عبر الزمن.",
+  "analyticsHistoryEmptyTitle": "لا شيء مسجّل بعد",
+  "analyticsHistoryEmptyBody": "لم تُؤخذ أي قراءة لهذا المنتج، فلا يوجد سجل سعر أو طلب لعرضه.",
+  "analyticsConfidence": "تغطية السجل",
+  "analyticsConfidenceLevel": "التغطية",
+  "analyticsConfidenceReadings": "القراءات",
+  "analyticsConfidenceSpan": "تمتد",
+  "analyticsConfidenceMeaning": "هذا يقيس المدة التي راقبت فيها قاعدة البيانات المنتج. ولا يقول شيئاً عن جودة المنتج نفسه.",
+  "analyticsConfidenceStale": "أحدث قراءة مضى عليها أكثر من أسبوع.",
+  "analyticsConfidenceNone": "لا شيء",
+  "analyticsConfidenceLow": "منخفضة",
+  "analyticsConfidenceMedium": "متوسطة",
+  "analyticsConfidenceHigh": "عالية",
+  "analyticsReadings": "القراءات",
+  "analyticsLowestPrice": "أدنى سعر مرصود",
+  "analyticsHighestPrice": "أعلى سعر مرصود",
+  "analyticsDays": "{days} يوماً",
+  "@analyticsDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

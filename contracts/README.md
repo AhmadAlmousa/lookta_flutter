@@ -44,6 +44,28 @@ serves two roles: `scope` names which branch answered, and every field a
 source table simply does not record — a campaign's currency, a coupon's
 missing product — is null rather than filled in.
 
+The five product analytics reads are modelled together, for the same
+one-producer-one-consumer reason:
+
+- `admin_analytics_products.schema.json`,
+  `admin_analytics_countries.schema.json`,
+  `opportunity_leaderboard.schema.json`,
+  `admin_product_history.schema.json` and
+  `admin_product_confidence.schema.json` →
+  `lib/features/admin/domain/product_analytics.dart`.
+
+They add one invariant the money contracts do not need. **An unmeasurable
+figure is null and carries a reason code beside it, never zero.** The
+distinction is the whole point of the screens above them: "measured, and it
+was none" and "nobody has measured" are different facts, and a contract that
+allowed `0` for the second would let a screen claim a measurement nobody took.
+So `growth_percent` is null with a `growth_reason`, every leaderboard
+component is null with its own `reason`, and `attribution_available` and
+`orders_available` are booleans stating whether the figures beside them mean
+anything at all. Two reason codes are worth telling apart: `no_observations`
+closes the day `ali-sync` runs, while `not_stored` never closes, because the
+value has no source in this database.
+
 Those four carry money, and each states the same two invariants so that
 breaking one fails against the contract rather than quietly on a screen. Money
 is decimal text, never a number, because the server casts `numeric(16, 2)` to

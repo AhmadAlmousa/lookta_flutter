@@ -1064,7 +1064,109 @@ Ordered by value per unit of work, respecting dependencies.
 
 ### Latest verification
 
-**4 August 2026 (latest) — wave 6: five surfaces over tables that are all
+**5 August 2026 (latest) — the deploy gap: production is three migrations and
+two Edge Functions behind this repository**
+
+Found while setting up wave 7, by checking the live project rather than the
+repository. It corrects the 4 August entry below, and it is the most important
+thing recorded in this log right now.
+
+- **Five already-shipped surfaces do not render an empty state against
+  production. They raise.** The live migration ledger
+  (`supabase_migrations.schema_migrations`) stops at `20260804090000`, and the
+  deployed Edge Function list has fifteen entries with **`ali-orders` and
+  `ali-sync` not among them**. Both proven directly against
+  `bblputvpaalqekxxican`, not inferred:
+
+  ```
+  select id, ali_change_diff from public.products limit 1;
+  → ERROR: 42703: column "ali_change_diff" does not exist
+
+  select public.affiliate_earnings(30);
+  → ERROR: 42883: function public.affiliate_earnings(integer) does not exist
+  ```
+
+  | Surface | Against production today |
+  |---|---|
+  | `/admin/snapshots` (A5) | `admin_repository.dart:1002` selects `ali_change_diff` → **42703** |
+  | `/admin/earnings` (A3) | `affiliate_earnings`, `affiliate_funnel` absent → **42883** |
+  | Curator dashboard panel (C3) | `curator_performance` absent → 42883 |
+  | Campaign editor band (C5) | `campaign_performance` absent → 42883 |
+  | Dashboard "Jobs" buttons (A15) | `ali-orders`, `ali-sync` never deployed → function not found |
+
+- **Undeployed and waiting**: migrations `20260805090000` (wave 5's
+  `ali_change_diff` column), `20260806090000` and `20260806100000` (wave 6);
+  Edge Functions `ali-orders` and `ali-sync` (wave 5). Nothing here is broken
+  code — every one of these is written, reviewed, tested and committed. The gap
+  is entirely that no deploy has been run since 4 August.
+- **The lesson, and it is not the one wave 6 recorded.** Wave 6 concluded that
+  the interesting problem was naming *why* a screen is empty. That was true of
+  the data and false of the deployment: validating a migration inside
+  `begin; … rollback;` proves the SQL compiles, and proves nothing whatsoever
+  about whether the function exists for the client that calls it. A wave is not
+  verified against the live project until something has actually been deployed
+  to it. **`begin; … rollback;` is a syntax check, not a verification.**
+- **The 0 `job_runs` figure has a simpler explanation than the one below.** It
+  is not that nobody has pressed the two Jobs buttons. It is that pressing
+  either one gets a 404 from the functions gateway, because neither function
+  was ever deployed.
+- **Not fixed here, deliberately.** Deploying is an outward-facing action
+  against the production project and needs a decision that has not been made.
+  See "Wave 7 in flight" immediately below for what is queued behind it.
+
+**5 August 2026 — wave 7 in flight (A4, A8, A9, A10)**
+
+Four agents were dispatched in isolated worktrees. **If this is a fresh
+session, this is where to resume.** Each agent owns one backlog item, one
+migration file, and one set of merge anchors in the shared files; the branches
+carry the work and outlive the session that started it.
+
+| Item | Branch | Migration | Route |
+|---|---|---|---|
+| A4 product analytics | `worktree-agent-ac6ff51381df173a5` | `20260807090000_add_product_analytics_reads.sql` | `/admin/analytics`, `/admin/analytics/:id` |
+| A8 shop analytics | `worktree-agent-a94bc0b98ad769c1a` | `20260807100000_add_shop_analytics.sql` | `/admin/shop-analytics` |
+| A9 promotion calendar | `worktree-agent-ab0367245560edd7d` | `20260807110000_add_promotion_expiry_calendar.sql` | `/admin/promotion-calendar` + `/curator/promotion-calendar` |
+| A10 scheduled reports | `worktree-agent-a7d67c79d041c7b50` | `20260807120000_add_scheduled_report_subscriptions.sql` | `/admin/reports` |
+
+To resume: check each branch for a commit past `481cc1a`, merge the ones that
+landed, resolve conflicts (wave 6's only conflicts were import blocks, where
+keeping both imports in alphabetical order is always right), then run
+`flutter analyze` and `flutter test` on the merge result before writing the
+wave 7 entry. An agent that never committed left nothing — rebuild that item
+from its row above and the facts below.
+
+- **Schema facts established for wave 7, checked live so they need no
+  re-deriving.** `ali_product_snapshots` is **one frozen row per product**
+  (primary key `product_id`, 1 row live) and is **not** a history table; the
+  history table is `ali_product_observations`, and it has **0 rows**, so every
+  growth, momentum, price-history and stability figure in A4 is unmeasurable
+  today. `products.source_shop_name` is the shop name column — the behaviour
+  document's `ali_shop_name` does not exist; 12 products carry it across 12
+  distinct shops, so A8 has real rows. **No commission rate is stored anywhere
+  in this database**: `ali_market_snapshots.commission_percent` is null in all
+  9 rows because `ali-live` inserts that table without ever setting the column,
+  and the frozen `source_payload` is the Dropshipping `ds.product.get` reply,
+  which carries no commission field — so A8's three-rate row, the defining
+  content of that screen per decision 12, has no source and must refuse rather
+  than print 0%. `affiliate_promotions` and `product_campaigns` are both empty,
+  so A9 renders entirely empty. `analytics_report_subscriptions` has **no
+  unique constraint on `user_id`**, so A10's specified upsert is impossible
+  until its migration adds one.
+- **A9's authorisation is the one the behaviour document gets wrong.** It says
+  to let row-level security scope each caller, but a `security definer`
+  function bypasses row-level security entirely, so the administrator/curator
+  split has to be written into the function — modelled on `curator_performance`
+  from wave 6.
+- **Scheduling is already solved and A10 should use it.** `pg_cron` and
+  `pg_net` are installed, and five jobs are active and staggered:
+  `lookta-campaign-schedule` (\*/5), `lookta-saved-search-deliveries` (\*/15),
+  `lookta-watchlist-deliveries` (5 \* \* \* \*), `lookta-fx-refresh` (20), and
+  `lookta-provider-grant-alerts` (35). Each was registered by a
+  `select cron.schedule(...)` at the end of the migration that created its
+  processor, so `process_analytics_reports` should be registered the same way,
+  on an unused minute offset.
+
+**4 August 2026 — wave 6: five surfaces over tables that are all
 still empty**
 
 - **A3, A5, A6, C3 and C5 shipped**, built by three agents in parallel

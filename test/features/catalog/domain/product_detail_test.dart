@@ -167,8 +167,11 @@ void main() {
       check(observation().hasMarketBadge).isFalse();
       // An item that does not ship here has no delivery to promise.
       check(
-        observation(shipping: 0, deliveryMinDays: 7, available: false)
-            .hasMarketBadge,
+        observation(
+          shipping: 0,
+          deliveryMinDays: 7,
+          available: false,
+        ).hasMarketBadge,
       ).isFalse();
     });
   });

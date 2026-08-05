@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/admin_analytics_countries.schema.json",
+  "title": "Administrator country analytics",
+  "description": "Result of `public.admin_analytics_countries(p_country, p_days, p_limit)`: attributed affiliate orders and money grouped by ship-to country. Money is decimal text and per currency. `orders_available` is false whenever the window holds no order at all, which is every window until `ali-orders` has run — a job that has not run rather than a market that never bought.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "window_days",
+    "since",
+    "selected_country",
+    "orders_available",
+    "totals",
+    "countries",
+    "top_products"
+  ],
+  "properties": {
+    "window_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "since": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "selected_country": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "orders_available": {
+      "type": "boolean"
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orders",
+        "units",
+        "product_count",
+        "gmv",
+        "commission"
+      ],
+      "properties": {
+        "orders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "product_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gmv": {
+          "description": "Money, per currency. Decimal text, never a number.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency_code",
+              "amount"
+            ],
+            "properties": {
+              "currency_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            }
+          }
+        },
+        "commission": {
+          "description": "Money, per currency. Decimal text, never a number.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency_code",
+              "amount"
+            ],
+            "properties": {
+              "currency_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "countries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "country_code",
+          "orders",
+          "units",
+          "product_count",
+          "gmv"
+        ],
+        "properties": {
+          "country_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "product_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gmv": {
+            "description": "Money, per currency. Decimal text, never a number.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "currency_code",
+                "amount"
+              ],
+              "properties": {
+                "currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "top_products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "orders",
+          "units",
+          "gmv"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gmv": {
+            "description": "Money, per currency. Decimal text, never a number.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "currency_code",
+                "amount"
+              ],
+              "properties": {
+                "currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

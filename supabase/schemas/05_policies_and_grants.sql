@@ -1487,3 +1487,32 @@ grant execute on function public.affiliate_earnings(integer) to authenticated;
 revoke all on function public.affiliate_funnel(integer)
 from public, anon, authenticated;
 grant execute on function public.affiliate_funnel(integer) to authenticated;
+
+-- The five product analytics reads are administrator-only, and each
+-- asserts that inside its own body: `security definer` bypasses row-level
+-- security, so the grant alone would not scope them.
+
+revoke all on function public.admin_analytics_products(
+  text, uuid, uuid, text, text, numeric, numeric, integer, numeric,
+  integer, integer, integer
+) from public, anon, authenticated;
+grant execute on function public.admin_analytics_products(
+  text, uuid, uuid, text, text, numeric, numeric, integer, numeric,
+  integer, integer, integer
+) to authenticated;
+revoke all on function public.admin_analytics_countries(text, integer, integer)
+from public, anon, authenticated;
+grant execute on function
+  public.admin_analytics_countries(text, integer, integer) to authenticated;
+revoke all on function public.opportunity_leaderboard(text, text, integer)
+from public, anon, authenticated;
+grant execute on function
+  public.opportunity_leaderboard(text, text, integer) to authenticated;
+revoke all on function public.admin_product_history(uuid, integer)
+from public, anon, authenticated;
+grant execute on function
+  public.admin_product_history(uuid, integer) to authenticated;
+revoke all on function public.admin_product_confidence(uuid)
+from public, anon, authenticated;
+grant execute on function
+  public.admin_product_confidence(uuid) to authenticated;

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/admin_product_confidence.schema.json",
+  "title": "Administrator product confidence",
+  "description": "Result of `public.admin_product_confidence(p_product_id)`: how much history this database holds for one product. It measures coverage, not quality — a high score means the product has been watched for a while and says nothing about whether it is any good, and every surface that shows it repeats that sentence. `level` is `none` while `ali_product_observations` has no rows, which the reader renders as \"no history yet\" rather than as a bad score. `stale` is true when the newest reading is over a week old, and when there is no reading at all.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_id",
+    "snapshot_count",
+    "history_days",
+    "first_observed_at",
+    "last_observed_at",
+    "score",
+    "level",
+    "stale"
+  ],
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "snapshot_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "history_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "first_observed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "last_observed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "stale": {
+      "type": "boolean"
+    }
+  }
+}

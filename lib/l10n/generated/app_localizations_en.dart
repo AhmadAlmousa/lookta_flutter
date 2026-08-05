@@ -3355,4 +3355,303 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertValueMissing => 'not recorded';
+
+  @override
+  String get navAnalytics => 'Product analytics';
+
+  @override
+  String get analyticsBody =>
+      'Which products are worth merchandising, and what this database can actually prove.';
+
+  @override
+  String get analyticsViewProducts => 'Products';
+
+  @override
+  String get analyticsViewCountries => 'Countries';
+
+  @override
+  String get analyticsViewOpportunities => 'Opportunities';
+
+  @override
+  String get analyticsFilters => 'Filters';
+
+  @override
+  String get analyticsSort => 'Sort by';
+
+  @override
+  String get analyticsSortOrders => 'Orders (30 days)';
+
+  @override
+  String get analyticsSortGrowth => 'Growth';
+
+  @override
+  String get analyticsSortEstimatedValue => 'Estimated value';
+
+  @override
+  String get analyticsSortPriceLow => 'Price, lowest first';
+
+  @override
+  String get analyticsSortPriceHigh => 'Price, highest first';
+
+  @override
+  String get analyticsGrowthPeriod => 'Compare across';
+
+  @override
+  String get analyticsPeriodWeek => 'A week';
+
+  @override
+  String get analyticsPeriodMonth => 'A month';
+
+  @override
+  String get analyticsPeriodYear => 'A year';
+
+  @override
+  String get analyticsMinPrice => 'Min price';
+
+  @override
+  String get analyticsMaxPrice => 'Max price';
+
+  @override
+  String get analyticsMinOrders => 'Min orders';
+
+  @override
+  String get analyticsMinGrowth => 'Min growth %';
+
+  @override
+  String get analyticsMinGrowthWarning =>
+      'A minimum growth excludes every product whose growth has not been measured, which today is all of them.';
+
+  @override
+  String get analyticsClearFilters => 'Clear filters';
+
+  @override
+  String get analyticsSummary => 'Across these filters';
+
+  @override
+  String get analyticsTrackedProducts => 'Products';
+
+  @override
+  String get analyticsOrders30d => 'Orders (30 days)';
+
+  @override
+  String get analyticsProductsWithOrders => 'With an order count';
+
+  @override
+  String get analyticsObservations => 'Readings';
+
+  @override
+  String get analyticsEstimatedValue => 'Estimated value';
+
+  @override
+  String get analyticsEstimatedValueNote =>
+      'An estimate: the current price multiplied by the order count AliExpress reports. None of this money was settled.';
+
+  @override
+  String get analyticsAttributedGmv => 'Attributed sales';
+
+  @override
+  String get analyticsAttributionUnavailable =>
+      'No order can be traced to the tap that produced it: the affiliate link sends one tracking identifier for every product, so attributed sales are unmeasured rather than zero.';
+
+  @override
+  String get analyticsNotMeasured => 'Not measured';
+
+  @override
+  String get analyticsNoPrice => 'No price';
+
+  @override
+  String get analyticsPrice => 'Price';
+
+  @override
+  String get analyticsUntitled => 'Untitled product';
+
+  @override
+  String get analyticsPrevious => 'Previous';
+
+  @override
+  String get analyticsNext => 'Next';
+
+  @override
+  String get analyticsEmptyTitle => 'No products yet';
+
+  @override
+  String get analyticsEmptyBody =>
+      'The catalogue is empty, so there is nothing to measure.';
+
+  @override
+  String get analyticsFilteredEmptyTitle => 'Nothing matches these filters';
+
+  @override
+  String get analyticsFilteredEmptyBody =>
+      'Widen or clear the filters to see the catalogue again.';
+
+  @override
+  String get analyticsGrowthNoObservations =>
+      'Growth is unmeasured: the product sync has never run, so this database holds no second reading to compare against.';
+
+  @override
+  String get analyticsGrowthInsufficient =>
+      'Growth is unmeasured: there is history, but not yet two readings a full period apart.';
+
+  @override
+  String get analyticsGrowthUnavailable =>
+      'Growth is unmeasured for every product in this view.';
+
+  @override
+  String get analyticsGapNoObservations => 'The product sync has never run.';
+
+  @override
+  String get analyticsGapInsufficient =>
+      'Not enough history to compare against.';
+
+  @override
+  String get analyticsGapNoOrderReadings =>
+      'No reading recorded an order count.';
+
+  @override
+  String get analyticsGapZeroBaseline =>
+      'The earlier reading recorded no orders.';
+
+  @override
+  String get analyticsGapNoAttribution => 'No order has been traced to a tap.';
+
+  @override
+  String get analyticsGapNotStored =>
+      'This value is not stored anywhere in this database.';
+
+  @override
+  String get analyticsCountriesEmptyTitle => 'No orders to break down';
+
+  @override
+  String get analyticsCountriesEmptyBody =>
+      'No affiliate order has been ingested, so there is no ship-to country to group by. This is a job that has not run, not a market that never bought.';
+
+  @override
+  String get analyticsCountryTotals => 'Across every country';
+
+  @override
+  String get analyticsOrders => 'Orders';
+
+  @override
+  String get analyticsUnits => 'Units';
+
+  @override
+  String get analyticsProducts => 'Products';
+
+  @override
+  String get analyticsGmv => 'Sales';
+
+  @override
+  String get analyticsCommission => 'Commission';
+
+  @override
+  String get analyticsCountryUnknown => 'No country recorded';
+
+  @override
+  String get analyticsOpportunityEmptyTitle => 'Nothing to rank yet';
+
+  @override
+  String get analyticsOpportunityEmptyBody =>
+      'No product carries a measurable component, so no score can be composed.';
+
+  @override
+  String analyticsMeasuredComponents(int measured, int total) {
+    return '$measured of $total components measured';
+  }
+
+  @override
+  String analyticsCountrySubtitle(int orders, int units, int products) {
+    return '$orders orders · $units units · $products products';
+  }
+
+  @override
+  String analyticsOpportunityMarket(String country, String currency) {
+    return 'Scored for $country, priced in $currency.';
+  }
+
+  @override
+  String get analyticsComponentDemand => 'Demand';
+
+  @override
+  String get analyticsComponentMomentum => 'Momentum';
+
+  @override
+  String get analyticsComponentMonetization => 'Commission';
+
+  @override
+  String get analyticsComponentConversion => 'Conversion';
+
+  @override
+  String get analyticsComponentMarketFit => 'Market fit';
+
+  @override
+  String get analyticsComponentStability => 'Stability';
+
+  @override
+  String get analyticsComponentUnknown => 'Unrecognized';
+
+  @override
+  String analyticsPageOf(int first, int last, int total) {
+    return '$first–$last of $total';
+  }
+
+  @override
+  String get analyticsHistoryTitle => 'Product history';
+
+  @override
+  String get analyticsHistoryBody =>
+      'What this database has recorded about one product over time.';
+
+  @override
+  String get analyticsHistoryEmptyTitle => 'Nothing recorded yet';
+
+  @override
+  String get analyticsHistoryEmptyBody =>
+      'No reading has ever been taken for this product, so there is no price or demand history to show.';
+
+  @override
+  String get analyticsConfidence => 'History coverage';
+
+  @override
+  String get analyticsConfidenceLevel => 'Coverage';
+
+  @override
+  String get analyticsConfidenceReadings => 'Readings';
+
+  @override
+  String get analyticsConfidenceSpan => 'Spanning';
+
+  @override
+  String get analyticsConfidenceMeaning =>
+      'This measures how long this database has watched the product. It says nothing about whether the product is any good.';
+
+  @override
+  String get analyticsConfidenceStale =>
+      'The newest reading is over a week old.';
+
+  @override
+  String get analyticsConfidenceNone => 'None';
+
+  @override
+  String get analyticsConfidenceLow => 'Low';
+
+  @override
+  String get analyticsConfidenceMedium => 'Medium';
+
+  @override
+  String get analyticsConfidenceHigh => 'High';
+
+  @override
+  String get analyticsReadings => 'Readings';
+
+  @override
+  String get analyticsLowestPrice => 'Lowest seen';
+
+  @override
+  String get analyticsHighestPrice => 'Highest seen';
+
+  @override
+  String analyticsDays(int days) {
+    return '$days days';
+  }
 }

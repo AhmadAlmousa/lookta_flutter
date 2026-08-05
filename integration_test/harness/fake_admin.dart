@@ -6,6 +6,7 @@ import 'package:lookta/features/admin/domain/catalog_governance_models.dart';
 import 'package:lookta/features/admin/domain/drift_models.dart';
 import 'package:lookta/features/admin/domain/earnings_models.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
+import 'package:lookta/features/admin/domain/product_analytics.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
 import 'package:lookta/features/operations/domain/promotion_calendar.dart';
 
@@ -1038,6 +1039,172 @@ class FakeAdminRepository implements AdminRepository {
           .where((row) => row['kind'] == 'campaign')
           .length,
       'entries': calendarEntries,
+    });
+  }
+
+  // --- Product analytics (A4) -------------------------------------------
+
+  /// `items` rows the analytics table answers with.
+  final List<Map<String, Object?>> analyticsRows = <Map<String, Object?>>[];
+
+  /// How many products the filters matched before the page was cut.
+  int analyticsTotal = 0;
+
+  /// Whether the fake server reports a growth figure it could measure.
+  bool analyticsGrowthAvailable = false;
+
+  /// `countries` rows, and whether any order exists to group at all.
+  final List<Map<String, Object?>> analyticsCountries =
+      <Map<String, Object?>>[];
+
+  /// Whether the country breakdown has any order in its window.
+  bool analyticsOrdersAvailable = false;
+
+  /// `items` rows the opportunity leaderboard answers with.
+  final List<Map<String, Object?>> leaderboardRows = <Map<String, Object?>>[];
+
+  /// `points` rows one product's history answers with.
+  final List<Map<String, Object?>> historyPoints = <Map<String, Object?>>[];
+
+  /// The filters the last analytics read was made with.
+  ///
+  /// Recorded rather than acted on: the fake does not re-implement the RPC's
+  /// filtering, so a journey asserts on what the screen asked the server for.
+  Map<String, Object?> lastAnalyticsFilter = <String, Object?>{};
+
+  @override
+  Future<ProductAnalytics> fetchProductAnalytics({
+    String status = 'all',
+    String? categoryId,
+    String? subcategoryId,
+    ProductAnalyticsSort sort = ProductAnalyticsSort.orders30d,
+    GrowthPeriod growthPeriod = GrowthPeriod.month,
+    double? minPrice,
+    double? maxPrice,
+    int? minOrders,
+    double? minGrowth,
+    int days = 30,
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    lastAnalyticsFilter = <String, Object?>{
+      'status': status,
+      'category_id': categoryId,
+      'subcategory_id': subcategoryId,
+      'sort': sort.code,
+      'growth_period': growthPeriod.code,
+      'min_price': minPrice,
+      'max_price': maxPrice,
+      'min_orders': minOrders,
+      'min_growth': minGrowth,
+      'days': days,
+      'limit': limit,
+      'offset': offset,
+    };
+    return ProductAnalytics.fromJson(<String, Object?>{
+      'window_days': days,
+      'since': DateTime.now().toUtc().toIso8601String(),
+      'growth_period': growthPeriod.code,
+      'sort': sort.code,
+      'total': analyticsTotal == 0 ? analyticsRows.length : analyticsTotal,
+      'summary': <String, Object?>{
+        'tracked_products': analyticsRows.length,
+        'orders_30d': 0,
+        'products_with_orders': 0,
+        'attributed_orders': 0,
+        'attributed_units': 0,
+        'attribution_available': false,
+        'attributed_gmv': const <Object?>[],
+        'estimated_value': const <Object?>[],
+        'latest_observed_at': null,
+        'observation_count': 0,
+        'growth_available': analyticsGrowthAvailable,
+        'growth_unavailable_reason': analyticsGrowthAvailable
+            ? null
+            : 'no_observations',
+      },
+      'items': analyticsRows,
+    });
+  }
+
+  @override
+  Future<CountryAnalytics> fetchCountryAnalytics({
+    String? country,
+    int days = 365,
+    int limit = 50,
+  }) async {
+    return CountryAnalytics.fromJson(<String, Object?>{
+      'window_days': days,
+      'since': DateTime.now().toUtc().toIso8601String(),
+      'selected_country': country,
+      'orders_available': analyticsOrdersAvailable,
+      'totals': <String, Object?>{
+        'orders': 0,
+        'units': 0,
+        'product_count': 0,
+        'gmv': const <Object?>[],
+        'commission': const <Object?>[],
+      },
+      'countries': analyticsCountries,
+      'top_products': const <Object?>[],
+    });
+  }
+
+  @override
+  Future<OpportunityLeaderboard> fetchOpportunityLeaderboard({
+    String country = 'SA',
+    String currency = 'SAR',
+    int limit = 20,
+  }) async {
+    return OpportunityLeaderboard.fromJson(<String, Object?>{
+      'country_code': country,
+      'currency_code': currency,
+      'total_components': 6,
+      'items': leaderboardRows,
+    });
+  }
+
+  @override
+  Future<ProductHistory> fetchProductHistory(
+    String productId, {
+    int days = 30,
+  }) async {
+    final row = products.firstWhere(
+      (product) => product['id'] == productId,
+      orElse: () => <String, Object?>{'id': productId},
+    );
+    return ProductHistory.fromJson(<String, Object?>{
+      'window_days': days,
+      'product': <String, Object?>{
+        'id': productId,
+        'slug': row['slug'] ?? '',
+        'title': row['title_ar'] ?? row['title'] ?? '',
+        'status': row['status'] ?? 'approved',
+        'category_name': null,
+        'parent_category_name': null,
+        'source_shop_name': null,
+        'hero_image_url': null,
+        'orders_30d': null,
+        'price': const <Object?>[],
+        'lowest_price': const <Object?>[],
+        'highest_price': const <Object?>[],
+        'latest_observed_orders_30d': null,
+      },
+      'points': historyPoints,
+    });
+  }
+
+  @override
+  Future<ProductConfidence> fetchProductConfidence(String productId) async {
+    return ProductConfidence.fromJson(<String, Object?>{
+      'product_id': productId,
+      'snapshot_count': historyPoints.length,
+      'history_days': 0,
+      'first_observed_at': null,
+      'last_observed_at': null,
+      'score': 0,
+      'level': historyPoints.isEmpty ? 'none' : 'low',
+      'stale': true,
     });
   }
 

@@ -62,8 +62,7 @@ class WorkspaceBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      onPressed: () =>
-          context.canPop() ? context.pop() : context.go(fallback),
+      onPressed: () => context.canPop() ? context.pop() : context.go(fallback),
       icon: const Icon(Icons.arrow_back),
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
     );

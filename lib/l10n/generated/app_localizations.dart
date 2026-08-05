@@ -5839,6 +5839,546 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not recorded'**
   String get alertValueMissing;
+
+  /// No description provided for @navAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Product analytics'**
+  String get navAnalytics;
+
+  /// No description provided for @analyticsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Which products are worth merchandising, and what this database can actually prove.'**
+  String get analyticsBody;
+
+  /// No description provided for @analyticsViewProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get analyticsViewProducts;
+
+  /// No description provided for @analyticsViewCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries'**
+  String get analyticsViewCountries;
+
+  /// No description provided for @analyticsViewOpportunities.
+  ///
+  /// In en, this message translates to:
+  /// **'Opportunities'**
+  String get analyticsViewOpportunities;
+
+  /// No description provided for @analyticsFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get analyticsFilters;
+
+  /// No description provided for @analyticsSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get analyticsSort;
+
+  /// No description provided for @analyticsSortOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders (30 days)'**
+  String get analyticsSortOrders;
+
+  /// No description provided for @analyticsSortGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth'**
+  String get analyticsSortGrowth;
+
+  /// No description provided for @analyticsSortEstimatedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated value'**
+  String get analyticsSortEstimatedValue;
+
+  /// No description provided for @analyticsSortPriceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price, lowest first'**
+  String get analyticsSortPriceLow;
+
+  /// No description provided for @analyticsSortPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price, highest first'**
+  String get analyticsSortPriceHigh;
+
+  /// No description provided for @analyticsGrowthPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare across'**
+  String get analyticsGrowthPeriod;
+
+  /// No description provided for @analyticsPeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'A week'**
+  String get analyticsPeriodWeek;
+
+  /// No description provided for @analyticsPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'A month'**
+  String get analyticsPeriodMonth;
+
+  /// No description provided for @analyticsPeriodYear.
+  ///
+  /// In en, this message translates to:
+  /// **'A year'**
+  String get analyticsPeriodYear;
+
+  /// No description provided for @analyticsMinPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Min price'**
+  String get analyticsMinPrice;
+
+  /// No description provided for @analyticsMaxPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Max price'**
+  String get analyticsMaxPrice;
+
+  /// No description provided for @analyticsMinOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Min orders'**
+  String get analyticsMinOrders;
+
+  /// No description provided for @analyticsMinGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Min growth %'**
+  String get analyticsMinGrowth;
+
+  /// No description provided for @analyticsMinGrowthWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'A minimum growth excludes every product whose growth has not been measured, which today is all of them.'**
+  String get analyticsMinGrowthWarning;
+
+  /// No description provided for @analyticsClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get analyticsClearFilters;
+
+  /// No description provided for @analyticsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Across these filters'**
+  String get analyticsSummary;
+
+  /// No description provided for @analyticsTrackedProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get analyticsTrackedProducts;
+
+  /// No description provided for @analyticsOrders30d.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders (30 days)'**
+  String get analyticsOrders30d;
+
+  /// No description provided for @analyticsProductsWithOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'With an order count'**
+  String get analyticsProductsWithOrders;
+
+  /// No description provided for @analyticsObservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings'**
+  String get analyticsObservations;
+
+  /// No description provided for @analyticsEstimatedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated value'**
+  String get analyticsEstimatedValue;
+
+  /// No description provided for @analyticsEstimatedValueNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate: the current price multiplied by the order count AliExpress reports. None of this money was settled.'**
+  String get analyticsEstimatedValueNote;
+
+  /// No description provided for @analyticsAttributedGmv.
+  ///
+  /// In en, this message translates to:
+  /// **'Attributed sales'**
+  String get analyticsAttributedGmv;
+
+  /// No description provided for @analyticsAttributionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No order can be traced to the tap that produced it: the affiliate link sends one tracking identifier for every product, so attributed sales are unmeasured rather than zero.'**
+  String get analyticsAttributionUnavailable;
+
+  /// No description provided for @analyticsNotMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured'**
+  String get analyticsNotMeasured;
+
+  /// No description provided for @analyticsNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'No price'**
+  String get analyticsNoPrice;
+
+  /// No description provided for @analyticsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get analyticsPrice;
+
+  /// No description provided for @analyticsUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled product'**
+  String get analyticsUntitled;
+
+  /// No description provided for @analyticsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get analyticsPrevious;
+
+  /// No description provided for @analyticsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get analyticsNext;
+
+  /// No description provided for @analyticsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet'**
+  String get analyticsEmptyTitle;
+
+  /// No description provided for @analyticsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalogue is empty, so there is nothing to measure.'**
+  String get analyticsEmptyBody;
+
+  /// No description provided for @analyticsFilteredEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches these filters'**
+  String get analyticsFilteredEmptyTitle;
+
+  /// No description provided for @analyticsFilteredEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Widen or clear the filters to see the catalogue again.'**
+  String get analyticsFilteredEmptyBody;
+
+  /// No description provided for @analyticsGrowthNoObservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth is unmeasured: the product sync has never run, so this database holds no second reading to compare against.'**
+  String get analyticsGrowthNoObservations;
+
+  /// No description provided for @analyticsGrowthInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth is unmeasured: there is history, but not yet two readings a full period apart.'**
+  String get analyticsGrowthInsufficient;
+
+  /// No description provided for @analyticsGrowthUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth is unmeasured for every product in this view.'**
+  String get analyticsGrowthUnavailable;
+
+  /// No description provided for @analyticsGapNoObservations.
+  ///
+  /// In en, this message translates to:
+  /// **'The product sync has never run.'**
+  String get analyticsGapNoObservations;
+
+  /// No description provided for @analyticsGapInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough history to compare against.'**
+  String get analyticsGapInsufficient;
+
+  /// No description provided for @analyticsGapNoOrderReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading recorded an order count.'**
+  String get analyticsGapNoOrderReadings;
+
+  /// No description provided for @analyticsGapZeroBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'The earlier reading recorded no orders.'**
+  String get analyticsGapZeroBaseline;
+
+  /// No description provided for @analyticsGapNoAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'No order has been traced to a tap.'**
+  String get analyticsGapNoAttribution;
+
+  /// No description provided for @analyticsGapNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'This value is not stored anywhere in this database.'**
+  String get analyticsGapNotStored;
+
+  /// No description provided for @analyticsCountriesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders to break down'**
+  String get analyticsCountriesEmptyTitle;
+
+  /// No description provided for @analyticsCountriesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No affiliate order has been ingested, so there is no ship-to country to group by. This is a job that has not run, not a market that never bought.'**
+  String get analyticsCountriesEmptyBody;
+
+  /// No description provided for @analyticsCountryTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Across every country'**
+  String get analyticsCountryTotals;
+
+  /// No description provided for @analyticsOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get analyticsOrders;
+
+  /// No description provided for @analyticsUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get analyticsUnits;
+
+  /// No description provided for @analyticsProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get analyticsProducts;
+
+  /// No description provided for @analyticsGmv.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get analyticsGmv;
+
+  /// No description provided for @analyticsCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get analyticsCommission;
+
+  /// No description provided for @analyticsCountryUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No country recorded'**
+  String get analyticsCountryUnknown;
+
+  /// No description provided for @analyticsOpportunityEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to rank yet'**
+  String get analyticsOpportunityEmptyTitle;
+
+  /// No description provided for @analyticsOpportunityEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No product carries a measurable component, so no score can be composed.'**
+  String get analyticsOpportunityEmptyBody;
+
+  /// No description provided for @analyticsMeasuredComponents.
+  ///
+  /// In en, this message translates to:
+  /// **'{measured} of {total} components measured'**
+  String analyticsMeasuredComponents(int measured, int total);
+
+  /// No description provided for @analyticsCountrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{orders} orders · {units} units · {products} products'**
+  String analyticsCountrySubtitle(int orders, int units, int products);
+
+  /// No description provided for @analyticsOpportunityMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Scored for {country}, priced in {currency}.'**
+  String analyticsOpportunityMarket(String country, String currency);
+
+  /// No description provided for @analyticsComponentDemand.
+  ///
+  /// In en, this message translates to:
+  /// **'Demand'**
+  String get analyticsComponentDemand;
+
+  /// No description provided for @analyticsComponentMomentum.
+  ///
+  /// In en, this message translates to:
+  /// **'Momentum'**
+  String get analyticsComponentMomentum;
+
+  /// No description provided for @analyticsComponentMonetization.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get analyticsComponentMonetization;
+
+  /// No description provided for @analyticsComponentConversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion'**
+  String get analyticsComponentConversion;
+
+  /// No description provided for @analyticsComponentMarketFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Market fit'**
+  String get analyticsComponentMarketFit;
+
+  /// No description provided for @analyticsComponentStability.
+  ///
+  /// In en, this message translates to:
+  /// **'Stability'**
+  String get analyticsComponentStability;
+
+  /// No description provided for @analyticsComponentUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized'**
+  String get analyticsComponentUnknown;
+
+  /// No description provided for @analyticsPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}–{last} of {total}'**
+  String analyticsPageOf(int first, int last, int total);
+
+  /// No description provided for @analyticsHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product history'**
+  String get analyticsHistoryTitle;
+
+  /// No description provided for @analyticsHistoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What this database has recorded about one product over time.'**
+  String get analyticsHistoryBody;
+
+  /// No description provided for @analyticsHistoryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded yet'**
+  String get analyticsHistoryEmptyTitle;
+
+  /// No description provided for @analyticsHistoryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading has ever been taken for this product, so there is no price or demand history to show.'**
+  String get analyticsHistoryEmptyBody;
+
+  /// No description provided for @analyticsConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'History coverage'**
+  String get analyticsConfidence;
+
+  /// No description provided for @analyticsConfidenceLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage'**
+  String get analyticsConfidenceLevel;
+
+  /// No description provided for @analyticsConfidenceReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings'**
+  String get analyticsConfidenceReadings;
+
+  /// No description provided for @analyticsConfidenceSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanning'**
+  String get analyticsConfidenceSpan;
+
+  /// No description provided for @analyticsConfidenceMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'This measures how long this database has watched the product. It says nothing about whether the product is any good.'**
+  String get analyticsConfidenceMeaning;
+
+  /// No description provided for @analyticsConfidenceStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The newest reading is over a week old.'**
+  String get analyticsConfidenceStale;
+
+  /// No description provided for @analyticsConfidenceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get analyticsConfidenceNone;
+
+  /// No description provided for @analyticsConfidenceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get analyticsConfidenceLow;
+
+  /// No description provided for @analyticsConfidenceMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get analyticsConfidenceMedium;
+
+  /// No description provided for @analyticsConfidenceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get analyticsConfidenceHigh;
+
+  /// No description provided for @analyticsReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings'**
+  String get analyticsReadings;
+
+  /// No description provided for @analyticsLowestPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest seen'**
+  String get analyticsLowestPrice;
+
+  /// No description provided for @analyticsHighestPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest seen'**
+  String get analyticsHighestPrice;
+
+  /// No description provided for @analyticsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String analyticsDays(int days);
 }
 
 class _AppLocalizationsDelegate

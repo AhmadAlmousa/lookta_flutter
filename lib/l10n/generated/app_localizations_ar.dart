@@ -3331,4 +3331,298 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get alertValueMissing => 'غير مسجّل';
+
+  @override
+  String get navAnalytics => 'تحليلات المنتجات';
+
+  @override
+  String get analyticsBody =>
+      'أي المنتجات تستحق العرض، وما الذي تستطيع قاعدة البيانات إثباته فعلاً.';
+
+  @override
+  String get analyticsViewProducts => 'المنتجات';
+
+  @override
+  String get analyticsViewCountries => 'الدول';
+
+  @override
+  String get analyticsViewOpportunities => 'الفرص';
+
+  @override
+  String get analyticsFilters => 'عوامل التصفية';
+
+  @override
+  String get analyticsSort => 'الترتيب حسب';
+
+  @override
+  String get analyticsSortOrders => 'الطلبات (٣٠ يوماً)';
+
+  @override
+  String get analyticsSortGrowth => 'النمو';
+
+  @override
+  String get analyticsSortEstimatedValue => 'القيمة التقديرية';
+
+  @override
+  String get analyticsSortPriceLow => 'السعر، الأقل أولاً';
+
+  @override
+  String get analyticsSortPriceHigh => 'السعر، الأعلى أولاً';
+
+  @override
+  String get analyticsGrowthPeriod => 'المقارنة عبر';
+
+  @override
+  String get analyticsPeriodWeek => 'أسبوع';
+
+  @override
+  String get analyticsPeriodMonth => 'شهر';
+
+  @override
+  String get analyticsPeriodYear => 'سنة';
+
+  @override
+  String get analyticsMinPrice => 'أدنى سعر';
+
+  @override
+  String get analyticsMaxPrice => 'أعلى سعر';
+
+  @override
+  String get analyticsMinOrders => 'أدنى عدد طلبات';
+
+  @override
+  String get analyticsMinGrowth => 'أدنى نمو ٪';
+
+  @override
+  String get analyticsMinGrowthWarning =>
+      'تحديد حد أدنى للنمو يستبعد كل منتج لم يُقَس نموه، وهو اليوم كل المنتجات.';
+
+  @override
+  String get analyticsClearFilters => 'مسح عوامل التصفية';
+
+  @override
+  String get analyticsSummary => 'ضمن هذه التصفية';
+
+  @override
+  String get analyticsTrackedProducts => 'المنتجات';
+
+  @override
+  String get analyticsOrders30d => 'الطلبات (٣٠ يوماً)';
+
+  @override
+  String get analyticsProductsWithOrders => 'لديها عدد طلبات';
+
+  @override
+  String get analyticsObservations => 'القراءات';
+
+  @override
+  String get analyticsEstimatedValue => 'القيمة التقديرية';
+
+  @override
+  String get analyticsEstimatedValueNote =>
+      'تقدير: السعر الحالي مضروباً في عدد الطلبات الذي تذكره AliExpress. لم يُحصَّل أي من هذا المال.';
+
+  @override
+  String get analyticsAttributedGmv => 'المبيعات المنسوبة';
+
+  @override
+  String get analyticsAttributionUnavailable =>
+      'لا يمكن ربط أي طلب بالنقرة التي أنتجته: رابط الإحالة يرسل معرّف تتبع واحداً لكل المنتجات، لذا فالمبيعات المنسوبة غير مقاسة وليست صفراً.';
+
+  @override
+  String get analyticsNotMeasured => 'غير مقاس';
+
+  @override
+  String get analyticsNoPrice => 'لا سعر';
+
+  @override
+  String get analyticsPrice => 'السعر';
+
+  @override
+  String get analyticsUntitled => 'منتج بلا عنوان';
+
+  @override
+  String get analyticsPrevious => 'السابق';
+
+  @override
+  String get analyticsNext => 'التالي';
+
+  @override
+  String get analyticsEmptyTitle => 'لا منتجات بعد';
+
+  @override
+  String get analyticsEmptyBody => 'الكتالوج فارغ، فلا شيء يمكن قياسه.';
+
+  @override
+  String get analyticsFilteredEmptyTitle => 'لا شيء يطابق هذه التصفية';
+
+  @override
+  String get analyticsFilteredEmptyBody =>
+      'وسّع التصفية أو امسحها لرؤية الكتالوج مرة أخرى.';
+
+  @override
+  String get analyticsGrowthNoObservations =>
+      'النمو غير مقاس: لم تُشغَّل مزامنة المنتجات قط، فلا توجد قراءة ثانية للمقارنة بها.';
+
+  @override
+  String get analyticsGrowthInsufficient =>
+      'النمو غير مقاس: يوجد سجل، لكن لا توجد قراءتان تفصل بينهما فترة كاملة.';
+
+  @override
+  String get analyticsGrowthUnavailable =>
+      'النمو غير مقاس لكل منتج في هذا العرض.';
+
+  @override
+  String get analyticsGapNoObservations => 'لم تُشغَّل مزامنة المنتجات قط.';
+
+  @override
+  String get analyticsGapInsufficient => 'لا يوجد سجل كافٍ للمقارنة.';
+
+  @override
+  String get analyticsGapNoOrderReadings => 'لم تسجّل أي قراءة عدد طلبات.';
+
+  @override
+  String get analyticsGapZeroBaseline => 'القراءة الأقدم لم تسجّل أي طلب.';
+
+  @override
+  String get analyticsGapNoAttribution => 'لم يُربط أي طلب بنقرة.';
+
+  @override
+  String get analyticsGapNotStored =>
+      'هذه القيمة غير مخزّنة في قاعدة البيانات إطلاقاً.';
+
+  @override
+  String get analyticsCountriesEmptyTitle => 'لا طلبات للتصنيف';
+
+  @override
+  String get analyticsCountriesEmptyBody =>
+      'لم يُستورد أي طلب إحالة، فلا توجد دولة شحن للتجميع حسبها. هذه مهمة لم تُشغَّل، وليست سوقاً لم تشترِ.';
+
+  @override
+  String get analyticsCountryTotals => 'عبر كل الدول';
+
+  @override
+  String get analyticsOrders => 'الطلبات';
+
+  @override
+  String get analyticsUnits => 'القطع';
+
+  @override
+  String get analyticsProducts => 'المنتجات';
+
+  @override
+  String get analyticsGmv => 'المبيعات';
+
+  @override
+  String get analyticsCommission => 'العمولة';
+
+  @override
+  String get analyticsCountryUnknown => 'لا دولة مسجّلة';
+
+  @override
+  String get analyticsOpportunityEmptyTitle => 'لا شيء للترتيب بعد';
+
+  @override
+  String get analyticsOpportunityEmptyBody =>
+      'لا يحمل أي منتج مكوّناً قابلاً للقياس، فلا يمكن تكوين درجة.';
+
+  @override
+  String analyticsMeasuredComponents(int measured, int total) {
+    return '$measured من $total مكوّنات مقاسة';
+  }
+
+  @override
+  String analyticsCountrySubtitle(int orders, int units, int products) {
+    return '$orders طلب · $units قطعة · $products منتج';
+  }
+
+  @override
+  String analyticsOpportunityMarket(String country, String currency) {
+    return 'محسوبة لـ $country، بأسعار $currency.';
+  }
+
+  @override
+  String get analyticsComponentDemand => 'الطلب';
+
+  @override
+  String get analyticsComponentMomentum => 'الزخم';
+
+  @override
+  String get analyticsComponentMonetization => 'العمولة';
+
+  @override
+  String get analyticsComponentConversion => 'التحويل';
+
+  @override
+  String get analyticsComponentMarketFit => 'ملاءمة السوق';
+
+  @override
+  String get analyticsComponentStability => 'الاستقرار';
+
+  @override
+  String get analyticsComponentUnknown => 'غير معروف';
+
+  @override
+  String analyticsPageOf(int first, int last, int total) {
+    return '$first–$last من $total';
+  }
+
+  @override
+  String get analyticsHistoryTitle => 'سجل المنتج';
+
+  @override
+  String get analyticsHistoryBody =>
+      'ما سجّلته قاعدة البيانات عن منتج واحد عبر الزمن.';
+
+  @override
+  String get analyticsHistoryEmptyTitle => 'لا شيء مسجّل بعد';
+
+  @override
+  String get analyticsHistoryEmptyBody =>
+      'لم تُؤخذ أي قراءة لهذا المنتج، فلا يوجد سجل سعر أو طلب لعرضه.';
+
+  @override
+  String get analyticsConfidence => 'تغطية السجل';
+
+  @override
+  String get analyticsConfidenceLevel => 'التغطية';
+
+  @override
+  String get analyticsConfidenceReadings => 'القراءات';
+
+  @override
+  String get analyticsConfidenceSpan => 'تمتد';
+
+  @override
+  String get analyticsConfidenceMeaning =>
+      'هذا يقيس المدة التي راقبت فيها قاعدة البيانات المنتج. ولا يقول شيئاً عن جودة المنتج نفسه.';
+
+  @override
+  String get analyticsConfidenceStale => 'أحدث قراءة مضى عليها أكثر من أسبوع.';
+
+  @override
+  String get analyticsConfidenceNone => 'لا شيء';
+
+  @override
+  String get analyticsConfidenceLow => 'منخفضة';
+
+  @override
+  String get analyticsConfidenceMedium => 'متوسطة';
+
+  @override
+  String get analyticsConfidenceHigh => 'عالية';
+
+  @override
+  String get analyticsReadings => 'القراءات';
+
+  @override
+  String get analyticsLowestPrice => 'أدنى سعر مرصود';
+
+  @override
+  String get analyticsHighestPrice => 'أعلى سعر مرصود';
+
+  @override
+  String analyticsDays(int days) {
+    return '$days يوماً';
+  }
 }
