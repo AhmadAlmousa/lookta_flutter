@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/shop_analytics.schema.json",
+  "title": "Shop analytics",
+  "description": "Result of `public.shop_analytics(p_days, p_limit)`: the catalogue grouped by the AliExpress shop each product was sourced from, busiest first. Money is decimal text and per currency. The `commission` block is the point of the contract: decision 12 makes three rates the defining content of this screen, and none of the three has a source in this database — `ali_market_snapshots.commission_percent` is never written by `ali-live`, and the frozen Dropshipping payload carries no commission field — so all three are null with the reason `not_stored`, which is the one reason code no running job will ever close. `orders_30d` is null with `demand_reason` when no product in the shop carries a reading, which is not the same as a shop measured at zero orders.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "window_days",
+    "since",
+    "shop_count",
+    "truncated",
+    "products_without_shop",
+    "commission",
+    "shops"
+  ],
+  "properties": {
+    "window_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "since": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "shop_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "products_without_shop": {
+      "description": "Products the provider never named a shop for. Counted rather than grouped, so the totals still agree with the catalogue.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "commission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "reason",
+        "rates"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean",
+          "const": false
+        },
+        "reason": {
+          "description": "Why the figure beside it is null. Null when it was measured.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "no_observations",
+            "insufficient_history",
+            "single_observation",
+            "no_baseline",
+            "no_order_readings",
+            "zero_baseline",
+            "no_attribution",
+            "not_stored",
+            null
+          ]
+        },
+        "rates": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value",
+              "reason"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "commission_rate",
+                  "relevant_market_commission_rate",
+                  "hot_product_commission_rate"
+                ]
+              },
+              "value": {
+                "type": "null",
+                "description": "Always null: no commission rate is stored in this database."
+              },
+              "reason": {
+                "description": "Why the figure beside it is null. Null when it was measured.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "no_observations",
+                  "insufficient_history",
+                  "single_observation",
+                  "no_baseline",
+                  "no_order_readings",
+                  "zero_baseline",
+                  "no_attribution",
+                  "not_stored",
+                  null
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "shops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shop_name",
+          "product_count",
+          "approved_count",
+          "added_in_window",
+          "drift_count",
+          "orders_30d",
+          "products_with_orders",
+          "demand_reason",
+          "feedback_percent",
+          "feedback_reason",
+          "lowest_price",
+          "highest_price",
+          "catalogue_value"
+        ],
+        "properties": {
+          "shop_name": {
+            "type": "string"
+          },
+          "product_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "approved_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "added_in_window": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "drift_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orders_30d": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "products_with_orders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "demand_reason": {
+            "description": "Why the figure beside it is null. Null when it was measured.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_observations",
+              "insufficient_history",
+              "single_observation",
+              "no_baseline",
+              "no_order_readings",
+              "zero_baseline",
+              "no_attribution",
+              "not_stored",
+              null
+            ]
+          },
+          "feedback_percent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "feedback_reason": {
+            "description": "Why the figure beside it is null. Null when it was measured.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_observations",
+              "insufficient_history",
+              "single_observation",
+              "no_baseline",
+              "no_order_readings",
+              "zero_baseline",
+              "no_attribution",
+              "not_stored",
+              null
+            ]
+          },
+          "lowest_price": {
+            "description": "Money, per currency. Decimal text, never a number.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "currency_code",
+                "amount"
+              ],
+              "properties": {
+                "currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+                }
+              }
+            }
+          },
+          "highest_price": {
+            "description": "Money, per currency. Decimal text, never a number.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "currency_code",
+                "amount"
+              ],
+              "properties": {
+                "currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+                }
+              }
+            }
+          },
+          "catalogue_value": {
+            "description": "Every product's price added up, per currency. A shelf value, not money anyone earned.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "currency_code",
+                "amount"
+              ],
+              "properties": {
+                "currency_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

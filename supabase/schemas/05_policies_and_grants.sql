@@ -1516,3 +1516,10 @@ revoke all on function public.admin_product_confidence(uuid)
 from public, anon, authenticated;
 grant execute on function
   public.admin_product_confidence(uuid) to authenticated;
+
+-- `shop_analytics` is administrator-only, asserted inside its own body.
+
+revoke all on function public.shop_analytics(integer, integer)
+from public, anon, authenticated;
+grant execute on function
+  public.shop_analytics(integer, integer) to authenticated;

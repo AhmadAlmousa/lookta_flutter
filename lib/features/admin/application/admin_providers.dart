@@ -12,6 +12,7 @@ import '../domain/drift_models.dart';
 import '../domain/earnings_models.dart';
 import '../domain/operations_models.dart';
 import '../domain/product_analytics.dart';
+import '../domain/shop_analytics.dart';
 
 /// Provides catalogue-wide access for the signed-in administrator.
 ///
@@ -491,3 +492,12 @@ final productConfidenceProvider =
     FutureProvider.family<ProductConfidence, String>((ref, productId) async {
       return _require(ref).fetchProductConfidence(productId);
     });
+
+// --- Shop analytics (A8) ------------------------------------------------
+
+/// The catalogue grouped by sourcing shop, over the selected window.
+final shopAnalyticsProvider = FutureProvider<ShopAnalytics>((ref) async {
+  return _require(
+    ref,
+  ).fetchShopAnalytics(days: ref.watch(analyticsWindowProvider));
+});

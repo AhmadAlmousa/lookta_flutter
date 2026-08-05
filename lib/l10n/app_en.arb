@@ -1884,5 +1884,32 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navShopAnalytics": "Shop analytics",
+  "shopAnalyticsBody": "Which AliExpress shops this catalogue was sourced from, and how they differ.",
+  "shopCommissionTitle": "Commission rates",
+  "shopCommissionStandard": "Standard rate",
+  "shopCommissionRelevantMarket": "Relevant-market rate",
+  "shopCommissionHotProduct": "Hot-product rate",
+  "shopCommissionUnknown": "Unrecognized rate",
+  "shopCommissionNotStored": "Not stored",
+  "shopCommissionExplanation": "No commission rate is stored anywhere in this database. The market snapshot has a column for one, but the job that fills that table has never written to it, and the frozen source payload carries no commission field at all. These will stay empty until the affiliate permission is granted — this is not a figure a running job will eventually supply.",
+  "shopCommissionWhyThree": "Three rates rather than one because the provider treats them differently: the relevant-market rate replaces the standard rate in eleven markets, and the hot-product rate is never the effective rate, because the payload never says whether a product is a hot product.",
+  "shopAnalyticsOverview": "Across the catalogue",
+  "shopAnalyticsShops": "Shops",
+  "shopAnalyticsWithoutShop": "Products with no shop",
+  "shopAnalyticsWithoutShopNote": "These products are counted but not grouped: AliExpress never named a shop for them, and inventing one would be worse than leaving them out of the rows below.",
+  "shopAnalyticsTruncated": "Only the busiest shops are shown.",
+  "shopAnalyticsEmptyTitle": "No shops to group by",
+  "shopAnalyticsEmptyBody": "No product records the shop it came from, so there is nothing to group.",
+  "shopProducts": "Products",
+  "shopApproved": "Approved",
+  "shopOrders30d": "Orders (30 days)",
+  "shopFeedback": "Positive feedback",
+  "shopDrift": "Drifted",
+  "shopDemandNotMeasured": "Not measured",
+  "shopLowestPrice": "Cheapest",
+  "shopHighestPrice": "Dearest",
+  "shopCatalogueValue": "Shelf value",
+  "shopNoPrice": "No price"
 }

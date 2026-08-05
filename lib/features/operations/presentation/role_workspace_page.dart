@@ -424,6 +424,12 @@ const _adminDestinations = [
     group: 'Money and moderation',
   ),
   _WorkspaceDestination(
+    'shop-analytics',
+    'Shop analytics',
+    Icons.storefront_outlined,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
     'audit',
     'Audit history',
     Icons.history_toggle_off,

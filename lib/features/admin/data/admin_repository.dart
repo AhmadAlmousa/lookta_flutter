@@ -12,6 +12,7 @@ import '../domain/drift_models.dart';
 import '../domain/earnings_models.dart';
 import '../domain/operations_models.dart';
 import '../domain/product_analytics.dart';
+import '../domain/shop_analytics.dart';
 
 /// Reads and mutates the whole catalogue on behalf of an administrator.
 ///
@@ -1255,6 +1256,19 @@ class AdminRepository {
         params: <String, Object?>{'p_product_id': productId},
       );
       return ProductConfidence.fromJson(response);
+    });
+  }
+
+  // --- Shop analytics (A8) ----------------------------------------------
+
+  /// Loads the catalogue grouped by the shop each product was sourced from.
+  Future<ShopAnalytics> fetchShopAnalytics({int days = 30, int limit = 100}) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'shop_analytics',
+        params: <String, Object?>{'p_days': days, 'p_limit': limit},
+      );
+      return ShopAnalytics.fromJson(response);
     });
   }
 }

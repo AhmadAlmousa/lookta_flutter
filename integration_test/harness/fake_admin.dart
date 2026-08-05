@@ -7,6 +7,7 @@ import 'package:lookta/features/admin/domain/drift_models.dart';
 import 'package:lookta/features/admin/domain/earnings_models.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
 import 'package:lookta/features/admin/domain/product_analytics.dart';
+import 'package:lookta/features/admin/domain/shop_analytics.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
 import 'package:lookta/features/operations/domain/promotion_calendar.dart';
 
@@ -1205,6 +1206,48 @@ class FakeAdminRepository implements AdminRepository {
       'score': 0,
       'level': historyPoints.isEmpty ? 'none' : 'low',
       'stale': true,
+    });
+  }
+
+  // --- Shop analytics (A8) ----------------------------------------------
+
+  /// `shops` rows the shop breakdown answers with.
+  final List<Map<String, Object?>> shopRows = <Map<String, Object?>>[];
+
+  /// Products the fake server reports no shop name for.
+  int productsWithoutShop = 0;
+
+  @override
+  Future<ShopAnalytics> fetchShopAnalytics({
+    int days = 30,
+    int limit = 100,
+  }) async {
+    return ShopAnalytics.fromJson(<String, Object?>{
+      'window_days': days,
+      'since': DateTime.now().toUtc().toIso8601String(),
+      'shop_count': shopRows.length,
+      'truncated': false,
+      'products_without_shop': productsWithoutShop,
+      // Always refused, because no commission rate has a source in this
+      // database at all — the fake would be lying if it filled one in.
+      'commission': <String, Object?>{
+        'available': false,
+        'reason': 'not_stored',
+        'rates': const <Object?>[
+          {'name': 'commission_rate', 'value': null, 'reason': 'not_stored'},
+          {
+            'name': 'relevant_market_commission_rate',
+            'value': null,
+            'reason': 'not_stored',
+          },
+          {
+            'name': 'hot_product_commission_rate',
+            'value': null,
+            'reason': 'not_stored',
+          },
+        ],
+      },
+      'shops': shopRows,
     });
   }
 

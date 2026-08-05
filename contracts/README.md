@@ -54,6 +54,13 @@ one-producer-one-consumer reason:
   `admin_product_confidence.schema.json` →
   `lib/features/admin/domain/product_analytics.dart`.
 
+`shop_analytics.schema.json` joins them, modelled by
+`lib/features/admin/domain/shop_analytics.dart`, and states the sharpest form
+of the same rule: its three commission rates are typed `null`, not
+`["number", "null"]`, because decision 12 makes them the defining content of
+that screen and this database has no source for any of them. A build that
+starts sending a number there is a contract change, not a data change.
+
 They add one invariant the money contracts do not need. **An unmeasurable
 figure is null and carries a reason code beside it, never zero.** The
 distinction is the whole point of the screens above them: "measured, and it

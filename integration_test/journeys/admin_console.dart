@@ -37,6 +37,7 @@ void main() {
     '/admin/affiliate-alerts',
     '/admin/promotion-calendar',
     '/admin/analytics',
+    '/admin/shop-analytics',
   ];
 
   Future<AppHarness> asAdministrator(WidgetTester tester) async {

@@ -3625,4 +3625,90 @@ class AppLocalizationsAr extends AppLocalizations {
   String analyticsDays(int days) {
     return '$days يوماً';
   }
+
+  @override
+  String get navShopAnalytics => 'تحليلات المتاجر';
+
+  @override
+  String get shopAnalyticsBody =>
+      'من أي متاجر AliExpress جُلب هذا الكتالوج، وكيف تختلف عن بعضها.';
+
+  @override
+  String get shopCommissionTitle => 'نسب العمولة';
+
+  @override
+  String get shopCommissionStandard => 'النسبة القياسية';
+
+  @override
+  String get shopCommissionRelevantMarket => 'نسبة السوق المعنية';
+
+  @override
+  String get shopCommissionHotProduct => 'نسبة المنتج الرائج';
+
+  @override
+  String get shopCommissionUnknown => 'نسبة غير معروفة';
+
+  @override
+  String get shopCommissionNotStored => 'غير مخزّنة';
+
+  @override
+  String get shopCommissionExplanation =>
+      'لا تُخزَّن أي نسبة عمولة في قاعدة البيانات هذه إطلاقاً. يوجد عمود لها في لقطة السوق، لكن المهمة التي تملأ ذلك الجدول لم تكتب فيه قط، والحمولة المصدرية المجمّدة لا تحمل أي حقل عمولة. ستبقى فارغة حتى يُمنح إذن الإحالة — وهذه ليست قيمة ستوفّرها مهمة قيد التشغيل.';
+
+  @override
+  String get shopCommissionWhyThree =>
+      'ثلاث نسب لا واحدة، لأن المزوّد يعاملها بشكل مختلف: نسبة السوق المعنية تحل محل النسبة القياسية في أحد عشر سوقاً، ونسبة المنتج الرائج ليست النسبة الفعلية أبداً، لأن الحمولة لا تذكر قط ما إذا كان المنتج رائجاً.';
+
+  @override
+  String get shopAnalyticsOverview => 'عبر الكتالوج';
+
+  @override
+  String get shopAnalyticsShops => 'المتاجر';
+
+  @override
+  String get shopAnalyticsWithoutShop => 'منتجات بلا متجر';
+
+  @override
+  String get shopAnalyticsWithoutShopNote =>
+      'تُحسب هذه المنتجات ولا تُجمَّع: لم تذكر AliExpress متجراً لها، واختلاق متجر أسوأ من تركها خارج الصفوف أدناه.';
+
+  @override
+  String get shopAnalyticsTruncated => 'تُعرض أكثر المتاجر نشاطاً فقط.';
+
+  @override
+  String get shopAnalyticsEmptyTitle => 'لا متاجر للتجميع حسبها';
+
+  @override
+  String get shopAnalyticsEmptyBody =>
+      'لا يسجّل أي منتج المتجر الذي جاء منه، فلا شيء يمكن تجميعه.';
+
+  @override
+  String get shopProducts => 'المنتجات';
+
+  @override
+  String get shopApproved => 'المعتمدة';
+
+  @override
+  String get shopOrders30d => 'الطلبات (٣٠ يوماً)';
+
+  @override
+  String get shopFeedback => 'التقييم الإيجابي';
+
+  @override
+  String get shopDrift => 'متغيّرة';
+
+  @override
+  String get shopDemandNotMeasured => 'غير مقاس';
+
+  @override
+  String get shopLowestPrice => 'الأرخص';
+
+  @override
+  String get shopHighestPrice => 'الأغلى';
+
+  @override
+  String get shopCatalogueValue => 'قيمة الرف';
+
+  @override
+  String get shopNoPrice => 'لا سعر';
 }

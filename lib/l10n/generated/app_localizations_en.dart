@@ -3654,4 +3654,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String analyticsDays(int days) {
     return '$days days';
   }
+
+  @override
+  String get navShopAnalytics => 'Shop analytics';
+
+  @override
+  String get shopAnalyticsBody =>
+      'Which AliExpress shops this catalogue was sourced from, and how they differ.';
+
+  @override
+  String get shopCommissionTitle => 'Commission rates';
+
+  @override
+  String get shopCommissionStandard => 'Standard rate';
+
+  @override
+  String get shopCommissionRelevantMarket => 'Relevant-market rate';
+
+  @override
+  String get shopCommissionHotProduct => 'Hot-product rate';
+
+  @override
+  String get shopCommissionUnknown => 'Unrecognized rate';
+
+  @override
+  String get shopCommissionNotStored => 'Not stored';
+
+  @override
+  String get shopCommissionExplanation =>
+      'No commission rate is stored anywhere in this database. The market snapshot has a column for one, but the job that fills that table has never written to it, and the frozen source payload carries no commission field at all. These will stay empty until the affiliate permission is granted — this is not a figure a running job will eventually supply.';
+
+  @override
+  String get shopCommissionWhyThree =>
+      'Three rates rather than one because the provider treats them differently: the relevant-market rate replaces the standard rate in eleven markets, and the hot-product rate is never the effective rate, because the payload never says whether a product is a hot product.';
+
+  @override
+  String get shopAnalyticsOverview => 'Across the catalogue';
+
+  @override
+  String get shopAnalyticsShops => 'Shops';
+
+  @override
+  String get shopAnalyticsWithoutShop => 'Products with no shop';
+
+  @override
+  String get shopAnalyticsWithoutShopNote =>
+      'These products are counted but not grouped: AliExpress never named a shop for them, and inventing one would be worse than leaving them out of the rows below.';
+
+  @override
+  String get shopAnalyticsTruncated => 'Only the busiest shops are shown.';
+
+  @override
+  String get shopAnalyticsEmptyTitle => 'No shops to group by';
+
+  @override
+  String get shopAnalyticsEmptyBody =>
+      'No product records the shop it came from, so there is nothing to group.';
+
+  @override
+  String get shopProducts => 'Products';
+
+  @override
+  String get shopApproved => 'Approved';
+
+  @override
+  String get shopOrders30d => 'Orders (30 days)';
+
+  @override
+  String get shopFeedback => 'Positive feedback';
+
+  @override
+  String get shopDrift => 'Drifted';
+
+  @override
+  String get shopDemandNotMeasured => 'Not measured';
+
+  @override
+  String get shopLowestPrice => 'Cheapest';
+
+  @override
+  String get shopHighestPrice => 'Dearest';
+
+  @override
+  String get shopCatalogueValue => 'Shelf value';
+
+  @override
+  String get shopNoPrice => 'No price';
 }

@@ -6379,6 +6379,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days} days'**
   String analyticsDays(int days);
+
+  /// No description provided for @navShopAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop analytics'**
+  String get navShopAnalytics;
+
+  /// No description provided for @shopAnalyticsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Which AliExpress shops this catalogue was sourced from, and how they differ.'**
+  String get shopAnalyticsBody;
+
+  /// No description provided for @shopCommissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission rates'**
+  String get shopCommissionTitle;
+
+  /// No description provided for @shopCommissionStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard rate'**
+  String get shopCommissionStandard;
+
+  /// No description provided for @shopCommissionRelevantMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Relevant-market rate'**
+  String get shopCommissionRelevantMarket;
+
+  /// No description provided for @shopCommissionHotProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot-product rate'**
+  String get shopCommissionHotProduct;
+
+  /// No description provided for @shopCommissionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized rate'**
+  String get shopCommissionUnknown;
+
+  /// No description provided for @shopCommissionNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Not stored'**
+  String get shopCommissionNotStored;
+
+  /// No description provided for @shopCommissionExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'No commission rate is stored anywhere in this database. The market snapshot has a column for one, but the job that fills that table has never written to it, and the frozen source payload carries no commission field at all. These will stay empty until the affiliate permission is granted — this is not a figure a running job will eventually supply.'**
+  String get shopCommissionExplanation;
+
+  /// No description provided for @shopCommissionWhyThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Three rates rather than one because the provider treats them differently: the relevant-market rate replaces the standard rate in eleven markets, and the hot-product rate is never the effective rate, because the payload never says whether a product is a hot product.'**
+  String get shopCommissionWhyThree;
+
+  /// No description provided for @shopAnalyticsOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Across the catalogue'**
+  String get shopAnalyticsOverview;
+
+  /// No description provided for @shopAnalyticsShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops'**
+  String get shopAnalyticsShops;
+
+  /// No description provided for @shopAnalyticsWithoutShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Products with no shop'**
+  String get shopAnalyticsWithoutShop;
+
+  /// No description provided for @shopAnalyticsWithoutShopNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These products are counted but not grouped: AliExpress never named a shop for them, and inventing one would be worse than leaving them out of the rows below.'**
+  String get shopAnalyticsWithoutShopNote;
+
+  /// No description provided for @shopAnalyticsTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the busiest shops are shown.'**
+  String get shopAnalyticsTruncated;
+
+  /// No description provided for @shopAnalyticsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No shops to group by'**
+  String get shopAnalyticsEmptyTitle;
+
+  /// No description provided for @shopAnalyticsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No product records the shop it came from, so there is nothing to group.'**
+  String get shopAnalyticsEmptyBody;
+
+  /// No description provided for @shopProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get shopProducts;
+
+  /// No description provided for @shopApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get shopApproved;
+
+  /// No description provided for @shopOrders30d.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders (30 days)'**
+  String get shopOrders30d;
+
+  /// No description provided for @shopFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive feedback'**
+  String get shopFeedback;
+
+  /// No description provided for @shopDrift.
+  ///
+  /// In en, this message translates to:
+  /// **'Drifted'**
+  String get shopDrift;
+
+  /// No description provided for @shopDemandNotMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured'**
+  String get shopDemandNotMeasured;
+
+  /// No description provided for @shopLowestPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest'**
+  String get shopLowestPrice;
+
+  /// No description provided for @shopHighestPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Dearest'**
+  String get shopHighestPrice;
+
+  /// No description provided for @shopCatalogueValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf value'**
+  String get shopCatalogueValue;
+
+  /// No description provided for @shopNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'No price'**
+  String get shopNoPrice;
 }
 
 class _AppLocalizationsDelegate
