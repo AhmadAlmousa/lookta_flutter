@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -50,6 +52,7 @@ import '../../features/curator/presentation/curator_dashboard.dart';
 import '../../features/curator/presentation/discover_page.dart';
 import '../../features/curator/presentation/my_products_page.dart';
 import '../../features/curator/presentation/product_editor_page.dart';
+import '../../features/engagement/application/page_event_providers.dart';
 import '../../features/engagement/presentation/notifications_page.dart';
 import '../../features/engagement/presentation/saved_searches_page.dart';
 import '../../features/engagement/presentation/watchlists_page.dart';
@@ -327,8 +330,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         _RouteErrorPage(location: state.uri.toString()),
   );
   ref.onDispose(router.dispose);
+  _countPageViews(ref, router);
   return router;
 });
+
+/// Counts one page view for every public destination the shopper reaches.
+///
+/// The router is the only place that sees every arrival, including the first
+/// one and a deep link, so the count lives here rather than in each page. The
+/// recorder decides what is worth counting: workspace and console routes
+/// resolve to nothing, and only the path is ever read, never the query.
+void _countPageViews(Ref ref, GoRouter router) {
+  final delegate = router.routerDelegate;
+  void record() {
+    final configuration = delegate.currentConfiguration;
+    if (configuration.isEmpty) {
+      return;
+    }
+    unawaited(
+      ref
+          .read(pageEventRecorderProvider)
+          .recordLocation(configuration.uri.path),
+    );
+  }
+
+  delegate.addListener(record);
+  ref.onDispose(() => delegate.removeListener(record));
+}
 
 /// Declares one workspace module as a shell child that swaps without animating.
 ///

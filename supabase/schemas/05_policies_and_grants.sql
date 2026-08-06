@@ -1358,6 +1358,13 @@ grant execute on function public.log_product_event_context(
   text
 )
 to anon, authenticated;
+grant execute on function public.log_page_event_context(
+  uuid,
+  text,
+  uuid,
+  uuid
+)
+to anon, authenticated;
 
 grant execute on function public.create_product_draft(
   text,
