@@ -202,6 +202,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     final config = ref.read(appConfigProvider);
     final languageCode = Localizations.localeOf(context).languageCode;
     final link = '${config.siteUrl}/$languageCode/product/${widget.slug}';
+    // The ISO code rather than the symbol, deliberately: this text leaves the
+    // app for a messaging client that does not have our bundled font, where
+    // the Riyal glyph would arrive as a literal `#`.
     final price = product.price?.format(languageCode);
     final text = [
       product.title,

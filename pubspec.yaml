@@ -55,3 +55,14 @@ flutter:
     - family: Alexandria
       fonts:
         - asset: assets/fonts/Alexandria-Variable.ttf
+    # One glyph each, for symbols mainstream device fonts do not yet carry.
+    # See assets/fonts/currency/ATTRIBUTION.md.
+    - family: SaudiRiyalSymbol
+      fonts:
+        - asset: assets/fonts/currency/SaudiRiyalSymbol.ttf
+    - family: UaeDirhamSymbol
+      fonts:
+        - asset: assets/fonts/currency/UaeDirhamSymbol.ttf
+    - family: OmaniRialSymbol
+      fonts:
+        - asset: assets/fonts/currency/OmaniRialSymbol.ttf

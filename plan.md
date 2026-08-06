@@ -1169,6 +1169,49 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**6 August 2026 — wave 9, W6: prices are written, not spelled out**
+
+683 → 690 tests, `dart analyze` clean. No backend change.
+
+- **The catalogue printed `123.00 SAR`, in Arabic too.** There was no symbol
+  logic anywhere: `LatinDigits.currency` passes `symbol: ''` deliberately and
+  the copy appended the ISO code. Correct, unambiguous, and it reads like a
+  spreadsheet. `LooktaCurrencyText` now renders the amount and the currency's
+  own written form, which is every shopper-facing price in the app.
+- **`gulf_currency` was evaluated and declined as a dependency.** It covers
+  three of the five GCC currencies this app displays (no QAR, no BHD, and KWD
+  is excluded here anyway), has one like and an unverified publisher, and its
+  value is the font files rather than the code. The three fonts are vendored
+  into `assets/fonts/currency/` with an attribution file; none of the
+  package's Dart is used and it is not in `pubspec.yaml`.
+- **The Riyal's glyph is a literal `#` outside its font.** The symbol had no
+  permanent codepoint when the font was cut, so it maps `U+0023`; the Dirham
+  and Rial map `U+20C3`/`U+20C4`, confirmed by reading the cmaps rather than
+  trusting the wrapper's documentation. `GccCurrency` is therefore the only
+  thing that produces these characters and it always returns the family
+  beside the text — a call site cannot take one without the other. The share
+  sheet keeps the ISO code on purpose: that text leaves for a messaging client
+  with no access to our bundled font.
+- **The spoken price is always the code.** A screen reader cannot pronounce a
+  symbol with no assigned name, and would read the Riyal's placeholder as
+  "number sign". The visible change is visual only.
+- **A correction to this session's own plan.** It recorded the hard-coded
+  `decimalDigits: 2` as a live defect, on the grounds that BHD and OMR are
+  three-decimal ISO currencies. Checking the database rather than the standard
+  reverses that: **every** price column is `numeric(14, 2)` — `products`,
+  `product_variants`, `ali_market_snapshots`, `ali_product_snapshots`,
+  `ali_product_observations` — the conversion in every locale read model does
+  `round(price_amount * rate, 2)`, `Money` holds hundredths, and the provider
+  quotes two places. The third digit does not exist anywhere in the pipeline,
+  so rendering `12.350` would be a fabricated digit that is always zero, not
+  extra precision. Two places is the honest output; the limitation is the
+  schema and it is recorded in `gcc_currency.dart` with what would have to
+  change first. **No decimal-places field was shipped**, so nothing invites
+  the false precision later.
+- **One thing genuinely was wrong and is fixed**: `LooktaCurrencyText` passed
+  `languageCode` alone to the formatter, dropping the country subtag that the
+  rest of the market context carries — so `ar_SA` grouped as bare `ar`.
+
 **6 August 2026 — wave 9, W5: the catalogue stops spending screen on itself**
 
 678 → 683 tests, `dart analyze` clean. No backend change.

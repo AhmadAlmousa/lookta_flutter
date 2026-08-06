@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../app/theme/lookta_tokens.dart';
 import '../../core/domain/money.dart';
+import '../../core/foundation/gcc_currency.dart';
 import '../../l10n/l10n.dart';
 
 /// The source concept represented by a trust signal.
@@ -117,23 +118,44 @@ class LooktaCurrencyText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = money;
-    final visible = value == null
-        ? unavailable
-        : context.l10n.currencyPrice(
-            value.format(Localizations.localeOf(context).languageCode),
-            value.currency,
-          );
-    final semanticLabel = value == null
-        ? context.l10n.priceUnavailable
-        : context.l10n.priceSemantics(visible);
+    final amountStyle = style?.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    if (value == null) {
+      return Semantics(
+        label: context.l10n.priceUnavailable,
+        readOnly: true,
+        child: ExcludeSemantics(child: Text(unavailable, style: amountStyle)),
+      );
+    }
+
+    // The full locale, not just its language: `ar_SA` and `ar` group and
+    // separate differently, and this widget was dropping the country subtag
+    // that every other part of the market context carries.
+    final locale = Localizations.localeOf(context);
+    final amount = value.format(locale.toLanguageTag());
+    final symbol = GccCurrency.symbolFor(value.currency);
     return Semantics(
-      label: semanticLabel,
+      // Spoken as the code, always. A screen reader cannot pronounce a glyph
+      // that has no name yet, and `#` would be read as "number sign".
+      label: context.l10n.priceSemantics(
+        context.l10n.currencyPrice(amount, value.currency),
+      ),
       readOnly: true,
       child: ExcludeSemantics(
-        child: Text(
-          visible,
-          style: style?.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: '$amount ', style: amountStyle),
+              TextSpan(
+                text: symbol.text,
+                // The family travels with the character, because for SAR the
+                // character alone is a literal hash.
+                style: (amountStyle ?? const TextStyle()).copyWith(
+                  fontFamily: symbol.fontFamily,
+                ),
+              ),
+            ],
           ),
         ),
       ),
