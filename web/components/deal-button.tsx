@@ -5,15 +5,7 @@ import { useState } from 'react'
 import type { Locale } from '@/lib/i18n'
 import { dictionary } from '@/lib/i18n'
 import { defaultMarket, type Market } from '@/lib/market'
-
-function anonymousSessionId(): string {
-  const key = 'lookta-anonymous-session'
-  const existing = localStorage.getItem(key)
-  if (existing) return existing
-  const created = crypto.randomUUID()
-  localStorage.setItem(key, created)
-  return created
-}
+import { anonymousSessionId } from '@/lib/session'
 
 export function DealButton({
   productId,

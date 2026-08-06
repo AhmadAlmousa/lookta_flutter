@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 
@@ -45,9 +45,7 @@ String relativeTime(BuildContext context, DateTime moment) {
   if (elapsed.inHours < 24) {
     return context.l10n.relativeHoursAgo(elapsed.inHours);
   }
-  return DateFormat.yMMMd(
-    Localizations.localeOf(context).toString(),
-  ).format(moment);
+  return LatinDigits.date(Localizations.localeOf(context).toString(), moment);
 }
 
 /// Asks for confirmation before a destructive monitoring change.

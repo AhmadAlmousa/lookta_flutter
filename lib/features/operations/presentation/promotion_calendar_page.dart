@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../admin/application/admin_providers.dart';
@@ -217,11 +217,9 @@ class _EntryCard extends StatelessWidget {
       if (end == null)
         l10n.promotionNoEndDate
       else if (end.isAfter(now))
-        l10n.promotionWindowEnds(DateFormat.yMMMd(locale).add_jm().format(end))
+        l10n.promotionWindowEnds(LatinDigits.dateTime(locale, end))
       else
-        l10n.promotionWindowEnded(
-          DateFormat.yMMMd(locale).add_jm().format(end),
-        ),
+        l10n.promotionWindowEnded(LatinDigits.dateTime(locale, end)),
       if (entry.kind == PromotionKind.coupon) ...[
         entry.countryCode ?? l10n.promotionCountryMissing,
         entry.currencyCode ?? l10n.promotionCurrencyMissing,

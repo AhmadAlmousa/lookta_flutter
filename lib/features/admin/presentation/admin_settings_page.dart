@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../application/admin_providers.dart';
 import '../domain/operations_models.dart';
@@ -292,7 +292,7 @@ class _ProviderRowState extends ConsumerState<_ProviderRow> {
     final expires = grant.refreshExpiresAt;
     if (expires == null) return connected;
     final locale = Localizations.localeOf(context).toString();
-    final formatted = DateFormat.yMMMd(locale).add_jm().format(expires);
+    final formatted = LatinDigits.dateTime(locale, expires);
     return '$connected · ${l10n.settingsProviderExpires(formatted)}';
   }
 

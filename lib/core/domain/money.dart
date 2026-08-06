@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+import '../foundation/latin_digits.dart';
 
 /// Money stored as integer minor units to avoid floating-point drift.
 class Money {
@@ -12,13 +12,9 @@ class Money {
   final String currency;
 
   /// Formats the amount for a locale without changing its value.
-  String format(String locale) {
-    final formatter = NumberFormat.currency(
-      locale: locale,
-      name: currency,
-      symbol: '',
-      decimalDigits: 2,
-    );
-    return formatter.format(minorUnits / 100).trim();
-  }
+  String format(String locale) => LatinDigits.currency(
+    locale,
+    name: currency,
+    amount: minorUnits / 100,
+  ).trim();
 }

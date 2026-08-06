@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/money.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_image.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
@@ -176,7 +176,7 @@ class _DriftHeader extends StatelessWidget {
                   detected == null
                       ? context.l10n.driftDetectedUnknown
                       : context.l10n.driftDetectedAt(
-                          DateFormat.yMMMd(locale).add_jm().format(detected),
+                          LatinDigits.dateTime(locale, detected),
                         ),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: context.lookta.mutedInk,
@@ -233,9 +233,9 @@ class _ChangeLine extends StatelessWidget {
     return switch (change.field) {
       DriftField.priceAmount => _price(context, value, locale),
       DriftField.positiveFeedbackPercent => context.l10n.driftPercentValue(
-        NumberFormat.decimalPattern(locale).format(value),
+        LatinDigits.decimal(locale, value),
       ),
-      DriftField.orders30d => NumberFormat.decimalPattern(locale).format(value),
+      DriftField.orders30d => LatinDigits.decimal(locale, value),
     };
   }
 

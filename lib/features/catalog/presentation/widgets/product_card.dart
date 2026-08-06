@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/theme/lookta_tokens.dart';
+import '../../../../core/foundation/latin_digits.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_content_widgets.dart';
@@ -432,9 +432,7 @@ class _MarketBadges extends StatelessWidget {
           );
     final labels = <String>[?shipping, ?_estimate(l10n)];
     final observed = l10n.observedAt(
-      DateFormat.yMMMd(
-        locale.toString(),
-      ).add_jm().format(market.observedAt.toLocal()),
+      LatinDigits.dateTime(locale.toString(), market.observedAt.toLocal()),
     );
     return Tooltip(
       message: observed,

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
@@ -76,7 +76,7 @@ class _AlertRow extends StatelessWidget {
               ),
             ),
             Text(
-              DateFormat.yMMMd(locale).add_jm().format(alert.observedAt),
+              LatinDigits.dateTime(locale, alert.observedAt),
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),

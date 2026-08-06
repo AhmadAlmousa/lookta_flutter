@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
@@ -236,7 +236,6 @@ class _Points extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    final format = DateFormat.yMMMd(locale).add_jm();
     return AdminCard(
       title: l10n.analyticsReadings,
       child: Column(
@@ -250,7 +249,7 @@ class _Points extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      format.format(point.observedAt),
+                      LatinDigits.dateTime(locale, point.observedAt),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: context.lookta.mutedInk,
                       ),

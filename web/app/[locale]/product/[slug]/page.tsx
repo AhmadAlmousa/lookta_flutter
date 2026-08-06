@@ -5,8 +5,10 @@ import { notFound } from 'next/navigation'
 import { DealButton } from '@/components/deal-button'
 import { ProductCard } from '@/components/product-card'
 import { ProductImage } from '@/components/product-image'
+import { ProductView } from '@/components/product-view'
 import { ShareButton } from '@/components/share-button'
 import { getProduct, getRelatedProducts } from '@/lib/catalog'
+import { formatCount } from '@/lib/format'
 import { dictionary, isLocale } from '@/lib/i18n'
 import { market } from '@/lib/market-server'
 import { siteUrl } from '@/lib/site'
@@ -94,6 +96,11 @@ export default async function ProductPage({
 
   return (
     <main id="content">
+      <ProductView
+        productId={product.id}
+        campaignId={campaignId}
+        market={shopperMarket}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -153,7 +160,7 @@ export default async function ProductPage({
               <dd>
                 {product.orders_30d === null
                   ? '—'
-                  : new Intl.NumberFormat(locale).format(product.orders_30d)}
+                  : formatCount(locale, product.orders_30d)}
               </dd>
             </div>
             <div className="curator-signal">

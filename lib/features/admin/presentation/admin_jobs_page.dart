@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
@@ -202,7 +202,7 @@ class _RunTile extends StatelessWidget {
               ),
             ),
             Text(
-              DateFormat.yMMMd(locale).add_jm().format(run.createdAt),
+              LatinDigits.dateTime(locale, run.createdAt),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (run.isStalled)

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../application/admin_providers.dart';
 import '../domain/report_subscription.dart';
@@ -156,7 +156,6 @@ class _Status extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final format = DateFormat.yMMMd(locale).add_jm();
     final value = subscription;
     return AdminCard(
       title: l10n.reportsStatus,
@@ -183,7 +182,7 @@ class _Status extends StatelessWidget {
                   label: l10n.reportsNextSend,
                   value: value.nextSendAt == null
                       ? l10n.reportsNotScheduled
-                      : format.format(value.nextSendAt!),
+                      : LatinDigits.dateTime(locale, value.nextSendAt!),
                   accent: context.lookta.coral,
                 ),
                 AdminMetric(
@@ -192,7 +191,7 @@ class _Status extends StatelessWidget {
                   // never fired yet is not a schedule that is not running.
                   value: value.lastSentAt == null
                       ? l10n.reportsNeverSent
-                      : format.format(value.lastSentAt!),
+                      : LatinDigits.dateTime(locale, value.lastSentAt!),
                   accent: value.hasSent
                       ? context.lookta.coral
                       : context.lookta.mutedInk,
@@ -359,9 +358,10 @@ class _Schedule extends StatelessWidget {
     // Sunday is zero, matching the column's own check constraint and
     // Postgres's `extract(dow)`, rather than Dart's Monday-is-one.
     final reference = DateTime.utc(2026, 8, 2).add(Duration(days: weekday));
-    return DateFormat.EEEE(
+    return LatinDigits.weekday(
       Localizations.localeOf(context).languageCode,
-    ).format(reference);
+      reference,
+    );
   }
 }
 

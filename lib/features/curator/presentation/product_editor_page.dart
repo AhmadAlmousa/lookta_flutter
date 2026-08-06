@@ -3,11 +3,11 @@ import 'package:croppy/croppy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/domain/media_crop.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../l10n/l10n.dart';
@@ -1034,9 +1034,10 @@ class _RevisionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timestamp = intl.DateFormat.yMMMd(
+    final timestamp = LatinDigits.dateTime24(
       Localizations.localeOf(context).toString(),
-    ).add_Hm().format(revision.createdAt);
+      revision.createdAt,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(

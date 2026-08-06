@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/campaign_models.dart';
 import '../domain/curator_models.dart';
@@ -148,10 +148,11 @@ class StatusPill extends StatelessWidget {
 /// zero: one is an absence of traffic, the other a failure to convert it.
 String conversionRateLabel(BuildContext context, double? rate) => rate == null
     ? context.l10n.curatorPerformancePending
-    : intl.NumberFormat.decimalPercentPattern(
-        locale: Localizations.localeOf(context).toString(),
+    : LatinDigits.percent(
+        Localizations.localeOf(context).toString(),
+        rate,
         decimalDigits: 1,
-      ).format(rate);
+      );
 
 /// Marks a panel's figures as a trailing-window model rather than a total.
 class PerformanceWindowChip extends StatelessWidget {

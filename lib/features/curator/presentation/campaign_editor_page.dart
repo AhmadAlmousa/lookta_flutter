@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
+import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
@@ -161,9 +161,8 @@ class _CampaignFormState extends ConsumerState<_CampaignForm> {
   Widget build(BuildContext context) {
     final campaign = _campaign;
     final editable = campaign.isEditable;
-    final dateFormat = intl.DateFormat.yMMMd(
-      Localizations.localeOf(context).toString(),
-    );
+    final locale = Localizations.localeOf(context).toString();
+    String dateLabel(DateTime moment) => LatinDigits.date(locale, moment);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -215,7 +214,7 @@ class _CampaignFormState extends ConsumerState<_CampaignForm> {
                   _startsAt == null
                       ? context.l10n.campaignStartsAtLabel
                       : '${context.l10n.campaignStartsAtLabel}: '
-                            '${dateFormat.format(_startsAt!)}',
+                            '${dateLabel(_startsAt!)}',
                 ),
               ),
               OutlinedButton.icon(
@@ -225,7 +224,7 @@ class _CampaignFormState extends ConsumerState<_CampaignForm> {
                   _endsAt == null
                       ? context.l10n.campaignEndsAtLabel
                       : '${context.l10n.campaignEndsAtLabel}: '
-                            '${dateFormat.format(_endsAt!)}',
+                            '${dateLabel(_endsAt!)}',
                 ),
               ),
             ],

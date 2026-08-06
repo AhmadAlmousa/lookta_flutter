@@ -4,14 +4,14 @@ import Link from 'next/link'
 import type { Locale } from '@/lib/i18n'
 import { dictionary } from '@/lib/i18n'
 import type { PublicProduct } from '@/lib/catalog'
+import { formatCount, formatPrice } from '@/lib/format'
 
 function price(product: PublicProduct, locale: Locale) {
-  if (product.price_amount === null || !product.price_currency) return '—'
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: product.price_currency,
-    maximumFractionDigits: 0,
-  }).format(product.price_amount)
+  return (
+    formatPrice(locale, product.price_amount, product.price_currency, {
+      maximumFractionDigits: 0,
+    }) ?? '—'
+  )
 }
 
 export function ProductCard({
@@ -64,7 +64,7 @@ export function ProductCard({
             <dd>
               {product.orders_30d === null
                 ? '—'
-                : new Intl.NumberFormat(locale).format(product.orders_30d)}
+                : formatCount(locale, product.orders_30d)}
             </dd>
           </div>
           <div className="curator-signal">
@@ -72,7 +72,7 @@ export function ProductCard({
             <dd>
               {product.curator_rating === null
                 ? '—'
-                : `${new Intl.NumberFormat(locale).format(product.curator_rating)} / 5`}
+                : `${formatCount(locale, product.curator_rating)} / 5`}
             </dd>
           </div>
         </dl>

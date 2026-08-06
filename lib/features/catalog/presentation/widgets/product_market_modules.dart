@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/theme/lookta_tokens.dart';
+import '../../../../core/foundation/latin_digits.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_content_widgets.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
@@ -105,12 +105,10 @@ class _DeliveryDetails extends StatelessWidget {
     return context.l10n.deliveryEstimate(minimum, maximum);
   }
 
-  String _observedAt(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    return DateFormat.yMMMd(
-      locale,
-    ).add_jm().format(market.observedAt.toLocal());
-  }
+  String _observedAt(BuildContext context) => LatinDigits.dateTime(
+    Localizations.localeOf(context).toString(),
+    market.observedAt.toLocal(),
+  );
 }
 
 /// Up to three current promotions or coupons for the selected country.
@@ -191,7 +189,7 @@ class _OfferRow extends StatelessWidget {
             ),
           if (offer.endsAt case final endsAt?)
             Text(
-              l10n.offerEnds(DateFormat.yMMMd(locale).format(endsAt.toLocal())),
+              l10n.offerEnds(LatinDigits.date(locale, endsAt.toLocal())),
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
