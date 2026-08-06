@@ -90,7 +90,7 @@ Status meanings:
 | 9. Supabase and security | In progress | Declarative schemas, 37 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. The FX freshness defect is **fixed**: all 56 `fx_rates` rows had expired on 27 July and nothing refreshed them, so `catalog_search_locale` returned `null` for every price; `public.process_fx_refresh()` now republishes them hourly and a live anonymous read returns a price for all twelve items in SAR, AED, USD, and EUR. Still outstanding: a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). **The analytics RPCs are no longer outstanding**: `recompute_scores` was the last unwritten name, and it landed 5 August 2026 as migration `20260808100000`. |
 | 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes, and `process_fx_refresh` republishes all 56 currency pairs hourly. | `ali-ingest` is corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **The FX schedule is live.** The expired-rate defect could not be fixed by scheduling `fx-refresh` — an Edge Function needs the service key in Vault, and Vault is empty — so the refresh moved into SQL as `public.process_fx_refresh()`, which needs no credential at all: the GCC quotes are central-bank pegs and frankfurter.dev is key-free. pg_net answers after commit, so it collects the previous run's response, publishes, then dispatches the next request; the pegs publish unconditionally, so a provider outage cannot leave the primary market unconverted. The Edge Function is superseded and recommended for retirement (decision 18). Add sync/order functions, durable job reporting, retry/backoff, and replay procedures. **`ali-live`'s missing entitlement is answered from the other side**: decision 25 acquires a Dropshipping application rather than `sku.detail.get`, which adds a second credential pair and an OAuth token to this phase's secret set — see D1. |
 | 11. Public web | Verified | Every public route now reads its own destination. Category, collection, campaign, and curator pages call `category_facets_locale`, `collection_public_locale`, `campaign_public_locale`, and `curator_public` instead of showing the whole catalogue on all four, so publication windows, visibility, and membership are applied by the server. Market context is live: a header currency and shipping-country picker writes one validated cookie that every read model and `affiliate-link` receives, so the catalogue quotes SAR, AED, QAR, OMR, BHD, USD, EUR, or GBP. The product page adds highlights, pros, cons, specifications, tags, "Sold by", an internal related rail, a share action on the browser's own share sheet, and a curator link; the campaign identifier travels with each product link so an outbound tap keeps its attribution. Fixtures now appear **only** when there is no Supabase configuration at all, rather than masking a live 404. Accessibility: a skip link, a labelled Curator rating beside the two marketplace signals instead of an unlabelled badge, gallery alt text on the first image only, `lang` on the locale switch. Sitemap covers every editorial route in both languages. **Verified against the hosted project end to end** (see the verification log). | Search and browse have no web route, deliberately — they are the app's, and neither is a link a shopper receives. **The other two closed 6 August 2026.** A web product view is now recorded with its campaign, so attribution is no longer click-only. And the digit gap was **not what this column said**: both surfaces already rendered Latin digits, and the difference was latent rather than live — see the verification entry. |
-| 12. Quality and release | In progress | Dart analysis and formatting pass; all 661 Flutter tests pass, including **28 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work covers the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; 47 Deno tests cover the FX peg arithmetic, the discovery ranking rules, the media probe's refusal to call anything inconclusive "missing", the media guard's independence from the environment, the two Dropshipping signing rules, and the source-category reader. They need no permissions, deliberately — but `_shared` needed its own import map before the 17 tests living there could run at all. The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A run against configured staging (every journey today runs on the credential-free demo build), observability, release configuration, rollback, and runbooks. **CI, the Flutter build gates and the local Supabase reset landed 5 August 2026**; the curator-authoring journey landed 6 August 2026 and found an editor defect on its first run. |
+| 12. Quality and release | In progress | Dart analysis and formatting pass; all 741 Flutter tests pass, including **28 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work covers the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; 47 Deno tests cover the FX peg arithmetic, the discovery ranking rules, the media probe's refusal to call anything inconclusive "missing", the media guard's independence from the environment, the two Dropshipping signing rules, and the source-category reader. They need no permissions, deliberately — but `_shared` needed its own import map before the 17 tests living there could run at all. The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). Observability landed 6 August 2026: uncaught framework and asynchronous failures now reach a reporter, every diagnostic is redacted at one boundary, two performance traces cover the paths a regression hides in, and `page_events` finally has a writer, so the funnel figures stop being zeros the moment the migration is deployed. `RELEASE.md` is the release and runbook checklist. | A run against configured staging (every journey today runs on the credential-free demo build), observability, release configuration, rollback, and runbooks. **CI, the Flutter build gates and the local Supabase reset landed 5 August 2026**; the curator-authoring journey landed 6 August 2026 and found an editor defect on its first run. |
 
 ## Agent feedback and remaining work by phase
 
@@ -1173,6 +1173,54 @@ failure; it now opens the screen that reads the table it counts.
 ## Verification log
 
 ### Latest verification
+
+**6 August 2026 — `page_events` gets its first writer, a month after its first
+reader**
+
+717 → 741 tests. One migration, `20260810090000`, **undeployed**. Built in
+parallel with the observability work above by a second worker, in an isolated
+worktree; the two touched no common file, and two workers is still the number
+that has never tripped the spend limit.
+
+- **The fourth appearance of the same shape.** `page_events` has existed since
+  23 July and `admin_stats.page_view_counts` has grouped it by `page_kind`
+  since 31 July. Nothing has ever inserted a row: there was no RPC, and the
+  table's only two policies read and administer it, so neither `anon` nor an
+  ordinary signed-in shopper could write it directly. Every funnel number that
+  depends on a page view has been a confident zero. Media, tags and source
+  categories were the first three; the lesson has now been recorded four
+  times, and the check it implies is mechanical — for every table an
+  administrator reads, name the code that writes it.
+- **`log_page_event_context` is shaped like its neighbour.** Security definer,
+  a caller-minted idempotency key so a replayed queue entry cannot double
+  count, and an anonymous session accepted in place of an account so a
+  signed-out visit still counts. The one rule that is not
+  `log_product_event_context`'s: `page_kind` is plain text with no check
+  constraint, so the function's thirteen-value allowlist is the only thing
+  keeping the column countable. An unrecognised kind is refused rather than
+  stored, because `admin_stats` groups by that value and one typo would sit
+  beside the real kinds as though it were a page.
+- **The count is taken in the router**, which is the only place that sees every
+  arrival including the first one and a deep link, and only the path is read —
+  a search term, a tag filter, and a placement never leave the device. One
+  visit per surface per app session, the same rule product views already use.
+- **The workspace and the console count nothing at all.** Usage statistics
+  describe the shopper funnel, and an administrator walking twenty-five
+  destinations would otherwise dominate it. Held by two tests rather than by a
+  comment.
+- **Four of the five entity-bearing routes send a null identifier**, and this
+  is a real limitation rather than an oversight: product, category, collection
+  and campaign are addressed by slug, `entity_id` is a uuid column, and
+  inventing one is worse than admitting none. Only `/creator/:id` carries an
+  identifier. It costs nothing today — `admin_stats` groups by kind alone, and
+  per-product interest is already measured properly by `product_events` — but
+  per-category and per-collection page counts are not answerable until either
+  the routes resolve their slug before recording or the column takes a slug
+  beside the identifier.
+- **Undeployed, and one generated file is stale.**
+  `supabase/functions/_shared/database.types.ts` does not list the new
+  function; regenerating it needs the project, and no Edge Function calls this
+  RPC.
 
 **6 August 2026 — the crash service was configured and had never been handed
 anything**
@@ -4242,11 +4290,27 @@ product link resolved to a 404. Verified against the hosted project.
   reads it. Node is pinned to 24 rather than the `engines` floor of 22:
   `npm test` is `node --test lib/*.test.ts`, which needs unflagged type
   stripping.
-- [ ] Instrument structured logs, Crashlytics/performance (when enabled),
+- [x] Instrument structured logs, Crashlytics/performance (when enabled),
   sanitized error reporting, and funnel metrics without leaking secrets or PII.
+  **Done 6 August 2026.** Both halves were missing in the same way — a
+  configured service with no producer. `FlutterError.onError` and
+  `PlatformDispatcher.onError` were untouched, so nothing ever reached the
+  Crashlytics and Performance plugins the build already carried; and
+  `page_events` had a reader but no writer, so every funnel figure over it was
+  a zero. Redaction is held at `AppLogger`, the one boundary every failure
+  already passes through: a URL loses its query whole, an account identifier
+  is never attached to a report, and a page view carries a kind and an
+  optional identifier and nothing a shopper typed.
 - [ ] Complete release checklists for Android flavors, store/privacy copy,
   remote configuration, rollback, monitoring, deep links, localization,
   accessibility, and support runbooks.
+  **The checklist is written** — `RELEASE.md`, linked from the README, with
+  the support runbooks for the failures this project has actually had. It
+  stays unchecked because two of its items are known blockers that no test can
+  show: `buildTypes.release` still signs with the debug configuration, and
+  nothing serves `assetlinks.json` while the production flavor auto-verifies
+  App Links, so every product link a shopper receives would open the browser.
+  Neither is client work; both need a decision and a deployment.
 
 **Exit check:** the acceptance checklist in the product specification passes;
 staging smoke tests cover each role and critical outbound purchase path before
