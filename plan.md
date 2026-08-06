@@ -89,8 +89,8 @@ Status meanings:
 | 8. Administrator | In progress | The console is real. Grouped six-section navigation replaces the placeholder shell, and fourteen surfaces are wired: a dashboard that names governance gaps rather than only counting rows, the review queue, full product review in the specification's evidence order with an audited Curator-rating override, a products list with confirmed bulk approve/return/unpublish/delete reporting each product's own outcome, categories, templates and their fields, tags, collections and membership, homepage composition, source-category mapping, media health with its two-stage cleanup, curator metrics, users, broadcasts, settings, and audit history. **Almost none of this needed new backend**: every administrator table already carries an `*_admin_all` policy and `authenticated` already holds table grants, so governance is PostgREST over row-level security, exactly as the engagement feature reads its owner-scoped tables. Migration `20260730090000` adds only the five things row-level security cannot express, and `media-health` is the twelfth Edge Function. The console is now sixteen surfaces: `/admin/translations` batch-translates the catalogue as a client-side loop over `translation` + `save_product_draft`, reporting each product's own outcome (T2), and the review and template pages carry advisory assistance (A13, A14). | Merchandising and insights beyond curator counts (A4, A8, A9) and scheduled reports (A10). **A3, A5 and A6 shipped 4 August 2026** as three more surfaces, taking the console to twenty: `/admin/earnings` over two new RPCs, and `/admin/snapshots` and `/admin/affiliate-alerts` over no new SQL whatsoever — the prediction that A5 and A6 were plain PostgREST held, and the check found `products_admin_all` and `affiliate_data_alerts_admin_all` already in place. A7, A11, A12, A13, A14, T2 and A15 have shipped — A15 as a seventeenth surface, a "Jobs" section giving `ali-orders` and `ali-sync` their only caller (decision 22); its third button waits on a `recompute_scores` RPC that does not exist. A16 was already parity. **Wave 7 closed the merchandising and insights gap on 5 August 2026**, taking the console to twenty-four surfaces: `/admin/analytics` and its per-product history (A4), `/admin/shop-analytics` (A8), `/admin/promotion-calendar` (A9, shared with the curator workspace) and `/admin/reports` (A10). Every administrator item in the backlog is now built. What is left for this row is not client work at all — it is the deploy recorded on 5 August, and the AliExpress order permission the figures are waiting on. See "Parity gap backlog" for where each lands. |
 | 9. Supabase and security | In progress | Declarative schemas, 37 migrations, 57 tables, broad RLS/grants, core workflow/read/scheduled RPCs, storage policies, and twelve Edge Functions exist. All pass frozen type checking, formatting, and linting; generated database types, the thirteen JSON contracts, and the Dart consumers are reconciled. **The authorization audit ran against the live database and is clean:** no table without row-level security, no table with row-level security but no policy, no update or insert policy missing its `WITH CHECK`, no policy granted to `PUBLIC`, no write grant to `anon`, no function in `public` left on the PUBLIC execute default, and no `security definer` function without a pinned `search_path`. **The negative role and ownership tests are done**: 27 attempts by a shopper, a second curator, and an anonymous reader — reading and updating another user's draft, another user's saved search, `audit_events`, all five administrator RPCs, self-promotion to administrator, and creating a catalogue tag — every one refused, inside a rolled-back transaction. Secret isolation is verified by scanning all 1,760 tracked files and the built APK for the two real credentials: neither appears. The FX freshness defect is **fixed**: all 56 `fx_rates` rows had expired on 27 July and nothing refreshed them, so `catalog_search_locale` returned `null` for every price; `public.process_fx_refresh()` now republishes them hourly and a live anonymous read returns a price for all twelve items in SAR, AED, USD, and EUR. Still outstanding: a Docker-backed local reset, and enabling leaked-password protection (the one advisor item that is a console toggle, not code). **The analytics RPCs are no longer outstanding**: `recompute_scores` was the last unwritten name, and it landed 5 August 2026 as migration `20260808100000`. |
 | 10. Integrations and jobs | In progress | AliExpress signing/ingest, draft creation, affiliate links, live market data, promotions, AI, translation, image editing, notifications, FX, and user administration have Edge Function implementations. `affiliate-link` now sends the documented `link.generate` parameters. FX runs on frankfurter.dev plus published GCC pegs with no API key. Campaign transitions run every five minutes, and `process_fx_refresh` republishes all 56 currency pairs hourly. | `ali-ingest` is corrected and verified against the live provider; refused provider calls now surface as `provider_error` instead of empty payloads. `ali-discover` is implemented on the permitted `affiliate.product.query`, verified against the live gateway, and deployed. `media-health` is deployed and probes provider hosts server-side. **The FX schedule is live.** The expired-rate defect could not be fixed by scheduling `fx-refresh` — an Edge Function needs the service key in Vault, and Vault is empty — so the refresh moved into SQL as `public.process_fx_refresh()`, which needs no credential at all: the GCC quotes are central-bank pegs and frankfurter.dev is key-free. pg_net answers after commit, so it collects the previous run's response, publishes, then dispatches the next request; the pegs publish unconditionally, so a provider outage cannot leave the primary market unconverted. The Edge Function is superseded and recommended for retirement (decision 18). Add sync/order functions, durable job reporting, retry/backoff, and replay procedures. **`ali-live`'s missing entitlement is answered from the other side**: decision 25 acquires a Dropshipping application rather than `sku.detail.get`, which adds a second credential pair and an OAuth token to this phase's secret set — see D1. |
-| 11. Public web | Verified | Every public route now reads its own destination. Category, collection, campaign, and curator pages call `category_facets_locale`, `collection_public_locale`, `campaign_public_locale`, and `curator_public` instead of showing the whole catalogue on all four, so publication windows, visibility, and membership are applied by the server. Market context is live: a header currency and shipping-country picker writes one validated cookie that every read model and `affiliate-link` receives, so the catalogue quotes SAR, AED, QAR, OMR, BHD, USD, EUR, or GBP. The product page adds highlights, pros, cons, specifications, tags, "Sold by", an internal related rail, a share action on the browser's own share sheet, and a curator link; the campaign identifier travels with each product link so an outbound tap keeps its attribution. Fixtures now appear **only** when there is no Supabase configuration at all, rather than masking a live 404. Accessibility: a skip link, a labelled Curator rating beside the two marketplace signals instead of an unlabelled badge, gallery alt text on the first image only, `lang` on the locale switch. Sitemap covers every editorial route in both languages. **Verified against the hosted project end to end** (see the verification log). | Search and browse have no web route; the campaign identifier is not yet recorded as a web `page_view`; Arabic digit style differs from the app (Latin here, Arabic-Indic there). |
-| 12. Quality and release | In progress | Dart analysis and formatting pass; all 649 Flutter tests pass, including **25 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work covers the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; 47 Deno tests cover the FX peg arithmetic, the discovery ranking rules, the media probe's refusal to call anything inconclusive "missing", the media guard's independence from the environment, the two Dropshipping signing rules, and the source-category reader. They need no permissions, deliberately — but `_shared` needed its own import map before the 17 tests living there could run at all. The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A curator-authoring journey, a run against configured staging (every journey today runs on the credential-free demo build), CI, broader Flutter build gates, local Supabase verification, observability, release configuration, rollback, and runbooks. |
+| 11. Public web | Verified | Every public route now reads its own destination. Category, collection, campaign, and curator pages call `category_facets_locale`, `collection_public_locale`, `campaign_public_locale`, and `curator_public` instead of showing the whole catalogue on all four, so publication windows, visibility, and membership are applied by the server. Market context is live: a header currency and shipping-country picker writes one validated cookie that every read model and `affiliate-link` receives, so the catalogue quotes SAR, AED, QAR, OMR, BHD, USD, EUR, or GBP. The product page adds highlights, pros, cons, specifications, tags, "Sold by", an internal related rail, a share action on the browser's own share sheet, and a curator link; the campaign identifier travels with each product link so an outbound tap keeps its attribution. Fixtures now appear **only** when there is no Supabase configuration at all, rather than masking a live 404. Accessibility: a skip link, a labelled Curator rating beside the two marketplace signals instead of an unlabelled badge, gallery alt text on the first image only, `lang` on the locale switch. Sitemap covers every editorial route in both languages. **Verified against the hosted project end to end** (see the verification log). | Search and browse have no web route, deliberately — they are the app's, and neither is a link a shopper receives. **The other two closed 6 August 2026.** A web product view is now recorded with its campaign, so attribution is no longer click-only. And the digit gap was **not what this column said**: both surfaces already rendered Latin digits, and the difference was latent rather than live — see the verification entry. |
+| 12. Quality and release | In progress | Dart analysis and formatting pass; all 661 Flutter tests pass, including **28 whole-app journeys** over an in-memory harness that boots the real `LooktaApp` and replaces only the remote boundaries, each at its own repository interface, so the router, guards, parsing, and failure mapping still run for real. The journeys found three defects no widget test had: a watchlist card hiding its own ink, eleven dropdowns that could not shrink a long Arabic label, and — in the harness itself — that Drift's query streams never resolve under the test binding's fake clock. `flutter test integration_test` needs a device, so the journeys are libraries that two entry points call: `test/journeys_test.dart` for CI, `integration_test/app_test.dart` for a device. Earlier work covers the administrator overview parsing with its unknown-status tolerance, the curator approval ratio's exclusion of undecided work, the category outline and its cycle guard, slug generation, homepage-section completeness, the interface-settings check rules, the media-health contract, and three moderation widget behaviours; 47 Deno tests cover the FX peg arithmetic, the discovery ranking rules, the media probe's refusal to call anything inconclusive "missing", the media guard's independence from the environment, the two Dropshipping signing rules, and the source-category reader. They need no permissions, deliberately — but `_shared` needed its own import map before the 17 tests living there could run at all. The configured development Android build and Edge Function checks pass. Live negative RLS/ownership tests are **done** (see Phase 9). | A run against configured staging (every journey today runs on the credential-free demo build), observability, release configuration, rollback, and runbooks. **CI, the Flutter build gates and the local Supabase reset landed 5 August 2026**; the curator-authoring journey landed 6 August 2026 and found an editor defect on its first run. |
 
 ## Agent feedback and remaining work by phase
 
@@ -267,11 +267,11 @@ seconds per market, which is the right trade for a catalogue whose primary
 audience does not price in the base currency.
 
 Remaining: search and browse have no web route at all (the app's two busiest
-discovery surfaces); the campaign identifier reaches `affiliate-link` but no web
-`page_view` is recorded, so web-side attribution is click-only; and Arabic
-prices render with Latin digits here and Arabic-Indic digits in the app —
-consistent within each surface, but not with each other. Worth one decision
-rather than a fix in either direction.
+discovery surfaces), which is deliberate — neither is a link a shopper
+receives. The other two closed on 6 August 2026: a web product view is now
+recorded with its campaign, and the digit question is settled and held by a
+test on both sides. The digit gap turned out to be **mis-stated rather than
+real** — see the verification entry for what was actually true.
 
 **Phase 12 — Quality and release.** Test count and coverage breadth have grown
 steadily and every pass adds tests for what it built, which is the right
@@ -1058,7 +1058,7 @@ Ordered by value per unit of work, respecting dependencies.
 | ~~5~~ | ~~A1, A2 + **D5**, **A15**~~ | **Done 30 July 2026.** Built as three parallel agents against one agreed response contract — `{ job_run_id, status, scanned_count, changed_count, skipped_count, failed_count }` — so neither function had to wait for the other or for the screen. Two schema surprises: the behaviour doc's `products.ali_changed` does not exist and never needed to (`snapshot_has_drift` was already there and already read by C4 and `admin_catalog_overview`), and `ali_product_snapshots` is **not** the history table — `ali_product_observations` already accumulates one row per write, so A2 needed exactly one new column and no key change. Still waiting on the AE-Affiliate order permission, which decision 25 does **not** provide, so A1 has run against no real order yet |
 | ~~6~~ | ~~A3, A5, A6, C3, C5~~ | **Done 4 August 2026.** Three parallel agents in isolated worktrees, split so only additive edits met: A3, then A5+A6, then C3+C5. Four RPCs in two migrations, five surfaces, 363 → 428 tests. **Every one of the five renders its empty state against the live project today** — 0 affiliate orders, 0 alerts, 0 drifted products, and 0 `job_runs` rows, because wave 5's two jobs have still never been run for real and the AE-Affiliate order permission has still not arrived. That is the wave's honest result: the screens are correct and the tables are empty, so what each one had to get right was naming *why* it is empty rather than printing a zero |
 | ~~7~~ | ~~A4, A8, A9, A10~~ | **Done 5 August 2026.** Four agents were dispatched in parallel and all four died on a spend limit; the wave was finished sequentially from what they left — one complete-but-uncommitted item, one migration with no client, and two that had left nothing. 428 → 506 tests, four new surfaces, seven RPCs and one cron processor in four migrations. The wave's own lesson is narrower than wave 6's: it is not enough for a screen to name why it is empty, the **contract** has to make the zero unrepresentable, which is why every unmeasurable figure here is null with a reason code and A8's commission rates are typed `null` outright |
-| 8 | ~~C10~~, ~~`recompute_scores`~~, ~~CI~~, ~~job visibility~~, curator journey, web parity | **C10, `recompute_scores`, CI and job visibility done.** C10 closed the backlog's last curator item and Phase 7. Part one 5 August 2026: `recompute_scores` shipped and `ali-sync`/`ali-orders` were deployed. Dispatched as four parallel agents and **all four died on the monthly spend limit** — as wave 7's four did — so the rest is sequential work. CI landed 5 August 2026 and took phase 9's unrun schema reset with it. Three more parallel agents were then dispatched for job visibility, the curator journey and web parity, and **stopped by the operator mid-flight — parallel agents are not how this repository wants to be worked.** Their partial work is preserved on branches, recorded below; the remaining three items are sequential, one at a time |
+| ~~8~~ | ~~C10, `recompute_scores`, CI, job visibility, curator journey, web parity~~ | **C10, `recompute_scores`, CI and job visibility done.** C10 closed the backlog's last curator item and Phase 7. Part one 5 August 2026: `recompute_scores` shipped and `ali-sync`/`ali-orders` were deployed. Dispatched as four parallel agents and **all four died on the monthly spend limit** — as wave 7's four did — so the rest is sequential work. CI landed 5 August 2026 and took phase 9's unrun schema reset with it. Three more parallel agents were then dispatched for job visibility, the curator journey and web parity, and **stopped by the operator mid-flight — parallel agents are not how this repository wants to be worked.** Their partial work is preserved on branches, recorded below. **The wave is closed as of 6 August 2026**: job visibility landed on the 6th, and the curator journey and web parity were finished the same day by two workers rather than four — two has not yet tripped the spend limit that took wave 7's four and this wave's first four |
 | — | D6 | Awaiting a product decision on how many numbers a product page should carry |
 
 #### Wave 8's stopped agents, and where their work is
@@ -1073,16 +1073,18 @@ they were meant to extend, so each needs rebasing before it means anything.
 | Item | Branch | What exists | What is missing |
 |---|---|---|---|
 | ~~Job visibility~~ | ~~`worktree-agent-a5fe20b2a4078ba1d`~~ | **Landed 6 August 2026.** The sketch was cherry-picked onto `main` and finished; see the entry below for what it got right and what it had wrong | — |
-| Curator journey | ~~`worktree-agent-a9587212e8ceca898`~~ | **Harness and journey on `main` 6 August 2026.** The first journey passes; the second is `skip: true` one step short. See below | why the editor stays busy after the blockers clear |
-| Web parity | `worktree-agent-a149771134b8eef3c` | nothing; it was still reading the tree when it stopped | all of it |
+| ~~Curator journey~~ | ~~`worktree-agent-a9587212e8ceca898`~~ | **Done 6 August 2026.** Three journeys pass; finishing the second found a real editor defect. See below | — |
+| ~~Web parity~~ | ~~`worktree-agent-a149771134b8eef3c`~~ | **Done 6 August 2026** from scratch; the branch held nothing to salvage | — |
 
-The **decision that outlived them** is worth keeping either way: Arabic prices
-render Latin digits on the web and Arabic-Indic in the app, and phase 11 asked
-for one decision rather than a fix in either direction. It is now made —
-**Latin digits everywhere**, so the app changes and the web stays. That is a
-shared formatting helper plus every `NumberFormat`/`DateFormat` call site, not
-money alone: converting prices and leaving counts and dates in Arabic-Indic
-would make the inconsistency worse than it is today.
+The **decision that outlived them** is made — **Latin digits everywhere** — and
+it shipped 6 August 2026 as a shared helper on each side plus every
+`NumberFormat`/`DateFormat` call site, not money alone. But the observation
+that prompted it was wrong in both directions, and the correction is the more
+useful record: **neither surface rendered Arabic-Indic digits.** The app's
+locale is the bare `Locale('ar')`, which Dart's `intl` renders in Latin digits,
+and the web's `Locale` type is the union `'ar' | 'en'`, which `Intl` also
+renders in Latin digits. See the verification entry for what the real hazard
+turned out to be.
 
 The other thing to carry forward: `test/features/admin/presentation/admin_jobs_test.dart`
 **already exists** and covers A15's three dashboard buttons. A job-visibility
@@ -1125,8 +1127,10 @@ AliExpress URL is fetched, previewed, given a category, and becomes a durable
 draft whose `ali_product_id` and `source_url` are the provider's own, with the
 editor open on the server's row rather than a client-side sketch of it.
 
-The second is `skip: true`, one step from green, and the reason is recorded
-because it is not what it first looked like:
+The second was `skip: true`, one step from green. **Both journeys pass as of
+6 August 2026, and a third was added**; the answer is in the entry above — the
+editor never rebuilt when the curator typed. The diagnosis below is kept
+because each step of it was right and only the last inference was missing:
 
 - **The harness needed no catalog seam.** The first diagnosis — that
   `homeDiscoveryProvider` had nothing to answer with — was wrong.
@@ -1134,13 +1138,14 @@ because it is not what it first looked like:
   already, because a build with no Supabase configuration falls back to the
   fixtures. The draft could not be created for an ordinary reason: the tap
   opening the category menu missed its target.
-- **What is actually left.** The submit control is still disabled after the
-  Arabic description and rationale are written, and **`_busy` is not the
+- **What was actually left.** The submit control stayed disabled after the
+  Arabic description and rationale were written, and **`_busy` was not the
   reason**: it is set only inside the editor's action wrapper and cleared in
-  that wrapper's `finally`, so at rest it is false. A blocker is therefore
-  still set. The reading that all of them had cleared came from a diagnostic
-  dump truncated before the callout, so it proved nothing either way. Next
-  step: print the callout itself rather than infer from its absence.
+  that wrapper's `finally`, so at rest it is false. Both of those readings
+  were correct. The inference that "a blocker is therefore still set" was the
+  one wrong step: a blocker had *not* cleared on screen, because the screen
+  had not been rebuilt since the typing. Printing the callout, as this bullet
+  proposed, is exactly what found it.
 
 Three things it established that are worth keeping. The app is **Arabic-first
 and the journey does not override the locale**, so it drives the copy a curator
@@ -1163,6 +1168,121 @@ failure; it now opens the screen that reads the table it counts.
 ## Verification log
 
 ### Latest verification
+
+**6 August 2026 — wave 8 closes: the curator journey, web parity, and a gap
+that was mis-stated in both directions**
+
+The wave's last two items, worked by two workers rather than four — the wave 7
+and wave 8 lesson about parallel agents on this account holds, and two is the
+number that has not yet broken it. 647 → 661 tests, `dart analyze
+--fatal-infos` clean, `dart format` unchanged, `npm run check` and `npm run
+build` clean, `npm test` 3 → 8. **Phase 7's exit check is met** and every
+`[ ]` in wave 8 is closed.
+
+- **The curator journey was one assertion short because of a real defect in
+  the editor, not a defect in the test.** The submit control stayed disabled
+  after the Arabic description and rationale were written, and the previous
+  pass had correctly ruled out `_busy`. The cause is that
+  `_EditorFormState.build` reads its blocker list and its submit state
+  straight off `_description` and `_editorialReason`, and **typing into a
+  `TextFormField` rebuilds only that field.** So a curator wrote exactly what
+  the callout asked for, and the callout went on asking: nothing marked the
+  form dirty until some unrelated `setState` happened to run. Two controller
+  listeners now watch the transition — not the keystroke — and the journey
+  asserts the callout is gone, which is the assertion that would have caught
+  it. The other two blockers were never affected: `_specs` and `_media` are
+  already mutated inside `setState`. **It hid behind the AI paths**, which is
+  part of why it lasted: `_runAi` ends in a `setState`, so a curator who
+  drafted the copy with C1 or T1 rather than typing it never saw the bug.
+- **Why two passes read the callout as gone when it was on screen.** The
+  blocker callout renders its joined body in a **`SelectableText`**, chosen
+  long ago so operational text stays copyable. `find.textContaining` matches
+  it through the inner `EditableText`, but a `tester.widgetList<Text>()` dump
+  does not — it shows the callout's title and nothing else. Both earlier
+  diagnostic dumps were therefore truthful and misleading at once. Any future
+  dump-based reading of that callout has to account for it.
+- **A harness rule that generalises past this journey.** `AppHarness.settle()`
+  advances the fake clock far enough to expire a four-second `SnackBar`, so
+  asserting success on a confirmation notice after a settled reload is
+  inherently flaky. Assert on the reloaded surface instead. No other journey
+  asserts on a `SnackBar`, so this one was about to be the first.
+- **An environment hazard, not a code one.** Every `flutter test` began
+  failing with `FileSystemException: Deletion failed … .nfs002d…`. The cause
+  was two orphaned `flutter_tester` processes reparented to init, holding
+  `build/native_assets/linux/libsqlite3.so` open over NFS from a crashed run
+  half an hour earlier. It presents as a Flutter tool bug and is a leaked test
+  process; killing them cleared it.
+- **This is the strongest argument yet for the journeys.** The defect is on
+  the single most important curator screen, it survived every widget test the
+  editor has, and it needed a test that *types like a curator and then looks
+  at the screen* rather than one that sets state and pumps.
+- **The journey also found what the original assertion had wrong.**
+  Submitting this draft does not go straight through: it has no tags and no
+  non-Arabic copy, so C8's "Submit anyway" confirm intervenes — which is the
+  warning/blocker distinction working exactly as C8 built it. And success can
+  not be read from the confirmation notice, because that notice is a
+  four-second `SnackBar` that the settled reload outlives; it is read instead
+  from the locked editor a pending product renders, which is true for as long
+  as the product is pending.
+- **A second journey now runs the rest of the exit check**: submitted →
+  returned by a reviewer through `set_product_status` → the note visible both
+  as feedback and as the revision it was recorded as → repaired → resubmitted,
+  ending with two `submit:` mutations on one row, a cleared rejection note,
+  and `ali_product_id`/`source_url` still the provider's own. That last check
+  is the point of the whole journey: neither the curator nor the reviewer
+  touched the source evidence.
+
+- **The Arabic digit gap did not exist, and the two surfaces were never
+  inconsistent.** Phase 11 recorded that Arabic prices render Latin digits on
+  the web and Arabic-Indic in the app. Both halves are false. The app's locale
+  is the bare `Locale('ar')` — `theme_controller.dart` builds it, and
+  `AppLocalizations.supportedLocales` carries no country subtag — and Dart's
+  `intl` renders `ar` in **Latin** digits. The web's `Locale` is the union
+  `'ar' | 'en'` and JavaScript's `Intl` renders `ar` in **Latin** digits too.
+  Probed rather than reasoned about: `NumberFormat.decimalPattern('ar')` and
+  `new Intl.NumberFormat('ar')` both answer `1,234,567` in ASCII.
+- **What was actually wrong is worth more than the reported gap: the two
+  libraries disagree about the same subtag, in opposite directions.** Dart
+  renders `ar_SA` in Latin digits and `ar_EG` in Arabic-Indic; JavaScript
+  renders `ar-SA` in **Arabic-Indic** and `ar-EG` in Arabic-Indic. So `SA` —
+  this catalogue's own default shipping country, already sitting in the market
+  cookie beside the language — is the one subtag that would have split the two
+  catalogues while leaving each internally consistent. Nothing in either tree
+  composed language with country, so the bug was latent, not live; a market
+  picker that learned to would have shipped it silently.
+- **The rule is now held by construction rather than by default.**
+  `lib/core/foundation/latin_digits.dart` and `web/lib/format.ts` are the only
+  places either surface may format a number or a date, and each pins Latin
+  digits — Dart by rewriting the two Arabic-Indic blocks and the `٫`/`٬`
+  separators after formatting, JavaScript by appending `-u-nu-latn`. Both
+  approaches keep the Arabic month name and the meridiem, which is the point:
+  the copy is Arabic and only the numerals are pinned.
+- **Three tests each side, and the two that matter are not the obvious ones.**
+  Asserting Latin digits for `ar` proves nothing, because `ar` is Latin by
+  default and the assertion passes on a build where the helper does nothing at
+  all — so each side also asserts that the *unhelped* library still renders
+  Arabic-Indic for its guard locale, and says in the failure message to pick
+  another guard if that ever stops being true. The other is a coverage test:
+  both suites walk their own source tree and fail on any `NumberFormat`,
+  `DateFormat` or `Intl.NumberFormat` outside the helper, because a new call
+  site is exactly how this rule gets lost and it would pass every other test.
+- **Web attribution was click-only, and the arithmetic it produced was worse
+  than a missing number.** The campaign identifier travelled with every product
+  link and reached `affiliate-link`, so an outbound tap from the web was
+  attributed correctly — but nothing ever wrote the *view* that preceded it.
+  Every funnel over `product_events` was therefore dividing web clicks by
+  app-only views: not an undercount but an unbounded overstatement of web
+  conversion. `ProductView` now records it. **No migration and no new
+  contract**: `log_product_event_context` is already granted to `anon` and
+  already takes a campaign, a country and a currency.
+- **Three things decided that component's shape.** It is a *client* component,
+  because every price-bearing route is cached 45 seconds per market and a
+  record written during render would count the cache fill and miss every hit
+  served from it. It deduplicates once per browser session, matching the app's
+  `viewedProducts` set, or the two surfaces would be counting different things
+  under one column. And it fails silently with no local queue behind it —
+  unlike the app, a lost web view is genuinely lost, which is the honest trade
+  for a page that may be closed a second later.
 
 **5 August 2026 — wave 8, part one: `recompute_scores` shipped, the last two
 Edge Functions deployed, and four parallel agents lost to a spend limit**
@@ -3468,6 +3588,14 @@ route, and saved-search/watchlist state survives restart and auth refresh.
 **Exit check:** a curator can share a URL, create/reopen/edit/submit a draft,
 receive a rejection, repair it, and resubmit without losing source evidence.
 
+**Exit check met, 6 August 2026.** Three journeys run it end to end on the
+shipped app: a shared AliExpress URL becomes a durable draft carrying the
+provider's own `ali_product_id` and `source_url`; submission is refused until
+the Arabic description and rationale are written and offered the moment they
+are; and a returned product is repaired and resubmitted with its rejection
+note cleared and the source evidence untouched. Getting there found a real
+defect on the editor — see the verification log.
+
 **Deliberately skipped in the 27 July 2026 pass.** The draft lifecycle was
 built as one working vertical slice; everything below was left out on purpose,
 not overlooked. None of it is cancelled scope, and none of it is blocked by the
@@ -3667,6 +3795,11 @@ replayed safely.
   three signals are separately labelled with the Curator rating visually
   distinct; the share action uses the browser's own share sheet; the campaign
   identifier reaches `affiliate-link`, which still generates every destination.
+  **Since 6 August 2026 it also reaches the view**: `ProductView` records a web
+  product view through `log_product_event_context`, so attribution is no longer
+  click-only and no funnel divides web clicks by app-only views. Number and
+  date formatting is pinned to Latin digits on both surfaces by one helper each,
+  with a test on each side that fails on a call site outside it.
 - [x] Do not duplicate authenticated operations or expose server secrets in
   `NEXT_PUBLIC_` variables; route complex account/operations work to Flutter.
 
@@ -3684,11 +3817,13 @@ product link resolved to a 404. Verified against the hosted project.
 - [x] Add integration tests for the principal guest, shopper, curator, and
   administrator journeys, including live configured staging where safe. Cover
   shared-link resume, search round trip, partial bulk operations, destructive
-  admin safeguards, and role/ownership denial paths. **Twenty-five journeys
-  run in four groups** (role transitions, engagement, administrator console,
-  guest/shopper) over a harness that boots the real `LooktaApp`. Still to do:
-  a curator-authoring journey, and a run against configured staging — every
-  journey today runs on the credential-free demo build.
+  admin safeguards, and role/ownership denial paths. **Twenty-eight journeys
+  run in five groups** (role transitions, engagement, administrator console,
+  curator studio, guest/shopper) over a harness that boots the real
+  `LooktaApp`. The curator-authoring group closed 6 August 2026 and earned its
+  keep on the first run, finding a defect on the editor that every widget test
+  had missed. Still to do: a run against configured staging — every journey
+  today runs on the credential-free demo build.
 - [x] Run `dart format`, `dart analyze`, `flutter test`, Flutter builds,
   `npm run check`, `npm run build`, frozen Deno checks, Deno formatting/lint,
   schema reset/migration verification, and contract validation in CI. The

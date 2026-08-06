@@ -82,7 +82,9 @@ void main() {
 
     // A fresh draft carries the provider's facts and none of the curator's
     // judgement, so two of the four blockers apply and the control is
-    // disabled rather than offered and then refused.
+    // disabled rather than offered and then refused. The other two are
+    // already satisfied: the import brought a gallery, and the fixture
+    // category has no specification template to leave unanswered.
     await tester.ensureVisible(find.text(_submitForReview));
     await app.settle();
     expect(find.textContaining(_blockerDescription), findsOneWidget);
@@ -92,29 +94,65 @@ void main() {
     await _write(tester, app, _descriptionLabel, 'وصف عربي حقيقي.');
     await _write(tester, app, _reasonLabel, 'اخترناه لأن جودته تفوق سعره.');
 
+    // Writing what the callout asked for is enough on its own: the curator
+    // does not have to save, or touch anything else, before the editor
+    // stops saying the fields are missing and offers the control.
+    expect(find.textContaining(_blockerDescription), findsNothing);
+    expect(find.textContaining(_blockerReason), findsNothing);
     check(_submitEnabled(tester)).isTrue();
-    await tester.tap(find.text(_submitForReview));
-    await app.settle();
 
-    expect(find.text(_submittedForReview), findsOneWidget);
+    await _submit(tester, app);
+
     check(app.curator.products.single['status']).equals('pending');
-    // Skipped one step short. The submit control is still disabled here, and
-    // `_busy` is not why: it is set only inside the editor's action wrapper
-    // and cleared in that wrapper's `finally`, so at rest it is false. So a
-    // blocker is still set — the earlier reading that all of them had cleared
-    // came from a dump truncated before the callout. Everything above passes.
-  }, skip: true);
+    check(
+      app.curator.products.single['description_ar'],
+    ).equals('وصف عربي حقيقي.');
+  });
+
+  testWidgets('a returned product is repaired and resubmitted', (tester) async {
+    final app = await asCurator(tester);
+    final draftId = await createDraft(tester, app);
+
+    await _write(tester, app, _descriptionLabel, 'وصف عربي حقيقي.');
+    await _write(tester, app, _reasonLabel, 'اخترناه لأن جودته تفوق سعره.');
+    await _submit(tester, app);
+
+    // Only a reviewer can return a product, so this is `set_product_status`
+    // and not something the studio can do to itself; the curator meets it on
+    // their next visit, which is why the app is booted again around it.
+    app.curator.rejectFromReview(draftId, _rejectionNote);
+    await app.restart();
+    await app.openDeepLink('/curator/edit/$draftId');
+
+    // The product is editable again and says why it came back — in the
+    // callout the curator has to read, and in the revision the return was
+    // recorded as, which is why the note is on screen twice.
+    expect(find.text(_administratorFeedback), findsOneWidget);
+    expect(find.textContaining(_rejectionNote), findsWidgets);
+
+    await _write(tester, app, _descriptionLabel, _repairedDescription);
+    await _submit(tester, app);
+
+    // Two submissions of the same row, the second carrying the repair, and
+    // the rejection no longer applying to it.
+    check(
+      app.curator.mutations.where((each) => each == 'submit:$draftId'),
+    ).length.equals(2);
+    final product = app.curator.products.single;
+    check(product['status']).equals('pending');
+    check(product['rejection_note']).isNull();
+    check(product['description_ar']).equals(_repairedDescription);
+
+    // The point of the whole journey: nothing the curator or the reviewer did
+    // touched what the provider said this product is.
+    check(product['ali_product_id']).equals(sourceProductId);
+    check(product['source_url']).equals(_sourceUrl);
+  });
 }
 
-/// Why both journeys below are skipped (`skip: true` on each).
-///
-/// `NewProductPage` reads its category list from `homeDiscoveryProvider`, and
-/// the harness overrides no catalog boundary at all — every other journey
-/// either browses the demo fixtures or drives a faked repository, so nothing
-/// had needed one before. With no categories the draft cannot be created, and
-/// the rest of the journey has nothing to open. The fix is a catalog seam in
-/// `app_harness.dart`, not a change to anything asserted here.
 const _sourceUrl = 'https://www.aliexpress.com/item/1005001.html';
+const _rejectionNote = 'الوصف عام أكثر مما ينبغي.';
+const _repairedDescription = 'وصف يعالج ملاحظة المشرف بتفصيل الخامة.';
 
 // The app is Arabic-first and the journey does not override the locale, so it
 // drives the copy a curator actually sees. The administrator journeys navigate
@@ -128,7 +166,11 @@ const _blockerReason = 'أضف المبرّر التحريري بالعربية.
 const _descriptionLabel = 'الوصف (بالعربية)';
 const _reasonLabel = 'لماذا دخل المختارات (بالعربية)';
 const _submitForReview = 'أرسل للمراجعة';
-const _submittedForReview = 'أُرسل للمراجعة.';
+const _submitAnywayTitle = 'إرسال رغم هذه الملاحظات؟';
+const _submitAnyway = 'إرسال على أي حال';
+const _pendingReview = 'بانتظار المراجعة';
+const _editorLocked = 'هذا المنتج مقفل';
+const _administratorFeedback = 'ملاحظات المشرف';
 
 /// Whether the editor is currently offering to submit.
 bool _submitEnabled(WidgetTester tester) =>
@@ -153,4 +195,29 @@ Future<void> _write(
   await tester.ensureVisible(field);
   await tester.enterText(field, text);
   await app.settle();
+}
+
+/// Submits the open draft and confirms the quality warnings it carries.
+///
+/// This draft has no tags and no non-Arabic copy, which the server accepts and
+/// a reviewer would rather it had not. That is the difference between a
+/// warning and a blocker, and the reason submitting takes a second tap here
+/// instead of being refused.
+///
+/// Success is read from the reloaded editor rather than from the confirmation
+/// notice: the notice is a four-second `SnackBar` and settling the reload
+/// outlives it, but a product waiting for review is locked and says so for as
+/// long as it is pending.
+Future<void> _submit(WidgetTester tester, AppHarness app) async {
+  await tester.ensureVisible(find.text(_submitForReview));
+  await app.settle();
+  await tester.tap(find.text(_submitForReview));
+  await app.settle();
+
+  expect(find.text(_submitAnywayTitle), findsOneWidget);
+  await tester.tap(find.text(_submitAnyway));
+  await app.settle();
+
+  expect(find.text(_editorLocked), findsOneWidget);
+  expect(find.text(_pendingReview), findsWidgets);
 }

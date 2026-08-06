@@ -87,6 +87,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   late final TextEditingController _useCases;
   late double _rating;
   var _ratingTouched = false;
+  var _copyIsWritten = false;
   var _busy = false;
   var _aiBusy = false;
   String? _aiNotice;
@@ -152,10 +153,15 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     _cons = TextEditingController(text: product.cons.join('\n'));
     _useCases = TextEditingController(text: product.useCases.join('\n'));
     _rating = product.curatorRating ?? 0;
+    _copyIsWritten = _isCopyWritten;
+    _description.addListener(_watchEditorialCopy);
+    _editorialReason.addListener(_watchEditorialCopy);
   }
 
   @override
   void dispose() {
+    _description.removeListener(_watchEditorialCopy);
+    _editorialReason.removeListener(_watchEditorialCopy);
     _title.dispose();
     _description.dispose();
     _editorialReason.dispose();
@@ -193,6 +199,24 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       _translations.values.map((fields) => fields.read()),
     ),
   };
+
+  /// Whether both fields the curator writes by hand now hold something.
+  bool get _isCopyWritten =>
+      _description.text.trim().isNotEmpty &&
+      _editorialReason.text.trim().isNotEmpty;
+
+  /// Rebuilds the form when writing clears a blocker, or deleting sets one.
+  ///
+  /// Typing into a `TextFormField` rebuilds the field and nothing else, so
+  /// without this the curator writes the description the callout is asking for
+  /// and the callout keeps asking: the blocker list and the submit control are
+  /// both read from these controllers in [build]. Only the transition is worth
+  /// a rebuild, never the keystroke.
+  void _watchEditorialCopy() {
+    if (_isCopyWritten != _copyIsWritten) {
+      setState(() => _copyIsWritten = _isCopyWritten);
+    }
+  }
 
   List<SubmissionBlocker> get _blockers => <SubmissionBlocker>[
     if (_description.text.trim().isEmpty) SubmissionBlocker.description,
