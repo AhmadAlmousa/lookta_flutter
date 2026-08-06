@@ -5564,6 +5564,42 @@ abstract class AppLocalizations {
   /// **'The assistant answered without anything to flag.'**
   String get aiReviewNothing;
 
+  /// No description provided for @aiOpportunityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this ranks here'**
+  String get aiOpportunityTitle;
+
+  /// No description provided for @aiOpportunityRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this score'**
+  String get aiOpportunityRun;
+
+  /// No description provided for @aiOpportunityRerun.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain again'**
+  String get aiOpportunityRerun;
+
+  /// No description provided for @aiOpportunityNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant answered without an explanation.'**
+  String get aiOpportunityNothing;
+
+  /// No description provided for @aiOpportunityStrengths.
+  ///
+  /// In en, this message translates to:
+  /// **'Strengths'**
+  String get aiOpportunityStrengths;
+
+  /// No description provided for @aiOpportunityRisks.
+  ///
+  /// In en, this message translates to:
+  /// **'Risks'**
+  String get aiOpportunityRisks;
+
   /// No description provided for @aiReviewBlockTitle.
   ///
   /// In en, this message translates to:
@@ -6073,6 +6109,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opportunities'**
   String get analyticsViewOpportunities;
+
+  /// No description provided for @analyticsViewFunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Funnel'**
+  String get analyticsViewFunnel;
+
+  /// No description provided for @analyticsFunnelViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Product views'**
+  String get analyticsFunnelViews;
+
+  /// No description provided for @analyticsFunnelTaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound taps'**
+  String get analyticsFunnelTaps;
+
+  /// No description provided for @analyticsFunnelOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get analyticsFunnelOrders;
+
+  /// No description provided for @analyticsFunnelSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled orders'**
+  String get analyticsFunnelSettled;
+
+  /// No description provided for @analyticsFunnelEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has moved through yet'**
+  String get analyticsFunnelEmptyTitle;
+
+  /// No description provided for @analyticsFunnelEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No product view, outbound tap or order was recorded in this window, so there is no funnel to draw.'**
+  String get analyticsFunnelEmptyBody;
+
+  /// No description provided for @analyticsFunnelFromPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} of the step above'**
+  String analyticsFunnelFromPrevious(String rate);
+
+  /// No description provided for @analyticsFunnelNoRate.
+  ///
+  /// In en, this message translates to:
+  /// **'The step above recorded nothing, so this is not a rate.'**
+  String get analyticsFunnelNoRate;
+
+  /// No description provided for @analyticsFunnelUndercount.
+  ///
+  /// In en, this message translates to:
+  /// **'This step recorded more than the one above it, so the step above under-counts and the difference cannot be read as a conversion.'**
+  String get analyticsFunnelUndercount;
+
+  /// No description provided for @analyticsFunnelInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid orders'**
+  String get analyticsFunnelInvalid;
+
+  /// No description provided for @analyticsFunnelSourceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Views and taps are this application\'\'s own records; orders and settlement arrive from the AliExpress order pull, so the two halves start and stop independently.'**
+  String get analyticsFunnelSourceNote;
 
   /// No description provided for @analyticsFilters.
   ///
@@ -7471,6 +7579,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirms every enabled provider still has its configuration on file.'**
   String get healthProviderConfigurationExplanation;
+
+  /// No description provided for @csvColumnProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get csvColumnProduct;
+
+  /// No description provided for @csvColumnStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get csvColumnStatus;
+
+  /// No description provided for @csvColumnCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get csvColumnCategory;
+
+  /// No description provided for @csvColumnShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get csvColumnShop;
+
+  /// No description provided for @csvColumnGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth %'**
+  String get csvColumnGrowth;
+
+  /// No description provided for @csvColumnCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get csvColumnCountry;
+
+  /// No description provided for @csvColumnScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get csvColumnScore;
+
+  /// No description provided for @csvColumnMeasuredComponents.
+  ///
+  /// In en, this message translates to:
+  /// **'Components measured'**
+  String get csvColumnMeasuredComponents;
+
+  /// No description provided for @csvColumnClicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Clicks'**
+  String get csvColumnClicks;
+
+  /// No description provided for @csvColumnLastReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading'**
+  String get csvColumnLastReading;
+
+  /// No description provided for @csvExportPageOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports the rows on this page.'**
+  String get csvExportPageOnly;
+
+  /// No description provided for @csvShareSubjectProductAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookta product analytics'**
+  String get csvShareSubjectProductAnalytics;
+
+  /// No description provided for @csvShareSubjectCountryAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookta orders by country'**
+  String get csvShareSubjectCountryAnalytics;
+
+  /// No description provided for @csvShareSubjectOpportunities.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookta opportunity leaderboard'**
+  String get csvShareSubjectOpportunities;
+
+  /// No description provided for @csvExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get csvExport;
+
+  /// No description provided for @csvExportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to export yet'**
+  String get csvExportEmpty;
+
+  /// No description provided for @csvExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The export could not be shared.'**
+  String get csvExportFailed;
+
+  /// No description provided for @csvColumnShopName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get csvColumnShopName;
+
+  /// No description provided for @csvColumnName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get csvColumnName;
+
+  /// No description provided for @csvColumnCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get csvColumnCommission;
+
+  /// No description provided for @csvColumnObservedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed at'**
+  String get csvColumnObservedAt;
+
+  /// No description provided for @csvColumnAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get csvColumnAvailability;
+
+  /// No description provided for @csvShareSubjectShopAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookta shop analytics'**
+  String get csvShareSubjectShopAnalytics;
+
+  /// No description provided for @csvShareSubjectEarningsTopProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookta top products'**
+  String get csvShareSubjectEarningsTopProducts;
+
+  /// No description provided for @csvShareSubjectEarningsTopCurators.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookta top curators'**
+  String get csvShareSubjectEarningsTopCurators;
+
+  /// No description provided for @csvShareSubjectEarningsFunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookta affiliate funnel'**
+  String get csvShareSubjectEarningsFunnel;
+
+  /// No description provided for @csvShareSubjectProductHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookta product history'**
+  String get csvShareSubjectProductHistory;
 }
 
 class _AppLocalizationsDelegate

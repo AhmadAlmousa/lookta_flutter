@@ -7,8 +7,10 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../curator/presentation/curator_widgets.dart';
 import '../application/admin_providers.dart';
+import '../domain/csv_export.dart';
 import '../domain/earnings_models.dart';
 import 'admin_widgets.dart';
+import 'csv_export_action.dart';
 
 /// Whether the affiliate catalogue made money, and how far shoppers got.
 ///
@@ -58,12 +60,20 @@ class AdminEarningsPage extends ConsumerWidget {
                         emptyBody: context.l10n.earningsTopProductsEmpty,
                         fallbackName: context.l10n.earningsUntitledProduct,
                         rows: value.topProducts,
+                        windowDays: value.windowDays,
+                        exportSurface: 'earnings-top-products',
+                        shareSubject:
+                            context.l10n.csvShareSubjectEarningsTopProducts,
                       ),
                       _Ranking(
                         title: context.l10n.earningsTopCurators,
                         emptyBody: context.l10n.earningsTopCuratorsEmpty,
                         fallbackName: context.l10n.earningsUnnamedCurator,
                         rows: value.topCurators,
+                        windowDays: value.windowDays,
+                        exportSurface: 'earnings-top-curators',
+                        shareSubject:
+                            context.l10n.csvShareSubjectEarningsTopCurators,
                       ),
                     ],
                   ),
@@ -154,6 +164,9 @@ class _Ranking extends StatelessWidget {
     required this.emptyBody,
     required this.fallbackName,
     required this.rows,
+    required this.windowDays,
+    required this.exportSurface,
+    required this.shareSubject,
   });
 
   final String title;
@@ -161,23 +174,44 @@ class _Ranking extends StatelessWidget {
   final String fallbackName;
   final List<EarningsRanking> rows;
 
+  /// The reporting window the ranking covers, for the export file name.
+  final int windowDays;
+
+  /// The export file name's surface segment, e.g. `earnings-top-products`.
+  final String exportSurface;
+
+  /// The share sheet's subject line for this ranking's export.
+  final String shareSubject;
+
   @override
   Widget build(BuildContext context) {
     return AdminCard(
       title: title,
-      child: rows.isEmpty
-          ? Text(emptyBody)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final row in rows)
-                  _Row(
-                    name: row.name.isEmpty ? fallbackName : row.name,
-                    orders: row.orders,
-                    commission: row.commission,
-                  ),
-              ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: _ExportRanking(
+              rows: rows,
+              fallbackName: fallbackName,
+              windowDays: windowDays,
+              surface: exportSurface,
+              shareSubject: shareSubject,
             ),
+          ),
+          const SizedBox(height: 8),
+          if (rows.isEmpty)
+            Text(emptyBody)
+          else
+            for (final row in rows)
+              _Row(
+                name: row.name.isEmpty ? fallbackName : row.name,
+                orders: row.orders,
+                commission: row.commission,
+              ),
+        ],
+      ),
     );
   }
 }
@@ -197,6 +231,11 @@ class _Funnel extends ConsumerWidget {
         builder: (context, value) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: _ExportFunnel(funnel: value),
+            ),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 28,
               runSpacing: 18,
@@ -478,3 +517,116 @@ class _TextFigure extends StatelessWidget {
 String _moneyLabel(CurrencyAmount amount) => amount.currencyCode.isEmpty
     ? amount.amount
     : '${amount.amount} ${amount.currencyCode}';
+
+/// Exports one ranked list — products or curators — as CSV.
+class _ExportRanking extends StatelessWidget {
+  const _ExportRanking({
+    required this.rows,
+    required this.fallbackName,
+    required this.windowDays,
+    required this.surface,
+    required this.shareSubject,
+  });
+
+  final List<EarningsRanking> rows;
+  final String fallbackName;
+  final int windowDays;
+  final String surface;
+  final String shareSubject;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final commission = MoneyColumns(l10n.csvColumnCommission, [
+      for (final row in rows) row.commission,
+    ]);
+    return CsvExportAction(
+      header: [
+        l10n.csvColumnName,
+        l10n.earningsOrders,
+        ...commission.headers(),
+      ],
+      rows: [
+        for (final row in rows)
+          [
+            sanitizeForSpreadsheet(row.name.isEmpty ? fallbackName : row.name),
+            '${row.orders}',
+            ...commission.valuesFor(row.commission),
+          ],
+      ],
+      filename: csvExportFilename(
+        surface: surface,
+        windowDays: windowDays,
+        exportedAt: DateTime.now(),
+      ),
+      shareSubject: shareSubject,
+    );
+  }
+}
+
+/// Exports the funnel as CSV — a single row, since it is one snapshot
+/// rather than a list of items.
+class _ExportFunnel extends StatelessWidget {
+  const _ExportFunnel({required this.funnel});
+
+  final AffiliateFunnel funnel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final paidCommission = MoneyColumns(l10n.earningsEstimatedPaidCommission, [
+      funnel.estimatedPaidCommission,
+    ]);
+    final finishedCommission = MoneyColumns(
+      l10n.earningsEstimatedFinishedCommission,
+      [funnel.estimatedFinishedCommission],
+    );
+    final attributedCommission = MoneyColumns(
+      l10n.earningsAttributedCommission,
+      [if (funnel.attributionAvailable) funnel.attributedCommission],
+    );
+    return CsvExportAction(
+      header: [
+        l10n.earningsImpressions,
+        l10n.earningsAffiliateClicks,
+        l10n.earningsClickThroughRate,
+        l10n.earningsOrders,
+        l10n.earningsSettled,
+        l10n.earningsInvalid,
+        ...paidCommission.headers(),
+        ...finishedCommission.headers(),
+        l10n.earningsAttributedOrders,
+        ...attributedCommission.headers(),
+      ],
+      rows: [
+        [
+          '${funnel.impressions}',
+          '${funnel.affiliateClicks}',
+          // Blank rather than a rate computed from zero impressions: "nobody
+          // clicked" and "nobody looked" must stay distinguishable in the
+          // export the same way they are on screen.
+          funnel.clickThroughRate == null
+              ? ''
+              : (funnel.clickThroughRate! * 100).toStringAsFixed(1),
+          '${funnel.orders}',
+          '${funnel.settledOrders}',
+          '${funnel.invalidOrders}',
+          ...paidCommission.valuesFor(funnel.estimatedPaidCommission),
+          ...finishedCommission.valuesFor(funnel.estimatedFinishedCommission),
+          funnel.attributionAvailable ? '${funnel.attributedOrders}' : '',
+          ...attributedCommission.valuesFor(
+            funnel.attributionAvailable
+                ? funnel.attributedCommission
+                : const [],
+          ),
+        ],
+      ],
+      filename: csvExportFilename(
+        surface: 'earnings-funnel',
+        windowDays: funnel.windowDays,
+        exportedAt: DateTime.now(),
+      ),
+      shareSubject: l10n.csvShareSubjectEarningsFunnel,
+    );
+  }
+}

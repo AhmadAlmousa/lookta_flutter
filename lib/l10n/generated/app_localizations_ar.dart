@@ -3162,6 +3162,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiReviewNothing => 'أجاب المساعد دون أي ملاحظة تستدعي التنبيه.';
 
   @override
+  String get aiOpportunityTitle => 'لماذا جاء هذا الترتيب';
+
+  @override
+  String get aiOpportunityRun => 'اشرح هذه الدرجة';
+
+  @override
+  String get aiOpportunityRerun => 'اشرح مرة أخرى';
+
+  @override
+  String get aiOpportunityNothing => 'أجاب المساعد دون شرح.';
+
+  @override
+  String get aiOpportunityStrengths => 'نقاط القوة';
+
+  @override
+  String get aiOpportunityRisks => 'المخاطر';
+
+  @override
   String get aiReviewBlockTitle => 'ينصح المساعد بعدم اعتماد هذا المنتج.';
 
   @override
@@ -3451,6 +3469,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get analyticsViewOpportunities => 'الفرص';
+
+  @override
+  String get analyticsViewFunnel => 'المسار';
+
+  @override
+  String get analyticsFunnelViews => 'مشاهدات المنتج';
+
+  @override
+  String get analyticsFunnelTaps => 'النقرات الخارجية';
+
+  @override
+  String get analyticsFunnelOrders => 'الطلبات';
+
+  @override
+  String get analyticsFunnelSettled => 'الطلبات المسوّاة';
+
+  @override
+  String get analyticsFunnelEmptyTitle => 'لم يمر شيء بعد';
+
+  @override
+  String get analyticsFunnelEmptyBody =>
+      'لم تُسجَّل أي مشاهدة منتج أو نقرة خارجية أو طلب خلال هذه المدة، فلا يوجد مسار لرسمه.';
+
+  @override
+  String analyticsFunnelFromPrevious(String rate) {
+    return '$rate من الخطوة السابقة';
+  }
+
+  @override
+  String get analyticsFunnelNoRate =>
+      'لم تسجّل الخطوة السابقة شيئًا، لذلك هذه ليست نسبة.';
+
+  @override
+  String get analyticsFunnelUndercount =>
+      'سجّلت هذه الخطوة أكثر من الخطوة التي قبلها، ما يعني أن الخطوة السابقة تُحصي أقل من الواقع ولا يمكن قراءة الفارق بينهما كنسبة تحوّل.';
+
+  @override
+  String get analyticsFunnelInvalid => 'طلبات غير صالحة';
+
+  @override
+  String get analyticsFunnelSourceNote =>
+      'المشاهدات والنقرات من سجلات هذا التطبيق نفسه، أما الطلبات والتسوية فتأتي من سحب طلبات AliExpress، لذلك يبدأ الجانبان ويتوقفان بشكل مستقل.';
 
   @override
   String get analyticsFilters => 'عوامل التصفية';
@@ -4226,4 +4286,85 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get healthProviderConfigurationExplanation =>
       'يتأكّد أن كل مزوّد مفعّل ما زال له تهيئة مسجّلة.';
+
+  @override
+  String get csvColumnProduct => 'المنتج';
+
+  @override
+  String get csvColumnStatus => 'الحالة';
+
+  @override
+  String get csvColumnCategory => 'الفئة';
+
+  @override
+  String get csvColumnShop => 'المتجر';
+
+  @override
+  String get csvColumnGrowth => 'النمو %';
+
+  @override
+  String get csvColumnCountry => 'الدولة';
+
+  @override
+  String get csvColumnScore => 'الدرجة';
+
+  @override
+  String get csvColumnMeasuredComponents => 'المكوّنات المقيسة';
+
+  @override
+  String get csvColumnClicks => 'النقرات';
+
+  @override
+  String get csvColumnLastReading => 'آخر قراءة';
+
+  @override
+  String get csvExportPageOnly => 'يصدّر الصفوف المعروضة في هذه الصفحة.';
+
+  @override
+  String get csvShareSubjectProductAnalytics => 'تحليلات منتجات Lookta';
+
+  @override
+  String get csvShareSubjectCountryAnalytics => 'طلبات Lookta حسب الدولة';
+
+  @override
+  String get csvShareSubjectOpportunities => 'لوحة فرص Lookta';
+
+  @override
+  String get csvExport => 'تصدير CSV';
+
+  @override
+  String get csvExportEmpty => 'لا يوجد ما يُصدَّر بعد';
+
+  @override
+  String get csvExportFailed => 'تعذّرت مشاركة التصدير.';
+
+  @override
+  String get csvColumnShopName => 'المتجر';
+
+  @override
+  String get csvColumnName => 'الاسم';
+
+  @override
+  String get csvColumnCommission => 'العمولة';
+
+  @override
+  String get csvColumnObservedAt => 'وقت الرصد';
+
+  @override
+  String get csvColumnAvailability => 'التوفر';
+
+  @override
+  String get csvShareSubjectShopAnalytics => 'تحليلات متاجر Lookta';
+
+  @override
+  String get csvShareSubjectEarningsTopProducts => 'أفضل منتجات Lookta';
+
+  @override
+  String get csvShareSubjectEarningsTopCurators => 'أفضل قيّمي Lookta';
+
+  @override
+  String get csvShareSubjectEarningsFunnel => 'قمع الأداء التابع لـ Lookta';
+
+  @override
+  String get csvShareSubjectProductHistory => 'سجل منتج Lookta';
 }

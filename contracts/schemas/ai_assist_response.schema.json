@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lookta.dev/contracts/ai_assist_response.schema.json",
   "title": "AI assist response",
-  "description": "The envelope is closed; `result` is model-authored, so its keys are the shape the gateway asks for per action rather than a guarantee. Consumers read it leniently and a missing key means the suggestion is absent, never that the reply is invalid. Per action, `result` is: draft_product {title_ar, description_ar, highlights[], pros[], cons[], use_cases[], tags[]}; improve_field {value}; generate_pros_cons {pros[], cons[]}; generate_use_cases {use_cases[]}; suggest_template {fields[{key, label_en, label_ar, field_type, is_required, options[]}]}; assist_review {summary, block, findings[{severity, message}]}; explain_opportunity {summary}.",
+  "description": "The envelope is closed; `result` is model-authored, so its keys are the shape the gateway asks for per action rather than a guarantee. Consumers read it leniently and a missing key means the suggestion is absent, never that the reply is invalid. Per action, `result` is: draft_product {title_ar, description_ar, highlights[], pros[], cons[], use_cases[], tags[]}; improve_field {value}; generate_pros_cons {pros[], cons[]}; generate_use_cases {use_cases[]}; suggest_template {fields[{key, label_en, label_ar, field_type, is_required, options[]}]}; assist_review {summary, block, findings[{severity, message}]}; explain_opportunity {summary, strengths[], risks[]}.",
   "type": "object",
   "additionalProperties": false,
   "required": ["action", "result", "human_review_required"],

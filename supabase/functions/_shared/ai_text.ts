@@ -54,7 +54,8 @@ export const outputShapes: Record<string, string> = {
     '{"fields": [{"key": string, "label_en": string, "label_ar": string, "field_type": "text"|"number"|"boolean"|"single_select"|"multi_select", "is_required": boolean, "options": string[]}]}',
   assist_review:
     '{"summary": string, "block": boolean, "findings": [{"severity": "info"|"warning"|"error", "message": string}]}',
-  explain_opportunity: '{"summary": string}',
+  explain_opportunity:
+    '{"summary": string, "strengths": string[], "risks": string[]}',
 };
 
 /// Resolves the upstream address for one provider name.

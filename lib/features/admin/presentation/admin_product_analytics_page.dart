@@ -6,9 +6,11 @@ import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
+import '../domain/csv_export.dart';
 import '../domain/earnings_models.dart';
 import '../domain/product_analytics.dart';
 import 'admin_widgets.dart';
+import 'csv_export_action.dart';
 
 /// One product's recorded price and demand history.
 ///
@@ -49,6 +51,15 @@ class AdminProductAnalyticsPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _ProductHeader(product: value.product),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: _ExportHistory(
+                    points: value.points,
+                    windowDays: value.windowDays,
+                    productSlug: value.product.slug,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 if (value.isEmpty)
                   LooktaEmptyState(
@@ -285,3 +296,54 @@ String _moneyLabel(CurrencyAmount amount) => amount.currencyCode.isEmpty
 /// measurement rather than an absence.
 Color _accent(BuildContext context, {required bool measured}) =>
     measured ? context.lookta.coral : context.lookta.mutedInk;
+
+/// Exports the product's price and demand history as CSV, newest reading
+/// first, matching the order [_Points] renders them on screen.
+class _ExportHistory extends StatelessWidget {
+  const _ExportHistory({
+    required this.points,
+    required this.windowDays,
+    required this.productSlug,
+  });
+
+  final List<HistoryPoint> points;
+  final int windowDays;
+  final String productSlug;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final price = MoneyColumns(l10n.analyticsPrice, [
+      for (final point in points) point.price,
+    ]);
+    return CsvExportAction(
+      header: [
+        l10n.csvColumnObservedAt,
+        ...price.headers(),
+        l10n.analyticsOrders30d,
+        l10n.csvColumnAvailability,
+        l10n.shopFeedback,
+      ],
+      rows: [
+        for (final point in points.reversed)
+          [
+            point.observedAt.toIso8601String(),
+            ...price.valuesFor(point.price),
+            point.orders30d?.toString() ?? '',
+            point.availability == null
+                ? ''
+                : sanitizeForSpreadsheet(point.availability!),
+            point.positiveFeedbackPercent?.toStringAsFixed(1) ?? '',
+          ],
+      ],
+      filename: csvExportFilename(
+        surface: productSlug.isEmpty
+            ? 'product-history'
+            : 'product-history-$productSlug',
+        windowDays: windowDays,
+        exportedAt: DateTime.now(),
+      ),
+      shareSubject: l10n.csvShareSubjectProductHistory,
+    );
+  }
+}

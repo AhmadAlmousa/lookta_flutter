@@ -3186,6 +3186,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'The assistant answered without anything to flag.';
 
   @override
+  String get aiOpportunityTitle => 'Why this ranks here';
+
+  @override
+  String get aiOpportunityRun => 'Explain this score';
+
+  @override
+  String get aiOpportunityRerun => 'Explain again';
+
+  @override
+  String get aiOpportunityNothing =>
+      'The assistant answered without an explanation.';
+
+  @override
+  String get aiOpportunityStrengths => 'Strengths';
+
+  @override
+  String get aiOpportunityRisks => 'Risks';
+
+  @override
   String get aiReviewBlockTitle =>
       'The assistant advises against approving this.';
 
@@ -3480,6 +3499,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsViewOpportunities => 'Opportunities';
+
+  @override
+  String get analyticsViewFunnel => 'Funnel';
+
+  @override
+  String get analyticsFunnelViews => 'Product views';
+
+  @override
+  String get analyticsFunnelTaps => 'Outbound taps';
+
+  @override
+  String get analyticsFunnelOrders => 'Orders';
+
+  @override
+  String get analyticsFunnelSettled => 'Settled orders';
+
+  @override
+  String get analyticsFunnelEmptyTitle => 'Nothing has moved through yet';
+
+  @override
+  String get analyticsFunnelEmptyBody =>
+      'No product view, outbound tap or order was recorded in this window, so there is no funnel to draw.';
+
+  @override
+  String analyticsFunnelFromPrevious(String rate) {
+    return '$rate of the step above';
+  }
+
+  @override
+  String get analyticsFunnelNoRate =>
+      'The step above recorded nothing, so this is not a rate.';
+
+  @override
+  String get analyticsFunnelUndercount =>
+      'This step recorded more than the one above it, so the step above under-counts and the difference cannot be read as a conversion.';
+
+  @override
+  String get analyticsFunnelInvalid => 'Invalid orders';
+
+  @override
+  String get analyticsFunnelSourceNote =>
+      'Views and taps are this application\'s own records; orders and settlement arrive from the AliExpress order pull, so the two halves start and stop independently.';
 
   @override
   String get analyticsFilters => 'Filters';
@@ -4262,4 +4323,85 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthProviderConfigurationExplanation =>
       'Confirms every enabled provider still has its configuration on file.';
+
+  @override
+  String get csvColumnProduct => 'Product';
+
+  @override
+  String get csvColumnStatus => 'Status';
+
+  @override
+  String get csvColumnCategory => 'Category';
+
+  @override
+  String get csvColumnShop => 'Shop';
+
+  @override
+  String get csvColumnGrowth => 'Growth %';
+
+  @override
+  String get csvColumnCountry => 'Country';
+
+  @override
+  String get csvColumnScore => 'Score';
+
+  @override
+  String get csvColumnMeasuredComponents => 'Components measured';
+
+  @override
+  String get csvColumnClicks => 'Clicks';
+
+  @override
+  String get csvColumnLastReading => 'Last reading';
+
+  @override
+  String get csvExportPageOnly => 'Exports the rows on this page.';
+
+  @override
+  String get csvShareSubjectProductAnalytics => 'Lookta product analytics';
+
+  @override
+  String get csvShareSubjectCountryAnalytics => 'Lookta orders by country';
+
+  @override
+  String get csvShareSubjectOpportunities => 'Lookta opportunity leaderboard';
+
+  @override
+  String get csvExport => 'Export CSV';
+
+  @override
+  String get csvExportEmpty => 'Nothing to export yet';
+
+  @override
+  String get csvExportFailed => 'The export could not be shared.';
+
+  @override
+  String get csvColumnShopName => 'Shop';
+
+  @override
+  String get csvColumnName => 'Name';
+
+  @override
+  String get csvColumnCommission => 'Commission';
+
+  @override
+  String get csvColumnObservedAt => 'Observed at';
+
+  @override
+  String get csvColumnAvailability => 'Availability';
+
+  @override
+  String get csvShareSubjectShopAnalytics => 'Lookta shop analytics';
+
+  @override
+  String get csvShareSubjectEarningsTopProducts => 'Lookta top products';
+
+  @override
+  String get csvShareSubjectEarningsTopCurators => 'Lookta top curators';
+
+  @override
+  String get csvShareSubjectEarningsFunnel => 'Lookta affiliate funnel';
+
+  @override
+  String get csvShareSubjectProductHistory => 'Lookta product history';
 }

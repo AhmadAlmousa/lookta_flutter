@@ -5,9 +5,11 @@ import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
+import '../domain/csv_export.dart';
 import '../domain/earnings_models.dart';
 import '../domain/shop_analytics.dart';
 import 'admin_widgets.dart';
+import 'csv_export_action.dart';
 
 /// Which AliExpress shops this catalogue was sourced from, and how they differ.
 ///
@@ -40,6 +42,11 @@ class AdminShopAnalyticsPage extends ConsumerWidget {
           children: [
             const AnalyticsWindowPicker(),
             _Commission(commission: value.commission),
+            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: _ExportShops(analytics: value),
+            ),
             const SizedBox(height: 12),
             if (value.isEmpty)
               LooktaEmptyState(
@@ -307,6 +314,62 @@ class _Note extends StatelessWidget {
       style: Theme.of(
         context,
       ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+    );
+  }
+}
+
+/// Exports the shop table as CSV — every shop row, one column per currency
+/// each money figure actually uses, in the same order the cards above show
+/// them.
+class _ExportShops extends StatelessWidget {
+  const _ExportShops({required this.analytics});
+
+  final ShopAnalytics analytics;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final lowestPrice = MoneyColumns(l10n.shopLowestPrice, [
+      for (final shop in analytics.shops) shop.lowestPrice,
+    ]);
+    final highestPrice = MoneyColumns(l10n.shopHighestPrice, [
+      for (final shop in analytics.shops) shop.highestPrice,
+    ]);
+    final catalogueValue = MoneyColumns(l10n.shopCatalogueValue, [
+      for (final shop in analytics.shops) shop.catalogueValue,
+    ]);
+    return CsvExportAction(
+      header: [
+        l10n.csvColumnShopName,
+        l10n.shopProducts,
+        l10n.shopApproved,
+        l10n.shopOrders30d,
+        l10n.shopFeedback,
+        l10n.shopDrift,
+        ...lowestPrice.headers(),
+        ...highestPrice.headers(),
+        ...catalogueValue.headers(),
+      ],
+      rows: [
+        for (final shop in analytics.shops)
+          [
+            sanitizeForSpreadsheet(shop.shopName),
+            '${shop.productCount}',
+            '${shop.approvedCount}',
+            shop.orders30d?.toString() ?? '',
+            shop.feedbackPercent?.toStringAsFixed(1) ?? '',
+            '${shop.driftCount}',
+            ...lowestPrice.valuesFor(shop.lowestPrice),
+            ...highestPrice.valuesFor(shop.highestPrice),
+            ...catalogueValue.valuesFor(shop.catalogueValue),
+          ],
+      ],
+      filename: csvExportFilename(
+        surface: 'shop-analytics',
+        windowDays: analytics.windowDays,
+        exportedAt: DateTime.now(),
+      ),
+      shareSubject: l10n.csvShareSubjectShopAnalytics,
     );
   }
 }

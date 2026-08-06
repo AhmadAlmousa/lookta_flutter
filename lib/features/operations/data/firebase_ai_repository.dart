@@ -259,7 +259,14 @@ final _responseSchemas = <String, Schema>{
       ),
     },
   ),
+  // Strengths and risks are separate from the summary because a leaderboard
+  // row is read to decide what to merchandise, and "why it ranks" and "what
+  // would make this a mistake" are two answers a paragraph tends to blur.
   'explain_opportunity': Schema.object(
-    properties: {'summary': Schema.string()},
+    properties: {
+      'summary': Schema.string(),
+      'strengths': Schema.array(items: Schema.string()),
+      'risks': Schema.array(items: Schema.string()),
+    },
   ),
 };
