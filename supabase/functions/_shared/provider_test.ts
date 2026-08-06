@@ -1,6 +1,17 @@
 import { completeText, outputShapes, providerBaseUrl } from "./ai_text.ts";
 import { applyStrings, collectStrings } from "./azure_translate.ts";
+import { stubEnvironment } from "./env.ts";
 import { callProviderGateway } from "./provider.ts";
+
+/// The deployment secrets that make `custom` resolve to a reachable address.
+///
+/// Named once because three tests need exactly this pair and nothing else, and
+/// a test that quietly inherited it from whichever test ran before would pass
+/// for a reason it never states.
+const customProviderEnvironment = {
+  CUSTOM_BASE_URL: "https://models.example.com/v1",
+  CUSTOM_MODEL: "house-model",
+};
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   const left = JSON.stringify(actual);
@@ -33,18 +44,22 @@ interface SentRequest {
 
 /// Runs one call against a stubbed fetch and reports every request that went
 /// out, so a fallback attempt is visible rather than only its result.
+///
+/// `environmentKey` is what the deployment secret named `PROBE_KEY` holds, or
+/// null for a deployment that has never had one set; [environment] adds any
+/// other secret the case under test needs. Nothing else is visible to the code
+/// under test, so each case states the whole environment it depends on.
 async function capture(
   grant: unknown,
   environmentKey: string | null,
   payload: Record<string, unknown>,
   reply: (sent: SentRequest, index: number) => Response,
+  environment: Record<string, string> = {},
 ): Promise<SentRequest[]> {
-  Deno.env.set("OPENAI_API_KEY", "sk-openai-env");
-  if (environmentKey === null) {
-    Deno.env.delete("PROBE_KEY");
-  } else {
-    Deno.env.set("PROBE_KEY", environmentKey);
-  }
+  const restoreEnvironment = stubEnvironment({
+    ...environment,
+    ...(environmentKey === null ? {} : { PROBE_KEY: environmentKey }),
+  });
 
   const original = globalThis.fetch;
   const sent: SentRequest[] = [];
@@ -67,6 +82,7 @@ async function capture(
     );
   } finally {
     globalThis.fetch = original;
+    restoreEnvironment();
   }
   return sent;
 }
@@ -105,13 +121,12 @@ Deno.test("a configured key and model reach the named provider", async () => {
 Deno.test("nothing configured falls back to the deployment secret", async () => {
   // This is every deployment's state until an administrator pastes a key, so
   // it has to keep working exactly as it did before the row existed.
-  Deno.env.set("CUSTOM_BASE_URL", "https://models.example.com/v1");
-  Deno.env.set("CUSTOM_MODEL", "house-model");
   const sent = await capture(
     null,
     "sk-from-environment",
     { action: "improve_field", input: {} },
     () => modelReply({ value: "better" }),
+    customProviderEnvironment,
   );
 
   assertEqual(sent[0].authorization, "Bearer sk-from-environment", "key used");
@@ -204,8 +219,7 @@ Deno.test("Google Flash Lite is reachable by name", async () => {
 Deno.test("a fenced reply is still read as JSON", async () => {
   // Gemini silently ignores response_format, so on that provider only the
   // system prompt asks for JSON — and a fenced object is the usual result.
-  Deno.env.set("CUSTOM_BASE_URL", "https://models.example.com/v1");
-  Deno.env.set("CUSTOM_MODEL", "house-model");
+  const restoreEnvironment = stubEnvironment(customProviderEnvironment);
   const original = globalThis.fetch;
   globalThis.fetch = () =>
     Promise.resolve(
@@ -228,6 +242,7 @@ Deno.test("a fenced reply is still read as JSON", async () => {
     assertEqual(result, { value: "أفضل" }, "fence stripped");
   } finally {
     globalThis.fetch = original;
+    restoreEnvironment();
   }
 });
 
@@ -303,8 +318,7 @@ Deno.test("every action ai-assist accepts has an answer shape", () => {
 });
 
 Deno.test("a model that ignores the JSON instruction is reported, not failed", async () => {
-  Deno.env.set("CUSTOM_BASE_URL", "https://models.example.com/v1");
-  Deno.env.set("CUSTOM_MODEL", "house-model");
+  const restoreEnvironment = stubEnvironment(customProviderEnvironment);
   const original = globalThis.fetch;
   globalThis.fetch = () =>
     Promise.resolve(
@@ -325,6 +339,7 @@ Deno.test("a model that ignores the JSON instruction is reported, not failed", a
     assertEqual(result, { text: "not json" }, "reported as text");
   } finally {
     globalThis.fetch = original;
+    restoreEnvironment();
   }
 });
 

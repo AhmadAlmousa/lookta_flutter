@@ -1,9 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { editImage } from "./ai_image.ts";
-import { completeText, readEnv } from "./ai_text.ts";
+import { completeText } from "./ai_text.ts";
 import { translateContent } from "./azure_translate.ts";
 import type { Database } from "./database.types.ts";
+import { readEnv } from "./env.ts";
 import { HttpError } from "./http.ts";
 
 /// What an administrator configured for one provider kind, if anything.

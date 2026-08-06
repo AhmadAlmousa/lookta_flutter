@@ -1174,6 +1174,41 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**6 August 2026 — the `_shared` Edge Function suite runs at zero permissions
+for real**
+
+`_shared` was 41 passed / 10 failed under the bare `deno test` CI runs; it is
+now 51 passed / 0 failed under that same command. The whole `edge-functions`
+job — frozen type-check, `deno fmt --check`, `deno lint`, and every directory's
+tests — is green locally, 98 Deno tests in total.
+
+- **The CI job was live-red, not merely awkward locally.** Every one of the ten
+  failures was a `Deno.env.set` inside `provider_test.ts`, staging a fake key
+  before the call under test. Writing an env var is permission-gated with no
+  try/catch around it, unlike the read `readEnv` already absorbed — so the
+  suite the README keeps at zero permissions could not pass at zero
+  permissions. Confirmed by running the CI command verbatim, not inferred.
+- **The fix is the injectable seam this plan already named as the follow-up**,
+  rather than adding `--allow-env` to the one job whose value is not needing
+  it. Granting the flag would have quietly retired the guarantee for exactly
+  the tests that exist to hold it.
+- **Secret reads moved to `_shared/env.ts`**, out of `ai_text.ts` — three
+  modules read deployment secrets and none of them should import a
+  chat-completion adapter to do it. `readEnv` keeps its signature and its
+  production behaviour byte for byte; `stubEnvironment` returns a restore
+  function that tests call in a `finally`.
+- **Each test now states the whole environment it depends on.** Previously the
+  values leaked between tests through the real process env, so a case could
+  pass on a secret an earlier test happened to set. Nothing threads through
+  production call signatures: `providerBaseUrl`, `completeText`, `editImage`
+  and `callProviderGateway` are untouched, as are the three `index.ts` callers.
+- **`OPENAI_API_KEY` was dead staging and is gone.** No test reads it — it was
+  left over from the cross-vendor fallback decision 31 removed. Dropping it is
+  confirmed by the suite staying green, not assumed.
+- **`--allow-net` was never needed here.** An earlier note in this file paired
+  it with `--allow-env`; the suite stubs `globalThis.fetch`, so no socket is
+  ever opened.
+
 **6 August 2026 — wave 9, W2: an account its holder can actually change**
 
 694 → 698 tests. `account-close` is the thirteenth Edge Function;

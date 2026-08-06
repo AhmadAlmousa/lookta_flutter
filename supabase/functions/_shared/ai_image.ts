@@ -15,10 +15,10 @@
 /// vendor or credential is introduced. See decision 31 for why an
 /// administrator may name a provider but never an address.
 import { HttpError } from "./http.ts";
+import { readEnv } from "./env.ts";
 import {
   presetProviderNames,
   providerBaseUrl,
-  readEnv,
   type TextRouting,
 } from "./ai_text.ts";
 

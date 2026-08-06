@@ -5,6 +5,7 @@
 /// that already runs the Edge Functions, rather than on a separate host: the
 /// only thing a separate host added was a hop, a DNS name, a TLS certificate
 /// and a second copy of every credential.
+import { readEnv } from "./env.ts";
 import { HttpError } from "./http.ts";
 
 /// Base URLs for the providers an administrator can pick by name on `/admin/ai`.
@@ -24,26 +25,6 @@ const presets: Record<string, string> = {
   openrouter: "https://openrouter.ai/api/v1",
   together: "https://api.together.xyz/v1",
 };
-
-/// Reads a deployment secret, tolerating a runtime that forbids the read.
-///
-/// `Deno.env.get` throws `NotCapable` without `--allow-env`, and the Edge
-/// Function tests are run with **no permissions at all** on purpose — the
-/// README's reasoning is that a suite which has to be granted something will
-/// eventually be run without it and misreport. Before this existed, every test
-/// that reached [providerBaseUrl] with a resolvable name died on that throw,
-/// so ten of the thirty-six tests in this directory were failing on `main`
-/// while appearing to be about provider routing.
-///
-/// An absent secret and an unreadable one mean the same thing to every caller
-/// here: there is no configured value, fall back.
-export function readEnv(name: string): string | undefined {
-  try {
-    return Deno.env.get(name);
-  } catch {
-    return undefined;
-  }
-}
 
 /// Provider names an administrator may configure, in one place.
 ///
