@@ -132,6 +132,50 @@ void main() {
     expect(find.text('API key'), findsNothing);
   });
 
+  testWidgets('the editorial card says why it has no key field', (
+    tester,
+  ) async {
+    // Every other card has one, so an absent field reads as a bug unless the
+    // card says otherwise. It authenticates as the Firebase app.
+    await tester.pumpWidget(const _Harness(child: AiServicesPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('no API key is required'), findsOneWidget);
+  });
+
+  testWidgets('the Test button always reports, never just spins', (
+    tester,
+  ) async {
+    // The freeze this fixes: `_test` caught `AiException` alone, over a probe
+    // with no timeout, so anything else left `_busy` true forever. In this
+    // build Firebase is unconfigured, which is exactly such a case.
+    await tester.pumpWidget(const _Harness(child: AiServicesPage()));
+    await tester.pumpAndSettle();
+
+    final test = find.widgetWithText(OutlinedButton, 'Test');
+    await tester.ensureVisible(test);
+    await tester.pumpAndSettle();
+    await tester.tap(test);
+    await tester.pumpAndSettle();
+
+    // Something is said, and the button is usable again.
+    expect(
+      tester.widget<OutlinedButton>(test).onPressed,
+      isNotNull,
+      reason: 'the button stayed disabled, which is the freeze',
+    );
+    expect(find.textContaining('Firebase'), findsWidgets);
+  });
+
+  testWidgets('a provider card no longer asks for a fallback', (tester) async {
+    // Two of the five fields on every card configured a retry that could only
+    // succeed with a second vendor's key in the deployment environment.
+    await tester.pumpWidget(const _Harness(child: AiServicesPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Fallback'), findsNothing);
+  });
+
   testWidgets('the model card offers the verified default', (tester) async {
     await tester.pumpWidget(const _Harness(child: AiServicesPage()));
     await tester.pumpAndSettle();

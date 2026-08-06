@@ -3156,8 +3156,6 @@ begin
     'credential_kind', config.credential_kind,
     'provider_name', config.provider_name,
     'model_name', config.model_name,
-    'fallback_provider_name', config.fallback_provider_name,
-    'fallback_model_name', config.fallback_model_name,
     'connected_account', config.connected_account,
     'access_expires_at', config.access_expires_at,
     'refresh_expires_at', config.refresh_expires_at
@@ -3182,9 +3180,7 @@ create or replace function public.write_provider_key(
   p_provider_kind text,
   p_api_key text default null,
   p_provider_name text default null,
-  p_model_name text default null,
-  p_fallback_provider_name text default null,
-  p_fallback_model_name text default null
+  p_model_name text default null
 )
 returns void
 language plpgsql
@@ -3236,8 +3232,6 @@ begin
       nullif(btrim(p_provider_name), ''), provider_name
     ),
     model_name = nullif(btrim(p_model_name), ''),
-    fallback_provider_name = nullif(btrim(p_fallback_provider_name), ''),
-    fallback_model_name = nullif(btrim(p_fallback_model_name), ''),
     -- Enabled exactly when a key exists, so `read_provider_grant` can never
     -- hand a caller an enabled provider with nothing behind it.
     is_enabled = secret is not null,
@@ -3317,8 +3311,6 @@ returns table (
   credential_kind text,
   is_connected boolean,
   model_name text,
-  fallback_provider_name text,
-  fallback_model_name text,
   connected_account text,
   connected_at timestamptz,
   access_expires_at timestamptz,
@@ -3335,8 +3327,6 @@ as $$
     config.credential_kind,
     config.is_enabled and config.vault_secret_id is not null,
     config.model_name,
-    config.fallback_provider_name,
-    config.fallback_model_name,
     config.connected_account,
     config.connected_at,
     config.access_expires_at,

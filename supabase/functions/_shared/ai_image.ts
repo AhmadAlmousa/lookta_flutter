@@ -78,36 +78,20 @@ export function imageFromContent(
 /// come from `provider.ts`, which resolved them from what an administrator
 /// configured for the `ai_image` provider kind.
 ///
-/// Falls back once to the configured fallback provider and model, matching
-/// `completeText`: a cross-vendor retry prefers `${PROVIDER}_API_KEY` and
-/// reuses [apiKey] only when there is none, because one vendor's key presented
-/// to another fails for a reason nobody can read from the logs.
-export async function editImage(
+/// The fallback retry this used to carry is gone, for the reason given in
+/// `completeText`: it needed a second vendor's key in the environment to do
+/// anything but fail twice.
+export function editImage(
   payload: Record<string, unknown>,
   routing: TextRouting,
   apiKey: string,
 ): Promise<Record<string, unknown>> {
-  try {
-    return await attemptImage(
-      payload,
-      routing.providerName ?? "custom",
-      routing.modelName,
-      apiKey,
-    );
-  } catch (error) {
-    const fallback = routing.fallbackProviderName ?? routing.providerName;
-    const retryable = error instanceof HttpError && error.status === 502;
-    if (!retryable || !fallback || !routing.fallbackModelName) {
-      throw error;
-    }
-    console.error("falling back to", fallback, routing.fallbackModelName);
-    return attemptImage(
-      payload,
-      fallback,
-      routing.fallbackModelName,
-      readEnv(`${fallback.trim().toUpperCase()}_API_KEY`) ?? apiKey,
-    );
-  }
+  return attemptImage(
+    payload,
+    routing.providerName ?? "custom",
+    routing.modelName,
+    apiKey,
+  );
 }
 
 async function attemptImage(

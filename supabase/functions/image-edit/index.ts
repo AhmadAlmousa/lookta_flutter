@@ -38,7 +38,9 @@ export default {
       // than the authority, so an administrator fixing a live product's image
       // was refused by a rule written for curators. Row-level security still
       // decides the rest: `context.supabase` runs as the caller.
-      const editableStatuses = role === "administrator"
+      const editableStatuses: readonly Database["public"]["Enums"][
+        "product_status"
+      ][] = role === "administrator"
         ? ["draft", "rejected", "pending", "approved", "unpublished"]
         : ["draft", "rejected"];
       const { data: product } = await context.supabase

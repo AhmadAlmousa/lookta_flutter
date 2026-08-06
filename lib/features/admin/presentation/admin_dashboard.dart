@@ -185,31 +185,42 @@ class _Overview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            for (final status in ProductWorkflowStatus.values)
-              if (status != ProductWorkflowStatus.unknown)
+        // The status counts are one glance, not six cards. At the full measure
+        // they stacked vertically on a phone and took most of the screen
+        // before the console had said anything; compact, four fit across.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = constraints.maxWidth < 760;
+            return Wrap(
+              spacing: compact ? 10 : 16,
+              runSpacing: compact ? 10 : 16,
+              children: [
+                for (final status in ProductWorkflowStatus.values)
+                  if (status != ProductWorkflowStatus.unknown)
+                    AdminMetric(
+                      label: statusLabel(context, status),
+                      value: '${overview.count(status)}',
+                      accent: statusAccent(context, status),
+                      compact: compact,
+                      // Pending is the only figure that represents somebody
+                      // waiting, so it is the only one given emphasis.
+                      emphasis:
+                          status == ProductWorkflowStatus.pending &&
+                          overview.count(status) > 0,
+                      onTap: () => context.go(
+                        '/admin/products?status=${status.wireName}',
+                      ),
+                    ),
                 AdminMetric(
-                  label: statusLabel(context, status),
-                  value: '${overview.count(status)}',
-                  accent: statusAccent(context, status),
-                  // Pending is the only figure that represents somebody
-                  // waiting, so it is the only one given emphasis.
-                  emphasis:
-                      status == ProductWorkflowStatus.pending &&
-                      overview.count(status) > 0,
-                  onTap: () =>
-                      context.go('/admin/products?status=${status.wireName}'),
+                  label: context.l10n.statusAll,
+                  value: '${overview.totalProducts}',
+                  accent: context.lookta.coral,
+                  compact: compact,
+                  onTap: () => context.go('/admin/products'),
                 ),
-            AdminMetric(
-              label: context.l10n.statusAll,
-              value: '${overview.totalProducts}',
-              accent: context.lookta.coral,
-              onTap: () => context.go('/admin/products'),
-            ),
-          ],
+              ],
+            );
+          },
         ),
         if (overview.oldestPendingAge case final age?) ...[
           const SizedBox(height: 16),

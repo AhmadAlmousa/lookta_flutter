@@ -95,6 +95,12 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _Muted(l10n.aiModelBody),
+          const SizedBox(height: 8),
+          // Stated rather than left to be inferred from an absent field: this
+          // card has no API key because it does not authenticate with one, and
+          // an operator looking for the field they see on every other card
+          // deserves to be told why it is missing.
+          _Muted(l10n.aiModelNoKeyNote),
           const SizedBox(height: 16),
           switch (catalogue) {
             AsyncData(:final value) => _ModelDropdown(
@@ -151,8 +157,16 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
     );
   }
 
+  /// Runs the probe and always says what happened.
+  ///
+  /// This used to catch `AiException` alone, over a call with no timeout at
+  /// all. Anything else — an unreachable network, App Check refusing the
+  /// request, a reply that never arrives — escaped uncaught with `_busy` still
+  /// true, and the button sat spinning forever. A test whose failure mode is
+  /// silence is worse than no test, because the operator waits.
   Future<void> _test(String modelName) async {
     final passed = context.l10n.aiModelTestPassed;
+    final unknown = context.l10n.aiModelTestFailed;
     setState(() {
       _busy = true;
       _notice = null;
@@ -163,13 +177,12 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
       notice = passed;
     } on AiException catch (failure) {
       notice = failure.message;
+    } catch (error) {
+      notice = '$unknown $error';
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    if (mounted) {
-      setState(() {
-        _busy = false;
-        _notice = notice;
-      });
-    }
+    if (mounted) setState(() => _notice = notice);
   }
 
   Future<void> _save(String modelName) async {
@@ -236,12 +249,6 @@ class _AiProviderCard extends ConsumerStatefulWidget {
 class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
   late final _name = TextEditingController(text: widget.service.name);
   late final _model = TextEditingController(text: widget.service.modelName);
-  late final _fallbackName = TextEditingController(
-    text: widget.service.fallbackProviderName,
-  );
-  late final _fallbackModel = TextEditingController(
-    text: widget.service.fallbackModelName,
-  );
   final _key = TextEditingController();
   var _busy = false;
 
@@ -249,8 +256,6 @@ class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
   void dispose() {
     _name.dispose();
     _model.dispose();
-    _fallbackName.dispose();
-    _fallbackModel.dispose();
     _key.dispose();
     super.dispose();
   }
@@ -271,14 +276,6 @@ class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
           const SizedBox(height: 16),
           _Field(controller: _name, label: l10n.aiProviderNameLabel),
           _Field(controller: _model, label: l10n.aiProviderModelLabel),
-          _Field(
-            controller: _fallbackName,
-            label: l10n.aiProviderFallbackNameLabel,
-          ),
-          _Field(
-            controller: _fallbackModel,
-            label: l10n.aiProviderFallbackModelLabel,
-          ),
           TextField(
             controller: _key,
             obscureText: true,
@@ -330,8 +327,6 @@ class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
         apiKey: _key.text.trim().isEmpty ? null : _key.text.trim(),
         providerName: _name.text.trim(),
         modelName: _model.text.trim(),
-        fallbackProviderName: _fallbackName.text.trim(),
-        fallbackModelName: _fallbackModel.text.trim(),
       ),
       refresh: () => ref.invalidate(adminProviderGrantsProvider),
       successMessage: context.l10n.aiProviderSaved,

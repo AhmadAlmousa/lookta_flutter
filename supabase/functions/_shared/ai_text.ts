@@ -113,48 +113,28 @@ export function providerBaseUrl(provider: string): string {
 export interface TextRouting {
   providerName: string | null;
   modelName: string | null;
-  fallbackProviderName: string | null;
-  fallbackModelName: string | null;
 }
 
-/// Calls an OpenAI-compatible chat completion, falling back once if configured.
+/// Calls an OpenAI-compatible chat completion.
 ///
-/// The fallback columns have existed on `provider_configs` since 23 July and
-/// `/admin/ai` has been writing them, but nothing has ever read them — the old
-/// gateway forwarded `fallback_provider`/`fallback_model` and then ignored
-/// both. They are honoured here rather than removed, because the administrator
-/// was already promised them on screen.
-///
-/// A cross-vendor fallback needs its own credential, so the second attempt
-/// prefers `${PROVIDER}_API_KEY` and reuses [apiKey] only when there is none —
-/// an OpenAI key presented to Anthropic would fail for a reason nobody could
-/// read from the logs.
-export async function completeText(
+/// There was a fallback pair here, and it is gone. It never paid for itself:
+/// translation ignored it outright, text assistance moved to Gemini through
+/// the Firebase SDK and stopped reaching this function at all, and what was
+/// left was a cross-vendor retry that needed a *second* vendor's key in the
+/// environment to work — four fields on `/admin/ai` for one live route. An
+/// operator configuring a fallback was configuring something that would
+/// almost certainly fail differently rather than succeed.
+export function completeText(
   payload: Record<string, unknown>,
   routing: TextRouting,
   apiKey: string,
 ): Promise<Record<string, unknown>> {
-  try {
-    return await attemptText(
-      payload,
-      routing.providerName ?? "custom",
-      routing.modelName,
-      apiKey,
-    );
-  } catch (error) {
-    const fallback = routing.fallbackProviderName ?? routing.providerName;
-    const retryable = error instanceof HttpError && error.status === 502;
-    if (!retryable || !fallback || !routing.fallbackModelName) {
-      throw error;
-    }
-    console.error("falling back to", fallback, routing.fallbackModelName);
-    return attemptText(
-      payload,
-      fallback,
-      routing.fallbackModelName,
-      readEnv(`${fallback.trim().toUpperCase()}_API_KEY`) ?? apiKey,
-    );
-  }
+  return attemptText(
+    payload,
+    routing.providerName ?? "custom",
+    routing.modelName,
+    apiKey,
+  );
 }
 
 async function attemptText(

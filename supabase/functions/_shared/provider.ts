@@ -15,8 +15,6 @@ interface ProviderRouting {
   apiKey: string | null;
   providerName: string | null;
   modelName: string | null;
-  fallbackProviderName: string | null;
-  fallbackModelName: string | null;
 }
 
 function stringOrNull(value: unknown): string | null {
@@ -47,8 +45,6 @@ async function readProviderRouting(
     apiKey,
     providerName: stringOrNull(record.provider_name),
     modelName: stringOrNull(record.model_name),
-    fallbackProviderName: stringOrNull(record.fallback_provider_name),
-    fallbackModelName: stringOrNull(record.fallback_model_name),
   };
 }
 
@@ -103,8 +99,6 @@ export async function callProviderGateway(
     return editImage(payload, {
       providerName: routing?.providerName ?? null,
       modelName: routing?.modelName ?? null,
-      fallbackProviderName: routing?.fallbackProviderName ?? null,
-      fallbackModelName: routing?.fallbackModelName ?? null,
     }, apiKey);
   }
 
@@ -124,7 +118,5 @@ export async function callProviderGateway(
   return completeText(payload, {
     providerName: routing?.providerName ?? null,
     modelName: routing?.modelName ?? null,
-    fallbackProviderName: routing?.fallbackProviderName ?? null,
-    fallbackModelName: routing?.fallbackModelName ?? null,
   }, apiKey);
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_ai/firebase_ai.dart';
@@ -114,7 +115,14 @@ class FirebaseAiRepository implements AiRepository {
       generationConfig: GenerationConfig(maxOutputTokens: 8),
     );
     try {
-      await model.generateContent([Content.text('Reply with: ok')]);
+      // Bounded, because the operator is watching a spinner. A model that has
+      // not answered in twenty seconds has failed this check whatever it does
+      // next, and an unbounded wait reports that as "still working".
+      await model
+          .generateContent([Content.text('Reply with: ok')])
+          .timeout(const Duration(seconds: 20));
+    } on TimeoutException {
+      throw const AiException('The model did not answer within 20 seconds.');
     } on FirebaseAIException catch (error) {
       throw AiException(_message(error));
     }

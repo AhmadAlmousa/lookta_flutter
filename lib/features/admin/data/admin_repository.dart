@@ -870,8 +870,6 @@ class AdminRepository {
     String? apiKey,
     String? providerName,
     String? modelName,
-    String? fallbackProviderName,
-    String? fallbackModelName,
   }) {
     return _guard(() async {
       await _client.rpc<void>(
@@ -881,8 +879,6 @@ class AdminRepository {
           'p_api_key': apiKey,
           'p_provider_name': providerName,
           'p_model_name': modelName,
-          'p_fallback_provider_name': fallbackProviderName,
-          'p_fallback_model_name': fallbackModelName,
         },
       );
     });

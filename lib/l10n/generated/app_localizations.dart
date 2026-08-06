@@ -5354,18 +5354,6 @@ abstract class AppLocalizations {
   /// **'Model'**
   String get aiProviderModelLabel;
 
-  /// No description provided for @aiProviderFallbackNameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Fallback provider'**
-  String get aiProviderFallbackNameLabel;
-
-  /// No description provided for @aiProviderFallbackModelLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Fallback model'**
-  String get aiProviderFallbackModelLabel;
-
   /// No description provided for @aiProviderKeyLabel.
   ///
   /// In en, this message translates to:
@@ -5545,6 +5533,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every assisted action in the product editor and the review screens calls this one model, through Firebase AI Logic. There is no key to paste: the app proves itself with App Check.'**
   String get aiModelBody;
+
+  /// No description provided for @aiModelNoKeyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticated through Firebase AI Logic — no API key is required for this model.'**
+  String get aiModelNoKeyNote;
+
+  /// No description provided for @aiModelTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The test could not be completed:'**
+  String get aiModelTestFailed;
 
   /// No description provided for @aiModelLabel.
   ///

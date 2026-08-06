@@ -133,35 +133,33 @@ Deno.test("no key anywhere is refused before anything is called", async () => {
   assertEqual(code, "provider_not_configured", "refusal");
 });
 
-Deno.test("a refused primary falls back to the configured second", async () => {
-  // The fallback columns have been written by /admin/ai since 23 July and read
-  // by nothing: the old gateway forwarded them and ignored them.
-  const sent = await capture(
-    {
-      tokens: { api_key: "sk-configured" },
-      provider_name: "anthropic",
-      model_name: "claude-opus-5",
-      fallback_provider_name: "openai",
-      fallback_model_name: "gpt-5",
-    },
-    null,
-    { action: "draft_product", input: {} },
-    (_request, index) =>
-      index === 0
-        ? new Response("upstream is down", { status: 503 })
-        : modelReply({ title_ar: "مصباح" }),
-  );
+Deno.test("a provider refusal is reported, not retried elsewhere", async () => {
+  // There was a fallback here, and its removal is the assertion. It could only
+  // succeed with a second vendor's key in the environment — a condition no
+  // operator was told about — so in practice it turned one legible upstream
+  // refusal into two, and hid which one the administrator had to act on.
+  let code = "";
+  let calls = 0;
+  try {
+    await capture(
+      {
+        tokens: { api_key: "sk-configured" },
+        provider_name: "anthropic",
+        model_name: "claude-opus-5",
+      },
+      null,
+      { action: "draft_product", input: {} },
+      () => {
+        calls += 1;
+        return new Response("upstream is down", { status: 503 });
+      },
+    );
+  } catch (error) {
+    code = (error as { code?: string }).code ?? String(error);
+  }
 
-  assertEqual(sent.length, 2, "the second attempt happened");
-  assertEqual(
-    sent[1].url,
-    "https://api.openai.com/v1/chat/completions",
-    "fallback endpoint",
-  );
-  // A cross-vendor fallback needs its own credential; the primary's key would
-  // fail at the second vendor for a reason nobody could read from the logs.
-  assertEqual(sent[1].authorization, "Bearer sk-openai-env", "fallback key");
-  assertEqual(sent[1].body.model, "gpt-5", "fallback model");
+  assertEqual(calls, 1, "exactly one attempt");
+  assertEqual(code, "provider_error", "the upstream refusal is reported");
 });
 
 Deno.test("a misconfiguration is not retried", async () => {
@@ -226,8 +224,6 @@ Deno.test("a fenced reply is still read as JSON", async () => {
     const result = await completeText({ action: "improve_field" }, {
       providerName: null,
       modelName: null,
-      fallbackProviderName: null,
-      fallbackModelName: null,
     }, "sk");
     assertEqual(result, { value: "أفضل" }, "fence stripped");
   } finally {
@@ -323,8 +319,6 @@ Deno.test("a model that ignores the JSON instruction is reported, not failed", a
       {
         providerName: null,
         modelName: null,
-        fallbackProviderName: null,
-        fallbackModelName: null,
       },
       "sk",
     );

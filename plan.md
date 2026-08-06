@@ -1169,6 +1169,48 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**6 August 2026 — wave 9, W4: the console fits a phone, and stops offering a
+setting that could not work**
+
+675 → 678 tests, 47 → 48 Deno tests, `dart analyze` clean, `deno fmt`/`lint`
+clean. Migration `20260809100000` applied; `image-edit`, `translation` and
+`ai-assist` redeployed.
+
+- **The Test button's failure mode was silence.** `_test` caught `AiException`
+  alone, over a `probe` with no timeout at all, so an unreachable network, App
+  Check refusing the request, or a reply that never came each escaped uncaught
+  with `_busy` still true — and the operator watched a spinner that would never
+  stop. A twenty-second bound, a catch-all, and a `finally` that always clears
+  the flag. A check whose failure mode is silence is worse than no check,
+  because the person waits.
+- **The editorial card now says why it has no key field**, rather than leaving
+  an operator to conclude the field is missing by mistake. It authenticates as
+  the Firebase app through AI Logic; every other card on the page takes a key,
+  so the absence needed stating.
+- **The fallback pair is gone, and it never worked.** `fallback_provider_name`
+  and `fallback_model_name` have been on `provider_configs` since 23 July and
+  `/admin/ai` has been writing both on every card. Translation ignored them
+  outright — Azure carries its own credentials and has no model to choose. Text
+  assistance moved to Gemini through the Firebase SDK and stopped reaching the
+  gateway at all. What remained was a retry on the image route that could only
+  succeed if a **second vendor's key** happened to be in the deployment
+  environment, which no operator was ever told about. So two of the five fields
+  on every provider card asked for a configuration that would fail differently
+  rather than succeed. Removed from the UI, the repository, the model, the RPC
+  signature, both columns, and the retry blocks in `_shared/ai_text.ts` and
+  `_shared/ai_image.ts`. The Deno test that proved the fallback fired is
+  replaced by one proving exactly one attempt happens and the upstream refusal
+  is reported as itself.
+- **The status tiles stopped being most of a phone screen.** Six 210px cards in
+  a `Wrap` stack vertically below 760px, so the console said nothing until you
+  had scrolled past its own counters. `AdminMetric` gains a compact measure —
+  118px, no accent stripe, the number in the accent colour — and four fit
+  across. Every tap target and the pending emphasis are unchanged.
+- **A note on the local Deno suite:** ten `_shared` tests fail locally for want
+  of `--allow-env`, and did so before this change too. CI runs bare `deno test`
+  by design and passes, so this is a local runner difference, not a regression
+  — recorded here so the next session does not chase it.
+
 **6 August 2026 — wave 9, W3: the editor stops destroying work and stops
 lying about who may edit**
 

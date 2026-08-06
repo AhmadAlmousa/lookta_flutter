@@ -42,8 +42,6 @@ async function asyncRefusalOf(
 const routing = {
   providerName: "google",
   modelName: "gemini-2.5-flash-image",
-  fallbackProviderName: null,
-  fallbackModelName: null,
 };
 
 const payload = {
@@ -194,32 +192,6 @@ Deno.test("an oversized image is refused rather than staged", async () => {
       );
       assertEqual(error.status, 502, "status");
       assertTrue(error.message.includes("too large"), "names the reason");
-    },
-  );
-});
-
-Deno.test("a provider refusal falls back once when one is configured", async () => {
-  let call = 0;
-  await withFetch(
-    () => {
-      call += 1;
-      return call === 1 ? new Response("no", { status: 500 }) : completion([
-        { inline_data: { mime_type: "image/jpeg", data: "FFFF" } },
-      ]);
-    },
-    async (sent) => {
-      const result = await editImage(payload, {
-        ...routing,
-        fallbackProviderName: "openai",
-        fallbackModelName: "gpt-image-1",
-      }, "key-1");
-      assertEqual(call, 2, "attempts");
-      assertEqual(result.provider, "openai", "fallback provider");
-      assertEqual(
-        sent().url,
-        `${providerBaseUrl("openai")}/chat/completions`,
-        "fallback endpoint",
-      );
     },
   );
 });

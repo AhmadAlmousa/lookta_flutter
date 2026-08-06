@@ -297,6 +297,7 @@ class AdminMetric extends StatelessWidget {
     required this.accent,
     this.onTap,
     this.emphasis = false,
+    this.compact = false,
     super.key,
   });
 
@@ -315,6 +316,14 @@ class AdminMetric extends StatelessWidget {
   /// Whether this figure is the one demanding attention.
   final bool emphasis;
 
+  /// Whether to use the narrow measure a row of status counts needs.
+  ///
+  /// Six 210px tiles stack into a vertical column on a phone, which turns a
+  /// glanceable row of counts into most of a screen's scrolling. The compact
+  /// measure fits four across instead, and drops the accent stripe — at this
+  /// size it was more of the tile than the number was.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -322,13 +331,13 @@ class AdminMetric extends StatelessWidget {
       label: '$label: $value',
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         child: Container(
-          width: 210,
-          padding: const EdgeInsets.all(20),
+          width: compact ? 118 : 210,
+          padding: EdgeInsets.all(compact ? 12 : 20),
           decoration: BoxDecoration(
             color: Theme.of(context).cardTheme.color,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(compact ? 18 : 22),
             border: emphasis
                 ? Border.all(color: accent.withValues(alpha: 0.7), width: 2)
                 : null,
@@ -337,18 +346,34 @@ class AdminMetric extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 32,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: accent,
-                  borderRadius: BorderRadius.circular(99),
+              if (!compact) ...[
+                Container(
+                  width: 32,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
                 ),
+                const SizedBox(height: 18),
+              ],
+              Text(
+                value,
+                style: compact
+                    ? Theme.of(
+                        context,
+                      ).textTheme.headlineSmall?.copyWith(color: accent)
+                    : Theme.of(context).textTheme.headlineLarge,
               ),
-              const SizedBox(height: 18),
-              Text(value, style: Theme.of(context).textTheme.headlineLarge),
-              const SizedBox(height: 6),
-              Text(label, style: Theme.of(context).textTheme.bodyMedium),
+              SizedBox(height: compact ? 2 : 6),
+              Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: compact
+                    ? Theme.of(context).textTheme.bodySmall
+                    : Theme.of(context).textTheme.bodyMedium,
+              ),
             ],
           ),
         ),

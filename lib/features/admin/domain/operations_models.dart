@@ -252,8 +252,6 @@ class ProviderGrant {
     required this.isConnected,
     this.credentialKind = 'oauth',
     this.modelName,
-    this.fallbackProviderName,
-    this.fallbackModelName,
     this.account,
     this.accessExpiresAt,
     this.refreshExpiresAt,
@@ -272,8 +270,6 @@ class ProviderGrant {
       isConnected: row['is_connected'] as bool? ?? false,
       credentialKind: row['credential_kind'] as String? ?? 'oauth',
       modelName: row['model_name'] as String?,
-      fallbackProviderName: row['fallback_provider_name'] as String?,
-      fallbackModelName: row['fallback_model_name'] as String?,
       account: row['connected_account'] as String?,
       accessExpiresAt: time('access_expires_at'),
       refreshExpiresAt: time('refresh_expires_at'),
@@ -298,12 +294,6 @@ class ProviderGrant {
 
   /// Model this provider is routed to, when one is chosen.
   final String? modelName;
-
-  /// Provider to fall back to, when one is chosen.
-  final String? fallbackProviderName;
-
-  /// Model to fall back to, when one is chosen.
-  final String? fallbackModelName;
 
   /// Provider-side account the authorization belongs to.
   final String? account;

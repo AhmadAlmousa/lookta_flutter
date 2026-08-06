@@ -3074,12 +3074,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiProviderModelLabel => 'Model';
 
   @override
-  String get aiProviderFallbackNameLabel => 'Fallback provider';
-
-  @override
-  String get aiProviderFallbackModelLabel => 'Fallback model';
-
-  @override
   String get aiProviderKeyLabel => 'API key';
 
   @override
@@ -3180,6 +3174,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiModelBody =>
       'Every assisted action in the product editor and the review screens calls this one model, through Firebase AI Logic. There is no key to paste: the app proves itself with App Check.';
+
+  @override
+  String get aiModelNoKeyNote =>
+      'Authenticated through Firebase AI Logic — no API key is required for this model.';
+
+  @override
+  String get aiModelTestFailed => 'The test could not be completed:';
 
   @override
   String get aiModelLabel => 'Gemini model';

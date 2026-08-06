@@ -3055,12 +3055,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiProviderModelLabel => 'النموذج';
 
   @override
-  String get aiProviderFallbackNameLabel => 'المزوّد البديل';
-
-  @override
-  String get aiProviderFallbackModelLabel => 'النموذج البديل';
-
-  @override
   String get aiProviderKeyLabel => 'مفتاح الواجهة البرمجية';
 
   @override
@@ -3157,6 +3151,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiModelBody =>
       'كل إجراء مساعد في محرر المنتج وشاشات المراجعة يستدعي هذا النموذج وحده عبر Firebase AI Logic. لا يوجد مفتاح لللصق: التطبيق يُثبت هويته بـ App Check.';
+
+  @override
+  String get aiModelNoKeyNote =>
+      'المصادقة عبر Firebase AI Logic — لا حاجة لمفتاح واجهة برمجة لهذا النموذج.';
+
+  @override
+  String get aiModelTestFailed => 'تعذّر إكمال الاختبار:';
 
   @override
   String get aiModelLabel => 'نموذج Gemini';

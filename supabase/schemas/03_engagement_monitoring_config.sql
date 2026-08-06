@@ -325,8 +325,6 @@ create table private.provider_configs (
   provider_kind text primary key,
   provider_name text not null,
   model_name text,
-  fallback_provider_name text,
-  fallback_model_name text,
   vault_secret_id uuid,
   credential_kind text not null default 'api_key'
     check (credential_kind in ('api_key', 'oauth')),
