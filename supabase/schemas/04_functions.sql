@@ -1253,6 +1253,74 @@ begin
 end;
 $$;
 
+create or replace function public.log_page_event_context(
+  p_idempotency_key uuid,
+  p_page_kind text,
+  p_entity_id uuid default null,
+  p_anonymous_session_id uuid default null
+)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  event_id bigint;
+begin
+  if p_anonymous_session_id is null and (select auth.uid()) is null then
+    raise exception using
+      errcode = '22023',
+      message = 'An authenticated user or anonymous session is required.';
+  end if;
+
+  -- `page_kind` is a plain text column, so the allowlist is the only thing
+  -- keeping it countable: `admin_stats` groups by this value, and an open
+  -- column would fill with typos and one-off names nobody can add up.
+  if p_page_kind not in (
+    'home',
+    'browse',
+    'search',
+    'likes',
+    'profile',
+    'product',
+    'category',
+    'collection',
+    'campaign',
+    'curator',
+    'notifications',
+    'saved_searches',
+    'watchlists'
+  ) then
+    raise exception using
+      errcode = '22023',
+      message = 'Unknown page kind.';
+  end if;
+
+  -- `p_entity_id` is stored exactly as it arrives and is deliberately not
+  -- joined against any table: a category the shopper opened is worth counting
+  -- whether or not that record still exists when the numbers are read.
+  insert into public.page_events (
+    idempotency_key,
+    user_id,
+    anonymous_session_id,
+    page_kind,
+    entity_id
+  )
+  values (
+    p_idempotency_key,
+    (select auth.uid()),
+    p_anonymous_session_id,
+    p_page_kind,
+    p_entity_id
+  )
+  on conflict (idempotency_key) do update
+    set idempotency_key = excluded.idempotency_key
+  returning id into event_id;
+
+  return event_id;
+end;
+$$;
+
 create or replace function public.products_by_ids_locale(
   p_product_ids uuid[],
   p_language_code text default 'ar'
