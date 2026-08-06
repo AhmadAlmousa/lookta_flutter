@@ -187,8 +187,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminConsole => 'لوحة الإدارة';
 
   @override
-  String get comingInPhase =>
-      'تم ربط هذه الوجهة بالتنقل، وتكتمل مع مرحلة الخلفية الآمنة الخاصة بها.';
+  String get exitAppTitle => 'الخروج من لُقطة؟';
+
+  @override
+  String get exitAppBody =>
+      'أنت في بداية التطبيق، ولا توجد شاشة سابقة للعودة إليها.';
+
+  @override
+  String get exitAppConfirm => 'خروج';
 
   @override
   String get unavailableTitle => 'هذه الصفحة غير متاحة';

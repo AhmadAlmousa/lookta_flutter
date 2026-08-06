@@ -22,7 +22,10 @@ class SavedSearchesPage extends ConsumerWidget {
     final signedIn = ref.watch(authControllerProvider).asData?.value != null;
     final searches = ref.watch(savedSearchesProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.savedSearches)),
+      appBar: AppBar(
+        leading: const WorkspaceBackButton(fallback: '/profile'),
+        title: Text(context.l10n.savedSearches),
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(savedSearchesProvider.future),
         child: SingleChildScrollView(

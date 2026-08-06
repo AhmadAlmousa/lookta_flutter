@@ -422,11 +422,23 @@ abstract class AppLocalizations {
   /// **'Administrator Console'**
   String get adminConsole;
 
-  /// No description provided for @comingInPhase.
+  /// No description provided for @exitAppTitle.
   ///
   /// In en, this message translates to:
-  /// **'This operational surface is wired into routing and arrives with its secured backend phase.'**
-  String get comingInPhase;
+  /// **'Leave Lookta?'**
+  String get exitAppTitle;
+
+  /// No description provided for @exitAppBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are at the start of the app, so there is nothing further back to go to.'**
+  String get exitAppBody;
+
+  /// No description provided for @exitAppConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get exitAppConfirm;
 
   /// No description provided for @unavailableTitle.
   ///

@@ -52,7 +52,9 @@ class _EditorialPageState extends ConsumerState<EditorialPage> {
         ref.watch(editorialDestinationsProvider)[_key] ??
         const AsyncLoading<EditorialDestination?>();
     return Scaffold(
-      appBar: AppBar(),
+      // A shared curator or category link opens straight here, with no shell
+      // beneath it, so the leading slot cannot be left to imply itself.
+      appBar: AppBar(leading: const WorkspaceBackButton(fallback: '/')),
       body: destination.when(
         data: (value) => value == null
             ? _EditorialUnavailable(kind: widget.kind)

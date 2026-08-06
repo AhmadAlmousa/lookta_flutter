@@ -3,6 +3,7 @@ import 'package:integration_test/integration_test.dart';
 import 'journeys/admin_console.dart' as admin_console;
 import 'journeys/curator_studio.dart' as curator_studio;
 import 'journeys/engagement.dart' as engagement;
+import 'journeys/navigation.dart' as navigation;
 import 'journeys/role_transitions.dart' as role_transitions;
 import 'journeys/shopper.dart' as shopper;
 
@@ -16,6 +17,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   role_transitions.main();
   engagement.main();
+  navigation.main();
   admin_console.main();
   curator_studio.main();
   shopper.main();

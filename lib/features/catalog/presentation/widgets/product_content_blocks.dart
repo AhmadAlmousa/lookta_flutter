@@ -30,7 +30,7 @@ class ProductBreadcrumb extends StatelessWidget {
         _CrumbSeparator(style: muted),
         _Crumb(
           label: product.category.name,
-          onTap: () => context.go('/category/${product.category.slug}'),
+          onTap: () => context.push('/category/${product.category.slug}'),
           style: muted,
         ),
         _CrumbSeparator(style: muted),
@@ -434,7 +434,7 @@ class ProductCuratorCard extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () => context.go('/creator/${curator.id}'),
+            onPressed: () => context.push('/creator/${curator.id}'),
             child: Text(context.l10n.viewCuratorProfile),
           ),
         ],

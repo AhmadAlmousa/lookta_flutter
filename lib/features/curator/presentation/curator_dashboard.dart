@@ -54,7 +54,7 @@ class CuratorDashboard extends ConsumerWidget {
                 runSpacing: 12,
                 children: [
                   FilledButton.icon(
-                    onPressed: () => context.go('/curator/new'),
+                    onPressed: () => context.push('/curator/new'),
                     icon: const Icon(Icons.add),
                     label: Text(context.l10n.newProduct),
                   ),
@@ -383,7 +383,7 @@ class _Workload extends ConsumerWidget {
             title: context.l10n.myProductsEmptyTitle,
             body: context.l10n.myProductsEmptyBody,
             actionLabel: context.l10n.newProduct,
-            onAction: () => context.go('/curator/new'),
+            onAction: () => context.push('/curator/new'),
           )
         else if (attention.isNotEmpty) ...[
           Text(

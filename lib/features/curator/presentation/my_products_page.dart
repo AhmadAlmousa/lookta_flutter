@@ -92,7 +92,7 @@ class _Results extends StatelessWidget {
         title: context.l10n.myProductsEmptyTitle,
         body: context.l10n.myProductsEmptyBody,
         actionLabel: context.l10n.newProduct,
-        onAction: () => context.go('/curator/new'),
+        onAction: () => context.push('/curator/new'),
       );
     }
     final counts = CuratorWorkload.of(products);

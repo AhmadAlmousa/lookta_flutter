@@ -807,7 +807,7 @@ class _DecisionsState extends ConsumerState<_Decisions> {
               // product, so direct correction is the curator editor itself
               // rather than a second, divergent form.
               TextButton.icon(
-                onPressed: () => context.go('/curator/edit/${summary.id}'),
+                onPressed: () => context.push('/curator/edit/${summary.id}'),
                 icon: const Icon(Icons.edit_outlined),
                 label: Text(context.l10n.reviewEditDirectly),
               ),
@@ -926,7 +926,17 @@ class _DecisionsState extends ConsumerState<_Decisions> {
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    if (succeeded && leaveOnSuccess) context.go('/admin/products');
+    // Only a delete asks to leave, and by then this page has nothing left to
+    // render. Popping returns to whichever list opened it — both were just
+    // invalidated above — and the products list is the fallback for a review
+    // reached by deep link, which has nothing beneath it to pop to.
+    if (succeeded && leaveOnSuccess) {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/admin/products');
+      }
+    }
   }
 }
 

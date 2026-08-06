@@ -112,6 +112,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
     return Scaffold(
       appBar: AppBar(
+        leading: const WorkspaceBackButton(fallback: '/browse'),
         title: Text(context.l10n.search),
         actions: [
           IconButton(

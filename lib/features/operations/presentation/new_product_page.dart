@@ -188,7 +188,9 @@ class _DraftFormState extends ConsumerState<_DraftForm> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(context.l10n.draftCreated)));
-      context.go('/curator/edit/${draft.id}');
+      // Replaces rather than stacks: the draft exists now, so going back to
+      // the form that created it would only offer to create it again.
+      context.pushReplacement('/curator/edit/${draft.id}');
     } on AppFailure catch (failure) {
       if (mounted) {
         setState(() => _serverDetail = failure.message);

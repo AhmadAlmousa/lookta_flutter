@@ -189,8 +189,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminConsole => 'Administrator Console';
 
   @override
-  String get comingInPhase =>
-      'This operational surface is wired into routing and arrives with its secured backend phase.';
+  String get exitAppTitle => 'Leave Lookta?';
+
+  @override
+  String get exitAppBody =>
+      'You are at the start of the app, so there is nothing further back to go to.';
+
+  @override
+  String get exitAppConfirm => 'Leave';
 
   @override
   String get unavailableTitle => 'This page is not available';

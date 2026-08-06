@@ -1169,6 +1169,51 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**6 August 2026 — wave 9, W1: back becomes an answer rather than an exit**
+
+First of seven workstreams from fourteen defects found by using the shipped
+app. 661 → 665 tests, `dart analyze` clean, `dart format` unchanged.
+
+- **Nothing in `lib/` handled the platform back button — no `PopScope`, no
+  `WillPopScope`, no `BackButtonListener`.** Every press fell through to the
+  default pop, so back closed the app from wherever the reader stood. Two
+  handlers now answer it: `ShopperShell` sends any destination other than Home
+  to Home and asks before leaving from Home itself, and `RoleWorkspacePage`
+  walks a module out through its own index before leaving the workspace.
+- **The workspaces are no longer twenty-seven separate screens.** `/admin` and
+  `/curator` are `ShellRoute`s, so the shell is built once and only the module
+  swaps — which is what makes the rail's own scroll position survive a
+  destination change, and what removes the page transition that made rail
+  navigation read as leaving. The rail breakpoint drops 900 → 600 with a
+  narrow 220px measure below 900, so only a phone in portrait falls back to a
+  drawer; its opener is an action beside Home, because the leading slot is now
+  the back button at every width.
+- **Record pages moved out of the shell deliberately.** `/admin/review/:id`,
+  `/admin/templates/:id`, `/admin/collections/:id`, `/curator/edit/:id`,
+  `/curator/campaigns/:id` and `/curator/new` carry their own scaffold and back
+  button, so they are declared beside the shell rather than inside it: a `push`
+  puts them on the root navigator above the workspace, which is the stack they
+  pop back to. Rail destinations keep `go`, which is now correct rather than a
+  bug — a sibling replacing a sibling.
+- **The curator profile was a dead end, and the cause was two-sided.**
+  `product_content_blocks.dart` reached `/creator/:id` with `go`, and
+  `EditorialPage` was a bare `AppBar()` whose leading slot could only imply
+  itself from a stack that `go` had just cleared. Both are fixed, and the same
+  `WorkspaceBackButton` fallback now covers Notifications, Saved searches,
+  Watchlists and Search — every page reachable by `go` from at least one site.
+- **`_WorkspaceContent` and `comingInPhase` are gone.** Every destination has
+  a real module, so the placeholder was unreachable and the journey's
+  `findsNothing` against it was vacuous. It now asserts the module rendered
+  *inside* the console shell, which is a claim that can fail.
+- **A fifth journey library, `navigation.dart`, drives the platform channel
+  rather than a widget** — `popRoute` over `flutter/navigation`, so the real
+  `PopScope` handlers run. Four journeys: a console module walking out through
+  its index to Profile, a pushed record returning to the module that opened
+  it, a curator profile opened from a product returning to that product, and
+  Home asking before it leaves.
+
+### Earlier verification
+
 **6 August 2026 — wave 8 closes: the curator journey, web parity, and a gap
 that was mis-stated in both directions**
 

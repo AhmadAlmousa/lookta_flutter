@@ -45,13 +45,13 @@ class LooktaPage extends StatelessWidget {
   }
 }
 
-/// Leading control that leaves a workspace page it cannot assume it can pop.
+/// Leading control that leaves a page it cannot assume it can pop.
 ///
-/// The operational surfaces live outside the shopper shell, so they carry no
-/// bottom navigation, and their own links use `go` — which replaces the stack
-/// and leaves nothing to pop. This pops when there is a stack and falls back to
-/// [fallback] when there is not, so a detail page is never a dead end whether it
-/// was pushed from a list or opened straight from a link.
+/// Every page outside the shopper shell carries no bottom navigation, and some
+/// are reached with `go` — which replaces the stack and leaves nothing to pop.
+/// This pops when there is a stack and falls back to [fallback] when there is
+/// not, so such a page is never a dead end, whether it was pushed from a list
+/// or opened straight from a shared link.
 class WorkspaceBackButton extends StatelessWidget {
   /// Creates a back control that returns to [fallback] as a last resort.
   const WorkspaceBackButton({required this.fallback, super.key});

@@ -209,6 +209,20 @@ class AppHarness {
     await settle();
   }
 
+  /// Presses the platform back control, the way Android's gesture does.
+  ///
+  /// This is the same channel the engine uses, so it runs the real
+  /// `PopScope` handlers rather than calling a navigator directly — which is
+  /// the whole point, since those handlers are what decide where back goes.
+  Future<void> pressBack() async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'flutter/navigation',
+      const JSONMethodCodec().encodeMethodCall(const MethodCall('popRoute')),
+      (_) {},
+    );
+    await settle();
+  }
+
   /// Opens [location] the way a deep link or a tapped push does.
   Future<void> openDeepLink(String location) async {
     await tester.binding.defaultBinaryMessenger.handlePlatformMessage(

@@ -3,96 +3,139 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
-import '../../../shared/widgets/lookta_page.dart';
 
-/// Role workspace shell used while secured operational modules are added.
+/// Width below which the rail collapses into a drawer.
+///
+/// Only a phone in portrait falls under this: everything wider keeps the rail
+/// on screen, because a console whose navigation is hidden behind a hamburger
+/// reads as a stack of separate screens rather than one workspace.
+const _railBreakpoint = 600.0;
+
+/// Width below which the visible rail uses its narrow measure.
+const _wideRailBreakpoint = 900.0;
+
+/// Role workspace shell hosting the curator and administrator modules.
+///
+/// Built once by a `ShellRoute`, so moving between destinations swaps only
+/// [child] and leaves the rail — including its scroll position — alone.
 class RoleWorkspacePage extends StatelessWidget {
   /// Creates a curator or administrator workspace.
   const RoleWorkspacePage({
     required this.role,
-    this.activeDestination,
-    this.child,
+    required this.activeDestination,
+    required this.child,
     super.key,
   });
 
   /// Workspace role.
   final WorkspaceRole role;
 
-  /// Active nested module path.
-  final String? activeDestination;
+  /// Rail entry to highlight, `dashboard` for the workspace index.
+  final String activeDestination;
 
-  /// Module content, or `null` while a destination is still a placeholder.
-  final Widget? child;
+  /// Module content.
+  final Widget child;
+
+  /// Location this workspace's own destinations hang from.
+  String get _prefix => role == WorkspaceRole.curator ? '/curator' : '/admin';
+
+  /// Sends the back gesture somewhere useful instead of out of the app.
+  ///
+  /// Rail navigation replaces its sibling rather than stacking, so at a module
+  /// there is nothing below to pop to and the honest answer is the workspace
+  /// index. At the index itself the stack may still hold whatever pushed the
+  /// workspace open; when a `go` has since cleared it, Profile is where both
+  /// workspaces are entered from.
+  void _handleBack(BuildContext context) {
+    if (activeDestination != 'dashboard') {
+      context.go(_prefix);
+      return;
+    }
+    if (Navigator.of(context).canPop()) {
+      context.pop();
+    } else {
+      context.go('/profile');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final destinations = role == WorkspaceRole.curator
         ? _curatorDestinations
         : _adminDestinations;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          role == WorkspaceRole.curator
-              ? context.l10n.curatorStudio
-              : context.l10n.adminConsole,
-        ),
-        // An action rather than the leading slot: on narrow windows the leading
-        // slot is the drawer's hamburger, and the drawer is the only navigation
-        // there. Without this the workspaces were a one-way door — they sit
-        // outside the shopper shell, so they show no bottom navigation, and the
-        // destination list's own `go` clears whatever stack got you in.
-        actions: [
-          IconButton(
-            onPressed: () => context.go('/'),
-            icon: const Icon(Icons.home_outlined),
-            tooltip: context.l10n.backHome,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleBack(context);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: BackButton(onPressed: () => _handleBack(context)),
+          title: Text(
+            role == WorkspaceRole.curator
+                ? context.l10n.curatorStudio
+                : context.l10n.adminConsole,
           ),
-        ],
-      ),
-      drawer: MediaQuery.sizeOf(context).width < 900
-          ? Drawer(
-              child: SafeArea(
-                child: _DestinationList(
-                  role: role,
-                  destinations: destinations,
-                  activeDestination: activeDestination,
+          actions: [
+            IconButton(
+              onPressed: () => context.go('/'),
+              icon: const Icon(Icons.home_outlined),
+              tooltip: context.l10n.backHome,
+            ),
+            if (MediaQuery.sizeOf(context).width < _railBreakpoint)
+              Builder(
+                builder: (context) => IconButton(
+                  onPressed: Scaffold.of(context).openEndDrawer,
+                  icon: const Icon(Icons.menu_rounded),
+                  tooltip: MaterialLocalizations.of(context).showMenuTooltip,
                 ),
               ),
-            )
-          : null,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 900;
-          final content =
-              child ??
-              _WorkspaceContent(
-                role: role,
-                activeDestination: activeDestination,
-              );
-          if (!wide) {
-            return content;
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 286,
-                child: Material(
-                  color: Theme.of(context).cardTheme.color,
-                  child: SafeArea(
-                    top: false,
-                    child: _DestinationList(
-                      role: role,
-                      destinations: destinations,
-                      activeDestination: activeDestination,
+          ],
+        ),
+        // The drawer only exists where the rail cannot fit: the app bar's
+        // leading slot is the back button at every width, so the opener is an
+        // action beside Home rather than the usual hamburger.
+        endDrawer: MediaQuery.sizeOf(context).width < _railBreakpoint
+            ? Drawer(
+                child: SafeArea(
+                  child: _DestinationList(
+                    role: role,
+                    destinations: destinations,
+                    activeDestination: activeDestination,
+                  ),
+                ),
+              )
+            : null,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < _railBreakpoint) {
+              return child;
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: constraints.maxWidth >= _wideRailBreakpoint
+                      ? 286
+                      : 220,
+                  child: Material(
+                    color: Theme.of(context).cardTheme.color,
+                    child: SafeArea(
+                      top: false,
+                      child: _DestinationList(
+                        role: role,
+                        destinations: destinations,
+                        activeDestination: activeDestination,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Expanded(child: content),
-            ],
-          );
-        },
+                Expanded(child: child),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -100,63 +143,6 @@ class RoleWorkspacePage extends StatelessWidget {
 
 /// Available operational workspaces.
 enum WorkspaceRole { curator, administrator }
-
-class _WorkspaceContent extends StatelessWidget {
-  const _WorkspaceContent({
-    required this.role,
-    required this.activeDestination,
-  });
-
-  final WorkspaceRole role;
-  final String? activeDestination;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = activeDestination ?? 'dashboard';
-    return SingleChildScrollView(
-      child: LooktaPage(
-        maxWidth: 920,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label.replaceAll('-', ' '),
-              style: Theme.of(context).textTheme.headlineLarge,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              context.l10n.comingInPhase,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
-            ),
-            const SizedBox(height: 28),
-            Wrap(
-              spacing: 16,
-              runSpacing: 16,
-              children: [
-                WorkspaceMetricCard(
-                  label: role == WorkspaceRole.curator
-                      ? 'Editorial drafts'
-                      : 'Catalog health',
-                  value: '—',
-                  accent: context.lookta.coral,
-                ),
-                WorkspaceMetricCard(
-                  label: role == WorkspaceRole.curator
-                      ? 'Awaiting review'
-                      : 'Operational alerts',
-                  value: '—',
-                  accent: context.lookta.lime,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// Single workload figure shown on an operational dashboard.
 class WorkspaceMetricCard extends StatelessWidget {
@@ -261,6 +247,11 @@ class _DestinationList extends StatelessWidget {
               // numerous and too similar for icons alone to identify them.
               title: Text(destination.label),
               onTap: () {
+                // In the drawer the list sits above the content it is about to
+                // change, so it has to get out of the way itself.
+                if (Scaffold.maybeOf(context)?.isEndDrawerOpen ?? false) {
+                  Navigator.of(context).pop();
+                }
                 final path = destination.path == 'dashboard'
                     ? prefix
                     : '$prefix/${destination.path}';

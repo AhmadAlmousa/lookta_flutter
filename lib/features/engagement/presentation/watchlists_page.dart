@@ -24,7 +24,10 @@ class WatchlistsPage extends ConsumerWidget {
     final signedIn = ref.watch(authControllerProvider).asData?.value != null;
     final watchlists = ref.watch(watchlistsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.watchlists)),
+      appBar: AppBar(
+        leading: const WorkspaceBackButton(fallback: '/profile'),
+        title: Text(context.l10n.watchlists),
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(watchlistsProvider.future),
         child: SingleChildScrollView(

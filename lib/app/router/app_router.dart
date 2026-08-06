@@ -192,259 +192,130 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/reset-password',
         builder: (context, state) => const SetPasswordPage(),
       ),
-      GoRoute(
-        path: '/curator',
-        builder: (context, state) => _guarded(
-          state,
-          RoleRequirement.curator,
-          const RoleWorkspacePage(
-            role: WorkspaceRole.curator,
-            child: CuratorDashboard(),
-          ),
-        ),
+      // Curator Studio. The shell is built once and only the module inside it
+      // swaps, so the rail never leaves the screen and its scroll position
+      // survives a destination change.
+      ShellRoute(
+        builder: (context, state, child) =>
+            _workspace(state, WorkspaceRole.curator, child),
         routes: [
-          GoRoute(
-            path: 'new',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.curator,
-              NewProductPage(initialUrl: state.uri.queryParameters['url']),
-            ),
-          ),
-          GoRoute(
-            path: 'products',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.curator,
-              const RoleWorkspacePage(
-                role: WorkspaceRole.curator,
-                activeDestination: 'products',
-                child: MyProductsPage(),
-              ),
-            ),
-          ),
-          GoRoute(
-            path: 'discover',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.curator,
-              const RoleWorkspacePage(
-                role: WorkspaceRole.curator,
-                activeDestination: 'discover',
-                child: DiscoverPage(),
-              ),
-            ),
-          ),
-          GoRoute(
-            path: 'edit/:id',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.curator,
-              ProductEditorPage(productId: state.pathParameters['id'] ?? ''),
-            ),
-          ),
-          GoRoute(
-            path: 'campaigns',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.curator,
-              const RoleWorkspacePage(
-                role: WorkspaceRole.curator,
-                activeDestination: 'campaigns',
-                child: CampaignsListPage(),
-              ),
-            ),
-          ),
-          GoRoute(
-            path: 'campaigns/:id',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.curator,
-              CampaignEditorPage(campaignId: state.pathParameters['id'] ?? ''),
-            ),
-          ),
-          // Declared explicitly, and before the catch-all below, because
-          // `:section` would otherwise match `promotion-calendar` and render
-          // the workspace shell with no module inside it.
-          GoRoute(
-            path: 'promotion-calendar',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.curator,
-              const RoleWorkspacePage(
-                role: WorkspaceRole.curator,
-                activeDestination: 'promotion-calendar',
-                child: PromotionCalendarPage(),
-              ),
-            ),
-          ),
-          GoRoute(
-            path: ':section',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.curator,
-              RoleWorkspacePage(
-                role: WorkspaceRole.curator,
-                activeDestination: state.pathParameters['section'],
-              ),
-            ),
+          _section('/curator', const CuratorDashboard()),
+          _section('/curator/products', const MyProductsPage()),
+          _section('/curator/discover', const DiscoverPage()),
+          _section('/curator/campaigns', const CampaignsListPage()),
+          _section(
+            '/curator/promotion-calendar',
+            const PromotionCalendarPage(),
           ),
         ],
       ),
+      // Pages that drill into one record carry their own scaffold and back
+      // button, so they are declared outside the shell: a `push` puts them on
+      // the root navigator above the workspace, which is what gives them a
+      // stack to pop back to.
       GoRoute(
-        path: '/admin',
-        builder: (context, state) => _admin(state, 'dashboard'),
+        path: '/curator/new',
+        builder: (context, state) => _guarded(
+          state,
+          RoleRequirement.curator,
+          NewProductPage(initialUrl: state.uri.queryParameters['url']),
+        ),
+      ),
+      GoRoute(
+        path: '/curator/edit/:id',
+        builder: (context, state) => _guarded(
+          state,
+          RoleRequirement.curator,
+          ProductEditorPage(productId: state.pathParameters['id'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/curator/campaigns/:id',
+        builder: (context, state) => _guarded(
+          state,
+          RoleRequirement.curator,
+          CampaignEditorPage(campaignId: state.pathParameters['id'] ?? ''),
+        ),
+      ),
+      // The administrator console, on the same shape.
+      ShellRoute(
+        builder: (context, state, child) =>
+            _workspace(state, WorkspaceRole.administrator, child),
         routes: [
+          _section('/admin', const AdminDashboard()),
+          _section('/admin/review', const ReviewQueuePage()),
           GoRoute(
-            path: 'review',
-            builder: (context, state) => _admin(state, 'review'),
-            routes: [
-              GoRoute(
-                path: ':id',
-                builder: (context, state) => _guarded(
-                  state,
-                  RoleRequirement.administrator,
-                  ProductReviewPage(
-                    productId: state.pathParameters['id'] ?? '',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          GoRoute(
-            path: 'products',
-            builder: (context, state) => _admin(state, 'products'),
-          ),
-          GoRoute(
-            path: 'categories',
-            builder: (context, state) => _admin(state, 'categories'),
-          ),
-          GoRoute(
-            path: 'templates',
-            builder: (context, state) => _admin(state, 'templates'),
-            routes: [
-              GoRoute(
-                path: ':id',
-                builder: (context, state) => _guarded(
-                  state,
-                  RoleRequirement.administrator,
-                  TemplateFieldsPage(
-                    templateId: state.pathParameters['id'] ?? '',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          GoRoute(
-            path: 'tags',
-            builder: (context, state) => _admin(state, 'tags'),
-          ),
-          GoRoute(
-            path: 'collections',
-            builder: (context, state) => _admin(state, 'collections'),
-            routes: [
-              GoRoute(
-                path: ':id',
-                builder: (context, state) => _guarded(
-                  state,
-                  RoleRequirement.administrator,
-                  CollectionEditorPage(
-                    collectionId: state.pathParameters['id'] ?? '',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          GoRoute(
-            path: 'homepage',
-            builder: (context, state) => _admin(state, 'homepage'),
-          ),
-          GoRoute(
-            path: 'source-categories',
-            builder: (context, state) => _admin(state, 'source-categories'),
-          ),
-          GoRoute(
-            path: 'media-health',
-            builder: (context, state) => _admin(state, 'media-health'),
-          ),
-          GoRoute(
-            path: 'curator-metrics',
-            builder: (context, state) => _admin(state, 'curator-metrics'),
-          ),
-          GoRoute(
-            path: 'engagement',
-            builder: (context, state) => _admin(state, 'engagement'),
-          ),
-          GoRoute(
-            path: 'translations',
-            builder: (context, state) => _admin(state, 'translations'),
-          ),
-          GoRoute(
-            path: 'promotion-calendar',
-            builder: (context, state) => _admin(state, 'promotion-calendar'),
-          ),
-          // The detail route is declared before the list's own section so a
-          // product identifier can never be read as a section name.
-          GoRoute(
-            path: 'analytics/:id',
-            builder: (context, state) => _guarded(
-              state,
-              RoleRequirement.administrator,
-              RoleWorkspacePage(
-                role: WorkspaceRole.administrator,
-                activeDestination: 'analytics',
-                child: AdminProductAnalyticsPage(
-                  productId: state.pathParameters['id'] ?? '',
-                ),
+            path: '/admin/products',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: AdminProductsPage(
+                initialStatus: ProductWorkflowStatus.values
+                    .where(
+                      (status) =>
+                          status.wireName ==
+                          state.uri.queryParameters['status'],
+                    )
+                    .firstOrNull,
               ),
             ),
           ),
+          _section('/admin/categories', const CatalogCategoriesPage()),
+          _section('/admin/templates', const CatalogTemplatesPage()),
+          _section('/admin/tags', const CatalogTagsPage()),
+          _section('/admin/collections', const CatalogCollectionsPage()),
+          _section('/admin/homepage', const HomepageSectionsPage()),
+          _section('/admin/source-categories', const SourceCategoriesPage()),
+          _section('/admin/media-health', const MediaHealthPage()),
+          _section('/admin/curator-metrics', const CuratorMetricsPage()),
+          _section('/admin/engagement', const EngagementPage()),
+          _section('/admin/translations', const AdminTranslationsPage()),
+          _section('/admin/promotion-calendar', const PromotionCalendarPage()),
+          // The record route is declared before the list's own section so a
+          // product identifier can never be read as a section name.
           GoRoute(
-            path: 'analytics',
-            builder: (context, state) => _admin(state, 'analytics'),
+            path: '/admin/analytics/:id',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: AdminProductAnalyticsPage(
+                productId: state.pathParameters['id'] ?? '',
+              ),
+            ),
           ),
-          GoRoute(
-            path: 'shop-analytics',
-            builder: (context, state) => _admin(state, 'shop-analytics'),
-          ),
-          GoRoute(
-            path: 'reports',
-            builder: (context, state) => _admin(state, 'reports'),
-          ),
-          GoRoute(
-            path: 'users',
-            builder: (context, state) => _admin(state, 'users'),
-          ),
-          GoRoute(
-            path: 'broadcasts',
-            builder: (context, state) => _admin(state, 'broadcasts'),
-          ),
-          GoRoute(
-            path: 'audit',
-            builder: (context, state) => _admin(state, 'audit'),
-          ),
-          GoRoute(
-            path: 'earnings',
-            builder: (context, state) => _admin(state, 'earnings'),
-          ),
-          GoRoute(
-            path: 'settings',
-            builder: (context, state) => _admin(state, 'settings'),
-          ),
-          GoRoute(path: 'ai', builder: (context, state) => _admin(state, 'ai')),
-          GoRoute(
-            path: 'snapshots',
-            builder: (context, state) => _admin(state, 'snapshots'),
-          ),
-          GoRoute(
-            path: 'affiliate-alerts',
-            builder: (context, state) => _admin(state, 'affiliate-alerts'),
-          ),
-          GoRoute(
-            path: 'jobs',
-            builder: (context, state) => _admin(state, 'jobs'),
-          ),
+          _section('/admin/analytics', const AdminAnalyticsPage()),
+          _section('/admin/shop-analytics', const AdminShopAnalyticsPage()),
+          _section('/admin/reports', const AdminReportsPage()),
+          _section('/admin/users', const AdminUsersPage()),
+          _section('/admin/broadcasts', const BroadcastsPage()),
+          _section('/admin/audit', const AuditPage()),
+          _section('/admin/earnings', const AdminEarningsPage()),
+          _section('/admin/settings', const AdminSettingsPage()),
+          _section('/admin/ai', const AiServicesPage()),
+          _section('/admin/snapshots', const AdminSnapshotsPage()),
+          _section('/admin/affiliate-alerts', const AffiliateAlertsPage()),
+          _section('/admin/jobs', const AdminJobsPage()),
         ],
+      ),
+      GoRoute(
+        path: '/admin/review/:id',
+        builder: (context, state) => _guarded(
+          state,
+          RoleRequirement.administrator,
+          ProductReviewPage(productId: state.pathParameters['id'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/admin/templates/:id',
+        builder: (context, state) => _guarded(
+          state,
+          RoleRequirement.administrator,
+          TemplateFieldsPage(templateId: state.pathParameters['id'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/admin/collections/:id',
+        builder: (context, state) => _guarded(
+          state,
+          RoleRequirement.administrator,
+          CollectionEditorPage(collectionId: state.pathParameters['id'] ?? ''),
+        ),
       ),
     ],
     errorBuilder: (context, state) =>
@@ -454,54 +325,49 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// Wraps one administrator module in the shared workspace shell.
+/// Declares one workspace module as a shell child that swaps without animating.
 ///
-/// The shell renders its own grouped navigation, so the destination name is
-/// passed rather than the widget deciding which entry is highlighted.
-Widget _admin(GoRouterState state, String section) {
-  final child = switch (section) {
-    'review' => const ReviewQueuePage(),
-    'products' => AdminProductsPage(
-      initialStatus: ProductWorkflowStatus.values
-          .where(
-            (status) => status.wireName == state.uri.queryParameters['status'],
-          )
-          .firstOrNull,
-    ),
-    'categories' => const CatalogCategoriesPage(),
-    'templates' => const CatalogTemplatesPage(),
-    'tags' => const CatalogTagsPage(),
-    'collections' => const CatalogCollectionsPage(),
-    'homepage' => const HomepageSectionsPage(),
-    'source-categories' => const SourceCategoriesPage(),
-    'media-health' => const MediaHealthPage(),
-    'curator-metrics' => const CuratorMetricsPage(),
-    'engagement' => const EngagementPage(),
-    'translations' => const AdminTranslationsPage(),
-    'promotion-calendar' => const PromotionCalendarPage(),
-    'analytics' => const AdminAnalyticsPage(),
-    'shop-analytics' => const AdminShopAnalyticsPage(),
-    'reports' => const AdminReportsPage(),
-    'users' => const AdminUsersPage(),
-    'broadcasts' => const BroadcastsPage(),
-    'audit' => const AuditPage(),
-    'earnings' => const AdminEarningsPage(),
-    'settings' => const AdminSettingsPage(),
-    'ai' => const AiServicesPage(),
-    'snapshots' => const AdminSnapshotsPage(),
-    'affiliate-alerts' => const AffiliateAlertsPage(),
-    'jobs' => const AdminJobsPage(),
-    _ => const AdminDashboard(),
-  };
+/// Moving between rail destinations is not a journey into a new place, so a
+/// page transition would misdescribe it — and the shell chrome, which does not
+/// change, would slide with it.
+GoRoute _section(String path, Widget child) {
+  return GoRoute(
+    path: path,
+    pageBuilder: (context, state) => NoTransitionPage(child: child),
+  );
+}
+
+/// Wraps a workspace module in the shared shell, behind its role check.
+///
+/// The shell renders its own grouped navigation, so the active destination is
+/// read from the location rather than each route naming itself.
+Widget _workspace(GoRouterState state, WorkspaceRole role, Widget child) {
+  final curator = role == WorkspaceRole.curator;
   return _guarded(
     state,
-    RoleRequirement.administrator,
+    curator ? RoleRequirement.curator : RoleRequirement.administrator,
     RoleWorkspacePage(
-      role: WorkspaceRole.administrator,
-      activeDestination: section,
+      role: role,
+      activeDestination: _workspaceSection(
+        state.uri.path,
+        curator ? '/curator' : '/admin',
+      ),
       child: child,
     ),
   );
+}
+
+/// Names the rail entry a workspace location belongs to.
+///
+/// A record page such as `/admin/analytics/<id>` keeps its own list
+/// highlighted, so the answer is the first segment after the prefix, and the
+/// workspace index answers to `dashboard`.
+String _workspaceSection(String path, String prefix) {
+  final remainder = path.startsWith(prefix)
+      ? path.substring(prefix.length)
+      : '';
+  final segments = remainder.split('/').where((segment) => segment.isNotEmpty);
+  return segments.isEmpty ? 'dashboard' : segments.first;
 }
 
 /// Wraps a protected destination so its role is checked before it renders.

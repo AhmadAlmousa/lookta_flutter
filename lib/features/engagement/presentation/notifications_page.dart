@@ -75,7 +75,10 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.notifications)),
+      appBar: AppBar(
+        leading: const WorkspaceBackButton(fallback: '/'),
+        title: Text(context.l10n.notifications),
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           _markedRead = false;

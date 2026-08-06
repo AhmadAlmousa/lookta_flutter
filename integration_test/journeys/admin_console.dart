@@ -79,10 +79,12 @@ void main() {
         findsNothing,
         reason: '$section rendered an error state',
       );
+      // The console shell is built once and only its module swaps, so every
+      // destination has to answer with the rail still beside it.
       expect(
-        find.text(app.l10n.comingInPhase),
-        findsNothing,
-        reason: '$section is still a placeholder',
+        find.byType(RoleWorkspacePage),
+        findsOneWidget,
+        reason: '$section rendered outside the console shell',
       );
       expect(
         find.text(app.l10n.accessForbiddenTitle),
@@ -191,9 +193,9 @@ void main() {
 
     await app.openDeepLink('/curator/promotion-calendar');
 
-    // Without the explicit route this location falls through to the curator
-    // `:section` catch-all and renders the placeholder instead of the screen.
-    expect(find.text(app.l10n.comingInPhase), findsNothing);
+    // The curator workspace serves this screen from its own shell, scoped to
+    // the caller rather than to the whole catalogue.
+    expect(find.byType(RoleWorkspacePage), findsOneWidget);
     expect(find.byType(LooktaInlineError), findsNothing);
     expect(find.text(app.l10n.accessForbiddenTitle), findsNothing);
     expect(find.text(app.l10n.promotionScopeOwn), findsOneWidget);
