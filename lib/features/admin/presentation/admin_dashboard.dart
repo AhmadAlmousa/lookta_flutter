@@ -9,6 +9,7 @@ import '../../curator/domain/curator_models.dart';
 import '../../curator/presentation/curator_widgets.dart';
 import '../application/admin_providers.dart';
 import '../domain/admin_models.dart';
+import '../domain/operations_models.dart';
 import 'admin_widgets.dart';
 
 /// Catalogue-wide status, governance gaps, and the head of the review queue.
@@ -20,17 +21,29 @@ class AdminDashboard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final overview = ref.watch(adminOverviewProvider);
     final queue = ref.watch(reviewQueueProvider);
+    final grants = ref.watch(adminProviderGrantsProvider).asData?.value;
     return AdminPage(
       title: context.l10n.adminDashboardTitle,
       description: context.l10n.adminDashboardBody,
       onRefresh: () async {
         ref
           ..invalidate(adminOverviewProvider)
-          ..invalidate(reviewQueueProvider);
+          ..invalidate(reviewQueueProvider)
+          ..invalidate(adminProviderGrantsProvider);
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Above everything, because the failure it reports is silent
+          // everywhere else: a lapsed grant simply makes shipping cost,
+          // delivery window and dispatch country null on every product, which
+          // looks like a provider that has nothing to say.
+          for (final grant in (grants ?? const <ProviderGrant>[]).where(
+            (grant) => grant.needsReconnect || grant.isExpiringSoon,
+          )) ...[
+            _ProviderGrantWarning(grant: grant),
+            const SizedBox(height: 20),
+          ],
           AdminAsync<AdminOverview>(
             value: overview,
             onRetry: () => ref.invalidate(adminOverviewProvider),
@@ -341,6 +354,63 @@ class ReviewQueueTile extends StatelessWidget {
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/admin/review/${product.id}'),
+      ),
+    );
+  }
+}
+
+/// Says a provider connection is dying, and what dies with it.
+class _ProviderGrantWarning extends StatelessWidget {
+  const _ProviderGrantWarning({required this.grant});
+
+  final ProviderGrant grant;
+
+  @override
+  Widget build(BuildContext context) {
+    final expired = grant.needsReconnect;
+    final accent = expired ? context.lookta.danger : context.lookta.warning;
+    final hours = grant.timeToReconnect?.inHours ?? 0;
+    return Material(
+      color: Color.alphaBlend(
+        accent.withValues(alpha: 0.10),
+        Theme.of(context).cardTheme.color ?? context.lookta.surface,
+      ),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: () => context.go('/admin/settings'),
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.link_off_rounded, color: accent),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      expired
+                          ? context.l10n.grantExpiredTitle(grant.name)
+                          : context.l10n.grantExpiringTitle(grant.name, hours),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.l10n.grantExpiringBody,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -2957,6 +2957,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translationsFailedTitle => 'The translation service did not run';
 
   @override
+  String grantExpiredTitle(String provider) {
+    return '$provider is disconnected';
+  }
+
+  @override
+  String grantExpiringTitle(String provider, int hours) {
+    return '$provider disconnects in $hours hours';
+  }
+
+  @override
+  String get grantExpiringBody =>
+      'Shipping cost, delivery window and dispatch country are unavailable on every product until it is reconnected.';
+
+  @override
+  String get settingsProviderOpenAuthorization => 'Open authorization page';
+
+  @override
+  String get settingsProviderAuthorizationFailed =>
+      'The authorization page could not be opened.';
+
+  @override
   String get settingsProviderCodeLabel => 'Authorization code';
 
   @override

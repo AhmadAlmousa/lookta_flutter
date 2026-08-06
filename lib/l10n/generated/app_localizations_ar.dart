@@ -2941,6 +2941,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get translationsFailedTitle => 'لم تُنفّذ خدمة الترجمة';
 
   @override
+  String grantExpiredTitle(String provider) {
+    return 'انقطع الاتصال بـ $provider';
+  }
+
+  @override
+  String grantExpiringTitle(String provider, int hours) {
+    return 'ينقطع الاتصال بـ $provider خلال $hours ساعة';
+  }
+
+  @override
+  String get grantExpiringBody =>
+      'تكلفة الشحن ومدة التوصيل وبلد الإرسال غير متاحة على كل المنتجات حتى إعادة الاتصال.';
+
+  @override
+  String get settingsProviderOpenAuthorization => 'فتح صفحة التفويض';
+
+  @override
+  String get settingsProviderAuthorizationFailed => 'تعذّر فتح صفحة التفويض.';
+
+  @override
   String get settingsProviderCodeLabel => 'رمز التفويض';
 
   @override

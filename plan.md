@@ -625,10 +625,15 @@ release configuration, rollback, and runbooks.
    but that **nothing alerted on it**, which phase 9 still carries as open work.
    A dead provider grant is the same failure class.
 
-   **L3 — a scheduled SQL refresher. Only if D0 finds test-status lifetimes and
-   traffic cannot cover them.** Known-possible now, but it means a **second
-   implementation of the signature algorithm**, in a second language, for a
-   protocol with live footguns. That is not a price to pay on a maybe.
+   **L3 — a scheduled SQL refresher. Struck, 6 August 2026.** It was
+   conditional on traffic being unable to cover the lifetime, which framed the
+   problem as a frequency question. It is not one: the live row shows a
+   refresh at connect + 30h returned a refresh-token expiry equal to the
+   original connect + 48h wall, so **refreshing does not extend it** and no
+   schedule can. L3 would have bought a second implementation of the signature
+   algorithm, in a second language, for a protocol with live footguns, and
+   changed nothing. Do not build it. The wall moves only when the application
+   leaves `test` status.
 
    The administrator Connect/Reconnect action in D1 is the floor under all
    three.
@@ -1168,6 +1173,52 @@ failure; it now opens the screen that reads the table it counts.
 ## Verification log
 
 ### Latest verification
+
+**6 August 2026 — wave 9, W7: the grant cannot be kept alive by code, so make
+losing it cheap and impossible to miss**
+
+690 → 694 tests, 48 → 51 Deno tests. Migration `20260809110000` applied;
+`ali-ds-grant` redeployed.
+
+- **Decision 27's premise is disproved by its own data, and L3 should not be
+  built.** The live row says: `connected_at` 28 Jul 19:31, `refresh_expires_at`
+  30 Jul 19:31 — exactly connect + 48h — and `access_expires_at` 31 Jul 01:42,
+  which is connect + 54h. So a refresh **did** fire around 30 Jul 01:42 and won
+  a fresh 24-hour access token. `write_provider_grant` writes
+  `refresh_expires_at` unconditionally, with no `coalesce`, so that refresh
+  reply carried a refresh-token expiry equal to the *original* wall.
+  **Refreshing does not move the wall.** L1 (refresh-on-use, built) therefore
+  cannot keep the grant alive at any level of traffic, and L3 — a second
+  implementation of the signature algorithm in SQL — would not have helped
+  either. It is struck from the backlog rather than left pending.
+- **The cure is a provider account action, not code:** promote the Dropshipping
+  application out of `test` status. Everything already built then keeps the
+  grant alive with no further work. Until then a human must re-grant every 48
+  hours, and the rest of this entry is about making that cheap.
+- **Nothing in the repository built the authorization URL**, so
+  `settingsProviderCodeHelp` said "open the authorization page" and left the
+  operator to know the address out of band — a poor dependency for a step
+  repeated under time pressure after the catalogue has already gone dark.
+  `ali-ds-grant` gains an `authorization_url` action behind the same
+  administrator check, and `/admin/settings` an "Open authorization page"
+  button. The application key is a public client identifier travelling in the
+  query string of a page the operator is about to open; the secret stays
+  server-side.
+- **The code field now accepts the whole redirect URL**, because that is what
+  is actually in the clipboard. An unparseable paste is handed on untouched, so
+  AliExpress refuses it with its own message rather than this guessing.
+- **The alarm was correct in July; nobody was listening.** One notification
+  fired on schedule and was the only row in the entire `notifications` table.
+  Two things made it easy to miss: a 24-hour threshold written for a
+  long-lived credential is half the life of this one, and deduplicating on the
+  expiry instant meant it could never repeat as the deadline closed. Now three
+  stages — soon, urgent, expired — each with its own deduplication key and each
+  queued `pending` for device delivery. Verified against the live expired grant
+  inside a rolled-back transaction.
+- **The louder half is on screen.** The console home names a dead or dying
+  connection above everything else, with the hours remaining and what is dark
+  while it lasts — shipping cost, delivery window and dispatch country, null on
+  every product. That is the screen an administrator opens; the inbox is not.
 
 **6 August 2026 — wave 9, W6: prices are written, not spelled out**
 

@@ -314,6 +314,22 @@ class ProviderGrant {
       refreshExpiresAt != null &&
       !refreshExpiresAt!.isAfter(DateTime.now());
 
+  /// How long until only a person can restore this, or null when unknown.
+  ///
+  /// Negative once the deadline has passed, so a caller can distinguish "gone"
+  /// from "going" without a second comparison.
+  Duration? get timeToReconnect => refreshExpiresAt?.difference(DateTime.now());
+
+  /// Whether this connection is close enough to death to say so unprompted.
+  ///
+  /// A day, matching `process_provider_grant_alerts`. The console home is the
+  /// screen an administrator actually opens, so this is where the warning has
+  /// to appear — the inbox alert fired correctly in July and nobody read it.
+  bool get isExpiringSoon =>
+      isConnected &&
+      timeToReconnect != null &&
+      timeToReconnect! < const Duration(hours: 24);
+
   /// Whether this provider is configured with a pasted key rather than a
   /// granted authorization.
   bool get usesApiKey => credentialKind == 'api_key';

@@ -1,4 +1,5 @@
 import {
+  authorizationCodeFrom,
   grantFromTokenReply,
   isCountryRefusal,
   signatureBase,
@@ -105,4 +106,30 @@ Deno.test("only a country refusal reads as an answer about the product", () => {
   assertEqual(isCountryRefusal("ITEM_ID_NOT_FOUND"), true, "missing item");
   assertEqual(isCountryRefusal("System Error"), false, "outage");
   assertEqual(isCountryRefusal("InsufficientPermission"), false, "permission");
+});
+
+Deno.test("a pasted redirect URL yields its code, not the whole address", () => {
+  // What an operator actually has in the clipboard is the address bar of the
+  // page AliExpress redirected them to.
+  assertEqual(
+    authorizationCodeFrom(
+      "https://lookta.almou.sa/callback?code=3_5000_abcdef&state=x",
+    ),
+    "3_5000_abcdef",
+    "extracted",
+  );
+});
+
+Deno.test("a bare code is passed through untouched", () => {
+  assertEqual(
+    authorizationCodeFrom("  3_5000_abcdef "),
+    "3_5000_abcdef",
+    "bare",
+  );
+});
+
+Deno.test("an unparseable paste is handed on rather than swallowed", () => {
+  // Better for AliExpress to refuse a wrong code with its own message than for
+  // this to guess and report nothing.
+  assertEqual(authorizationCodeFrom("https://"), "https://", "unparseable");
 });

@@ -1,6 +1,10 @@
 import { withSupabase } from "@supabase/server";
 
-import { connectGrant } from "../_shared/aliexpress_ds.ts";
+import {
+  authorizationCodeFrom,
+  authorizationUrl,
+  connectGrant,
+} from "../_shared/aliexpress_ds.ts";
 import type { Database } from "../_shared/database.types.ts";
 import {
   errorResponse,
@@ -32,7 +36,17 @@ export default {
       const userId = userIdFromClaims(context.userClaims);
       await requireRole(context.supabaseAdmin, userId, ["administrator"]);
 
-      const code = requiredString(body, "code", 512);
+      // Asking where to authorize is the step before pasting a code, and it
+      // needs the same administrator check: the client identifier is public,
+      // but naming which application this deployment speaks for is not
+      // something an anonymous caller should be able to ask.
+      if (body.action === "authorization_url") {
+        return noStore({ authorization_url: authorizationUrl() });
+      }
+
+      // Accepts the whole redirect URL as well as a bare code, because that is
+      // what an operator has in their clipboard.
+      const code = authorizationCodeFrom(requiredString(body, "code", 2_048));
       const grant = await connectGrant(context.supabaseAdmin, code);
 
       return noStore({

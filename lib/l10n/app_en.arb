@@ -1553,6 +1553,20 @@
   "translationsEmptyEnglish": "Every product in the catalogue already carries an English row.",
   "translationsEmptyArabic": "Every Arabic title in the catalogue already carries Arabic letters.",
   "translationsFailedTitle": "The translation service did not run",
+  "grantExpiredTitle": "{provider} is disconnected",
+  "@grantExpiredTitle": {
+    "placeholders": { "provider": { "type": "String" } }
+  },
+  "grantExpiringTitle": "{provider} disconnects in {hours} hours",
+  "@grantExpiringTitle": {
+    "placeholders": {
+      "provider": { "type": "String" },
+      "hours": { "type": "int" }
+    }
+  },
+  "grantExpiringBody": "Shipping cost, delivery window and dispatch country are unavailable on every product until it is reconnected.",
+  "settingsProviderOpenAuthorization": "Open authorization page",
+  "settingsProviderAuthorizationFailed": "The authorization page could not be opened.",
   "settingsProviderCodeLabel": "Authorization code",
   "settingsProviderCodeHelp": "Open the authorization page as the operations account, then paste the code from the address bar.",
   "settingsProviderConnect": "Connect",

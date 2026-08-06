@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/domain/app_failure.dart';
 import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
 import '../application/admin_providers.dart';
@@ -265,14 +267,29 @@ class _ProviderRowState extends ConsumerState<_ProviderRow> {
             ),
           ),
           const SizedBox(height: 8),
-          FilledButton.tonalIcon(
-            onPressed: _busy ? null : _connect,
-            icon: const Icon(Icons.link_outlined),
-            label: Text(
-              grant.isConnected
-                  ? l10n.settingsProviderReconnect
-                  : l10n.settingsProviderConnect,
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              // Before the code field is any use, somebody has to reach the
+              // page that issues one — and nothing built that address, so it
+              // was known out of band or not at all. A poor thing to depend on
+              // for a step repeated under time pressure after a grant lapsed.
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _openAuthorization,
+                icon: const Icon(Icons.open_in_new_rounded),
+                label: Text(l10n.settingsProviderOpenAuthorization),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: _busy ? null : _connect,
+                icon: const Icon(Icons.link_outlined),
+                label: Text(
+                  grant.isConnected
+                      ? l10n.settingsProviderReconnect
+                      : l10n.settingsProviderConnect,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -294,6 +311,34 @@ class _ProviderRowState extends ConsumerState<_ProviderRow> {
     final locale = Localizations.localeOf(context).toString();
     final formatted = LatinDigits.dateTime(locale, expires);
     return '$connected · ${l10n.settingsProviderExpires(formatted)}';
+  }
+
+  /// Opens the provider's authorization page in the operator's own browser.
+  Future<void> _openAuthorization() async {
+    final repository = ref.read(adminRepositoryProvider);
+    if (repository == null) return;
+    setState(() => _busy = true);
+    try {
+      final url = await repository.providerAuthorizationUrl();
+      final opened =
+          url != null &&
+          await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      if (mounted && !opened) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.settingsProviderAuthorizationFailed),
+          ),
+        );
+      }
+    } on AppFailure catch (failure) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _connect() async {

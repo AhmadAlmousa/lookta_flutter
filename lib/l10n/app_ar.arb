@@ -1491,6 +1491,20 @@
   "translationsEmptyEnglish": "كل منتج في الكتالوج يملك صفًا إنجليزيًا بالفعل.",
   "translationsEmptyArabic": "كل عنوان عربي في الكتالوج يحمل حروفًا عربية بالفعل.",
   "translationsFailedTitle": "لم تُنفّذ خدمة الترجمة",
+  "grantExpiredTitle": "انقطع الاتصال بـ {provider}",
+  "@grantExpiredTitle": {
+    "placeholders": { "provider": { "type": "String" } }
+  },
+  "grantExpiringTitle": "ينقطع الاتصال بـ {provider} خلال {hours} ساعة",
+  "@grantExpiringTitle": {
+    "placeholders": {
+      "provider": { "type": "String" },
+      "hours": { "type": "int" }
+    }
+  },
+  "grantExpiringBody": "تكلفة الشحن ومدة التوصيل وبلد الإرسال غير متاحة على كل المنتجات حتى إعادة الاتصال.",
+  "settingsProviderOpenAuthorization": "فتح صفحة التفويض",
+  "settingsProviderAuthorizationFailed": "تعذّر فتح صفحة التفويض.",
   "settingsProviderCodeLabel": "رمز التفويض",
   "settingsProviderCodeHelp": "افتح صفحة التفويض بحساب التشغيل، ثم الصق الرمز من شريط العنوان.",
   "settingsProviderConnect": "اتصال",

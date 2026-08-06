@@ -680,6 +680,12 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<String?> providerAuthorizationUrl() async {
+    _record('provider.authorization_url', '');
+    return 'https://api-sg.aliexpress.com/oauth/authorize?client_id=test';
+  }
+
+  @override
   Future<String?> connectProviderGrant(String code) async {
     _record('provider.connect', code);
     providerGrants[0] = <String, Object?>{

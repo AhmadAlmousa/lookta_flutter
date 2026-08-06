@@ -846,6 +846,18 @@ class AdminRepository {
     });
   }
 
+  /// Asks the provider client where this deployment's authorization page is.
+  ///
+  /// Built server-side because that is where the application key lives. The
+  /// key is a public client identifier that travels in the query string of a
+  /// page the operator is about to open anyway — the secret never leaves.
+  Future<String?> providerAuthorizationUrl() async {
+    final data = await _invokeFunction('ali-ds-grant', <String, Object?>{
+      'action': 'authorization_url',
+    });
+    return data['authorization_url'] as String?;
+  }
+
   /// Exchanges a pasted AliExpress authorization code for the stored grant.
   ///
   /// The code goes to the server and the token never comes back: only the

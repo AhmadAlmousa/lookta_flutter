@@ -5180,6 +5180,36 @@ abstract class AppLocalizations {
   /// **'The translation service did not run'**
   String get translationsFailedTitle;
 
+  /// No description provided for @grantExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} is disconnected'**
+  String grantExpiredTitle(String provider);
+
+  /// No description provided for @grantExpiringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} disconnects in {hours} hours'**
+  String grantExpiringTitle(String provider, int hours);
+
+  /// No description provided for @grantExpiringBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping cost, delivery window and dispatch country are unavailable on every product until it is reconnected.'**
+  String get grantExpiringBody;
+
+  /// No description provided for @settingsProviderOpenAuthorization.
+  ///
+  /// In en, this message translates to:
+  /// **'Open authorization page'**
+  String get settingsProviderOpenAuthorization;
+
+  /// No description provided for @settingsProviderAuthorizationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The authorization page could not be opened.'**
+  String get settingsProviderAuthorizationFailed;
+
   /// No description provided for @settingsProviderCodeLabel.
   ///
   /// In en, this message translates to:

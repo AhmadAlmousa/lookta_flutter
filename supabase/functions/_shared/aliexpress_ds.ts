@@ -275,6 +275,47 @@ async function storeGrant(
   };
 }
 
+/// Builds the page an administrator authorizes the application on.
+///
+/// Nothing built this before, so `settingsProviderCodeHelp` said "open the
+/// authorization page" and left the operator to know the address out of band —
+/// which is a poor thing to rely on for a step that has to be repeated, under
+/// time pressure, after a grant has already lapsed.
+///
+/// The application key is a public client identifier, not a secret: it travels
+/// in the query string of a page the operator is about to open in their own
+/// browser. The secret stays here.
+export function authorizationUrl(): string {
+  const { appKey } = credentials();
+  const redirect = Deno.env.get("ALIEXPRESS_DS_REDIRECT_URI");
+  const url = new URL("https://api-sg.aliexpress.com/oauth/authorize");
+  url.searchParams.set("response_type", "code");
+  url.searchParams.set("client_id", appKey);
+  url.searchParams.set("force_auth", "true");
+  // Optional because AliExpress falls back to the callback registered on the
+  // application. Sending a mismatched one is refused, so an unset variable is
+  // safer than a guessed value.
+  if (redirect) url.searchParams.set("redirect_uri", redirect);
+  return url.toString();
+}
+
+/// Reads the authorization code out of whatever the operator pasted.
+///
+/// The code arrives in the address bar of the page AliExpress redirects to, so
+/// the natural gesture is to copy the whole URL — and the instruction to
+/// extract one query parameter by hand, correctly, is exactly the kind of step
+/// that gets fumbled at the moment the catalogue is already degraded.
+export function authorizationCodeFrom(pasted: string): string {
+  const trimmed = pasted.trim();
+  if (!trimmed.includes("://")) return trimmed;
+  try {
+    const url = new URL(trimmed);
+    return url.searchParams.get("code")?.trim() || trimmed;
+  } catch {
+    return trimmed;
+  }
+}
+
 /// Exchanges an authorization code for the first grant.
 export async function connectGrant(
   client: SupabaseClient<Database>,
