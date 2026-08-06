@@ -124,6 +124,27 @@ npm run check
 npm run build
 ```
 
+After deploying a migration that adds or changes an RPC, regenerate the
+database types the Edge Functions compile against. The `--schema public` is
+required: without it the generator also emits `graphql_public`, which this file
+has never carried.
+
+```shell
+supabase gen types typescript --linked --schema public \
+  > supabase/functions/_shared/database.types.ts
+deno fmt supabase/functions/_shared/database.types.ts
+```
+
+**One edit must be re-applied by hand afterwards.** The generator describes
+each RPC argument by its Postgres type and has no way to say that an argument
+accepts `NULL`, so it emits `p_access_expires_at: string` for
+`write_provider_grant`. That entry has to be widened back to `string | null`
+for `p_access_expires_at`, `p_refresh_expires_at`, and `p_connected_account`.
+Dropping the union does not type check, and `?? undefined` is not a substitute:
+the two expiry arguments have no `DEFAULT` in the database, so they must appear
+in the request body, and a token reply legitimately carries no refresh expiry.
+The frozen type check below is what catches this — run it after regenerating.
+
 Edge Functions should also pass frozen type checking, formatting, and linting:
 
 ```shell

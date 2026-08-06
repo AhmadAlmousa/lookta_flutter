@@ -623,7 +623,7 @@ export type Database = {
           {
             foreignKeyName: "analytics_report_subscriptions_user_id_fkey";
             columns: ["user_id"];
-            isOneToOne: false;
+            isOneToOne: true;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
@@ -1483,6 +1483,7 @@ export type Database = {
           crop_metadata: Json;
           id: string;
           is_hero: boolean;
+          is_hidden: boolean;
           media_type: string;
           product_id: string;
           provenance: Json;
@@ -1495,6 +1496,7 @@ export type Database = {
           crop_metadata?: Json;
           id?: string;
           is_hero?: boolean;
+          is_hidden?: boolean;
           media_type?: string;
           product_id: string;
           provenance?: Json;
@@ -1507,6 +1509,7 @@ export type Database = {
           crop_metadata?: Json;
           id?: string;
           is_hero?: boolean;
+          is_hidden?: boolean;
           media_type?: string;
           product_id?: string;
           provenance?: Json;
@@ -2514,7 +2517,44 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_analytics_countries: {
+        Args: { p_country?: string; p_days?: number; p_limit?: number };
+        Returns: Json;
+      };
+      admin_analytics_products: {
+        Args: {
+          p_category_id?: string;
+          p_days?: number;
+          p_growth_period?: string;
+          p_limit?: number;
+          p_max_price?: number;
+          p_min_growth?: number;
+          p_min_orders?: number;
+          p_min_price?: number;
+          p_offset?: number;
+          p_sort?: string;
+          p_status?: string;
+          p_subcategory_id?: string;
+        };
+        Returns: Json;
+      };
       admin_catalog_overview: { Args: never; Returns: Json };
+      admin_product_confidence: {
+        Args: { p_product_id: string };
+        Returns: Json;
+      };
+      admin_product_history: {
+        Args: { p_days?: number; p_product_id: string };
+        Returns: Json;
+      };
+      admin_stats: { Args: { p_days?: number }; Returns: Json };
+      affiliate_earnings: { Args: { p_days?: number }; Returns: Json };
+      affiliate_funnel: { Args: { p_days?: number }; Returns: Json };
+      analytics_report_subscription: { Args: never; Returns: Json };
+      campaign_performance: {
+        Args: { p_campaign_id: string; p_days?: number };
+        Returns: Json;
+      };
       campaign_public_locale: {
         Args: {
           p_campaign_slug: string;
@@ -2525,6 +2565,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      cancel_analytics_report_subscription: { Args: never; Returns: Json };
       catalog_search_locale: {
         Args: {
           p_category_slug?: string;
@@ -2551,6 +2592,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      clear_provider_key: {
+        Args: { p_provider_kind: string };
+        Returns: undefined;
+      };
       collection_public_locale: {
         Args: {
           p_collection_slug: string;
@@ -2567,7 +2612,12 @@ export type Database = {
           p_category_id: string;
           p_description_ar?: string;
           p_media?: Json;
+          p_orders_30d?: number;
+          p_positive_feedback_percent?: number;
+          p_price_amount?: number;
+          p_price_currency?: string;
           p_slug: string;
+          p_source_payload?: Json;
           p_source_url: string;
           p_template_id: string;
           p_title_ar: string;
@@ -2576,6 +2626,7 @@ export type Database = {
         Returns: {
           admin_rating_override: number | null;
           admin_rating_reason: string | null;
+          ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
           category_id: string;
@@ -2615,6 +2666,12 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      curator_metrics: { Args: { p_days?: number }; Returns: Json };
+      curator_performance: {
+        Args: { p_curator_id?: string; p_days?: number };
+        Returns: Json;
+      };
+      curator_product_stats: { Args: { p_days?: number }; Returns: Json };
       curator_public: {
         Args: {
           p_curator_id: string;
@@ -2626,9 +2683,27 @@ export type Database = {
         Returns: Json;
       };
       delete_product: { Args: { p_product_id: string }; Returns: undefined };
+      following_feed_locale: {
+        Args: {
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: Json;
+      };
       home_sections_locale: {
         Args: { p_currency_code?: string; p_language_code?: string };
         Returns: Json;
+      };
+      log_page_event_context: {
+        Args: {
+          p_anonymous_session_id?: string;
+          p_entity_id?: string;
+          p_idempotency_key: string;
+          p_page_kind: string;
+        };
+        Returns: number;
       };
       log_product_event_context: {
         Args: {
@@ -2647,11 +2722,16 @@ export type Database = {
         Args: { p_product_ids: string[] };
         Returns: number;
       };
+      opportunity_leaderboard: {
+        Args: { p_country?: string; p_currency?: string; p_limit?: number };
+        Returns: Json;
+      };
       override_curator_rating: {
         Args: { p_product_id: string; p_rating: number; p_rationale: string };
         Returns: {
           admin_rating_override: number | null;
           admin_rating_reason: string | null;
+          ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
           category_id: string;
@@ -2691,8 +2771,11 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      process_analytics_reports: { Args: never; Returns: number };
+      process_fx_refresh: { Args: never; Returns: number };
       process_product_campaign_schedule: { Args: never; Returns: number };
       process_product_watchlists: { Args: never; Returns: number };
+      process_provider_grant_alerts: { Args: never; Returns: number };
       process_saved_search_deliveries: { Args: never; Returns: number };
       product_card_locale: {
         Args: {
@@ -2714,10 +2797,23 @@ export type Database = {
         Args: { p_language_code?: string; p_product_ids: string[] };
         Returns: Json;
       };
-      read_provider_grant: {
-        Args: { p_provider_kind: string };
-        Returns: Json;
+      promotion_expiry_calendar: { Args: never; Returns: Json };
+      provider_grant_status: {
+        Args: never;
+        Returns: {
+          access_expires_at: string;
+          connected_account: string;
+          connected_at: string;
+          credential_kind: string;
+          is_connected: boolean;
+          model_name: string;
+          provider_kind: string;
+          provider_name: string;
+          refresh_expires_at: string;
+        }[];
       };
+      read_provider_grant: { Args: { p_provider_kind: string }; Returns: Json };
+      recompute_scores: { Args: never; Returns: Json };
       related_products_locale: {
         Args: {
           p_currency_code?: string;
@@ -2740,6 +2836,7 @@ export type Database = {
         Returns: {
           admin_rating_override: number | null;
           admin_rating_reason: string | null;
+          ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
           category_id: string;
@@ -2779,6 +2876,16 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      save_analytics_report_subscription: {
+        Args: {
+          p_delivery?: string;
+          p_frequency: string;
+          p_hour: number;
+          p_timezone: string;
+          p_weekday?: number;
+        };
+        Returns: Json;
+      };
       save_product_draft: {
         Args: {
           p_expected_revision: number;
@@ -2788,6 +2895,7 @@ export type Database = {
         Returns: {
           admin_rating_override: number | null;
           admin_rating_reason: string | null;
+          ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
           category_id: string;
@@ -2879,6 +2987,7 @@ export type Database = {
         Returns: {
           admin_rating_override: number | null;
           admin_rating_reason: string | null;
+          ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
           category_id: string;
@@ -2922,11 +3031,16 @@ export type Database = {
         Args: { p_product_id: string; p_saved: boolean };
         Returns: boolean;
       };
+      shop_analytics: {
+        Args: { p_days?: number; p_limit?: number };
+        Returns: Json;
+      };
       submit_product: {
         Args: { p_expected_revision: number; p_product_id: string };
         Returns: {
           admin_rating_override: number | null;
           admin_rating_reason: string | null;
+          ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
           category_id: string;
@@ -2982,6 +3096,15 @@ export type Database = {
           p_provider_kind: string;
           p_refresh_expires_at: string | null;
           p_tokens: Json;
+        };
+        Returns: undefined;
+      };
+      write_provider_key: {
+        Args: {
+          p_api_key?: string;
+          p_model_name?: string;
+          p_provider_kind: string;
+          p_provider_name?: string;
         };
         Returns: undefined;
       };

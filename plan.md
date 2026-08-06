@@ -1218,10 +1218,25 @@ that has never tripped the spend limit.
   per-category and per-collection page counts are not answerable until either
   the routes resolve their slug before recording or the column takes a slug
   beside the identifier.
-- **One generated file is stale.**
-  `supabase/functions/_shared/database.types.ts` does not list the new
-  function; regenerating it needs the project, and no Edge Function calls this
-  RPC.
+- **The generated types were stale by far more than this function**, and the
+  note that first said so understated it. `database.types.ts` listed 31 RPCs
+  against the live database's 57: every analytics read from the wave-one and
+  product-analytics work, `shop_analytics`, `promotion_expiry_calendar`,
+  `recompute_scores`, `process_fx_refresh`, `following_feed_locale` and
+  `write_provider_key` were all absent, along with the `is_hidden` and
+  `ali_change_diff` columns. Regenerated against the hosted project; the
+  change is purely additive at the function level, with nothing removed.
+- **Regenerating clobbers a hand edit, and the type check is what catches
+  it.** `write_provider_grant` had been given `string | null` arguments by
+  hand in `6b5c26e`; the generator describes an argument by its Postgres type
+  and cannot express that it accepts `NULL`, so it emitted plain `string` and
+  four functions stopped compiling. The union was restored rather than the
+  caller changed: `p_access_expires_at` and `p_refresh_expires_at` have no
+  `DEFAULT`, so they must appear in the request body and `undefined` cannot
+  stand in for a token reply that carries no refresh expiry. The regeneration
+  command and this required follow-up edit are now in `README.md`, which had
+  documented no way to produce this file at all — which is how it drifted
+  twenty-six functions behind.
 - **Deployed 6 August 2026**, by `supabase db push` rather than through the
   MCP tool, so the row in `supabase_migrations.schema_migrations` carries the
   file's own version `20260810090000`; `apply_migration` mints a fresh
