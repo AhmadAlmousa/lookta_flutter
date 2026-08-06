@@ -181,3 +181,86 @@ configuration, monitoring, rollback, localization, accessibility — and the
 support runbooks for the failures this project has actually seen. It names the
 items that are known to be unmet, because none of them is visible from a green
 test run.
+
+## AliExpress Dropshipping grant: connect and reconnect
+
+This is a **second** AliExpress application from the affiliate one, with its
+own key pair and its own OAuth grant (decisions 25/26). AE-Affiliate owns
+money and destinations — commission, eligibility, `link.generate`, outbound
+URLs. AE-Dropshipper (`aliexpress_ds`) owns what a thing *is* — dispatch
+country, shipping fee, delivery window, SKUs, and the two fields D6 added:
+`avg_evaluation_rating` and `evaluation_count`. Exactly one grant exists, held
+by one operations account, connected and reconnected from `/admin/settings`.
+There is no public OAuth callback: an administrator authorizes in their own
+browser and pastes the result back over their own authenticated session, so
+the flow needs no `state` nonce and adds no unauthenticated surface that
+touches a credential.
+
+**Configuration**, set as Supabase secrets before the first connection:
+
+- `ALIEXPRESS_DS_APP_KEY`, `ALIEXPRESS_DS_APP_SECRET` — the Dropshipping
+  application's own key pair. Distinct from `ALIEXPRESS_APP_KEY`/`_SECRET`,
+  which are the affiliate application's.
+- `ALIEXPRESS_DS_REDIRECT_URI` — optional. Omit it and AliExpress falls back
+  to the callback registered on the application; set it only to match that
+  registration exactly, since a mismatch is refused outright.
+
+**To connect for the first time, or reconnect after the grant lapses:**
+
+1. Open `/admin/settings` and find the Dropshipping row under provider
+   connections. It reads `provider_grant_status()`'s
+   `is_connected`/`connected_account`/`refresh_expires_at` — never the token
+   itself, which the server never returns to any client.
+2. Click **Open authorization**. This calls `ali-ds-grant` with
+   `{"action": "authorization_url"}`, which builds
+   `https://api-sg.aliexpress.com/oauth/authorize?client_id=…` server-side —
+   the key is a public client identifier safe to put in a URL, so only the
+   secret stays server-side — and opens it in a new tab.
+3. Sign in as the one operations account this deployment authorizes as, and
+   approve the application. AliExpress redirects to the configured callback
+   with `?code=…` in the query string.
+4. Paste **the whole redirect URL**, not just the code, into the field on
+   `/admin/settings` and click **Connect** (or **Reconnect**, if a grant
+   already exists). The client extracts `code` from a pasted URL or accepts a
+   bare code either way, because the natural gesture under time pressure is to
+   copy the whole address bar, not to extract one query parameter by hand.
+5. This posts the code to `ali-ds-grant`, which exchanges it at
+   `/auth/token/create` and calls `write_provider_grant` to store both tokens
+   in Vault. The response carries only `connected_account` and
+   `refresh_expires_at` — enough to confirm which account was authorized —
+   never the tokens.
+
+**Why this needs reconnecting at all, and how often.** The application is in
+AliExpress's `test` status, where the access token dies 24 hours after
+connection and the refresh token dies 48 hours after connection — **not** 48
+hours after each refresh. A live probe confirmed this the hard way: a refresh
+at connect + 30h returned a refresh-token expiry equal to the original
+connect + 48h wall, so refreshing does not extend the deadline, and no
+schedule can outrun it (decision 27). Three things follow:
+
+- **Traffic keeps it alive, most of the time.** `ali-live` refreshes
+  synchronously on use whenever the stored access token is within 30 minutes
+  of expiry, so a catalogue with roughly-daily product views never needs a
+  manual reconnect. This runs inline rather than on a schedule deliberately:
+  if the refresh token rotates on use, synchronous refresh is the only safe
+  shape — a scheduled refresher that lost its response after a spent token
+  would leave no way back but a manual grant.
+- **`process_provider_grant_alerts` watches the wall clock, not the traffic.**
+  It runs on the `lookta-provider-grant-alerts` schedule and notifies every
+  administrator once when the refresh token is within a day of expiring, so a
+  quiet catalogue does not silently lose the grant over a weekend the way the
+  FX rates once did (decision 17).
+- **`/admin/health` (`system_health()`) carries its own `provider_grant`
+  check**, which names an expired-or-expiring grant per `provider_kind`
+  directly from `private.provider_configs`, independent of whether the alert
+  RPC above ever ran. A lapsed connection is therefore visible on the
+  dashboard an administrator would check anyway, not only in a notification
+  that might have been missed.
+
+**A lapsed grant is not an outage.** Every Dropshipping-sourced field —
+dispatch country, shipping fee, delivery window, the marketplace rating and
+review count — is additive to the affiliate price/eligibility read `ali-live`
+already does, so those fields render their honest absence and the rest of the
+product page is unaffected. Reconnecting is the only fix; nothing in the
+client can do it, and no amount of retrying will either, since the token is
+what expired, not the request.
