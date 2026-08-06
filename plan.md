@@ -1177,7 +1177,8 @@ failure; it now opens the screen that reads the table it counts.
 **6 August 2026 — `page_events` gets its first writer, a month after its first
 reader**
 
-717 → 741 tests. One migration, `20260810090000`, **undeployed**. Built in
+717 → 741 tests. One migration, `20260810090000`, **deployed 6 August 2026**
+(see the deployment note at the end of this entry). Built in
 parallel with the observability work above by a second worker, in an isolated
 worktree; the two touched no common file, and two workers is still the number
 that has never tripped the spend limit.
@@ -1217,10 +1218,22 @@ that has never tripped the spend limit.
   per-category and per-collection page counts are not answerable until either
   the routes resolve their slug before recording or the column takes a slug
   beside the identifier.
-- **Undeployed, and one generated file is stale.**
+- **One generated file is stale.**
   `supabase/functions/_shared/database.types.ts` does not list the new
   function; regenerating it needs the project, and no Edge Function calls this
   RPC.
+- **Deployed 6 August 2026**, by `supabase db push` rather than through the
+  MCP tool, so the row in `supabase_migrations.schema_migrations` carries the
+  file's own version `20260810090000`; `apply_migration` mints a fresh
+  timestamp instead, which would have recorded the work under a version no
+  file matches and left this migration looking pending forever. Verified
+  against the live database: the function is `security definer` with an empty
+  `search_path` and executable by `anon` and `authenticated`, the unknown kind
+  and the missing-identity guards both raise, and a replayed idempotency key
+  returns the first row's id rather than counting twice. The smoke test ran
+  inside a block that aborts at the end, so `page_events` is still empty and
+  the first real page view will be id 3 — the sequence is not transactional
+  and advanced past the two rolled-back attempts.
 
 **6 August 2026 — the crash service was configured and had never been handed
 anything**
