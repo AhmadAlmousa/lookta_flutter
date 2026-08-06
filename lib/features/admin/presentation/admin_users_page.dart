@@ -145,6 +145,16 @@ class _UserRow extends ConsumerWidget {
                   icon: const Icon(Icons.key_outlined),
                   label: Text(context.l10n.recoveryLink),
                 ),
+                // Offered only where it is the answer to something: a
+                // deactivated curator's products keep an owner who can no
+                // longer edit them, and closing an account is the usual way
+                // that happens.
+                if (!user.isActive && user.role != AppUserRole.shopper)
+                  TextButton.icon(
+                    onPressed: () => _reassign(context, ref),
+                    icon: const Icon(Icons.swap_horiz_rounded),
+                    label: Text(context.l10n.reassignProducts),
+                  ),
               ],
             ),
           ],
@@ -208,6 +218,46 @@ class _UserRow extends ConsumerWidget {
       refresh: () => ref
         ..invalidate(adminUsersProvider)
         ..invalidate(adminOverviewProvider),
+    );
+  }
+
+  /// Moves every product this account owns to an active curator.
+  Future<void> _reassign(BuildContext context, WidgetRef ref) async {
+    final repository = ref.read(adminRepositoryProvider);
+    final everyone = ref.read(adminUsersProvider).asData?.value;
+    if (repository == null || everyone == null) return;
+    final candidates = everyone
+        .where(
+          (candidate) =>
+              candidate.id != user.id &&
+              candidate.isActive &&
+              candidate.role != AppUserRole.shopper,
+        )
+        .toList(growable: false);
+    if (candidates.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.reassignNoRecipient)));
+      return;
+    }
+
+    final recipientId = await showDialog<String>(
+      context: context,
+      builder: (context) => _RecipientDialog(candidates: candidates),
+    );
+    if (recipientId == null || !context.mounted) return;
+    await runAdminAction(
+      context,
+      ref,
+      () => repository.administerUser(
+        userId: user.id,
+        action: 'reassign_products',
+        values: <String, Object?>{'recipient_id': recipientId},
+      ),
+      refresh: () => ref
+        ..invalidate(adminUsersProvider)
+        ..invalidate(adminProductsProvider(null)),
+      successMessage: context.l10n.reassignDone,
     );
   }
 
@@ -283,6 +333,63 @@ class _UserRow extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Chooses which active curator adopts a departing one's products.
+class _RecipientDialog extends StatefulWidget {
+  const _RecipientDialog({required this.candidates});
+
+  final List<AdminUser> candidates;
+
+  @override
+  State<_RecipientDialog> createState() => _RecipientDialogState();
+}
+
+class _RecipientDialogState extends State<_RecipientDialog> {
+  late String _selected = widget.candidates.first.id;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.l10n.reassignProducts),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.l10n.reassignBody),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            initialValue: _selected,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: context.l10n.fieldCurator),
+            items: [
+              for (final candidate in widget.candidates)
+                DropdownMenuItem(
+                  value: candidate.id,
+                  child: Text(
+                    candidate.displayName.isEmpty
+                        ? context.l10n.unnamedAccount
+                        : candidate.displayName,
+                  ),
+                ),
+            ],
+            onChanged: (value) =>
+                setState(() => _selected = value ?? _selected),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_selected),
+          child: Text(context.l10n.reassignConfirm),
+        ),
+      ],
     );
   }
 }

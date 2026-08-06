@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../app/app_config.dart';
+import '../../../core/domain/app_failure.dart';
 import '../../../core/domain/result.dart';
 import '../data/auth_repository.dart';
 import '../data/demo_auth_repository.dart';
@@ -98,6 +99,47 @@ class AuthController extends AsyncNotifier<AppUser?> {
   /// Sets a new password for a restored recovery session.
   Future<Result<void>> updatePassword(String password) {
     return ref.read(authRepositoryProvider).updatePassword(password);
+  }
+
+  /// Changes the password of an account that is already signed in.
+  ///
+  /// Supabase has no reauthenticate primitive, so the current password is
+  /// proved by signing in with it against the session's own email before the
+  /// change is attempted. That matters because a session can outlive the
+  /// person: without it, an unlocked phone left on a table is enough to lock
+  /// its owner out of their own account.
+  ///
+  /// The auth state is deliberately not routed through [state]. A failed proof
+  /// is a wrong password on a form, not a lost session, and putting the
+  /// controller into `AsyncError` would sign the reader out of the screen they
+  /// are standing on.
+  Future<Result<void>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final email = state.asData?.value?.email;
+    if (email == null) {
+      return const Failure(
+        AppFailure(
+          code: AppFailureCode.unauthorized,
+          message: 'Sign in to change your password.',
+        ),
+      );
+    }
+    final repository = ref.read(authRepositoryProvider);
+    final proof = await repository.signIn(
+      email: email,
+      password: currentPassword,
+    );
+    if (proof case Failure()) {
+      return const Failure(
+        AppFailure(
+          code: AppFailureCode.unauthorized,
+          message: 'The current password is not correct.',
+        ),
+      );
+    }
+    return repository.updatePassword(newPassword);
   }
 
   /// Requests a password reset without disclosing account existence.

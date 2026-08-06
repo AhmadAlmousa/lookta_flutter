@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/navigation/internal_destination.dart';
+import '../../features/account/presentation/account_settings_page.dart';
 import '../../features/account/presentation/profile_page.dart';
 import '../../features/admin/presentation/admin_analytics_page.dart';
 import '../../features/admin/presentation/admin_dashboard.dart';
@@ -156,6 +157,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           kind: EditorialKind.curator,
           identifier: state.pathParameters['id'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: '/account',
+        builder: (context, state) => const AccountSettingsPage(),
       ),
       GoRoute(
         path: '/notifications',

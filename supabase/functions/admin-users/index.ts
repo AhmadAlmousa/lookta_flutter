@@ -105,6 +105,45 @@ export default {
           recovery_link: data.properties.action_link,
           expires_quickly: true,
         };
+      } else if (action === "reassign_products") {
+        // `products.owner_id` is `on delete restrict` against `profiles`, so a
+        // curator who closes their account leaves their products behind with
+        // an inactive owner. This is how they find a new one: the catalogue
+        // keeps every entry, and the person answering for it is real again.
+        const recipientId = requiredUuid(body, "recipient_id");
+        if (recipientId === userId) {
+          throw new HttpError(
+            400,
+            "same_owner",
+            "Choose a different curator to receive the products.",
+          );
+        }
+        const { data: recipient, error: recipientError } = await context
+          .supabaseAdmin
+          .from("profiles")
+          .select("id,role,is_active")
+          .eq("id", recipientId)
+          .maybeSingle();
+        if (recipientError) throw recipientError;
+        // An inactive or shopper recipient would move the problem rather than
+        // solve it: the products would still have nobody able to edit them.
+        if (
+          !recipient?.is_active ||
+          !["curator", "administrator"].includes(recipient.role ?? "")
+        ) {
+          throw new HttpError(
+            400,
+            "invalid_recipient",
+            "Products can only move to an active curator or administrator.",
+          );
+        }
+        const { data: moved, error } = await context.supabaseAdmin
+          .from("products")
+          .update({ owner_id: recipientId })
+          .eq("owner_id", userId)
+          .select("id");
+        if (error) throw error;
+        result = { reassigned: moved?.length ?? 0, recipient_id: recipientId };
       } else {
         throw new HttpError(
           400,

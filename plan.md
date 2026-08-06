@@ -1174,6 +1174,51 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**6 August 2026 — wave 9, W2: an account its holder can actually change**
+
+694 → 698 tests. `account-close` is the thirteenth Edge Function;
+`admin-users` redeployed. No migration — the policy and trigger this needs
+were already right.
+
+- **Profile was read-only.** The display name chosen at registration was
+  permanent, a signed-in reader could change their password only by asking for
+  a reset email and leaving the app, and there was no way to close an account
+  at all. `/account` now holds all three.
+- **No new policy was needed, and checking why is the point.**
+  `profiles_self_update` already allows a self-update, and it looks alarmingly
+  wide — it does not name columns. What actually holds the line is the
+  `profiles_protect_authorization` trigger, which refuses a `role`,
+  `is_active` or `is_public` change from anyone but an administrator, and
+  refuses an administrator changing their own role. So a display-name write
+  was always safe; the guardrail was already server-side, exactly where the
+  product requires it.
+- **A password change proves the current password first**, by signing in with
+  it against the session's own email — Supabase has no reauthenticate
+  primitive. Without that step an unlocked phone left on a table is enough to
+  lock its owner out of their own account. The proof deliberately does not
+  route through the controller's `AsyncError` state: a wrong password is a form
+  error, not a lost session, and reporting it as one would sign the reader out
+  of the screen they are standing on.
+- **The server decides what closing an account means, from what it holds
+  rather than what it is called.** Five tables are `on delete restrict`
+  against `profiles` — products, campaigns, collections, broadcasts and
+  translation runs — because a curator's products are the catalogue and losing
+  the person must not withdraw them. `account-close` counts those: none, and
+  the auth user is deleted outright with every cascade behind it; any, and the
+  account is deactivated, its push tokens revoked, an audit event written, and
+  every administrator told how many items need adopting. **Counting rather
+  than reading the role matters**: somebody who curated last year and is a
+  shopper today still holds products, and a delete that succeeded for them
+  would be the same catastrophe under a different name.
+- **`admin-users` gains `reassign_products`**, and `/admin/users` offers it on
+  any inactive curator. It refuses a recipient who is inactive or a shopper —
+  that would move the problem rather than solve it, leaving products nobody can
+  edit — and refuses the departing owner as their own recipient.
+- **`account-close` never takes a user identifier.** An administrator removing
+  somebody else is a different action with a different audit trail and already
+  exists; accepting an identifier here would have made this a second, weaker
+  path to it.
+
 **6 August 2026 — wave 9, W7: the grant cannot be kept alive by code, so make
 losing it cheap and impossible to miss**
 

@@ -313,6 +313,11 @@ class _AccountCard extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: context.l10n.accountSettings,
+            onPressed: () => context.push('/account'),
+            icon: const Icon(Icons.manage_accounts_outlined),
+          ),
+          IconButton(
             tooltip: context.l10n.signOut,
             onPressed: onSignOut,
             icon: const Icon(Icons.logout_rounded),

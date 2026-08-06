@@ -48,4 +48,47 @@ class SupabaseAccountRepository implements AccountRepository {
       );
     }
   }
+
+  @override
+  Future<void> updateDisplayName(String displayName) async {
+    final id = _client.auth.currentUser?.id;
+    if (id == null) {
+      throw const AppFailure(
+        code: AppFailureCode.unauthorized,
+        message: 'Sign in to change your name.',
+      );
+    }
+    try {
+      await _client
+          .from('profiles')
+          .update(<String, Object?>{'display_name': displayName.trim()})
+          .eq('id', id);
+    } on PostgrestException catch (error) {
+      throw AppFailure(
+        code: AppFailureCode.unavailable,
+        message: 'The name could not be saved.',
+        retryable: true,
+        cause: error,
+      );
+    }
+  }
+
+  @override
+  Future<AccountClosure> closeAccount() async {
+    try {
+      final response = await _client.functions.invoke('account-close');
+      final data = response.data;
+      if (data is! Map) {
+        throw const FormatException('Invalid account closure response.');
+      }
+      return AccountClosure.fromJson(data['outcome']);
+    } on FunctionException catch (error) {
+      throw AppFailure(
+        code: AppFailureCode.unavailable,
+        message: 'The account could not be closed.',
+        retryable: true,
+        cause: error,
+      );
+    }
+  }
 }

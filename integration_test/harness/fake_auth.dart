@@ -35,6 +35,9 @@ class FakeAuthRepository implements AuthRepository {
     return userFor(email);
   }
 
+  /// The password currently accepted for [email].
+  String? passwordFor(String email) => accounts[email];
+
   /// The identity [email] signs in as.
   AppUser userFor(String email) =>
       AppUser(id: 'user-${email.split('@').first}', email: email);
@@ -85,7 +88,11 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<Result<void>> updatePassword(String password) async {
-    if (!_hasRecoverySession) {
+    // Either a recovery link or an ordinary signed-in session, matching
+    // `updateUser`: the reset flow is not the only way a password changes now
+    // that account settings can change one from inside the app.
+    final user = _user;
+    if (!_hasRecoverySession && user == null) {
       return const Result.failure(
         AppFailure(
           code: AppFailureCode.unauthorized,
@@ -93,6 +100,7 @@ class FakeAuthRepository implements AuthRepository {
         ),
       );
     }
+    if (user != null) accounts[user.email] = password;
     return const Result.success(null);
   }
 

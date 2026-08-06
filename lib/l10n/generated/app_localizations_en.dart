@@ -1630,6 +1630,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get accountSettings => 'Account settings';
+
+  @override
+  String get displayNameTitle => 'Your name';
+
+  @override
+  String get displayNameBody => 'How you appear to other people on Lookta.';
+
+  @override
+  String get displayNameSaved => 'Name saved.';
+
+  @override
+  String get changePasswordTitle => 'Password';
+
+  @override
+  String get changePasswordBody =>
+      'Your current password is required, so a borrowed phone cannot lock you out of your own account.';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get changePasswordAction => 'Change password';
+
+  @override
+  String get passwordChanged => 'Password changed.';
+
+  @override
+  String get closeAccountTitle => 'Close account';
+
+  @override
+  String get closeAccountBody =>
+      'Your saved products, searches and alerts are removed. Anything you curated stays in the catalogue and is handed to another curator.';
+
+  @override
+  String get closeAccountAction => 'Close account';
+
+  @override
+  String get closeAccountConfirmTitle => 'Close your account?';
+
+  @override
+  String get closeAccountConfirmBody =>
+      'You will be signed out and this cannot be undone.';
+
+  @override
+  String get closeAccountDeleted => 'Your account has been deleted.';
+
+  @override
+  String get closeAccountDeactivated =>
+      'Your account is closed. An administrator will reassign what you curated.';
+
+  @override
+  String get reassignProducts => 'Reassign products';
+
+  @override
+  String get reassignBody =>
+      'Every product this account owns moves to the curator you choose. The catalogue keeps each entry.';
+
+  @override
+  String get reassignConfirm => 'Reassign';
+
+  @override
+  String get reassignDone => 'Products reassigned.';
+
+  @override
+  String get reassignNoRecipient =>
+      'There is no other active curator to receive them.';
+
+  @override
+  String get fieldCurator => 'Curator';
+
+  @override
   String get delete => 'Delete';
 
   @override

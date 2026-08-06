@@ -1632,6 +1632,80 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
+  String get accountSettings => 'إعدادات الحساب';
+
+  @override
+  String get displayNameTitle => 'اسمك';
+
+  @override
+  String get displayNameBody => 'الاسم الذي يراه الآخرون في لُقطة.';
+
+  @override
+  String get displayNameSaved => 'حُفظ الاسم.';
+
+  @override
+  String get changePasswordTitle => 'كلمة المرور';
+
+  @override
+  String get changePasswordBody =>
+      'كلمة المرور الحالية مطلوبة، حتى لا يقفل هاتف مُستعار حسابك دونك.';
+
+  @override
+  String get currentPasswordLabel => 'كلمة المرور الحالية';
+
+  @override
+  String get newPasswordLabel => 'كلمة المرور الجديدة';
+
+  @override
+  String get changePasswordAction => 'تغيير كلمة المرور';
+
+  @override
+  String get passwordChanged => 'تم تغيير كلمة المرور.';
+
+  @override
+  String get closeAccountTitle => 'إغلاق الحساب';
+
+  @override
+  String get closeAccountBody =>
+      'تُحذف منتجاتك المحفوظة وعمليات البحث والتنبيهات. ويبقى ما نسّقته في الكتالوج ويُسلَّم إلى منسّق آخر.';
+
+  @override
+  String get closeAccountAction => 'إغلاق الحساب';
+
+  @override
+  String get closeAccountConfirmTitle => 'إغلاق حسابك؟';
+
+  @override
+  String get closeAccountConfirmBody =>
+      'سيتم تسجيل خروجك، ولا يمكن التراجع عن هذا.';
+
+  @override
+  String get closeAccountDeleted => 'حُذف حسابك.';
+
+  @override
+  String get closeAccountDeactivated =>
+      'أُغلق حسابك. سيعيد المشرف إسناد ما نسّقته.';
+
+  @override
+  String get reassignProducts => 'إعادة إسناد المنتجات';
+
+  @override
+  String get reassignBody =>
+      'تنتقل كل منتجات هذا الحساب إلى المنسّق الذي تختاره، ويحتفظ الكتالوج بكل عنصر.';
+
+  @override
+  String get reassignConfirm => 'إعادة الإسناد';
+
+  @override
+  String get reassignDone => 'أُعيد إسناد المنتجات.';
+
+  @override
+  String get reassignNoRecipient => 'لا يوجد منسّق نشط آخر لاستلامها.';
+
+  @override
+  String get fieldCurator => 'المنسّق';
+
+  @override
   String get delete => 'حذف';
 
   @override

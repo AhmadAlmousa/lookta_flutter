@@ -2870,6 +2870,144 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @accountSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Account settings'**
+  String get accountSettings;
+
+  /// No description provided for @displayNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get displayNameTitle;
+
+  /// No description provided for @displayNameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How you appear to other people on Lookta.'**
+  String get displayNameBody;
+
+  /// No description provided for @displayNameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Name saved.'**
+  String get displayNameSaved;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changePasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password is required, so a borrowed phone cannot lock you out of your own account.'**
+  String get changePasswordBody;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @changePasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordAction;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed.'**
+  String get passwordChanged;
+
+  /// No description provided for @closeAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close account'**
+  String get closeAccountTitle;
+
+  /// No description provided for @closeAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved products, searches and alerts are removed. Anything you curated stays in the catalogue and is handed to another curator.'**
+  String get closeAccountBody;
+
+  /// No description provided for @closeAccountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close account'**
+  String get closeAccountAction;
+
+  /// No description provided for @closeAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close your account?'**
+  String get closeAccountConfirmTitle;
+
+  /// No description provided for @closeAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be signed out and this cannot be undone.'**
+  String get closeAccountConfirmBody;
+
+  /// No description provided for @closeAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get closeAccountDeleted;
+
+  /// No description provided for @closeAccountDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is closed. An administrator will reassign what you curated.'**
+  String get closeAccountDeactivated;
+
+  /// No description provided for @reassignProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassign products'**
+  String get reassignProducts;
+
+  /// No description provided for @reassignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every product this account owns moves to the curator you choose. The catalogue keeps each entry.'**
+  String get reassignBody;
+
+  /// No description provided for @reassignConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassign'**
+  String get reassignConfirm;
+
+  /// No description provided for @reassignDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Products reassigned.'**
+  String get reassignDone;
+
+  /// No description provided for @reassignNoRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no other active curator to receive them.'**
+  String get reassignNoRecipient;
+
+  /// No description provided for @fieldCurator.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator'**
+  String get fieldCurator;
+
   /// No description provided for @delete.
   ///
   /// In en, this message translates to:

@@ -19,15 +19,39 @@ class FakeAccountRepository implements AccountRepository {
   /// How many times a profile has been read, to prove re-resolution happened.
   int reads = 0;
 
+  /// Names written through account settings, in the order they were saved.
+  final List<String> renames = <String>[];
+
+  /// Outcome the server reports for a closure, per the account's contents.
+  AccountClosure closureOutcome = AccountClosure.deleted;
+
+  /// Whether the account was closed.
+  bool closed = false;
+
+  /// Display name overriding the one derived from the email.
+  String? displayNameOverride;
+
   @override
   Future<AccountProfile> fetchProfile(AppUser user) async {
     reads++;
     return AccountProfile(
       id: user.id,
       email: user.email,
-      displayName: user.email.split('@').first,
+      displayName: displayNameOverride ?? user.email.split('@').first,
       role: roles[user.email] ?? defaultRole,
       isActive: !disabled.contains(user.email),
     );
+  }
+
+  @override
+  Future<void> updateDisplayName(String displayName) async {
+    renames.add(displayName);
+    displayNameOverride = displayName;
+  }
+
+  @override
+  Future<AccountClosure> closeAccount() async {
+    closed = true;
+    return closureOutcome;
   }
 }
