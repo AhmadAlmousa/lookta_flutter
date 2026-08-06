@@ -230,6 +230,12 @@ create table public.product_media (
   storage_path text,
   sort_order integer not null default 0,
   is_hero boolean not null default false,
+  -- Withheld from shoppers without being destroyed. The editor offers this
+  -- instead of a delete so a misjudged tap costs one more tap rather than the
+  -- row, its position and its crop. The hero is never hidden: every public
+  -- read model skips a hidden row, so a hidden hero would publish a product
+  -- whose first image no shopper may see.
+  is_hidden boolean not null default false,
   crop_metadata jsonb not null default '{}'::jsonb,
   provenance jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
@@ -251,6 +257,9 @@ create index product_media_product_order_idx
 create unique index product_media_one_hero_idx
   on public.product_media (product_id)
   where is_hero;
+alter table public.product_media
+  add constraint product_media_hero_is_visible
+  check (not (is_hero and is_hidden));
 
 create table public.product_variants (
   id uuid primary key default extensions.gen_random_uuid(),

@@ -1169,6 +1169,51 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**6 August 2026 — wave 9, W3: the editor stops destroying work and stops
+lying about who may edit**
+
+665 → 675 tests, `dart analyze` clean. Migration `20260809090000` applied to
+the hosted project and `image-edit` redeployed.
+
+- **The console's "Edit directly" button promised a capability the editor then
+  refused.** `private.can_edit_product` has always granted an administrator any
+  status; `CuratorProduct.isEditable` was status-only and role-blind, so an
+  administrator sent from `/admin/review/:id` landed on a lock screen. The
+  client was stricter than the authority, which is the wrong direction for a
+  rule to be wrong in. The editor now reads `accountProfileProvider`, and
+  `image-edit` — the one server-side gate that hard-coded `draft|rejected` with
+  no administrator escape — mirrors `can_edit_product` instead.
+- **The lock became a notice rather than a replacement.** It used to hide the
+  gallery, options, source evidence and history along with the form, so a
+  curator opening a published product they may not change saw nothing at all.
+  Those now render read-only beneath it, which is what opening it was for.
+- **A deleted image could not be undone, so the editor stopped offering to
+  delete one.** `save_product_draft` deletes any stored row the patch omits, so
+  the trash can took the row, its position and its crop, and repairing that
+  meant finding the address again and reframing by hand. `is_hidden` makes the
+  same judgement reversible: the row stays, the patch carries it, and only the
+  public read models skip it. **Verified live in a rolled-back transaction** —
+  an approved product's gallery went 6 → 5 published while all 6 rows stayed
+  stored.
+- **The hero is never hidden, held in three places** because each catches a
+  different mistake: a check constraint refuses the state, the writer coerces
+  `is_hidden` off for whichever row is hero, and `toggledMediaVisibility`
+  clears the hero flag as it hides and refuses to hide the last visible image.
+  `submit_product` and the `approved_without_hero_count` governance gap now
+  both require a *visible* hero, and the editor's own blocker counts visible
+  images rather than rows.
+- **The page reads top-down in the order the work happens.** Editorial content
+  — the only part a curator writes rather than arranges — now leads, followed
+  by specifications, tags and translations; the imported gallery and options,
+  the source evidence and the history follow. Three image-editing tests broke
+  on the move and were right to: they tapped a control that is now below the
+  fold, and needed `ensureVisible` rather than a different page.
+- **An administrator can add a tag without leaving the product.** The
+  vocabulary stays governed — a curator still only chooses from it — and the
+  new field writes through the same `tags` table under the same
+  `tags_admin_all` policy `/admin/tags` uses. A shortcut to an authority the
+  caller already holds, never a new one.
+
 **6 August 2026 — wave 9, W1: back becomes an answer rather than an exit**
 
 First of seven workstreams from fourteen defects found by using the shipped

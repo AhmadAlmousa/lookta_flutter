@@ -67,7 +67,8 @@ class CuratorRepository {
       final rows = await _client
           .from('product_media')
           .select(
-            'id, source_url, storage_path, sort_order, is_hero, crop_metadata, provenance',
+            'id, source_url, storage_path, sort_order, is_hero, is_hidden, '
+            'crop_metadata, provenance',
           )
           .eq('product_id', productId)
           .order('is_hero', ascending: false)

@@ -1346,7 +1346,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moveImageLater => 'Move later';
 
   @override
-  String get removeImage => 'Remove image';
+  String get hideImage => 'Hide image';
+
+  @override
+  String get showImage => 'Show image';
+
+  @override
+  String get hiddenImageLabel => 'Hidden';
 
   @override
   String get productVariantsBody =>
@@ -1511,6 +1517,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get productTagsBody =>
       'Tags are the shared discovery filters of the catalogue. Choose the ones a shopper would search for; only an administrator can create a new tag.';
+
+  @override
+  String get newTagLabel => 'New tag';
+
+  @override
+  String get newTagHelp =>
+      'Adds it to the catalogue vocabulary for every curator.';
+
+  @override
+  String get addTagAction => 'Add tag';
+
+  @override
+  String get tagCreated => 'Tag added to the catalogue.';
 
   @override
   String get noTagsAvailable =>

@@ -670,9 +670,19 @@ begin
     set
       sort_order = item.sort_order,
       is_hero = item.is_hero,
+      -- A hero is never hidden: the check constraint says so, and the editor
+      -- clears the hero flag as it hides. Coercing here as well means a
+      -- caller that sends both cannot turn a refusal into a broken gallery.
+      is_hidden = coalesce(item.is_hidden, false) and not item.is_hero,
       crop_metadata = coalesce(item.crop, '{}'::jsonb)
     from jsonb_to_recordset(p_patch -> 'media')
-      as item(id uuid, sort_order integer, is_hero boolean, crop jsonb)
+      as item(
+        id uuid,
+        sort_order integer,
+        is_hero boolean,
+        is_hidden boolean,
+        crop jsonb
+      )
     where media.id = item.id
       and media.product_id = p_product_id;
 
@@ -684,6 +694,7 @@ begin
       storage_path,
       sort_order,
       is_hero,
+      is_hidden,
       crop_metadata,
       provenance
     )
@@ -693,6 +704,7 @@ begin
       item.storage_path,
       item.sort_order,
       item.is_hero,
+      coalesce(item.is_hidden, false) and not item.is_hero,
       coalesce(item.crop, '{}'::jsonb),
       -- The generated origin is written by the server, never carried in the
       -- patch: it is what every later surface reads to mark the image and to
@@ -716,6 +728,7 @@ begin
         storage_path text,
         sort_order integer,
         is_hero boolean,
+        is_hidden boolean,
         crop jsonb
       )
     where item.id is null;
@@ -890,6 +903,7 @@ begin
     from public.product_media
     where product_id = p_product_id
       and is_hero
+      and not is_hidden
   ) then
     raise exception using
       errcode = '23514',
@@ -1286,6 +1300,7 @@ as $$
       media.crop_metadata
     from public.product_media media
     where media.product_id = product.id
+      and not media.is_hidden
     order by media.is_hero desc, media.sort_order, media.id
     limit 1
   ) hero on true;
@@ -1346,6 +1361,7 @@ as $$
       select media.source_url, media.storage_path, media.crop_metadata
       from public.product_media media
       where media.product_id = product.id
+        and not media.is_hidden
       order by media.is_hero desc, media.sort_order, media.id
       limit 1
     ) hero on true
@@ -2545,6 +2561,7 @@ begin
           from public.product_media media
           where media.product_id = product.id
             and media.is_hero
+            and not media.is_hidden
         )
     ),
     'failed_job_count', (

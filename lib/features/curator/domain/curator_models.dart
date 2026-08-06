@@ -411,6 +411,7 @@ class CuratorMedia {
     this.sourceUrl,
     this.storagePath,
     this.isGenerated = false,
+    this.isHidden = false,
     this.crop,
   });
 
@@ -422,6 +423,7 @@ class CuratorMedia {
     sourceUrl: row['source_url'] as String?,
     storagePath: row['storage_path'] as String?,
     isGenerated: _generated(row['provenance']),
+    isHidden: row['is_hidden'] as bool? ?? false,
     crop: MediaCrop.fromJson(row['crop_metadata']),
   );
 
@@ -459,6 +461,13 @@ class CuratorMedia {
   /// shopper will receive, and a person has to confirm it.
   final bool isGenerated;
 
+  /// Whether the catalogue withholds this image from shoppers.
+  ///
+  /// Hiding is what the editor offers instead of deleting. A curator who
+  /// misjudges an image can put it back, which a delete cannot: the row and
+  /// its crop survive, and only the public read models skip it.
+  final bool isHidden;
+
   /// Curator framing applied on load, when one was recorded.
   final MediaCrop? crop;
 
@@ -473,6 +482,7 @@ class CuratorMedia {
   CuratorMedia copyWith({
     int? sortOrder,
     bool? isHero,
+    bool? isHidden,
     ({MediaCrop? value})? crop,
   }) => CuratorMedia(
     id: id,
@@ -481,27 +491,47 @@ class CuratorMedia {
     sourceUrl: sourceUrl,
     storagePath: storagePath,
     isGenerated: isGenerated,
+    isHidden: isHidden ?? this.isHidden,
     crop: crop == null ? this.crop : crop.value,
   );
 }
 
-/// Renumbers [media] and guarantees the single hero the workflow requires.
+/// Renumbers [media] and guarantees the single visible hero the workflow needs.
 ///
 /// Every gallery edit routes through this, so the one-hero rule lives in one
 /// place instead of in each action. `save_product_draft` refuses a non-empty
 /// gallery without exactly one hero, and `submit_product` refuses a product
 /// without one at all, so leaving the set heroless is never a useful state.
+///
+/// The hero is additionally always visible, because a hidden hero would mean a
+/// published product whose first image no shopper may see. Where hiding would
+/// leave nothing visible, the first image is shown again rather than the
+/// invariant broken — [toggledMediaVisibility] refuses that move before it
+/// gets here, so this only guards callers that do not.
 List<CuratorMedia> normalizedMedia(List<CuratorMedia> media) {
   if (media.isEmpty) {
     return const <CuratorMedia>[];
   }
-  final declared = media.indexWhere((item) => item.isHero);
-  final hero = declared == -1 ? 0 : declared;
+  final anyVisible = media.any((item) => !item.isHidden);
+  final declared = media.indexWhere((item) => item.isHero && !item.isHidden);
+  final hero = declared != -1
+      ? declared
+      : anyVisible
+      ? media.indexWhere((item) => !item.isHidden)
+      : 0;
   return List.unmodifiable(<CuratorMedia>[
     for (final (index, item) in media.indexed)
-      item.copyWith(sortOrder: index, isHero: index == hero),
+      item.copyWith(
+        sortOrder: index,
+        isHero: index == hero,
+        isHidden: index == hero ? false : item.isHidden,
+      ),
   ]);
 }
+
+/// The images a shopper would actually be shown.
+List<CuratorMedia> visibleMedia(List<CuratorMedia> media) =>
+    media.where((item) => !item.isHidden).toList(growable: false);
 
 /// Moves the image at [from] to [to], keeping the rest of the order.
 List<CuratorMedia> movedMedia(List<CuratorMedia> media, int from, int to) {
@@ -523,12 +553,38 @@ List<CuratorMedia> promotedHero(List<CuratorMedia> media, String key) {
   ]);
 }
 
-/// Drops the image identified by [key], promoting the first survivor when the
-/// hero itself is removed.
-List<CuratorMedia> removedMedia(List<CuratorMedia> media, String key) =>
-    normalizedMedia(
-      media.where((item) => item.key != key).toList(growable: false),
-    );
+/// Shows or withholds the image identified by [key].
+///
+/// This is what the editor offers where a delete used to be. A removed image
+/// took its row, its position and its crop with it, so a misjudged tap cost
+/// work that could only be redone by hand; a hidden one is still there, and
+/// putting it back is the same tap again.
+///
+/// Hiding the last visible image is refused rather than silently reversed: a
+/// product with no visible image has no hero, which neither `save_product_draft`
+/// nor `submit_product` will accept. Hiding the hero is allowed, and promotes
+/// the next visible image exactly as removing the hero used to.
+List<CuratorMedia> toggledMediaVisibility(
+  List<CuratorMedia> media,
+  String key,
+) {
+  final target = media.where((item) => item.key == key).firstOrNull;
+  if (target == null) {
+    return normalizedMedia(media);
+  }
+  if (!target.isHidden && visibleMedia(media).length <= 1) {
+    return normalizedMedia(media);
+  }
+  return normalizedMedia(<CuratorMedia>[
+    for (final item in media)
+      if (item.key == key)
+        // Cleared alongside the hide so the hero moves on rather than being
+        // dragged back into view by the invariant above.
+        item.copyWith(isHidden: !item.isHidden, isHero: false)
+      else
+        item,
+  ]);
+}
 
 /// Provider hosts a gallery image may be served from.
 ///
@@ -592,13 +648,14 @@ List<CuratorMedia> croppedMedia(
 
 /// The gallery as the `media` key of a `save_product_draft` patch.
 ///
-/// The whole set is sent, so an image the curator removed is simply absent,
-/// which is what deletes the stored row. An absent crop is sent as an empty
-/// object, which is what clears a framing the curator undid.
+/// The whole set is sent, and the RPC deletes any stored row this omits. A
+/// hidden image is therefore present here with `is_hidden` set, never absent —
+/// that is precisely what keeps hiding reversible. An absent crop is sent as
+/// an empty object, which is what clears a framing the curator undid.
 ///
 /// The gallery is normalized on the way out as well as on the way in, so a
-/// caller cannot send duplicate positions or a set without a hero, which the
-/// RPC would refuse.
+/// caller cannot send duplicate positions or a set without a visible hero,
+/// which the RPC would refuse.
 List<Map<String, Object?>> mediaPatch(List<CuratorMedia> media) =>
     <Map<String, Object?>>[
       for (final item in normalizedMedia(media))
@@ -611,6 +668,7 @@ List<Map<String, Object?>> mediaPatch(List<CuratorMedia> media) =>
           'storage_path': item.storagePath,
           'sort_order': item.sortOrder,
           'is_hero': item.isHero,
+          'is_hidden': item.isHidden,
           'crop': item.crop?.toJson() ?? const <String, double>{},
         },
     ];

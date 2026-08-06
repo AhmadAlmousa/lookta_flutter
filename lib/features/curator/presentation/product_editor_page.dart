@@ -15,6 +15,9 @@ import '../../../shared/widgets/lookta_content_widgets.dart';
 import '../../../shared/widgets/lookta_image.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
+import '../../account/application/account_providers.dart';
+import '../../admin/application/admin_providers.dart';
+import '../../admin/domain/catalog_governance_models.dart';
 import '../../operations/application/ai_provider.dart';
 import '../application/curator_providers.dart';
 import '../data/curator_repository.dart';
@@ -101,6 +104,47 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   final _generatedUrls = <String, String>{};
 
   CuratorProduct get _product => widget.data.product;
+
+  /// Whether this caller may change this product right now.
+  ///
+  /// `private.can_edit_product` has always let an administrator edit a product
+  /// at any status, and only the client refused — so the console's own "Edit
+  /// directly" button landed on a lock screen. A curator still gets the
+  /// status rule: their own draft, or one an administrator returned.
+  bool get _editable => _product.isEditable || _canGovernTags;
+
+  /// Whether this caller governs the catalogue's own vocabularies.
+  bool get _canGovernTags =>
+      ref.watch(accountProfileProvider).asData?.value?.canAdminister ?? false;
+
+  /// Adds a tag to the governed vocabulary and selects it on this product.
+  ///
+  /// Written through the same table `/admin/tags` writes, under the same
+  /// `tags_admin_all` policy — this is a shortcut to an authority the caller
+  /// already holds, never a new one.
+  Future<void> _createTag(String name) async {
+    final repository = ref.read(adminRepositoryProvider);
+    if (repository == null) return;
+    setState(() => _busy = true);
+    try {
+      await repository.createTag(name: name, slug: slugify(name));
+      ref.invalidate(ownedProductProvider(_product.id));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.tagCreated)));
+      }
+    } on AppFailure catch (failure) {
+      if (mounted) {
+        setState(() => _serverDetail = failure.message);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(curatorFailureMessage(context, failure))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   /// The Arabic side of the form, in the shape a translation reads and writes.
   _CopyFields get _arabicCopy => (
@@ -223,16 +267,18 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     if (_editorialReason.text.trim().isEmpty) SubmissionBlocker.editorialReason,
     if (missingRequiredSpecs(widget.data.templateFields, _specs).isNotEmpty)
       SubmissionBlocker.specifications,
-    if (_media.isEmpty) SubmissionBlocker.heroImage,
+    // A hidden image is not one a shopper will ever be shown, so it cannot
+    // stand in for the hero this product still owes them.
+    if (visibleMedia(_media).isEmpty) SubmissionBlocker.heroImage,
   ];
 
   List<SubmissionWarning> get _warnings => submissionWarnings(
     tagCount: _tagIds.length,
-    imageCount: _media.length,
+    imageCount: visibleMedia(_media).length,
     translationCount: _translations.values
         .where((fields) => fields.read().isWritten)
         .length,
-    hasGeneratedImage: _media.any((item) => item.isGenerated),
+    hasGeneratedImage: visibleMedia(_media).any((item) => item.isGenerated),
   );
 
   /// Resolves preview addresses for every generated image without one.
@@ -652,46 +698,22 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             ),
             const SizedBox(height: 18),
           ],
-          _SourceEvidence(product: product),
-          const SizedBox(height: 26),
-          _Gallery(
-            media: _media,
-            editable: product.isEditable && !_busy,
-            onMove: (from, to) =>
-                setState(() => _media = movedMedia(_media, from, to)),
-            onHero: (key) => setState(() => _media = promotedHero(_media, key)),
-            onRemove: (key) =>
-                setState(() => _media = removedMedia(_media, key)),
-            onCrop: _cropImage,
-            onAdd: (url) => setState(() => _media = addedMedia(_media, url)),
-            generatedUrls: _generatedUrls,
-            onEditImage:
-                product.isEditable &&
-                    !_busy &&
-                    !_aiBusy &&
-                    ref.read(imageEditRepositoryProvider) != null
-                ? _editImage
-                : null,
-          ),
-          const SizedBox(height: 26),
-          _Variants(
-            variants: _variants,
-            editable: product.isEditable && !_busy,
-            onMove: (from, to) =>
-                setState(() => _variants = movedVariant(_variants, from, to)),
-            onRemove: (id) =>
-                setState(() => _variants = removedVariant(_variants, id)),
-          ),
-          const SizedBox(height: 26),
-          _RevisionHistory(productId: product.id),
-          const SizedBox(height: 26),
-          if (!product.isEditable)
-            LooktaEmptyState(
-              icon: Icons.lock_outline_rounded,
+          // A notice rather than a replacement: the gallery, options, source
+          // evidence and history below still read, which is the whole reason a
+          // curator opens a product they may no longer change.
+          if (!_editable) ...[
+            _Callout(
+              accent: context.lookta.mutedInk,
               title: context.l10n.editorLockedTitle,
               body: context.l10n.editorLockedBody,
-            )
-          else ...[
+            ),
+            const SizedBox(height: 18),
+          ],
+          if (_editable) ...[
+            // Editorial content leads, because it is the only part of this
+            // page a curator writes rather than arranges: the images and
+            // options arrived with the import, and the source evidence is
+            // there to be consulted rather than worked on.
             Text(
               context.l10n.editorialContent,
               style: Theme.of(context).textTheme.headlineSmall,
@@ -812,10 +834,48 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                   _tagIds.remove(tagId);
                 }
               }),
+              onCreate: _canGovernTags ? _createTag : null,
             ),
             const SizedBox(height: 28),
             _Translations(languages: _translations, enabled: !_busy),
-            const SizedBox(height: 24),
+          ],
+          // Outside the editable branch: a curator who may no longer change a
+          // product still opens it to look at these.
+          const SizedBox(height: 26),
+          _Gallery(
+            media: _media,
+            editable: _editable && !_busy,
+            onMove: (from, to) =>
+                setState(() => _media = movedMedia(_media, from, to)),
+            onHero: (key) => setState(() => _media = promotedHero(_media, key)),
+            onToggleHidden: (key) =>
+                setState(() => _media = toggledMediaVisibility(_media, key)),
+            onCrop: _cropImage,
+            onAdd: (url) => setState(() => _media = addedMedia(_media, url)),
+            generatedUrls: _generatedUrls,
+            onEditImage:
+                _editable &&
+                    !_busy &&
+                    !_aiBusy &&
+                    ref.read(imageEditRepositoryProvider) != null
+                ? _editImage
+                : null,
+          ),
+          const SizedBox(height: 26),
+          _Variants(
+            variants: _variants,
+            editable: _editable && !_busy,
+            onMove: (from, to) =>
+                setState(() => _variants = movedVariant(_variants, from, to)),
+            onRemove: (id) =>
+                setState(() => _variants = removedVariant(_variants, id)),
+          ),
+          const SizedBox(height: 26),
+          _SourceEvidence(product: product),
+          const SizedBox(height: 26),
+          _RevisionHistory(productId: product.id),
+          const SizedBox(height: 24),
+          if (_editable) ...[
             if (blockers.isNotEmpty)
               _Callout(
                 accent: context.lookta.warning,
@@ -1102,7 +1162,7 @@ class _Gallery extends StatelessWidget {
     required this.editable,
     required this.onMove,
     required this.onHero,
-    required this.onRemove,
+    required this.onToggleHidden,
     required this.onCrop,
     required this.onAdd,
     required this.generatedUrls,
@@ -1113,7 +1173,7 @@ class _Gallery extends StatelessWidget {
   final bool editable;
   final void Function(int from, int to) onMove;
   final ValueChanged<String> onHero;
-  final ValueChanged<String> onRemove;
+  final ValueChanged<String> onToggleHidden;
   final ValueChanged<CuratorMedia> onCrop;
   final ValueChanged<String> onAdd;
 
@@ -1168,9 +1228,10 @@ class _Gallery extends StatelessWidget {
                     : generatedUrls[item.storagePath],
                 onMove: onMove,
                 onHero: onHero,
-                onRemove: onRemove,
+                onToggleHidden: onToggleHidden,
                 onCrop: onCrop,
                 onEditImage: onEditImage,
+                canHide: visibleMedia(media).length > 1,
               ),
           if (editable) ...[
             const SizedBox(height: 14),
@@ -1259,9 +1320,10 @@ class _MediaRow extends StatelessWidget {
     required this.editable,
     required this.onMove,
     required this.onHero,
-    required this.onRemove,
+    required this.onToggleHidden,
     required this.onCrop,
     required this.previewUrl,
+    required this.canHide,
     this.onEditImage,
     super.key,
   });
@@ -1274,9 +1336,12 @@ class _MediaRow extends StatelessWidget {
   /// Address this row can render, or null while one is being resolved.
   final String? previewUrl;
 
+  /// Whether hiding this image would still leave the product an image.
+  final bool canHide;
+
   final void Function(int from, int to) onMove;
   final ValueChanged<String> onHero;
-  final ValueChanged<String> onRemove;
+  final ValueChanged<String> onToggleHidden;
   final ValueChanged<CuratorMedia> onCrop;
   final ValueChanged<CuratorMedia>? onEditImage;
 
@@ -1322,6 +1387,7 @@ class _MediaRow extends StatelessWidget {
                       context.l10n.imagePosition(position + 1, total),
                     framing,
                     if (item.isGenerated) context.l10n.generatedImageLabel,
+                    if (item.isHidden) context.l10n.hiddenImageLabel,
                   ].join(' · '),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
@@ -1354,7 +1420,9 @@ class _MediaRow extends StatelessWidget {
                         tooltip: context.l10n.moveImageLater,
                       ),
                       IconButton(
-                        onPressed: item.isHero ? null : () => onHero(item.key),
+                        onPressed: item.isHero || item.isHidden
+                            ? null
+                            : () => onHero(item.key),
                         icon: const Icon(Icons.star_outline_rounded),
                         tooltip: context.l10n.makeHeroImage,
                       ),
@@ -1373,10 +1441,22 @@ class _MediaRow extends StatelessWidget {
                           icon: const Icon(Icons.auto_fix_high_outlined),
                           tooltip: context.l10n.editImageWithAi,
                         ),
+                      // Hiding rather than deleting, so a misjudged tap costs
+                      // one more tap rather than the row, its position and its
+                      // crop. The last visible image cannot be hidden: the
+                      // product would have no hero to publish.
                       IconButton(
-                        onPressed: () => onRemove(item.key),
-                        icon: const Icon(Icons.delete_outline),
-                        tooltip: context.l10n.removeImage,
+                        onPressed: item.isHidden || canHide
+                            ? () => onToggleHidden(item.key)
+                            : null,
+                        icon: Icon(
+                          item.isHidden
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                        tooltip: item.isHidden
+                            ? context.l10n.showImage
+                            : context.l10n.hideImage,
                       ),
                     ],
                   ),
@@ -1570,12 +1650,16 @@ class _Tags extends StatelessWidget {
     required this.selected,
     required this.enabled,
     required this.onToggle,
+    required this.onCreate,
   });
 
   final List<ProductTag> tags;
   final Set<String> selected;
   final bool enabled;
   final void Function(String tagId, bool isSelected) onToggle;
+
+  /// Adds a tag to the governed vocabulary, or null for a caller who may not.
+  final ValueChanged<String>? onCreate;
 
   @override
   Widget build(BuildContext context) {
@@ -1614,6 +1698,72 @@ class _Tags extends StatelessWidget {
                 ),
             ],
           ),
+        // The vocabulary stays governed — a curator still only chooses from
+        // it. An administrator governs it, and had to leave the product to do
+        // so; this is the same authority they already hold on `/admin/tags`,
+        // offered where the gap is noticed.
+        if (onCreate case final create?) ...[
+          const SizedBox(height: 14),
+          _NewTagField(enabled: enabled, onCreate: create),
+        ],
+      ],
+    );
+  }
+}
+
+/// Names a new catalogue tag without leaving the product.
+class _NewTagField extends StatefulWidget {
+  const _NewTagField({required this.enabled, required this.onCreate});
+
+  final bool enabled;
+  final ValueChanged<String> onCreate;
+
+  @override
+  State<_NewTagField> createState() => _NewTagFieldState();
+}
+
+class _NewTagFieldState extends State<_NewTagField> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _name.text.trim();
+    if (name.isEmpty) return;
+    widget.onCreate(name);
+    _name.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _name,
+            enabled: widget.enabled,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: context.l10n.newTagLabel,
+              helperText: context.l10n.newTagHelp,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: FilledButton.tonalIcon(
+            onPressed: widget.enabled ? _submit : null,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(context.l10n.addTagAction),
+          ),
+        ),
       ],
     );
   }

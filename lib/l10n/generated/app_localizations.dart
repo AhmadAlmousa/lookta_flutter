@@ -2366,11 +2366,23 @@ abstract class AppLocalizations {
   /// **'Move later'**
   String get moveImageLater;
 
-  /// No description provided for @removeImage.
+  /// No description provided for @hideImage.
   ///
   /// In en, this message translates to:
-  /// **'Remove image'**
-  String get removeImage;
+  /// **'Hide image'**
+  String get hideImage;
+
+  /// No description provided for @showImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Show image'**
+  String get showImage;
+
+  /// No description provided for @hiddenImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hiddenImageLabel;
 
   /// No description provided for @productVariantsBody.
   ///
@@ -2665,6 +2677,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tags are the shared discovery filters of the catalogue. Choose the ones a shopper would search for; only an administrator can create a new tag.'**
   String get productTagsBody;
+
+  /// No description provided for @newTagLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get newTagLabel;
+
+  /// No description provided for @newTagHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds it to the catalogue vocabulary for every curator.'**
+  String get newTagHelp;
+
+  /// No description provided for @addTagAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get addTagAction;
+
+  /// No description provided for @tagCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag added to the catalogue.'**
+  String get tagCreated;
 
   /// No description provided for @noTagsAvailable.
   ///

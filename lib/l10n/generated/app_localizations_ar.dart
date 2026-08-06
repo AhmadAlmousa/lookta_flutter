@@ -1354,7 +1354,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moveImageLater => 'تأخير';
 
   @override
-  String get removeImage => 'إزالة الصورة';
+  String get hideImage => 'إخفاء الصورة';
+
+  @override
+  String get showImage => 'إظهار الصورة';
+
+  @override
+  String get hiddenImageLabel => 'مخفية';
 
   @override
   String get productVariantsBody =>
@@ -1517,6 +1523,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get productTagsBody =>
       'الوسوم هي مرشّحات الاكتشاف المشتركة في الكتالوج. اختر ما يبحث عنه المتسوّق؛ وإنشاء وسم جديد من صلاحية المشرف وحده.';
+
+  @override
+  String get newTagLabel => 'وسم جديد';
+
+  @override
+  String get newTagHelp => 'يُضاف إلى مفردات الكتالوج لكل المنسّقين.';
+
+  @override
+  String get addTagAction => 'إضافة وسم';
+
+  @override
+  String get tagCreated => 'أُضيف الوسم إلى الكتالوج.';
 
   @override
   String get noTagsAvailable => 'لا توجد وسوم بعد، فلا شيء لإسناده.';

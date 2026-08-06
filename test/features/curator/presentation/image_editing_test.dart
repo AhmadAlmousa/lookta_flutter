@@ -126,6 +126,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // The gallery sits below the editorial fields, so the control is
+      // off-screen in the test viewport until it is scrolled into view.
+      await tester.ensureVisible(find.byTooltip('Edit image with AI'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Edit image with AI'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'Remove background');
@@ -157,6 +161,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // The gallery sits below the editorial fields, so the control is
+      // off-screen in the test viewport until it is scrolled into view.
+      await tester.ensureVisible(find.byTooltip('Edit image with AI'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Edit image with AI'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'Brighten');
@@ -175,6 +183,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // The gallery sits below the editorial fields, so the control is
+      // off-screen in the test viewport until it is scrolled into view.
+      await tester.ensureVisible(find.byTooltip('Edit image with AI'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Edit image with AI'));
       await tester.pumpAndSettle();
 

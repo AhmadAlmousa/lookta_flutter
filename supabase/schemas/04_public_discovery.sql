@@ -94,6 +94,7 @@ as $$
     select media.source_url, media.storage_path, media.crop_metadata
     from public.product_media media
     where media.product_id = product.id
+      and not media.is_hidden
     order by media.is_hero desc, media.sort_order, media.id
     limit 1
   ) hero on true
@@ -904,6 +905,9 @@ as $$
     ) as items
     from public.product_media item
     where item.product_id = product.id
+      -- A hidden image is withheld rather than deleted, so it is the read
+      -- model that has to skip it; the row is still there for the editor.
+      and not item.is_hidden
   ) media on true
   left join lateral (
     select jsonb_agg(

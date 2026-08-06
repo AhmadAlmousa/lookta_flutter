@@ -23,7 +23,7 @@ export default {
       requirePost(request);
       const body = await readJsonObject(request);
       const userId = userIdFromClaims(context.userClaims);
-      await requireRole(
+      const role = await requireRole(
         context.supabaseAdmin,
         userId,
         ["curator", "administrator"],
@@ -32,11 +32,20 @@ export default {
       const sourceUrl = requiredString(body, "source_url", 2_048);
       const instruction = requiredString(body, "instruction", 2_000);
 
+      // The status filter mirrors `private.can_edit_product`, which has always
+      // let an administrator correct a product at any status. Hard-coding
+      // `draft|rejected` for everyone made this route the one place stricter
+      // than the authority, so an administrator fixing a live product's image
+      // was refused by a rule written for curators. Row-level security still
+      // decides the rest: `context.supabase` runs as the caller.
+      const editableStatuses = role === "administrator"
+        ? ["draft", "rejected", "pending", "approved", "unpublished"]
+        : ["draft", "rejected"];
       const { data: product } = await context.supabase
         .from("products")
         .select("id,status")
         .eq("id", productId)
-        .in("status", ["draft", "rejected"])
+        .in("status", editableStatuses)
         .maybeSingle();
       if (!product) {
         throw new HttpError(

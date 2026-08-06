@@ -2,13 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/core/domain/media_crop.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
 
-CuratorMedia _source(String id, {bool isHero = false, int sortOrder = 0}) =>
-    CuratorMedia(
-      id: id,
-      isHero: isHero,
-      sortOrder: sortOrder,
-      sourceUrl: 'https://example.com/$id.jpg',
-    );
+CuratorMedia _source(
+  String id, {
+  bool isHero = false,
+  bool isHidden = false,
+  int sortOrder = 0,
+}) => CuratorMedia(
+  id: id,
+  isHero: isHero,
+  isHidden: isHidden,
+  sortOrder: sortOrder,
+  sourceUrl: 'https://example.com/$id.jpg',
+);
 
 const _halfFrame = MediaCrop(left: 0.1, top: 0.2, width: 0.5, height: 0.5);
 
@@ -85,20 +90,52 @@ void main() {
     });
   });
 
-  group('removedMedia', () {
-    test('removing the hero promotes the first survivor', () {
-      final gallery = removedMedia([
+  group('toggledMediaVisibility', () {
+    test('hiding the hero keeps the row and promotes the next visible', () {
+      final gallery = toggledMediaVisibility([
         _source('a', isHero: true),
         _source('b'),
         _source('c'),
       ], 'a');
 
-      expect(gallery.map((item) => item.id), ['b', 'c']);
+      // The point of hiding rather than deleting: nothing is lost, so the
+      // curator can undo a misjudged tap with the same tap.
+      expect(gallery.map((item) => item.id), ['a', 'b', 'c']);
+      expect(gallery.map((item) => item.isHidden), [true, false, false]);
+      expect(gallery.heroFlags, [false, true, false]);
+    });
+
+    test('showing an image again restores it', () {
+      final hidden = toggledMediaVisibility([
+        _source('a', isHero: true),
+        _source('b'),
+      ], 'b');
+      final shown = toggledMediaVisibility(hidden, 'b');
+
+      expect(shown.map((item) => item.isHidden), [false, false]);
+    });
+
+    test('the last visible image cannot be hidden', () {
+      // Hiding it would leave a product with no hero, which neither
+      // `save_product_draft` nor `submit_product` accepts.
+      final gallery = toggledMediaVisibility([
+        _source('a', isHero: true),
+        _source('b', isHidden: true),
+      ], 'a');
+
+      expect(gallery.map((item) => item.isHidden), [false, true]);
       expect(gallery.heroFlags, [true, false]);
     });
 
-    test('removing the last image empties the gallery', () {
-      expect(removedMedia([_source('a', isHero: true)], 'a'), isEmpty);
+    test('a hidden image is sent in the patch, never omitted', () {
+      final patch = mediaPatch(
+        toggledMediaVisibility([_source('a', isHero: true), _source('b')], 'b'),
+      );
+
+      // The RPC deletes any stored row the patch omits, so an absent hidden
+      // image would make hiding a delete under another name.
+      expect(patch, hasLength(2));
+      expect(patch.map((item) => item['is_hidden']), [false, true]);
     });
   });
 
@@ -137,6 +174,7 @@ void main() {
           'storage_path': null,
           'sort_order': 0,
           'is_hero': true,
+          'is_hidden': false,
           'crop': <String, double>{},
         },
         {
@@ -145,6 +183,7 @@ void main() {
           'storage_path': null,
           'sort_order': 1,
           'is_hero': false,
+          'is_hidden': false,
           'crop': {'x': 0.1, 'y': 0.2, 'width': 0.5, 'height': 0.5},
         },
       ]);
@@ -191,18 +230,18 @@ void main() {
       // The RPC refuses a non-empty gallery without one, so every staging
       // action has to leave the set in that state.
       final patch = mediaPatch(
-        removedMedia(
+        toggledMediaVisibility(
           movedMedia(
             [_source('a', isHero: true), _source('b'), _source('c')],
             2,
             0,
           ),
-          'a',
+          'c',
         ),
       );
 
       expect(patch.where((item) => item['is_hero'] == true), hasLength(1));
-      expect(patch.map((item) => item['sort_order']), [0, 1]);
+      expect(patch.map((item) => item['sort_order']), [0, 1, 2]);
     });
   });
 
