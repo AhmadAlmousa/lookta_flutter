@@ -148,6 +148,7 @@ class LooktaSaveButton extends StatelessWidget {
     required this.isSaved,
     required this.onPressed,
     this.compact = false,
+    this.onImage = false,
     super.key,
   });
 
@@ -160,6 +161,14 @@ class LooktaSaveButton extends StatelessWidget {
   /// Whether to render as an icon-only control.
   final bool compact;
 
+  /// Whether this sits directly on a photograph rather than on a surface.
+  ///
+  /// A filled container over a product photograph puts a grey slab on the
+  /// picture the card exists to show. On an image the glyph carries itself
+  /// instead: white with a soft dark shadow, which stays legible over both a
+  /// bright and a dark photograph without measuring either.
+  final bool onImage;
+
   @override
   Widget build(BuildContext context) {
     final label = isSaved ? context.l10n.saved : context.l10n.save;
@@ -169,6 +178,20 @@ class LooktaSaveButton extends StatelessWidget {
       onPressed?.call();
     }
 
+    if (onImage) {
+      return IconButton(
+        tooltip: label,
+        onPressed: onPressed == null ? null : activate,
+        // Overrides the global icon-button theme, which pins every icon to
+        // `ink` — correct on a surface, invisible on a dark photograph.
+        style: IconButton.styleFrom(foregroundColor: Colors.white),
+        icon: Icon(
+          icon,
+          color: isSaved ? context.lookta.coral : Colors.white,
+          shadows: onImageShadows,
+        ),
+      );
+    }
     if (compact) {
       return IconButton.filledTonal(
         tooltip: label,
@@ -183,6 +206,15 @@ class LooktaSaveButton extends StatelessWidget {
     );
   }
 }
+
+/// Separates a glyph or a word from whatever photograph is behind it.
+///
+/// Two shadows rather than one: a tight opaque core that survives a bright
+/// image, and a wide soft halo that survives a busy one.
+const onImageShadows = <Shadow>[
+  Shadow(color: Color(0x8A000000), blurRadius: 3),
+  Shadow(color: Color(0x66000000), blurRadius: 10),
+];
 
 /// Selectable presentation for codes, identifiers, URLs, and timestamps.
 class LooktaOperationalText extends StatelessWidget {

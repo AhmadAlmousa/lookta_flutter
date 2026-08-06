@@ -33,8 +33,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('lamp'), findsOneWidget);
-    expect(find.text('1 active filter'), findsOneWidget);
     expect(find.text('1 result'), findsOneWidget);
+    // The count lives on the filter button's badge, and undoing the set is an
+    // icon beside the field — the strip that used to restate both is gone.
+    expect(find.text('1'), findsOneWidget);
+    expect(find.byTooltip('Clear filters'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();

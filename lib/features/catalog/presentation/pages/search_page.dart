@@ -128,21 +128,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         child: LooktaPage(
           maxWidth: 1180,
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 72),
+          // No heading and no standfirst: the app bar already says Search, the
+          // field is self-evident, and the two of them cost the first fifth of
+          // a phone screen on the one page whose whole job is the results.
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                context.l10n.searchTitle,
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                context.l10n.searchBody,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
-              ),
-              const SizedBox(height: 20),
               _SearchField(
                 controller: _controller,
                 focusNode: _searchFocus,
@@ -157,20 +148,17 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 ),
                 onClear: _clearQuery,
                 onFilters: () => _openFilters(state),
+                onClearFilters: () => _applyFilters(const CatalogFilters()),
               ),
               const SizedBox(height: 18),
               _RecentSearches(
                 visible: state.query.trim().isEmpty,
                 onSelected: _selectRecent,
               ),
-              if (state.filters.activeCount > 0) ...[
-                _FilterSummary(
-                  filters: state.filters,
-                  onClear: () => _applyFilters(const CatalogFilters()),
-                  onEdit: () => _openFilters(state),
-                ),
-                const SizedBox(height: 18),
-              ],
+              // The active-filter strip that used to sit here is gone: it
+              // restated a count the filter button already carries as a badge,
+              // and its two actions are now the button itself and the icon
+              // beside the field.
               LayoutBuilder(
                 builder: (context, constraints) {
                   if (compact) {
@@ -322,6 +310,7 @@ class _SearchField extends StatelessWidget {
     required this.onSubmitted,
     required this.onClear,
     required this.onFilters,
+    required this.onClearFilters,
   });
 
   final TextEditingController controller;
@@ -333,6 +322,7 @@ class _SearchField extends StatelessWidget {
   final ValueChanged<String> onSubmitted;
   final VoidCallback onClear;
   final VoidCallback onFilters;
+  final VoidCallback onClearFilters;
 
   @override
   Widget build(BuildContext context) {
@@ -356,6 +346,15 @@ class _SearchField extends StatelessWidget {
                 tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
                 onPressed: onClear,
                 icon: const Icon(Icons.close_rounded),
+              ),
+            // Beside the field at every width, including the wide layout whose
+            // filters live in a sidebar: undoing a filter set is the action a
+            // reader wants immediately, and it used to need a strip of its own.
+            if (filterCount > 0)
+              IconButton(
+                tooltip: context.l10n.clearFilters,
+                onPressed: onClearFilters,
+                icon: const Icon(Icons.filter_alt_off_rounded),
               ),
             if (showFilterButton)
               Badge(
@@ -429,53 +428,6 @@ class _RecentSearches extends ConsumerWidget {
       },
       error: (error, stackTrace) => const SizedBox.shrink(),
       loading: () => const SizedBox(height: 42),
-    );
-  }
-}
-
-class _FilterSummary extends StatelessWidget {
-  const _FilterSummary({
-    required this.filters,
-    required this.onClear,
-    required this.onEdit,
-  });
-
-  final CatalogFilters filters;
-  final VoidCallback onClear;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: context.lookta.mutedSurface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.lookta.border),
-      ),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          Text(
-            context.l10n.activeFilters(filters.activeCount),
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          TextButton.icon(
-            onPressed: onEdit,
-            icon: const Icon(Icons.tune_rounded),
-            label: Text(context.l10n.editFilters),
-          ),
-          TextButton(
-            onPressed: onClear,
-            child: Text(context.l10n.clearFilters),
-          ),
-        ],
-      ),
     );
   }
 }

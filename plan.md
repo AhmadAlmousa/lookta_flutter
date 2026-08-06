@@ -1169,6 +1169,40 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**6 August 2026 — wave 9, W5: the catalogue stops spending screen on itself**
+
+678 → 683 tests, `dart analyze` clean. No backend change.
+
+- **Search gave its first fifth to saying it was Search.** A headline, a
+  standfirst, and — once a filter was set — a full-width strip restating a
+  count the filter button already carries as a badge, with two buttons for
+  actions that belong on the field. All three are gone; `_FilterSummary` and
+  four l10n keys with them. Undoing a filter set is now an icon beside the
+  search field, present at **every** width — the wide layout has no filter
+  button at all, so it previously had no quick way back either.
+- **The ambient backdrop followed nothing.** It swapped on `onPageChanged`,
+  which meant a hard cut arriving only after a swipe had settled, and it did so
+  through the page's own `setState` — rebuilding the entire product detail once
+  per swipe to retint a blur. `ProductGallery` now publishes its fractional
+  page to a `ValueNotifier`, and the backdrop cross-fades the two adjacent
+  images by that fraction with a 28px counter-slide. Only the backdrop
+  listens, so the per-swipe full-page rebuild is gone as well. Reduced motion
+  gets the settled image and no movement, which is the honest answer for
+  decoration.
+- **The Curator rating left its pill.** At card size a bordered, tinted,
+  44px-minimum chip was mostly chrome, and it sat beside the two marketplace
+  signals the guardrail requires it to stay distinguishable from. It now reads
+  `4.5 / 5` in the corner of the picture. **The accessible label is unchanged**
+  and pinned by a test — moving it was a visual decision, not a semantic one.
+- **The save control stopped putting a grey slab on the photograph.**
+  `IconButton.filledTonal` painted `secondaryContainer` over the picture the
+  card exists to show. A new `onImage` variant draws a white glyph with two
+  shadows — a tight opaque core for bright images, a wide soft halo for busy
+  ones — turning coral when saved. It has to override the global
+  `iconButtonTheme`, which pins every icon to `ink`: correct on a surface,
+  invisible on a dark photograph. The detail page's sticky bar keeps the tonal
+  treatment, because it sits on a surface.
+
 **6 August 2026 — wave 9, W4: the console fits a phone, and stops offering a
 setting that could not work**
 

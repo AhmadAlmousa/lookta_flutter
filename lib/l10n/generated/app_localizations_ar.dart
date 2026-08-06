@@ -171,13 +171,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get browseBody => 'مرشحات مفيدة، وسياق بشري، ومساحة للتفكير.';
 
   @override
-  String get searchTitle => 'ابحث عن شيء محدد';
-
-  @override
-  String get searchBody =>
-      'ابحث في المنتجات والفئات والمجموعات والمنسقين المعتمدين.';
-
-  @override
   String get searchEmpty => 'جرّب «مصباح» أو «صوت» أو «عطر» أو «سفر».';
 
   @override
@@ -362,22 +355,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filters => 'المرشحات';
-
-  @override
-  String activeFilters(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count مرشحاً نشطاً',
-      few: '$count مرشحات نشطة',
-      two: 'مرشحان نشطان',
-      one: 'مرشح نشط واحد',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get editFilters => 'تعديل المرشحات';
 
   @override
   String get clearFilters => 'مسح المرشحات';

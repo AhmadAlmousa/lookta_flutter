@@ -392,18 +392,6 @@ abstract class AppLocalizations {
   /// **'Useful filters, human context, and room to think.'**
   String get browseBody;
 
-  /// No description provided for @searchTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Find something specific'**
-  String get searchTitle;
-
-  /// No description provided for @searchBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Search approved products, categories, collections, and creators.'**
-  String get searchBody;
-
   /// No description provided for @searchEmpty.
   ///
   /// In en, this message translates to:
@@ -721,18 +709,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filters'**
   String get filters;
-
-  /// No description provided for @activeFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 active filter} other{{count} active filters}}'**
-  String activeFilters(int count);
-
-  /// No description provided for @editFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit filters'**
-  String get editFilters;
 
   /// No description provided for @clearFilters.
   ///

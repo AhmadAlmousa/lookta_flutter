@@ -49,8 +49,6 @@
   "shippingCalculated": "نتحقق من الشحن قبل مغادرتك لُقطة.",
   "browseTitle": "أشياء بوجهة نظر",
   "browseBody": "مرشحات مفيدة، وسياق بشري، ومساحة للتفكير.",
-  "searchTitle": "ابحث عن شيء محدد",
-  "searchBody": "ابحث في المنتجات والفئات والمجموعات والمنسقين المعتمدين.",
   "searchEmpty": "جرّب «مصباح» أو «صوت» أو «عطر» أو «سفر».",
   "curatorStudio": "استوديو التنسيق",
   "adminConsole": "لوحة الإدارة",
@@ -118,15 +116,6 @@
     }
   },
   "filters": "المرشحات",
-  "activeFilters": "{count, plural, =1{مرشح نشط واحد} =2{مرشحان نشطان} few{{count} مرشحات نشطة} other{{count} مرشحاً نشطاً}}",
-  "@activeFilters": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "editFilters": "تعديل المرشحات",
   "clearFilters": "مسح المرشحات",
   "applyFilters": "تطبيق المرشحات",
   "filterNoResultsBody": "لا توجد قطع معتمدة تطابق هذا المرشح بعد. امسحه لعرض جميع المختارات.",

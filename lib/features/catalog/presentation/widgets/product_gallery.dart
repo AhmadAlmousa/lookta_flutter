@@ -17,7 +17,7 @@ class ProductGallery extends StatefulWidget {
     required this.items,
     required this.semanticLabel,
     required this.heroTag,
-    this.onActiveChanged,
+    this.pagePosition,
     super.key,
   });
 
@@ -30,8 +30,13 @@ class ProductGallery extends StatefulWidget {
   /// Shared-element tag matching the originating product card.
   final String heroTag;
 
-  /// Called with the active image URL so the page can tint its backdrop.
-  final ValueChanged<String?>? onActiveChanged;
+  /// Published fractional page while a swipe is in progress.
+  ///
+  /// A notifier rather than a callback: the backdrop has to follow the finger
+  /// rather than the settled page, and routing sixty updates a second through
+  /// the page's `setState` would rebuild the whole product on every frame of
+  /// every swipe. Only the backdrop listens.
+  final ValueNotifier<double>? pagePosition;
 
   @override
   State<ProductGallery> createState() => _ProductGalleryState();
@@ -44,26 +49,25 @@ class _ProductGalleryState extends State<ProductGallery> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _notifyActive());
+    _controller.addListener(_publishPosition);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller
+      ..removeListener(_publishPosition)
+      ..dispose();
     super.dispose();
   }
 
-  void _notifyActive() {
-    if (!mounted) {
-      return;
-    }
-    final active = widget.items.elementAtOrNull(_index);
-    widget.onActiveChanged?.call(active?.url);
+  void _publishPosition() {
+    final position = widget.pagePosition;
+    if (position == null || !_controller.hasClients) return;
+    position.value = _controller.page ?? _index.toDouble();
   }
 
   void _onPageChanged(int index) {
     setState(() => _index = index);
-    _notifyActive();
   }
 
   void _step(int delta) {

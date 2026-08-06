@@ -97,8 +97,6 @@
   "shippingCalculated": "Shipping is checked before you leave Lookta.",
   "browseTitle": "Objects with a point of view",
   "browseBody": "Useful filters, human context, and room to think.",
-  "searchTitle": "Find something specific",
-  "searchBody": "Search approved products, categories, collections, and creators.",
   "searchEmpty": "Try “lamp”, “audio”, “scent”, or “travel”.",
   "curatorStudio": "Curator Studio",
   "adminConsole": "Administrator Console",
@@ -180,15 +178,6 @@
     }
   },
   "filters": "Filters",
-  "activeFilters": "{count, plural, =1{1 active filter} other{{count} active filters}}",
-  "@activeFilters": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "editFilters": "Edit filters",
   "clearFilters": "Clear filters",
   "applyFilters": "Apply filters",
   "filterNoResultsBody": "No approved pieces match this filter yet. Clear it to see the full edit.",

@@ -307,14 +307,39 @@ class _ProductImage extends StatelessWidget {
                 ),
               ),
         PositionedDirectional(
-          top: 8,
-          end: 8,
+          top: 4,
+          end: 4,
           child: LooktaSaveButton(
             isSaved: isLiked,
             onPressed: onLike,
-            compact: true,
+            onImage: true,
           ),
         ),
+        // The Curator rating reads in the corner of the picture rather than as
+        // a bordered pill under the price: at card size the pill was mostly
+        // chrome, and it competed with the two marketplace signals the
+        // guardrail requires it to stay distinguishable from. The accessible
+        // label is unchanged, so a screen reader still hears which of the
+        // three this is.
+        if (product.curatorRating case final rating?)
+          PositionedDirectional(
+            bottom: 8,
+            start: 10,
+            child: Semantics(
+              label: context.l10n.curatorRating(rating.value.toString()),
+              readOnly: true,
+              child: ExcludeSemantics(
+                child: Text(
+                  '${rating.value} / 5',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    shadows: onImageShadows,
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -336,13 +361,10 @@ class _ProductCopy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final signal = product.curatorRating != null
-        ? LooktaTrustSignal(
-            kind: LooktaTrustSignalKind.curatorRating,
-            label: l10n.curatorRating(product.curatorRating!.value.toString()),
-            compact: true,
-          )
-        : product.thirtyDayOrders != null
+    // The Curator rating moved onto the image, so this row now carries only
+    // the marketplace signal — which was always the fallback, and is now the
+    // only thing a pill here can mean.
+    final signal = product.thirtyDayOrders != null
         ? LooktaTrustSignal(
             kind: LooktaTrustSignalKind.orderVolume,
             label: l10n.ordersThirtyDays(product.thirtyDayOrders!),

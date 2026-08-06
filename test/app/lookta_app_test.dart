@@ -38,7 +38,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('catalog-search-field')), findsOneWidget);
-    expect(find.text('ابحث عن شيء محدد'), findsOneWidget);
+    // The app bar names the page; the heading and standfirst that used to
+    // repeat it are gone, so the field is what the route lands on.
+    expect(find.text('بحث'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump();

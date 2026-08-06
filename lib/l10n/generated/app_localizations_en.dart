@@ -173,13 +173,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browseBody => 'Useful filters, human context, and room to think.';
 
   @override
-  String get searchTitle => 'Find something specific';
-
-  @override
-  String get searchBody =>
-      'Search approved products, categories, collections, and creators.';
-
-  @override
   String get searchEmpty => 'Try “lamp”, “audio”, “scent”, or “travel”.';
 
   @override
@@ -365,20 +358,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filters => 'Filters';
-
-  @override
-  String activeFilters(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count active filters',
-      one: '1 active filter',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get editFilters => 'Edit filters';
 
   @override
   String get clearFilters => 'Clear filters';

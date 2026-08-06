@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -50,8 +51,11 @@ class ProductDetailPage extends ConsumerStatefulWidget {
 
 class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   final _scrollController = ScrollController();
+
+  /// Fractional gallery page, written by `ProductGallery` on every frame of a
+  /// swipe and read only by the backdrop.
+  final _galleryPosition = ValueNotifier<double>(0);
   bool _showCompactTitle = false;
-  String? _ambientImageUrl;
   String? _loggedProductId;
 
   String get _placement => widget.placement ?? 'product_detail';
@@ -84,6 +88,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     _scrollController
       ..removeListener(_updateCompactTitle)
       ..dispose();
+    _galleryPosition.dispose();
     super.dispose();
   }
 
@@ -149,8 +154,15 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       ),
       body: Stack(
         children: [
-          if (_ambientImageUrl case final image?)
-            _AmbientBackdrop(imageUrl: image),
+          if (value != null)
+            _AmbientBackdrop(
+              imageUrls: [
+                for (final item in value.gallery)
+                  if (item.kind == ProductMediaKind.image && item.url != null)
+                    item.url!,
+              ],
+              position: _galleryPosition,
+            ),
           product.when(
             data: (item) => item == null
                 ? _Unavailable(onBack: () => Navigator.of(context).maybePop())
@@ -161,8 +173,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                       placement: _placement,
                       campaignId: _campaignId,
                       scrollController: _scrollController,
-                      onActiveImageChanged: (url) =>
-                          setState(() => _ambientImageUrl = url),
+                      galleryPosition: _galleryPosition,
                     ),
                   ),
             error: (error, stackTrace) => _ProductFailure(
@@ -232,27 +243,101 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   }
 }
 
+/// Blurred tint behind the page, following the gallery rather than trailing it.
+///
+/// This used to be one image swapped on `onPageChanged` through the page's own
+/// `setState`. Two things were wrong with that: the change was a hard cut that
+/// arrived only once a swipe had settled, and rebuilding the whole product
+/// detail per swipe was a lot of work for a tint. Now the two adjacent images
+/// are stacked and cross-faded by the fractional page, with a small
+/// counter-slide so the backdrop reads as behind the gallery rather than
+/// glued to it — and nothing above this widget rebuilds.
 class _AmbientBackdrop extends StatelessWidget {
-  const _AmbientBackdrop({required this.imageUrl});
+  const _AmbientBackdrop({required this.imageUrls, required this.position});
 
-  final String imageUrl;
+  final List<String> imageUrls;
+  final ValueListenable<double> position;
 
   @override
   Widget build(BuildContext context) {
+    if (imageUrls.isEmpty) return const SizedBox.shrink();
+    // Reduced motion gets the settled image and no movement at all: this is
+    // decorative, so the honest response to that preference is to stop.
+    final still = MediaQuery.disableAnimationsOf(context);
     return Positioned.fill(
       child: ExcludeSemantics(
         child: ImageFiltered(
           imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
-          child: Opacity(
-            opacity: 0.22,
-            child: Image.network(
-              imageUrl,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              errorBuilder: (context, error, stackTrace) =>
-                  const SizedBox.shrink(),
-            ),
+          child: ValueListenableBuilder<double>(
+            valueListenable: position,
+            builder: (context, page, _) {
+              final clamped = page.clamp(0, imageUrls.length - 1).toDouble();
+              final lower = clamped.floor();
+              final upper = clamped.ceil();
+              final blend = clamped - lower;
+              if (still || lower == upper) {
+                return _AmbientLayer(
+                  url: imageUrls[clamped.round()],
+                  opacity: _ambientOpacity,
+                  shift: 0,
+                );
+              }
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  _AmbientLayer(
+                    url: imageUrls[lower],
+                    opacity: _ambientOpacity * (1 - blend),
+                    shift: -blend * _ambientParallax,
+                  ),
+                  _AmbientLayer(
+                    url: imageUrls[upper],
+                    opacity: _ambientOpacity * blend,
+                    shift: (1 - blend) * _ambientParallax,
+                  ),
+                ],
+              );
+            },
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How much of the page the tint is allowed to be.
+const _ambientOpacity = 0.22;
+
+/// Logical pixels the backdrop slides against a full page of swipe.
+///
+/// Deliberately small. The backdrop is behind text; anything that reads as
+/// motion in its own right competes with what the page is for.
+const _ambientParallax = 28.0;
+
+class _AmbientLayer extends StatelessWidget {
+  const _AmbientLayer({
+    required this.url,
+    required this.opacity,
+    required this.shift,
+  });
+
+  final String url;
+  final double opacity;
+  final double shift;
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.translate(
+      offset: Offset(shift, 0),
+      child: Opacity(
+        opacity: opacity.clamp(0, 1),
+        child: Image.network(
+          url,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          alignment: Alignment.topCenter,
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
         ),
       ),
     );
@@ -291,14 +376,14 @@ class _ProductBody extends ConsumerWidget {
     required this.placement,
     required this.campaignId,
     required this.scrollController,
-    required this.onActiveImageChanged,
+    required this.galleryPosition,
   });
 
   final ProductDetail product;
   final String placement;
   final String? campaignId;
   final ScrollController scrollController;
-  final ValueChanged<String?> onActiveImageChanged;
+  final ValueNotifier<double> galleryPosition;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -317,7 +402,7 @@ class _ProductBody extends ConsumerWidget {
               items: product.gallery,
               semanticLabel: product.title,
               heroTag: 'product-${product.id}',
-              onActiveChanged: onActiveImageChanged,
+              pagePosition: galleryPosition,
             );
             final details = _ProductDetails(product: product);
 
