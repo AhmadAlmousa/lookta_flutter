@@ -846,6 +846,8 @@ as $$
       end,
     'positive_feedback_percent', product.positive_feedback_percent,
     'orders_30d', product.orders_30d,
+    'avg_evaluation_rating', product.avg_evaluation_rating,
+    'evaluation_count', product.evaluation_count,
     'curator_rating',
       coalesce(product.admin_rating_override, product.curator_rating),
     'shop_name', product.source_shop_name,

@@ -100,7 +100,9 @@ create or replace function public.create_product_draft(
   p_price_amount numeric default null,
   p_price_currency text default null,
   p_positive_feedback_percent numeric default null,
-  p_orders_30d integer default null
+  p_orders_30d integer default null,
+  p_avg_evaluation_rating numeric default null,
+  p_evaluation_count integer default null
 )
 returns public.products
 language plpgsql
@@ -176,7 +178,9 @@ begin
     title_ar,
     description_ar,
     ali_product_id,
-    source_url
+    source_url,
+    avg_evaluation_rating,
+    evaluation_count
   )
   values (
     (select auth.uid()),
@@ -186,7 +190,18 @@ begin
     trim(p_title_ar),
     coalesce(p_description_ar, ''),
     trim(p_ali_product_id),
-    p_source_url
+    p_source_url,
+    -- Clamped rather than refused, like the snapshot columns below: a
+    -- provider oddity must not fail an otherwise good import. Null stays
+    -- null, because "no rating yet" and "rated zero" are different claims.
+    case
+      when p_avg_evaluation_rating is not null
+      then least(greatest(p_avg_evaluation_rating, 0), 5)
+    end,
+    case
+      when p_evaluation_count is not null
+      then greatest(p_evaluation_count, 0)
+    end
   )
   returning * into created;
 

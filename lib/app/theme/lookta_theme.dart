@@ -27,6 +27,13 @@ abstract final class LooktaTheme {
     final orderSignal = isDark
         ? const Color(0xFF98C8F1)
         : const Color(0xFF2D618C);
+    // Plum, because the three signals beside it are olive, blue and
+    // terracotta and this one has to be told apart from the terracotta
+    // Curator rating at a glance. Both values clear 4.5:1 against the tinted
+    // signal background: 5.81:1 light, 6.58:1 dark.
+    final marketplaceRatingSignal = isDark
+        ? const Color(0xFFCFB2E8)
+        : const Color(0xFF6A4A86);
     final curatorSignal = isDark
         ? const Color(0xFFF3A38E)
         : const Color(0xFF9C4934);
@@ -201,6 +208,7 @@ abstract final class LooktaTheme {
           lime: lime,
           positiveSignal: positiveSignal,
           orderSignal: orderSignal,
+          marketplaceRatingSignal: marketplaceRatingSignal,
           curatorSignal: curatorSignal,
           success: success,
           warning: warning,

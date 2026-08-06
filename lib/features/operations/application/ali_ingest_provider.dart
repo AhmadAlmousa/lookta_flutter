@@ -30,6 +30,8 @@ class AliIngestPreview {
     this.priceCurrency,
     this.positiveFeedbackPercent,
     this.orders30d,
+    this.marketplaceRating,
+    this.marketplaceReviewCount,
   });
 
   /// Creates a presentation preview from the validated transport contract.
@@ -53,6 +55,8 @@ class AliIngestPreview {
       // own types vary, so the numbers are recovered here rather than there.
       positiveFeedbackPercent: _percent(response.trust.positiveFeedbackPercent),
       orders30d: _count(response.trust.thirtyDayOrders),
+      marketplaceRating: _rating(response.trust.marketplaceRating),
+      marketplaceReviewCount: _count(response.trust.marketplaceReviewCount),
     );
   }
 
@@ -113,6 +117,15 @@ class AliIngestPreview {
   /// Store order volume at import.
   final int? orders30d;
 
+  /// AliExpress shopper rating at import, on the provider's zero-to-five scale.
+  ///
+  /// Dropshipping-only, so null whenever that grant is absent or lapsed even
+  /// though the affiliate reply beside it was complete.
+  final double? marketplaceRating;
+
+  /// How many provider buyers had rated the product at import.
+  final int? marketplaceReviewCount;
+
   /// Number of provider options this import would create.
   int get variantCount => variants.length;
 }
@@ -124,6 +137,16 @@ class AliIngestPreview {
 double? _percent(Object? value) {
   final parsed = _number(value);
   return parsed != null && parsed >= 0 && parsed <= 100 ? parsed : null;
+}
+
+/// Reads a zero-to-five rating the provider may have sent as a string.
+///
+/// Out of range reads as absent for the same reason [_percent] does: a value
+/// above five means the field was misread, and rounding it down to five would
+/// publish a perfect score nobody gave.
+double? _rating(Object? value) {
+  final parsed = _number(value);
+  return parsed != null && parsed >= 0 && parsed <= 5 ? parsed : null;
 }
 
 /// Reads an order count the provider may have sent as a number or a string.

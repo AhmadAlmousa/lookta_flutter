@@ -287,16 +287,25 @@ final class AliIngestTrust {
   const AliIngestTrust({
     required this.positiveFeedbackPercent,
     required this.thirtyDayOrders,
+    required this.marketplaceRating,
+    required this.marketplaceReviewCount,
   });
 
   /// Parses the trust portion of the response.
   factory AliIngestTrust.fromJson(Object? value) {
-    const fields = <String>{'positive_feedback_percent', 'orders_30d'};
+    const fields = <String>{
+      'positive_feedback_percent',
+      'orders_30d',
+      'avg_evaluation_rating',
+      'evaluation_count',
+    };
     final json = ContractValidation.object(value, 'ali-ingest trust');
     ContractValidation.rejectUnknownFields(json, fields, 'ali-ingest trust');
     return AliIngestTrust(
       positiveFeedbackPercent: json['positive_feedback_percent'],
       thirtyDayOrders: json['orders_30d'],
+      marketplaceRating: json['avg_evaluation_rating'],
+      marketplaceReviewCount: json['evaluation_count'],
     );
   }
 
@@ -305,6 +314,15 @@ final class AliIngestTrust {
 
   /// Provider order-volume value, if supplied.
   final Object? thirtyDayOrders;
+
+  /// Provider shopper rating on its own zero-to-five scale, if supplied.
+  ///
+  /// Dropshipping-only: the affiliate reply carries no such field, so this is
+  /// null whenever the provider grant is absent or lapsed.
+  final Object? marketplaceRating;
+
+  /// How many provider buyers rated the product, if supplied.
+  final Object? marketplaceReviewCount;
 }
 
 /// Completeness information required before a curator can continue.

@@ -13,6 +13,7 @@ class LooktaTokens extends ThemeExtension<LooktaTokens> {
     required this.lime,
     required this.positiveSignal,
     required this.orderSignal,
+    required this.marketplaceRatingSignal,
     required this.curatorSignal,
     required this.success,
     required this.warning,
@@ -51,6 +52,13 @@ class LooktaTokens extends ThemeExtension<LooktaTokens> {
 
   /// Foreground for recent order-volume signals.
   final Color orderSignal;
+
+  /// Foreground for the AliExpress shopper rating and its review count.
+  ///
+  /// A fourth hue rather than a reuse of [curatorSignal]: the two are both
+  /// zero-to-five ratings and share a page, so sharing a colour is what would
+  /// make them read as one measurement.
+  final Color marketplaceRatingSignal;
 
   /// Foreground for Lookta Curator-rating signals.
   final Color curatorSignal;
@@ -101,6 +109,7 @@ class LooktaTokens extends ThemeExtension<LooktaTokens> {
     Color? lime,
     Color? positiveSignal,
     Color? orderSignal,
+    Color? marketplaceRatingSignal,
     Color? curatorSignal,
     Color? success,
     Color? warning,
@@ -124,6 +133,8 @@ class LooktaTokens extends ThemeExtension<LooktaTokens> {
       lime: lime ?? this.lime,
       positiveSignal: positiveSignal ?? this.positiveSignal,
       orderSignal: orderSignal ?? this.orderSignal,
+      marketplaceRatingSignal:
+          marketplaceRatingSignal ?? this.marketplaceRatingSignal,
       curatorSignal: curatorSignal ?? this.curatorSignal,
       success: success ?? this.success,
       warning: warning ?? this.warning,
@@ -156,6 +167,13 @@ class LooktaTokens extends ThemeExtension<LooktaTokens> {
       positiveSignal:
           Color.lerp(positiveSignal, other.positiveSignal, t) ?? positiveSignal,
       orderSignal: Color.lerp(orderSignal, other.orderSignal, t) ?? orderSignal,
+      marketplaceRatingSignal:
+          Color.lerp(
+            marketplaceRatingSignal,
+            other.marketplaceRatingSignal,
+            t,
+          ) ??
+          marketplaceRatingSignal,
       curatorSignal:
           Color.lerp(curatorSignal, other.curatorSignal, t) ?? curatorSignal,
       success: Color.lerp(success, other.success, t) ?? success,
@@ -191,6 +209,7 @@ extension LooktaThemeContext on BuildContext {
         lime: Color(0xFFBEDB63),
         positiveSignal: Color(0xFF4E6428),
         orderSignal: Color(0xFF2D618C),
+        marketplaceRatingSignal: Color(0xFF6A4A86),
         curatorSignal: Color(0xFF9C4934),
         success: Color(0xFF2D6A4F),
         warning: Color(0xFF815600),

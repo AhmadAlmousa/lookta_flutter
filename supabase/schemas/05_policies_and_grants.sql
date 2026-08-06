@@ -1366,6 +1366,11 @@ grant execute on function public.log_page_event_context(
 )
 to anon, authenticated;
 
+-- The full signature, arguments with defaults included. Postgres identifies a
+-- function by every argument type it declares, so the nine-argument spelling
+-- this line carried until 12 August 2026 named a function that stopped
+-- existing when `p_source_payload` and the four frozen source facts were
+-- appended, and re-applying this file would have failed on it.
 grant execute on function public.create_product_draft(
   text,
   uuid,
@@ -1375,7 +1380,14 @@ grant execute on function public.create_product_draft(
   text,
   text,
   jsonb,
-  jsonb
+  jsonb,
+  jsonb,
+  numeric,
+  text,
+  numeric,
+  integer,
+  numeric,
+  integer
 )
 to authenticated;
 grant execute on function public.save_product_draft(uuid, integer, jsonb)

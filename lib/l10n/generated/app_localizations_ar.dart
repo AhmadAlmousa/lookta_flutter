@@ -64,6 +64,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String marketplaceRatingWithReviews(String rating, String count) {
+    return '$rating / 5 على AliExpress · $count تقييماً';
+  }
+
+  @override
+  String marketplaceRatingOnly(String rating) {
+    return '$rating / 5 على AliExpress';
+  }
+
+  @override
+  String marketplaceReviewsOnly(String count) {
+    return '$count تقييماً على AliExpress';
+  }
+
+  @override
   String curatorRating(String value) {
     return 'تقييم المنسّق: $value / 5';
   }

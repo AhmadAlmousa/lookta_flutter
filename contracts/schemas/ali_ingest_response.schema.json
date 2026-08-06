@@ -52,7 +52,18 @@
       "additionalProperties": false,
       "properties": {
         "positive_feedback_percent": {},
-        "orders_30d": {}
+        "orders_30d": {},
+        "avg_evaluation_rating": {
+          "description": "The AliExpress shopper rating average, out of 5, exactly as the Dropshipping reply gave it. Never the Lookta Curator rating. Null when the Dropshipping grant is lapsed: the affiliate reply carries no rating, so there is no fallback value.",
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "evaluation_count": {
+          "description": "How many AliExpress evaluations that average is drawn from. Null on the same terms as the rating, and never to be labelled as orders.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        }
       }
     },
     "media": {

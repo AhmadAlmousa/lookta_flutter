@@ -180,6 +180,8 @@ class _DraftFormState extends ConsumerState<_DraftForm> {
         priceCurrency: preview.priceCurrency,
         positiveFeedbackPercent: preview.positiveFeedbackPercent,
         orders30d: preview.orders30d,
+        marketplaceRating: preview.marketplaceRating,
+        marketplaceReviewCount: preview.marketplaceReviewCount,
       );
       ref.invalidate(ownedProductsProvider);
       if (!mounted) {

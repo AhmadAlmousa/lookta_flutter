@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/lookta_tokens.dart';
+import '../../../../core/foundation/latin_digits.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_content_widgets.dart';
 import '../../../../shared/widgets/lookta_image.dart';
@@ -90,10 +91,14 @@ class _CrumbSeparator extends StatelessWidget {
   }
 }
 
-/// Separate positive-feedback, order-volume, and Curator-rating cards.
+/// Separate positive-feedback, order-volume, marketplace-rating, and
+/// Curator-rating cards.
 ///
-/// The three values are never combined or averaged: two describe the source
-/// listing and one is Lookta's own evaluation.
+/// The values are never combined or averaged: three describe the source
+/// listing and one is Lookta's own evaluation. The marketplace rating and the
+/// Curator rating share a zero-to-five scale and nothing else, so they are
+/// given different hues, different icons, and — because a Wrap can put them
+/// side by side on a wide screen — a label each that names whose rating it is.
 class ProductTrustSignals extends StatelessWidget {
   /// Creates the trust block for [product].
   const ProductTrustSignals({required this.product, super.key});
@@ -104,6 +109,7 @@ class ProductTrustSignals extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final marketplace = _marketplaceLabel(context);
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -118,6 +124,11 @@ class ProductTrustSignals extends StatelessWidget {
             kind: LooktaTrustSignalKind.orderVolume,
             label: l10n.ordersThirtyDays(orders),
           ),
+        if (marketplace case final label?)
+          LooktaTrustSignal(
+            kind: LooktaTrustSignalKind.marketplaceRating,
+            label: label,
+          ),
         if (product.curatorRating case final rating?)
           LooktaTrustSignal(
             kind: LooktaTrustSignalKind.curatorRating,
@@ -125,6 +136,31 @@ class ProductTrustSignals extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// The AliExpress rating and its sample size as one label, or null.
+  ///
+  /// One signal rather than two, because an average without the number of
+  /// buyers behind it is the form of this figure that misleads: 5.0 from two
+  /// buyers and 4.6 from nine thousand are not comparable, and separate chips
+  /// would let a Wrap put them on different lines.
+  String? _marketplaceLabel(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final rating = product.marketplaceRating;
+    final count = product.marketplaceReviewCount;
+    final reviews = count == null ? null : LatinDigits.decimal(locale, count);
+    return switch ((rating, reviews)) {
+      (final value?, final total?) => l10n.marketplaceRatingWithReviews(
+        LatinDigits.decimal(locale, value),
+        total,
+      ),
+      (final value?, null) => l10n.marketplaceRatingOnly(
+        LatinDigits.decimal(locale, value),
+      ),
+      (null, final total?) => l10n.marketplaceReviewsOnly(total),
+      (null, null) => null,
+    };
   }
 }
 

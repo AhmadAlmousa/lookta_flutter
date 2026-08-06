@@ -14,6 +14,9 @@ enum LooktaTrustSignalKind {
   /// AliExpress order volume over the last 30 days.
   orderVolume,
 
+  /// The AliExpress shopper rating and how many buyers left one.
+  marketplaceRating,
+
   /// Lookta's independent Curator rating.
   curatorRating,
 }
@@ -47,6 +50,12 @@ class LooktaTrustSignal extends StatelessWidget {
       LooktaTrustSignalKind.orderVolume => (
         context.lookta.orderSignal,
         Icons.shopping_bag_outlined,
+      ),
+      LooktaTrustSignalKind.marketplaceRating => (
+        context.lookta.marketplaceRatingSignal,
+        // A group of people, not a star. A star here would be read as the
+        // page's rating, and the page's rating is the Curator's.
+        Icons.groups_outlined,
       ),
       LooktaTrustSignalKind.curatorRating => (
         context.lookta.curatorSignal,

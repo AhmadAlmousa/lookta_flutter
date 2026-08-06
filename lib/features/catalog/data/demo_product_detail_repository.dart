@@ -43,6 +43,16 @@ class DemoProductDetailRepository implements ProductDetailRepository {
       price: product.price,
       positiveFeedback: product.positiveFeedback?.toDouble(),
       thirtyDayOrders: product.thirtyDayOrders,
+      // Invented like every other value in this repository, but derived so the
+      // demo build shows a marketplace rating that disagrees with the Curator
+      // rating beside it — which is the case the separated treatment exists
+      // for, and the one a fixture of matching numbers would never exercise.
+      marketplaceRating: product.positiveFeedback == null
+          ? null
+          : ((product.positiveFeedback! / 20) * 10).roundToDouble() / 10,
+      marketplaceReviewCount: product.thirtyDayOrders == null
+          ? null
+          : product.thirtyDayOrders! * 3,
       curatorRating: product.curatorRating,
       category: ProductCategoryRef(
         id: product.categoryId,

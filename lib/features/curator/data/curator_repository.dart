@@ -238,6 +238,8 @@ class CuratorRepository {
     String? priceCurrency,
     num? positiveFeedbackPercent,
     int? orders30d,
+    num? marketplaceRating,
+    int? marketplaceReviewCount,
   }) {
     return _guard(() async {
       final row = await _client.rpc<Map<String, Object?>>(
@@ -279,6 +281,8 @@ class CuratorRepository {
           'p_price_currency': priceCurrency,
           'p_positive_feedback_percent': positiveFeedbackPercent,
           'p_orders_30d': orders30d,
+          'p_avg_evaluation_rating': marketplaceRating,
+          'p_evaluation_count': marketplaceReviewCount,
         },
       );
       return CuratorProduct.fromRow(row);

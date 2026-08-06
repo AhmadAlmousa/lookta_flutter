@@ -65,6 +65,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String marketplaceRatingWithReviews(String rating, String count) {
+    return '$rating / 5 on AliExpress · $count reviews';
+  }
+
+  @override
+  String marketplaceRatingOnly(String rating) {
+    return '$rating / 5 on AliExpress';
+  }
+
+  @override
+  String marketplaceReviewsOnly(String count) {
+    return '$count AliExpress reviews';
+  }
+
+  @override
   String curatorRating(String value) {
     return 'Curator rating: $value / 5';
   }

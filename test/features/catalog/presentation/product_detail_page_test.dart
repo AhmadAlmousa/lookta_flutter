@@ -64,6 +64,18 @@ void main() {
       ),
       findsOneWidget,
     );
+    // The AliExpress rating reaches the real page through the repository, not
+    // only through the widget's own test: it is the fourth signal and the one
+    // most easily dropped between the read model and the block. Matched on
+    // "/ 5 على" rather than the marketplace name, which the positive-feedback
+    // label beside it also carries.
+    expect(
+      find.descendant(
+        of: details,
+        matching: find.textContaining('/ 5 على AliExpress'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

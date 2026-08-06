@@ -14,6 +14,9 @@
   --coral: #ef6a51;
   --coral-dark: #c74231;
   --lime: #dbe96d;
+  /* Same plum as the app's marketplaceRatingSignal token, so the AliExpress
+     rating reads identically on both surfaces. */
+  --marketplace: #6a4a86;
   --line: rgba(25, 27, 27, 0.17);
   --shadow: 0 26px 55px rgba(69, 54, 39, 0.14),
     0 4px 14px rgba(69, 54, 39, 0.08);
@@ -371,9 +374,15 @@ a:focus-visible {
 }
 
 /* Lookta's own editorial rating is not a marketplace measure, so it carries a
-   different accent from the two AliExpress signals beside it. */
+   different accent from the AliExpress signals beside it. The marketplace
+   rating shares that scale and needs its own accent for the same reason: two
+   unaccented zero-to-five figures on one page read as one measurement. */
 .curator-signal {
   border-inline-start: 3px solid var(--coral);
+}
+
+.marketplace-signal {
+  border-inline-start: 3px solid var(--marketplace);
 }
 
 .market-picker {
@@ -609,7 +618,9 @@ a:focus-visible {
 }
 
 .detail-signals {
-  grid-template-columns: repeat(3, 1fr);
+  /* Not a fixed count: the marketplace-rating cell renders only when the
+     provider sent one, so this block is three cells or four. */
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
 }
 
 .editorial-note {
@@ -787,6 +798,11 @@ a:focus-visible {
     border-block-start: 3px solid var(--coral);
   }
 
+  .marketplace-signal {
+    border-inline-start: 0;
+    border-block-start: 3px solid var(--marketplace);
+  }
+
   .site-footer {
     padding-block: 44px;
     flex-direction: column;
@@ -816,6 +832,7 @@ a:focus-visible {
     --coral: #ff8067;
     --coral-dark: #ff9b85;
     --lime: #cddd58;
+    --marketplace: #cfb2e8;
     --line: rgba(244, 239, 228, 0.18);
     --shadow: 0 26px 55px rgba(0, 0, 0, 0.34),
       0 4px 14px rgba(0, 0, 0, 0.25);

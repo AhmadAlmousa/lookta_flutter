@@ -1868,6 +1868,7 @@ export type Database = {
           ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
+          avg_evaluation_rating: number | null;
           category_id: string;
           cons: Json;
           created_at: string;
@@ -1876,6 +1877,7 @@ export type Database = {
           discovery_score: number;
           editor_revision: number;
           editorial_reason_ar: string;
+          evaluation_count: number | null;
           id: string;
           is_discovery_pinned: boolean;
           orders_30d: number | null;
@@ -1904,6 +1906,7 @@ export type Database = {
           ali_change_diff?: Json | null;
           ali_product_id: string;
           approved_at?: string | null;
+          avg_evaluation_rating?: number | null;
           category_id: string;
           cons?: Json;
           created_at?: string;
@@ -1912,6 +1915,7 @@ export type Database = {
           discovery_score?: number;
           editor_revision?: number;
           editorial_reason_ar?: string;
+          evaluation_count?: number | null;
           id?: string;
           is_discovery_pinned?: boolean;
           orders_30d?: number | null;
@@ -1940,6 +1944,7 @@ export type Database = {
           ali_change_diff?: Json | null;
           ali_product_id?: string;
           approved_at?: string | null;
+          avg_evaluation_rating?: number | null;
           category_id?: string;
           cons?: Json;
           created_at?: string;
@@ -1948,6 +1953,7 @@ export type Database = {
           discovery_score?: number;
           editor_revision?: number;
           editorial_reason_ar?: string;
+          evaluation_count?: number | null;
           id?: string;
           is_discovery_pinned?: boolean;
           orders_30d?: number | null;
@@ -2609,8 +2615,10 @@ export type Database = {
       create_product_draft: {
         Args: {
           p_ali_product_id: string;
+          p_avg_evaluation_rating?: number;
           p_category_id: string;
           p_description_ar?: string;
+          p_evaluation_count?: number;
           p_media?: Json;
           p_orders_30d?: number;
           p_positive_feedback_percent?: number;
@@ -2629,6 +2637,7 @@ export type Database = {
           ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
+          avg_evaluation_rating: number | null;
           category_id: string;
           cons: Json;
           created_at: string;
@@ -2637,6 +2646,7 @@ export type Database = {
           discovery_score: number;
           editor_revision: number;
           editorial_reason_ar: string;
+          evaluation_count: number | null;
           id: string;
           is_discovery_pinned: boolean;
           orders_30d: number | null;
@@ -2734,6 +2744,7 @@ export type Database = {
           ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
+          avg_evaluation_rating: number | null;
           category_id: string;
           cons: Json;
           created_at: string;
@@ -2742,6 +2753,7 @@ export type Database = {
           discovery_score: number;
           editor_revision: number;
           editorial_reason_ar: string;
+          evaluation_count: number | null;
           id: string;
           is_discovery_pinned: boolean;
           orders_30d: number | null;
@@ -2839,6 +2851,7 @@ export type Database = {
           ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
+          avg_evaluation_rating: number | null;
           category_id: string;
           cons: Json;
           created_at: string;
@@ -2847,6 +2860,7 @@ export type Database = {
           discovery_score: number;
           editor_revision: number;
           editorial_reason_ar: string;
+          evaluation_count: number | null;
           id: string;
           is_discovery_pinned: boolean;
           orders_30d: number | null;
@@ -2899,6 +2913,7 @@ export type Database = {
           ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
+          avg_evaluation_rating: number | null;
           category_id: string;
           cons: Json;
           created_at: string;
@@ -2907,6 +2922,7 @@ export type Database = {
           discovery_score: number;
           editor_revision: number;
           editorial_reason_ar: string;
+          evaluation_count: number | null;
           id: string;
           is_discovery_pinned: boolean;
           orders_30d: number | null;
@@ -2991,6 +3007,7 @@ export type Database = {
           ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
+          avg_evaluation_rating: number | null;
           category_id: string;
           cons: Json;
           created_at: string;
@@ -2999,6 +3016,7 @@ export type Database = {
           discovery_score: number;
           editor_revision: number;
           editorial_reason_ar: string;
+          evaluation_count: number | null;
           id: string;
           is_discovery_pinned: boolean;
           orders_30d: number | null;
@@ -3044,6 +3062,7 @@ export type Database = {
           ali_change_diff: Json | null;
           ali_product_id: string;
           approved_at: string | null;
+          avg_evaluation_rating: number | null;
           category_id: string;
           cons: Json;
           created_at: string;
@@ -3052,6 +3071,7 @@ export type Database = {
           discovery_score: number;
           editor_revision: number;
           editorial_reason_ar: string;
+          evaluation_count: number | null;
           id: string;
           is_discovery_pinned: boolean;
           orders_30d: number | null;

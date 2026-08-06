@@ -270,6 +270,8 @@ class ProductDetail {
     this.price,
     this.positiveFeedback,
     this.thirtyDayOrders,
+    this.marketplaceRating,
+    this.marketplaceReviewCount,
     this.curatorRating,
     this.shopName,
   });
@@ -310,6 +312,16 @@ class ProductDetail {
       thirtyDayOrders: ContractValidation.nullableNonNegativeInteger(
         json,
         'orders_30d',
+      ),
+      marketplaceRating: ContractValidation.nullableNumber(
+        json,
+        'avg_evaluation_rating',
+        minimum: 0,
+        maximum: 5,
+      ),
+      marketplaceReviewCount: ContractValidation.nullableNonNegativeInteger(
+        json,
+        'evaluation_count',
       ),
       curatorRating: rating == null ? null : CuratorRating(rating),
       shopName: ContractValidation.nullableString(json, 'shop_name'),
@@ -353,6 +365,19 @@ class ProductDetail {
 
   /// Source order volume over the last thirty days. Never called reviews.
   final int? thirtyDayOrders;
+
+  /// AliExpress shopper rating on its own zero-to-five scale.
+  ///
+  /// Deliberately a plain number rather than a [CuratorRating]: the two share
+  /// a scale and nothing else, and a shared type is how a marketplace average
+  /// would eventually be rendered as Lookta's own verdict.
+  final double? marketplaceRating;
+
+  /// How many AliExpress buyers left a rating.
+  ///
+  /// This is the only figure on the page that may be described as reviews.
+  /// [positiveFeedback] and [thirtyDayOrders] never may.
+  final int? marketplaceReviewCount;
 
   /// Lookta's own zero-to-five editorial evaluation.
   final CuratorRating? curatorRating;
@@ -414,6 +439,8 @@ class ProductDetail {
     price: price,
     positiveFeedback: positiveFeedback,
     thirtyDayOrders: thirtyDayOrders,
+    marketplaceRating: marketplaceRating,
+    marketplaceReviewCount: marketplaceReviewCount,
     curatorRating: curatorRating,
     shopName: shopName,
     category: category,

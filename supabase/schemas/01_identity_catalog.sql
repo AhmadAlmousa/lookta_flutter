@@ -140,6 +140,13 @@ create table public.products (
     or positive_feedback_percent between 0 and 100
   ),
   orders_30d integer check (orders_30d is null or orders_30d >= 0),
+  avg_evaluation_rating numeric(2, 1) check (
+    avg_evaluation_rating is null
+    or avg_evaluation_rating between 0 and 5
+  ),
+  evaluation_count integer check (
+    evaluation_count is null or evaluation_count >= 0
+  ),
   curator_rating numeric(2, 1) check (curator_rating between 0 and 5),
   admin_rating_override numeric(2, 1) check (
     admin_rating_override between 0 and 5
@@ -178,6 +185,13 @@ comment on column public.products.positive_feedback_percent is
   'AliExpress positive-feedback percentage; never label this as reviews.';
 comment on column public.products.orders_30d is
   'AliExpress Orders · 30 days demand signal, distinct from feedback.';
+comment on column public.products.avg_evaluation_rating is
+  'AliExpress shopper rating out of 5. It is the provider''s average of '
+  'what its own buyers said; it is never Lookta''s Curator rating and must '
+  'never be labelled as one.';
+comment on column public.products.evaluation_count is
+  'How many AliExpress evaluations that provider average is drawn from; '
+  'never label this as orders, and never as Lookta reviews.';
 
 create index products_owner_id_idx on public.products (owner_id);
 create index products_category_id_idx on public.products (category_id);

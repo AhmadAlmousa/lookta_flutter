@@ -236,6 +236,12 @@ export default {
             "lastest_volume",
             "orders_30d",
           ]) ?? catalog.orders30d,
+          // No affiliate fallback, unlike the two fields above: the affiliate
+          // `productdetail.get` reply carries neither figure, so Dropshipping
+          // is not a supplement here but the only source. Null therefore
+          // means the grant is lapsed, not that nobody has rated the product.
+          avg_evaluation_rating: catalog.avgEvaluationRating,
+          evaluation_count: catalog.evaluationCount,
         },
         // What the curator is accepting as the baseline. Frozen into
         // `ali_product_snapshots` by the draft writer, and the only thing

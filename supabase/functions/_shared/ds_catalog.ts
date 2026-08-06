@@ -29,6 +29,8 @@ export interface DsCatalog {
   storeCountry: string | null;
   positiveFeedbackPercent: number | null;
   orders30d: number | null;
+  avgEvaluationRating: number | null;
+  evaluationCount: number | null;
   payload: Record<string, unknown>;
 }
 
@@ -41,6 +43,8 @@ export const noDsCatalog: DsCatalog = {
   storeCountry: null,
   positiveFeedbackPercent: null,
   orders30d: null,
+  avgEvaluationRating: null,
+  evaluationCount: null,
   payload: {},
 };
 
@@ -217,6 +221,14 @@ export function normalizeDsCatalog(result: Record<string, unknown>): DsCatalog {
   const feedback = numberFrom(
     findProviderValue(result, ["evaluate_rate", "positive_feedback_rate"]),
   );
+  // Both arrive as Strings in `ae_item_base_info_dto`, documented as
+  // "Average rating stars, 1-5" and "Evaluation number".
+  const rating = numberFrom(
+    findProviderValue(result, ["avg_evaluation_rating"]),
+  );
+  const evaluations = numberFrom(
+    findProviderValue(result, ["evaluation_count"]),
+  );
   return {
     variants: variantsFrom(result),
     properties: propertiesFrom(result),
@@ -236,6 +248,20 @@ export function normalizeDsCatalog(result: Record<string, unknown>): DsCatalog {
     orders30d: numberFrom(
       findProviderValue(result, ["sales_count", "lastest_volume"]),
     ),
+    // Dropped, not clamped. The scale is 0 to 5, so a 9 says the field was
+    // misread — a different key, a percentage, a count — and clamping it to 5
+    // would publish "perfect" on a product nobody has vouched for. Zero is
+    // inside the scale and survives: a badly rated product is not an absent
+    // one.
+    avgEvaluationRating: rating === null || rating < 0 || rating > 5
+      ? null
+      : rating,
+    // Floored rather than dropped, because the count is only ever a tally:
+    // below zero is impossible and reads as none, and a fractional review
+    // does not exist.
+    evaluationCount: evaluations === null
+      ? null
+      : Math.max(0, Math.trunc(evaluations)),
     payload: evidenceFrom(result),
   };
 }

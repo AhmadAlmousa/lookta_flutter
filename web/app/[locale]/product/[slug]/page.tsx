@@ -70,9 +70,14 @@ export default async function ProductPage({
   const highlights = product.use_cases?.length
     ? product.use_cases
     : product.pros ?? []
-  // `aggregateRating` is deliberately absent. The Curator rating is Lookta's
-  // own editorial evaluation, not an average of shopper reviews, and
-  // publishing it as one would misdescribe it.
+  // `aggregateRating` is deliberately absent, now for two reasons rather than
+  // one. The Curator rating is Lookta's own editorial evaluation, not an
+  // average of shopper reviews, and publishing it as one would misdescribe it.
+  // `avg_evaluation_rating` *is* such an average, so that objection does not
+  // apply to it — but emitting it would put AliExpress's stars on Lookta's own
+  // search result, against a review corpus Lookta does not host and cannot
+  // link to. That is a product decision nobody has made, so it stays absent
+  // until someone does.
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -163,6 +168,25 @@ export default async function ProductPage({
                   : formatCount(locale, product.orders_30d)}
               </dd>
             </div>
+            {/* Rendered only when the provider sent something, because a dash
+                here would claim AliExpress has no rating for this product when
+                what actually happened is that the Dropshipping grant was not
+                connected at import. The two cells above are always present, so
+                their dash does mean "not reported". */}
+            {product.avg_evaluation_rating != null ||
+            product.evaluation_count != null ? (
+              <div className="marketplace-signal">
+                <dt>{copy.marketplaceRating}</dt>
+                <dd>
+                  {product.avg_evaluation_rating != null
+                    ? `${product.avg_evaluation_rating} / 5`
+                    : '—'}
+                  {product.evaluation_count != null
+                    ? ` · ${formatCount(locale, product.evaluation_count)} ${copy.marketplaceReviews}`
+                    : ''}
+                </dd>
+              </div>
+            ) : null}
             <div className="curator-signal">
               <dt>{copy.curatorRating}</dt>
               <dd>{product.curator_rating ?? '—'} / 5</dd>

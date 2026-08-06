@@ -282,6 +282,8 @@ class FakeCuratorRepository implements CuratorRepository {
     String? priceCurrency,
     num? positiveFeedbackPercent,
     int? orders30d,
+    num? marketplaceRating,
+    int? marketplaceReviewCount,
   }) async {
     if (products.any((row) => row['ali_product_id'] == aliProductId)) {
       // `products_ali_product_id_key`: the catalogue holds one editorial
@@ -315,6 +317,8 @@ class FakeCuratorRepository implements CuratorRepository {
       'price_currency': priceCurrency,
       'positive_feedback_percent': positiveFeedbackPercent,
       'orders_30d': orders30d,
+      'avg_evaluation_rating': marketplaceRating,
+      'evaluation_count': marketplaceReviewCount,
       'updated_at': _now(),
     };
     products.add(product);

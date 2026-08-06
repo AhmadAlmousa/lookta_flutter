@@ -27,6 +27,11 @@ export interface PublicProduct {
 
 export interface PublicProductDetail extends PublicProduct {
   editorial_reason?: string | null
+  // AliExpress's own shopper rating and how many buyers left one. Detail-only
+  // on purpose: a fourth figure on a product card is noise, and this pair only
+  // means anything read together.
+  avg_evaluation_rating?: number | null
+  evaluation_count?: number | null
   pros?: string[] | null
   cons?: string[] | null
   use_cases?: string[] | null
@@ -75,6 +80,8 @@ const demoProducts: Record<Locale, PublicProductDetail[]> = {
       price_currency: 'SAR',
       positive_feedback_percent: 96.8,
       orders_30d: 842,
+      avg_evaluation_rating: 4.8,
+      evaluation_count: 2526,
       curator_rating: 4.5,
       hero_image_url: '/lookta-folio-hero.png',
       pros: ['إضاءة لا تُتعب العين', 'مساحة صغيرة على المكتب'],
@@ -106,6 +113,8 @@ const demoProducts: Record<Locale, PublicProductDetail[]> = {
       price_currency: 'SAR',
       positive_feedback_percent: 95.2,
       orders_30d: 316,
+      avg_evaluation_rating: 4.8,
+      evaluation_count: 948,
       curator_rating: 4.4,
       hero_image_url: '/lookta-folio-hero.png',
     },
@@ -118,6 +127,8 @@ const demoProducts: Record<Locale, PublicProductDetail[]> = {
       price_currency: 'SAR',
       positive_feedback_percent: 97.4,
       orders_30d: 1270,
+      avg_evaluation_rating: 4.9,
+      evaluation_count: 3810,
       curator_rating: 4.5,
       hero_image_url: '/lookta-folio-hero.png',
     },
@@ -135,6 +146,8 @@ const demoProducts: Record<Locale, PublicProductDetail[]> = {
       price_currency: 'SAR',
       positive_feedback_percent: 96.8,
       orders_30d: 842,
+      avg_evaluation_rating: 4.8,
+      evaluation_count: 2526,
       curator_rating: 4.5,
       hero_image_url: '/lookta-folio-hero.png',
       pros: ['Light that does not tire the eye', 'Keeps its footprint small'],
@@ -166,6 +179,8 @@ const demoProducts: Record<Locale, PublicProductDetail[]> = {
       price_currency: 'SAR',
       positive_feedback_percent: 95.2,
       orders_30d: 316,
+      avg_evaluation_rating: 4.8,
+      evaluation_count: 948,
       curator_rating: 4.4,
       hero_image_url: '/lookta-folio-hero.png',
     },
@@ -179,6 +194,8 @@ const demoProducts: Record<Locale, PublicProductDetail[]> = {
       price_currency: 'SAR',
       positive_feedback_percent: 97.4,
       orders_30d: 1270,
+      avg_evaluation_rating: 4.9,
+      evaluation_count: 3810,
       curator_rating: 4.5,
       hero_image_url: '/lookta-folio-hero.png',
     },

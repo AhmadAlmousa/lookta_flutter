@@ -16,6 +16,8 @@ const reply = {
       subject: "Brass reading lamp",
       evaluate_rate: "96.4%",
       sales_count: "312",
+      avg_evaluation_rating: "4.7",
+      evaluation_count: "1286",
       detail: "<div>seller html</div>",
       mobile_detail: '{"version":"2.0.0"}',
     },
@@ -140,6 +142,44 @@ Deno.test("a feedback rate and a feedback percentage read the same", () => {
     normalizeDsCatalog({ evaluate_rate: 100 }).positiveFeedbackPercent,
     100,
     "a perfect store stays 100",
+  );
+});
+
+Deno.test("the provider rating and its count arrive as strings", () => {
+  const catalog = normalizeDsCatalog(reply);
+  assertEqual(catalog.avgEvaluationRating, 4.7, "rating");
+  assertEqual(catalog.evaluationCount, 1286, "count");
+});
+
+Deno.test("a reply carrying neither figure reports null, not zero", () => {
+  // The affiliate reply never carries them and a lapsed Dropshipping grant
+  // returns nothing at all; both must read as "unknown", not "unrated".
+  const catalog = normalizeDsCatalog({ evaluate_rate: "96.4%" });
+  assertEqual(catalog.avgEvaluationRating, null, "rating");
+  assertEqual(catalog.evaluationCount, null, "count");
+});
+
+Deno.test("a rating off the scale is dropped rather than clamped", () => {
+  // 9 out of 5 means the field was misread; clamping it to 5 would publish
+  // "perfect" on a product nobody has vouched for.
+  assertEqual(
+    normalizeDsCatalog({ avg_evaluation_rating: "9" }).avgEvaluationRating,
+    null,
+    "above the scale",
+  );
+  // Zero is inside the scale, so it is a rating and not an absence.
+  assertEqual(
+    normalizeDsCatalog({ avg_evaluation_rating: "0" }).avgEvaluationRating,
+    0,
+    "zero survives",
+  );
+});
+
+Deno.test("a negative evaluation count floors at none", () => {
+  assertEqual(
+    normalizeDsCatalog({ evaluation_count: "-1" }).evaluationCount,
+    0,
+    "floored rather than dropped",
   );
 });
 

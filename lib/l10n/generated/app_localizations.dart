@@ -200,6 +200,24 @@ abstract class AppLocalizations {
   /// **'{value} orders · 30 days'**
   String ordersThirtyDays(int value);
 
+  /// AliExpress shopper rating shown with the number of buyers behind it. Never Lookta's own rating.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} / 5 on AliExpress · {count} reviews'**
+  String marketplaceRatingWithReviews(String rating, String count);
+
+  /// Used only when the provider sent a rating but no review count.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} / 5 on AliExpress'**
+  String marketplaceRatingOnly(String rating);
+
+  /// Used only when the provider sent a review count but no rating.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} AliExpress reviews'**
+  String marketplaceReviewsOnly(String count);
+
   /// No description provided for @curatorRating.
   ///
   /// In en, this message translates to:

@@ -34,6 +34,36 @@
       }
     }
   },
+  "marketplaceRatingWithReviews": "{rating} / 5 on AliExpress · {count} reviews",
+  "@marketplaceRatingWithReviews": {
+    "description": "AliExpress shopper rating shown with the number of buyers behind it. Never Lookta's own rating.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "marketplaceRatingOnly": "{rating} / 5 on AliExpress",
+  "@marketplaceRatingOnly": {
+    "description": "Used only when the provider sent a rating but no review count.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "marketplaceReviewsOnly": "{count} AliExpress reviews",
+  "@marketplaceReviewsOnly": {
+    "description": "Used only when the provider sent a review count but no rating.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "curatorRating": "Curator rating: {value} / 5",
   "@curatorRating": {
     "placeholders": {

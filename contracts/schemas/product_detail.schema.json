@@ -19,6 +19,18 @@
       "maximum": 100
     },
     "orders_30d": { "type": ["integer", "null"], "minimum": 0 },
+    "avg_evaluation_rating": {
+      "description": "AliExpress shopper rating out of 5, as the provider reported it at import. Distinct from curator_rating, which is Lookta's own editorial score, and must never be rendered as one.",
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 5,
+      "multipleOf": 0.1
+    },
+    "evaluation_count": {
+      "description": "How many AliExpress evaluations avg_evaluation_rating is drawn from. Detail page only; deliberately absent from the card payload.",
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
     "curator_rating": {
       "type": ["number", "null"],
       "minimum": 0,

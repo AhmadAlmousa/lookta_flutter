@@ -336,6 +336,8 @@ class _ResultsState extends ConsumerState<_Results> {
         priceCurrency: preview.priceCurrency,
         positiveFeedbackPercent: preview.positiveFeedbackPercent,
         orders30d: preview.orders30d,
+        marketplaceRating: preview.marketplaceRating,
+        marketplaceReviewCount: preview.marketplaceReviewCount,
       );
       return ImportOutcome(
         productId: candidate.productId,
