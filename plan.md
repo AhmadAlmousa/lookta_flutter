@@ -1174,6 +1174,58 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**6 August 2026 — the crash service was configured and had never been handed
+anything**
+
+698 → 717 tests. Five new files under `lib/core/observability/`, no migration,
+and **no new dependency**: `firebase_crashlytics` and `firebase_performance`
+were already in `pubspec.yaml`, the Gradle file already applies both plugins
+when `google-services.json` is present, and **nothing in `lib/` imported
+either one**.
+
+- **A quiet Crashlytics console was the expected output of a broken build.**
+  `FlutterError.onError` and `PlatformDispatcher.instance.onError` were both
+  untouched, so a build error inside a widget printed to the console of a
+  device nobody is holding and an uncaught asynchronous failure was lost
+  outright. Nothing was wrong with the configuration; there was no producer.
+  `installUncaughtFailureHandlers()` runs before the first service starts,
+  because a failure during initialization is exactly the class this build
+  could never see.
+- **Redaction lives at `AppLogger`, not at its callers.** Seven call sites
+  already report there, so the boundary every failure passes through is the
+  one place that can hold the rule. The message and the exception are both
+  redacted — provider clients routinely put the failing request, headers and
+  query string included, into `toString()`.
+- **A URL keeps its origin and path and loses its query whole.** A query
+  string carries the shopper's own search terms as often as it carries a key,
+  and a crash report is stored by a third party for months. UUIDs survive
+  deliberately: they are dashed, so the long-hex-run rule cannot match them,
+  and an identifier that names a catalogue row is most of why a report is
+  worth reading. **No account identifier is ever attached** —
+  `setUserIdentifier` is called nowhere in this repository, and the data-safety
+  entry in `RELEASE.md` says so.
+- **Reporting is added to presentation, never substituted for it.** The
+  framework handler calls the previous one first, and the platform handler
+  returns `false` rather than claiming the error, so the platform's own dump
+  still happens. Both rules are held by a test, along with restoring the
+  previous handlers — otherwise one test's installation leaks into the next.
+- **Performance is two traces and there is no third.** `app_startup`, which
+  runs before the first frame and so can only ever look like a slow launch,
+  and `outbound_affiliate_link`, the one path where a slow response costs an
+  outbound tap rather than only patience. A trace carries a name and a
+  duration; no product, account, query, or destination is attached. A
+  measurement that cannot start is not a reason to skip the work, which is
+  also a test.
+- **`RELEASE.md` names two blockers no test can show.** `buildTypes.release`
+  still signs with `signingConfigs.getByName("debug")`, so nothing built today
+  can be promoted. And **nothing serves `assetlinks.json`** — `web/public/`
+  holds fonts and one image — while the production flavor sets
+  `appLinksAutoVerify="true"`, so App Links verification would fail and every
+  product link a shopper receives would open the browser rather than the app.
+  The checklist also carries the support runbooks for the failures this
+  project has actually had: expired `fx_rates`, a lapsed Dropshipping grant,
+  and `/admin/jobs` being empty because six of the nine jobs write no run row.
+
 **6 August 2026 — the `_shared` Edge Function suite runs at zero permissions
 for real**
 

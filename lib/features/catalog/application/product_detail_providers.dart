@@ -9,6 +9,7 @@ import '../../../app/theme/theme_controller.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/foundation/idempotency_key.dart';
+import '../../../core/observability/performance_tracer.dart';
 import '../../../core/transport/affiliate_link_contract.dart';
 import '../../auth/application/auth_controller.dart';
 import '../data/affiliate_link_repository.dart';
@@ -334,20 +335,24 @@ class OutboundController extends AsyncNotifier<void> {
     final cacheKey = '${_affiliateCachePrefix(slug)}$countryCode.$currencyCode';
     final database = ref.read(appDatabaseProvider);
     try {
-      final response = await repository.generate(
-        AffiliateLinkRequest(
-          productId: productId,
-          idempotencyKey: idempotencyKey,
-          placement: placement,
-          countryCode: countryCode,
-          currencyCode: currencyCode,
-          campaignId: campaignId,
-          anonymousSessionId:
-              ref.read(authControllerProvider).asData?.value == null
-              ? await ref.read(anonymousSessionProvider.future)
-              : null,
-        ),
+      final anonymousSessionId =
+          ref.read(authControllerProvider).asData?.value == null
+          ? await ref.read(anonymousSessionProvider.future)
+          : null;
+      final request = AffiliateLinkRequest(
+        productId: productId,
+        idempotencyKey: idempotencyKey,
+        placement: placement,
+        countryCode: countryCode,
+        currencyCode: currencyCode,
+        campaignId: campaignId,
+        anonymousSessionId: anonymousSessionId,
       );
+      // The one path where a slow response costs an outbound tap rather than
+      // only patience, so it is worth a measurement of its own.
+      final response = await ref
+          .read(performanceTracerProvider)
+          .trace('outbound_affiliate_link', () => repository.generate(request));
       await database.cacheReadModel(
         key: cacheKey,
         payload: response.destinationUrl.toString(),

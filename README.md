@@ -151,3 +151,12 @@ done
 The complete product behavior, navigation, backend responsibilities, and parity
 requirements are documented in
 [`references/expo_to_flutter.md`](references/expo_to_flutter.md).
+
+## Release
+
+[`RELEASE.md`](RELEASE.md) is the checklist a build passes before it reaches a
+shopper — flavors and signing, deep links, store and privacy copy, backend
+configuration, monitoring, rollback, localization, accessibility — and the
+support runbooks for the failures this project has actually seen. It names the
+items that are known to be unmet, because none of them is visible from a green
+test run.

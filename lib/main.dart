@@ -9,22 +9,38 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app_config.dart';
 import 'app/lookta_app.dart';
+import 'core/foundation/app_logger.dart';
+import 'core/observability/crashlytics_error_reporter.dart';
+import 'core/observability/performance_tracer.dart';
+import 'core/observability/uncaught_failures.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Installed before anything else can fail: a failure during service
+  // initialization is exactly the kind this build has never been able to see.
+  installUncaughtFailureHandlers();
+
   const config = AppConfig.fromEnvironment();
-  await _initializeOptionalServices(config);
+  final tracer = await _initializeOptionalServices(config);
 
   runApp(
     ProviderScope(
-      overrides: [appConfigProvider.overrideWithValue(config)],
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        performanceTracerProvider.overrideWithValue(tracer),
+      ],
       child: const LooktaApp(),
     ),
   );
 }
 
-Future<void> _initializeOptionalServices(AppConfig config) async {
+/// Starts the services this flavor was built with and returns its tracer.
+///
+/// Diagnostics follow Firebase: a flavor without Firebase configuration
+/// reports and measures nothing, which is what the credential-free demo build
+/// wants.
+Future<PerformanceTracer> _initializeOptionalServices(AppConfig config) async {
   if (config.hasSupabase) {
     await Supabase.initialize(
       url: config.supabaseUrl,
@@ -36,7 +52,7 @@ Future<void> _initializeOptionalServices(AppConfig config) async {
   }
 
   if (!config.enableFirebase) {
-    return;
+    return const NoopPerformanceTracer();
   }
 
   try {
@@ -51,12 +67,18 @@ Future<void> _initializeOptionalServices(AppConfig config) async {
           ? AndroidDebugProvider()
           : AndroidPlayIntegrityProvider(),
     );
+    AppLogger.install(CrashlyticsErrorReporter.forFirebase());
+    return FirebasePerformanceTracer.forFirebase();
   } on Object catch (error, stackTrace) {
+    // Reported through `developer.log` rather than `AppLogger`, because the
+    // reporter this failure would be sent to is the one that just failed to
+    // start.
     developer.log(
       'Firebase configuration is not available for this build.',
       name: 'lookta.bootstrap',
       error: error,
       stackTrace: stackTrace,
     );
+    return const NoopPerformanceTracer();
   }
 }
