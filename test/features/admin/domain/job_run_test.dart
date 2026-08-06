@@ -153,28 +153,49 @@ void main() {
   });
 
   group('ScheduledJob', () {
-    test('every job that writes a run row is catalogued as recording one', () {
-      // Exactly three write to `job_runs`: the two Edge Functions and
-      // `recompute_scores`, which inserts its row `running` before the work.
+    test('every catalogued job writes to job_runs, now the dispatcher backs '
+        'the six SQL processors too', () {
+      // All nine: the two Edge Functions, `recompute_scores`, and the six SQL
+      // processors, which now write their own row through the dispatcher
+      // their cron line calls.
       check(
         ScheduledJob.recorded.map((job) => job.wireName).toList(),
-      ).deepEquals(<String>['ali-sync', 'ali-orders', 'recompute_scores']);
+      ).deepEquals(<String>[
+        'ali-sync',
+        'ali-orders',
+        'recompute_scores',
+        'process_product_campaign_schedule',
+        'process_saved_search_deliveries',
+        'process_product_watchlists',
+        'process_fx_refresh',
+        'process_provider_grant_alerts',
+        'process_analytics_reports',
+      ]);
     });
 
-    test('every recorded job can also be started from the console', () {
-      for (final job in ScheduledJob.recorded) {
+    test('every job that can be started from the console also records a '
+        'run', () {
+      // The reverse does not hold any more: a cron processor now records
+      // runs too, but its `execute` grant is still `service_role` only, so a
+      // button for one still could not work however it were labelled.
+      for (final job in ScheduledJob.values.where((job) => job.isRerunnable)) {
         check(
-          because: '${job.wireName} records runs, so it must be re-runnable',
-          job.isRerunnable,
+          because: '${job.wireName} is re-runnable, so it must be recorded',
+          job.recordsRuns,
         ).isTrue();
       }
     });
 
-    test('a cron processor is neither recorded nor re-runnable', () {
-      // Its `execute` grant is `service_role` only, so a button for one could
-      // not work however it were labelled.
-      for (final job in ScheduledJob.values.where((job) => !job.recordsRuns)) {
-        check(job.rerun).equals(JobRerun.cronOnly);
+    test('a cron processor now records runs, but is still not re-runnable', () {
+      for (final job in ScheduledJob.values.where(
+        (job) => job.rerun == JobRerun.cronOnly,
+      )) {
+        check(
+          because:
+              '${job.wireName} writes to job_runs through the '
+              'dispatcher its cron line calls',
+          job.recordsRuns,
+        ).isTrue();
         check(job.isRerunnable).isFalse();
       }
     });

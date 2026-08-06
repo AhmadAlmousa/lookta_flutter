@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lookta.dev/contracts/system_health.schema.json",
+  "title": "System health",
+  "description": "Result of `public.system_health()`: the operational checks phase 9 requires, run inside the database against the live catalogue rather than against the declarative schema files. Thirteen checks in five groups. Every check answers with a status and a bounded `detail` of the rows that failed it, so an operator is told which table lacks a policy rather than that a count is non-zero. A check that cannot run at all answers `unmeasurable` with the reason in its summary — never `ok`, because the FX expiry defect this screen exists to prevent was a silent absence of measurement, not a measured zero.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "worst_status",
+    "ok_count",
+    "warning_count",
+    "failed_count",
+    "unmeasurable_count",
+    "checks"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "worst_status": {
+      "description": "The most severe status among the checks, ordered failed > unmeasurable > warning > ok. `unmeasurable` outranks `warning` deliberately: not knowing is worse than a known soft finding.",
+      "type": "string",
+      "enum": [
+        "ok",
+        "warning",
+        "failed",
+        "unmeasurable"
+      ]
+    },
+    "ok_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "warning_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failed_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unmeasurable_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "checks": {
+      "description": "Always all thirteen, in a stable order, whatever each one found. A check is never omitted for having nothing to report — an absent row would read as a check that does not exist.",
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "group",
+          "status",
+          "summary",
+          "detail"
+        ],
+        "properties": {
+          "key": {
+            "description": "Stable identifier. The client renders its own localized title and explanation from this; `summary` is the server's operator-facing sentence about what it actually found.",
+            "type": "string",
+            "enum": [
+              "row_level_security",
+              "policy_with_check",
+              "function_search_path",
+              "function_execute_grants",
+              "migration_order",
+              "foreign_key_indexes",
+              "cron_schedules",
+              "cron_execution",
+              "job_failures",
+              "fx_freshness",
+              "market_cache_freshness",
+              "provider_grant",
+              "provider_configuration"
+            ]
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "authorization",
+              "schema",
+              "schedules",
+              "data",
+              "providers"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warning",
+              "failed",
+              "unmeasurable"
+            ]
+          },
+          "summary": {
+            "description": "One operator-facing sentence naming what this run found. English on purpose: this is a diagnostics surface, and the specifics it reports (a table name, a job name) are not translatable anyway.",
+            "type": "string",
+            "minLength": 1
+          },
+          "detail": {
+            "description": "The rows behind the status. Null only when the check has nothing to enumerate — never as a substitute for a finding.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "observed",
+              "failing",
+              "truncated",
+              "items"
+            ],
+            "properties": {
+              "observed": {
+                "description": "How many subjects the check examined. Null when the check cannot count its own population.",
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "failing": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "truncated": {
+                "description": "True when `failing` exceeds the ten items carried here.",
+                "type": "boolean"
+              },
+              "items": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "note"
+                  ],
+                  "properties": {
+                    "name": {
+                      "description": "What failed: a table, a function, a job, a currency pair.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "note": {
+                      "description": "Why it failed, when the name alone does not say it.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

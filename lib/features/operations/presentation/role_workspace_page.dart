@@ -433,6 +433,12 @@ const _adminDestinations = [
     group: 'Money and moderation',
   ),
   _WorkspaceDestination(
+    'health',
+    'System health',
+    Icons.monitor_heart_outlined,
+    group: 'Money and moderation',
+  ),
+  _WorkspaceDestination(
     'audit',
     'Audit history',
     Icons.history_toggle_off,

@@ -2021,12 +2021,12 @@
   "jobRunErrors": "Errors it kept",
   "jobRunCursorState": "What it recorded",
   "jobRunsEmptyTitle": "No runs recorded",
-  "jobRunsEmptyBody": "Only three jobs write run records, and none has written one yet. The scheduled processors below report to cron instead, so this list staying empty is not evidence that they ran.",
+  "jobRunsEmptyBody": "No job has ever written a run record. Every job writes one under its own name, but a cron job that never fires also writes nothing — so this list staying empty is not evidence that they ran.",
   "jobRunsEmptyFilteredBody": "No run matches these filters. Widen them to see the rest.",
   "jobCatalogueTitle": "Every job",
-  "jobCatalogueBody": "The jobs this build knows of. Only the three with a button record a run; the rest report to cron and leave nothing here, so a failure of one of those is invisible on this screen.",
+  "jobCatalogueBody": "The jobs this build knows of, and how each one is started. Every one of them now writes its own row here, including the six scheduled processors — but a cron job that never fires at all still leaves nothing, so an absent row means it has not run, not that it ran clean.",
   "jobRecordsRuns": "Records a run here.",
-  "jobRecordsNoRuns": "Records nothing here.",
+  "jobCronRecordsRunsCaveat": "Only when it fires — an absent row means it has not run, not that it ran clean.",
   "jobCronOnly": "Scheduled only — no client may start it.",
   "jobNameAliSync": "Catalogue sync and drift detection",
   "jobNameAliOrders": "Affiliate order pull",
@@ -2061,5 +2061,106 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navHealth": "System health",
+  "adminHealthBody": "The operational checks phase 9 requires — schema, schedules, data freshness, and provider configuration — run against the live database rather than the files that describe it.",
+  "healthRefreshTooltip": "Refresh",
+  "healthWorstStatus": "Worst status: {status}.",
+  "@healthWorstStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGeneratedAt": "Generated {when}.",
+  "@healthGeneratedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCounts": "{ok} ok, {warning} warning, {failed} failed, {unmeasurable} unmeasurable.",
+  "@healthCounts": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "warning": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "unmeasurable": {
+        "type": "int"
+      }
+    }
+  },
+  "healthStatusOk": "OK",
+  "healthStatusWarning": "Warning",
+  "healthStatusFailed": "Failed",
+  "healthStatusUnmeasurable": "Unmeasurable",
+  "healthObserved": "Examined {observed}.",
+  "@healthObserved": {
+    "placeholders": {
+      "observed": {
+        "type": "int"
+      }
+    }
+  },
+  "healthItemsTruncated": "Showing {shown} of {failing}.",
+  "@healthItemsTruncated": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "failing": {
+        "type": "int"
+      }
+    }
+  },
+  "healthUnknownCheckTitle": "Unrecognized check ({key})",
+  "@healthUnknownCheckTitle": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGroupAuthorization": "Authorization",
+  "healthGroupSchema": "Schema",
+  "healthGroupSchedules": "Schedules",
+  "healthGroupData": "Data",
+  "healthGroupProviders": "Providers",
+  "healthGroupOther": "Other",
+  "healthEmptyChecksTitle": "No checks returned",
+  "healthEmptyChecksBody": "system_health() answered with none of its thirteen checks. That is a failure to render as one, not an empty catalogue.",
+  "healthRowLevelSecurityTitle": "Row-level security",
+  "healthRowLevelSecurityExplanation": "Confirms row-level security is enabled on every table exposed to PostgREST.",
+  "healthPolicyWithCheckTitle": "Update policies pair USING with WITH CHECK",
+  "healthPolicyWithCheckExplanation": "Confirms every update policy pairs a USING clause with a WITH CHECK clause, so a row cannot be updated into a shape its own policy would refuse.",
+  "healthFunctionSearchPathTitle": "Function search_path",
+  "healthFunctionSearchPathExplanation": "Confirms every SECURITY DEFINER function pins an explicit search_path, so it cannot be tricked by a schema earlier on the calling path.",
+  "healthFunctionExecuteGrantsTitle": "Function execute grants",
+  "healthFunctionExecuteGrantsExplanation": "Confirms a function EXECUTE grant is no wider than the role that actually needs it.",
+  "healthMigrationOrderTitle": "Migration order",
+  "healthMigrationOrderExplanation": "Confirms every migration file name sorts into the order it was actually applied, with no gap.",
+  "healthForeignKeyIndexesTitle": "Foreign key indexes",
+  "healthForeignKeyIndexesExplanation": "Confirms every foreign key column carries a supporting index.",
+  "healthCronSchedulesTitle": "Cron schedules",
+  "healthCronSchedulesExplanation": "Confirms every scheduled processor still has a pg_cron entry.",
+  "healthCronExecutionTitle": "Cron execution",
+  "healthCronExecutionExplanation": "Confirms every scheduled processor has actually run inside its expected window.",
+  "healthJobFailuresTitle": "Job failures",
+  "healthJobFailuresExplanation": "Confirms recent job_runs rows are not reporting failures.",
+  "healthFxFreshnessTitle": "Currency rate freshness",
+  "healthFxFreshnessExplanation": "Confirms the currency pegs and the floating rates were refreshed inside their expected window.",
+  "healthMarketCacheFreshnessTitle": "Market cache freshness",
+  "healthMarketCacheFreshnessExplanation": "Confirms cached market snapshots were refreshed inside their expected window.",
+  "healthProviderGrantTitle": "Provider authorization",
+  "healthProviderGrantExplanation": "Confirms no provider authorization is due to expire without a renewal in flight.",
+  "healthProviderConfigurationTitle": "Provider configuration",
+  "healthProviderConfigurationExplanation": "Confirms every enabled provider still has its configuration on file."
 }

@@ -10,6 +10,7 @@ import 'package:lookta/features/admin/domain/operations_models.dart';
 import 'package:lookta/features/admin/domain/product_analytics.dart';
 import 'package:lookta/features/admin/domain/report_subscription.dart';
 import 'package:lookta/features/admin/domain/shop_analytics.dart';
+import 'package:lookta/features/admin/domain/system_health.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
 import 'package:lookta/features/operations/domain/promotion_calendar.dart';
 
@@ -1388,6 +1389,54 @@ class FakeAdminRepository implements AdminRepository {
         ],
       },
       'shops': shopRows,
+    });
+  }
+
+  // --- Operational health (phase 9) --------------------------------------
+
+  /// The thirteen keys and groups the contract names, paired as the
+  /// migration's own checks are: two authorization, four schema, three
+  /// schedules, two data, two providers.
+  static const _healthKeys = <(String, String)>[
+    ('row_level_security', 'authorization'),
+    ('policy_with_check', 'authorization'),
+    ('function_search_path', 'schema'),
+    ('function_execute_grants', 'schema'),
+    ('migration_order', 'schema'),
+    ('foreign_key_indexes', 'schema'),
+    ('cron_schedules', 'schedules'),
+    ('cron_execution', 'schedules'),
+    ('job_failures', 'schedules'),
+    ('fx_freshness', 'data'),
+    ('market_cache_freshness', 'data'),
+    ('provider_grant', 'providers'),
+    ('provider_configuration', 'providers'),
+  ];
+
+  @override
+  Future<SystemHealthReport> fetchSystemHealth() async {
+    return SystemHealthReport.fromJson(<String, Object?>{
+      'generated_at': DateTime.now().toUtc().toIso8601String(),
+      'worst_status': 'ok',
+      'ok_count': _healthKeys.length,
+      'warning_count': 0,
+      'failed_count': 0,
+      'unmeasurable_count': 0,
+      'checks': [
+        for (final (key, group) in _healthKeys)
+          <String, Object?>{
+            'key': key,
+            'group': group,
+            'status': 'ok',
+            'summary': 'No issues found.',
+            'detail': <String, Object?>{
+              'observed': 0,
+              'failing': 0,
+              'truncated': false,
+              'items': const <Object?>[],
+            },
+          },
+      ],
     });
   }
 

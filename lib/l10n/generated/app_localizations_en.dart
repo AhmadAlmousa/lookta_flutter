@@ -4034,7 +4034,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jobRunsEmptyBody =>
-      'Only three jobs write run records, and none has written one yet. The scheduled processors below report to cron instead, so this list staying empty is not evidence that they ran.';
+      'No job has ever written a run record. Every job writes one under its own name, but a cron job that never fires also writes nothing — so this list staying empty is not evidence that they ran.';
 
   @override
   String get jobRunsEmptyFilteredBody =>
@@ -4045,13 +4045,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jobCatalogueBody =>
-      'The jobs this build knows of. Only the three with a button record a run; the rest report to cron and leave nothing here, so a failure of one of those is invisible on this screen.';
+      'The jobs this build knows of, and how each one is started. Every one of them now writes its own row here, including the six scheduled processors — but a cron job that never fires at all still leaves nothing, so an absent row means it has not run, not that it ran clean.';
 
   @override
   String get jobRecordsRuns => 'Records a run here.';
 
   @override
-  String get jobRecordsNoRuns => 'Records nothing here.';
+  String get jobCronRecordsRunsCaveat =>
+      'Only when it fires — an absent row means it has not run, not that it ran clean.';
 
   @override
   String get jobCronOnly => 'Scheduled only — no client may start it.';
@@ -4092,4 +4093,173 @@ class AppLocalizationsEn extends AppLocalizations {
   String jobRunSeconds(int seconds) {
     return '${seconds}s';
   }
+
+  @override
+  String get navHealth => 'System health';
+
+  @override
+  String get adminHealthBody =>
+      'The operational checks phase 9 requires — schema, schedules, data freshness, and provider configuration — run against the live database rather than the files that describe it.';
+
+  @override
+  String get healthRefreshTooltip => 'Refresh';
+
+  @override
+  String healthWorstStatus(String status) {
+    return 'Worst status: $status.';
+  }
+
+  @override
+  String healthGeneratedAt(String when) {
+    return 'Generated $when.';
+  }
+
+  @override
+  String healthCounts(int ok, int warning, int failed, int unmeasurable) {
+    return '$ok ok, $warning warning, $failed failed, $unmeasurable unmeasurable.';
+  }
+
+  @override
+  String get healthStatusOk => 'OK';
+
+  @override
+  String get healthStatusWarning => 'Warning';
+
+  @override
+  String get healthStatusFailed => 'Failed';
+
+  @override
+  String get healthStatusUnmeasurable => 'Unmeasurable';
+
+  @override
+  String healthObserved(int observed) {
+    return 'Examined $observed.';
+  }
+
+  @override
+  String healthItemsTruncated(int shown, int failing) {
+    return 'Showing $shown of $failing.';
+  }
+
+  @override
+  String healthUnknownCheckTitle(String key) {
+    return 'Unrecognized check ($key)';
+  }
+
+  @override
+  String get healthGroupAuthorization => 'Authorization';
+
+  @override
+  String get healthGroupSchema => 'Schema';
+
+  @override
+  String get healthGroupSchedules => 'Schedules';
+
+  @override
+  String get healthGroupData => 'Data';
+
+  @override
+  String get healthGroupProviders => 'Providers';
+
+  @override
+  String get healthGroupOther => 'Other';
+
+  @override
+  String get healthEmptyChecksTitle => 'No checks returned';
+
+  @override
+  String get healthEmptyChecksBody =>
+      'system_health() answered with none of its thirteen checks. That is a failure to render as one, not an empty catalogue.';
+
+  @override
+  String get healthRowLevelSecurityTitle => 'Row-level security';
+
+  @override
+  String get healthRowLevelSecurityExplanation =>
+      'Confirms row-level security is enabled on every table exposed to PostgREST.';
+
+  @override
+  String get healthPolicyWithCheckTitle =>
+      'Update policies pair USING with WITH CHECK';
+
+  @override
+  String get healthPolicyWithCheckExplanation =>
+      'Confirms every update policy pairs a USING clause with a WITH CHECK clause, so a row cannot be updated into a shape its own policy would refuse.';
+
+  @override
+  String get healthFunctionSearchPathTitle => 'Function search_path';
+
+  @override
+  String get healthFunctionSearchPathExplanation =>
+      'Confirms every SECURITY DEFINER function pins an explicit search_path, so it cannot be tricked by a schema earlier on the calling path.';
+
+  @override
+  String get healthFunctionExecuteGrantsTitle => 'Function execute grants';
+
+  @override
+  String get healthFunctionExecuteGrantsExplanation =>
+      'Confirms a function EXECUTE grant is no wider than the role that actually needs it.';
+
+  @override
+  String get healthMigrationOrderTitle => 'Migration order';
+
+  @override
+  String get healthMigrationOrderExplanation =>
+      'Confirms every migration file name sorts into the order it was actually applied, with no gap.';
+
+  @override
+  String get healthForeignKeyIndexesTitle => 'Foreign key indexes';
+
+  @override
+  String get healthForeignKeyIndexesExplanation =>
+      'Confirms every foreign key column carries a supporting index.';
+
+  @override
+  String get healthCronSchedulesTitle => 'Cron schedules';
+
+  @override
+  String get healthCronSchedulesExplanation =>
+      'Confirms every scheduled processor still has a pg_cron entry.';
+
+  @override
+  String get healthCronExecutionTitle => 'Cron execution';
+
+  @override
+  String get healthCronExecutionExplanation =>
+      'Confirms every scheduled processor has actually run inside its expected window.';
+
+  @override
+  String get healthJobFailuresTitle => 'Job failures';
+
+  @override
+  String get healthJobFailuresExplanation =>
+      'Confirms recent job_runs rows are not reporting failures.';
+
+  @override
+  String get healthFxFreshnessTitle => 'Currency rate freshness';
+
+  @override
+  String get healthFxFreshnessExplanation =>
+      'Confirms the currency pegs and the floating rates were refreshed inside their expected window.';
+
+  @override
+  String get healthMarketCacheFreshnessTitle => 'Market cache freshness';
+
+  @override
+  String get healthMarketCacheFreshnessExplanation =>
+      'Confirms cached market snapshots were refreshed inside their expected window.';
+
+  @override
+  String get healthProviderGrantTitle => 'Provider authorization';
+
+  @override
+  String get healthProviderGrantExplanation =>
+      'Confirms no provider authorization is due to expire without a renewal in flight.';
+
+  @override
+  String get healthProviderConfigurationTitle => 'Provider configuration';
+
+  @override
+  String get healthProviderConfigurationExplanation =>
+      'Confirms every enabled provider still has its configuration on file.';
 }

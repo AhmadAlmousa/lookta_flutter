@@ -17,10 +17,11 @@ import 'admin_widgets.dart';
 /// Two halves, because `job_runs` answers only half the operator's question.
 /// The run list is the dead-letter view: what ran, what it counted, and what
 /// it kept of the errors. The catalogue below it is the part the table cannot
-/// supply — every job this build knows of, whether it records runs at all, and
-/// how it is triggered. Without the second half an empty list reads as "the
-/// schedules are healthy", when in fact six of the nine jobs never write a row
-/// here under any circumstances.
+/// supply — every job this build knows of, whether it can be started from the
+/// console, and how it is triggered. All nine jobs write a row now, so a
+/// failure is no longer invisible — but the catalogue still has to say what
+/// the table cannot: a cron job that never *fires* at all also writes
+/// nothing, so an empty row for one still cannot be read as "ran clean".
 class AdminJobsPage extends ConsumerWidget {
   /// Creates the jobs and runs surface.
   const AdminJobsPage({super.key});
@@ -378,11 +379,20 @@ class _CatalogueRow extends ConsumerWidget {
             style: Theme.of(context).textTheme.titleSmall,
           ),
           Text(
-            job.recordsRuns
-                ? context.l10n.jobRecordsRuns
-                : context.l10n.jobRecordsNoRuns,
+            context.l10n.jobRecordsRuns,
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          // Every job records a run now, but only the console-started three
+          // are guaranteed to have tried. A cron processor that never fires —
+          // a paused or misconfigured schedule — writes nothing either, so
+          // its absent row cannot be read as a clean run.
+          if (job.rerun == JobRerun.cronOnly)
+            Text(
+              context.l10n.jobCronRecordsRunsCaveat,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            ),
           const SizedBox(height: 6),
           trigger ??
               Text(

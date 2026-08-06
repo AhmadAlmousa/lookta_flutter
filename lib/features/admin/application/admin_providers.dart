@@ -15,6 +15,7 @@ import '../domain/operations_models.dart';
 import '../domain/product_analytics.dart';
 import '../domain/report_subscription.dart';
 import '../domain/shop_analytics.dart';
+import '../domain/system_health.dart';
 
 /// Provides catalogue-wide access for the signed-in administrator.
 ///
@@ -564,4 +565,11 @@ final jobRunsProvider = FutureProvider<List<JobRun>>((ref) async {
 final anyJobRunProvider = FutureProvider<bool>((ref) async {
   final runs = await _require(ref).fetchJobRuns(limit: 1);
   return runs.isNotEmpty;
+});
+
+// --- Operational health (phase 9) ---------------------------------------
+
+/// The thirteen operational checks, from the last completed run.
+final systemHealthProvider = FutureProvider<SystemHealthReport>((ref) async {
+  return _require(ref).fetchSystemHealth();
 });

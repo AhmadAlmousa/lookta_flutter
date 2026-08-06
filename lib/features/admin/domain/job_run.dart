@@ -197,22 +197,42 @@ enum ScheduledJob {
   recomputeScores('recompute_scores', JobRerun.fromConsole, recordsRuns: true),
 
   /// Publishes and retires scheduled product campaigns.
-  campaignSchedule('process_product_campaign_schedule', JobRerun.cronOnly),
+  campaignSchedule(
+    'process_product_campaign_schedule',
+    JobRerun.cronOnly,
+    recordsRuns: true,
+  ),
 
   /// Sends the saved-search digests.
-  savedSearchDeliveries('process_saved_search_deliveries', JobRerun.cronOnly),
+  savedSearchDeliveries(
+    'process_saved_search_deliveries',
+    JobRerun.cronOnly,
+    recordsRuns: true,
+  ),
 
   /// Sends the product watchlist alerts.
-  productWatchlists('process_product_watchlists', JobRerun.cronOnly),
+  productWatchlists(
+    'process_product_watchlists',
+    JobRerun.cronOnly,
+    recordsRuns: true,
+  ),
 
   /// Republishes the currency pegs and the two floating rates.
-  fxRefresh('process_fx_refresh', JobRerun.cronOnly),
+  fxRefresh('process_fx_refresh', JobRerun.cronOnly, recordsRuns: true),
 
   /// Warns before a provider authorization expires.
-  providerGrantAlerts('process_provider_grant_alerts', JobRerun.cronOnly),
+  providerGrantAlerts(
+    'process_provider_grant_alerts',
+    JobRerun.cronOnly,
+    recordsRuns: true,
+  ),
 
   /// Delivers the scheduled catalogue digests.
-  analyticsReports('process_analytics_reports', JobRerun.cronOnly);
+  analyticsReports(
+    'process_analytics_reports',
+    JobRerun.cronOnly,
+    recordsRuns: true,
+  );
 
   const ScheduledJob(this.wireName, this.rerun, {this.recordsRuns = false});
 
@@ -224,10 +244,14 @@ enum ScheduledJob {
 
   /// Whether the job appends to `job_runs` at all.
   ///
-  /// Only the two Edge Functions do. Every SQL processor returns a count to
-  /// `pg_cron` and writes no run row, so a failure of one is invisible here —
-  /// which is a fact the screen has to state rather than imply by showing an
-  /// empty list.
+  /// All nine do, as of the dispatcher every SQL processor's cron line now
+  /// calls: the two Edge Functions, `recompute_scores`, and the six SQL
+  /// processors under their own names. A failure of any of them is visible
+  /// here now. What is still invisible is different and worth stating
+  /// precisely: a cron job that never *fires* at all also writes nothing, so
+  /// an absent run row means "did not run", not "ran clean" — that gap is
+  /// `pg_cron`'s own schedule, not this table, and no client read can close
+  /// it.
   final bool recordsRuns;
 
   /// Whether an administrator may start this job from the console.

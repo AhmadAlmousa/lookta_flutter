@@ -3998,7 +3998,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get jobRunsEmptyBody =>
-      'ثلاث مهام فقط تكتب سجل تشغيل، ولم تكتب أي منها بعد. أما المعالجات المجدولة أدناه فتُبلغ cron بدلًا من ذلك، لذا فبقاء هذه القائمة فارغة ليس دليلًا على أنها عملت.';
+      'لم تكتب أي مهمة سجل تشغيل بعد. كل مهمة تسجّل تشغيلًا الآن باسمها الخاص، لكن مهمة cron التي لا تُطلَق إطلاقًا لا تكتب شيئًا أيضًا — لذا فبقاء هذه القائمة فارغة ليس دليلًا على أنها عملت.';
 
   @override
   String get jobRunsEmptyFilteredBody =>
@@ -4009,13 +4009,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get jobCatalogueBody =>
-      'المهام التي يعرفها هذا الإصدار. الثلاث التي لها زر فقط تسجّل تشغيلًا؛ وبقيتها تُبلغ cron ولا تترك شيئًا هنا، لذا فإخفاق إحداها غير مرئي في هذه الشاشة.';
+      'المهام التي يعرفها هذا الإصدار، وكيف تُشغَّل كل واحدة منها. كل واحدة منها تكتب الآن سطرها الخاص هنا، بما فيها المعالجات الست المجدولة — لكن مهمة cron التي لا تُطلَق إطلاقًا تبقى لا تترك شيئًا، لذا فغياب السطر يعني أنها لم تعمل، لا أنها عملت بلا أخطاء.';
 
   @override
   String get jobRecordsRuns => 'تسجّل تشغيلًا هنا.';
 
   @override
-  String get jobRecordsNoRuns => 'لا تسجّل شيئًا هنا.';
+  String get jobCronRecordsRunsCaveat =>
+      'فقط حين تُطلَق — غياب السطر يعني أنها لم تعمل، لا أنها عملت بلا أخطاء.';
 
   @override
   String get jobCronOnly => 'مجدولة فقط — لا يمكن لأي عميل تشغيلها.';
@@ -4056,4 +4057,173 @@ class AppLocalizationsAr extends AppLocalizations {
   String jobRunSeconds(int seconds) {
     return '$seconds ث';
   }
+
+  @override
+  String get navHealth => 'سلامة النظام';
+
+  @override
+  String get adminHealthBody =>
+      'الفحوصات التشغيلية التي تتطلبها المرحلة 9 — المخطط، الجداول، حداثة البيانات، وتهيئة المزوّدين — تُشغَّل على قاعدة البيانات الحية بدلًا من الملفات التي تصفها.';
+
+  @override
+  String get healthRefreshTooltip => 'تحديث';
+
+  @override
+  String healthWorstStatus(String status) {
+    return 'أسوأ حالة: $status.';
+  }
+
+  @override
+  String healthGeneratedAt(String when) {
+    return 'أُنشئ في $when.';
+  }
+
+  @override
+  String healthCounts(int ok, int warning, int failed, int unmeasurable) {
+    return '$ok سليمة، $warning تحذير، $failed فاشلة، $unmeasurable غير قابلة للقياس.';
+  }
+
+  @override
+  String get healthStatusOk => 'سليمة';
+
+  @override
+  String get healthStatusWarning => 'تحذير';
+
+  @override
+  String get healthStatusFailed => 'فشلت';
+
+  @override
+  String get healthStatusUnmeasurable => 'غير قابلة للقياس';
+
+  @override
+  String healthObserved(int observed) {
+    return 'فُحص $observed.';
+  }
+
+  @override
+  String healthItemsTruncated(int shown, int failing) {
+    return 'يُعرض $shown من $failing.';
+  }
+
+  @override
+  String healthUnknownCheckTitle(String key) {
+    return 'فحص غير معروف ($key)';
+  }
+
+  @override
+  String get healthGroupAuthorization => 'التفويض';
+
+  @override
+  String get healthGroupSchema => 'المخطط';
+
+  @override
+  String get healthGroupSchedules => 'الجداول';
+
+  @override
+  String get healthGroupData => 'البيانات';
+
+  @override
+  String get healthGroupProviders => 'المزوّدون';
+
+  @override
+  String get healthGroupOther => 'أخرى';
+
+  @override
+  String get healthEmptyChecksTitle => 'لم تُعَد أي فحوصات';
+
+  @override
+  String get healthEmptyChecksBody =>
+      'أجابت system_health() بلا أي من فحوصاتها الثلاثة عشر. هذا إخفاق يجب عرضه كإخفاق، لا كقائمة فارغة.';
+
+  @override
+  String get healthRowLevelSecurityTitle => 'أمان مستوى الصف';
+
+  @override
+  String get healthRowLevelSecurityExplanation =>
+      'يتأكّد أن أمان مستوى الصف مفعّل على كل جدول مكشوف عبر PostgREST.';
+
+  @override
+  String get healthPolicyWithCheckTitle =>
+      'سياسات التحديث تقرن USING بـ WITH CHECK';
+
+  @override
+  String get healthPolicyWithCheckExplanation =>
+      'يتأكّد أن كل سياسة تحديث تقرن شرط USING بشرط WITH CHECK، حتى لا يُحدَّث صفٌّ إلى شكل ترفضه سياسته نفسها.';
+
+  @override
+  String get healthFunctionSearchPathTitle => 'مسار بحث الدوال';
+
+  @override
+  String get healthFunctionSearchPathExplanation =>
+      'يتأكّد أن كل دالة SECURITY DEFINER تثبّت مسار بحث صريحًا، حتى لا تُخدَع بمخطط يسبقها في مسار المستدعي.';
+
+  @override
+  String get healthFunctionExecuteGrantsTitle => 'صلاحيات تنفيذ الدوال';
+
+  @override
+  String get healthFunctionExecuteGrantsExplanation =>
+      'يتأكّد أن صلاحية EXECUTE لأي دالة لا تتجاوز الدور الذي يحتاجها فعلًا.';
+
+  @override
+  String get healthMigrationOrderTitle => 'ترتيب الترحيلات';
+
+  @override
+  String get healthMigrationOrderExplanation =>
+      'يتأكّد أن أسماء ملفات الترحيل تُرتَّب بحسب ترتيب تطبيقها الفعلي، دون أي فجوة.';
+
+  @override
+  String get healthForeignKeyIndexesTitle => 'فهارس المفاتيح الأجنبية';
+
+  @override
+  String get healthForeignKeyIndexesExplanation =>
+      'يتأكّد أن كل عمود مفتاح أجنبي يحمل فهرسًا داعمًا.';
+
+  @override
+  String get healthCronSchedulesTitle => 'جداول cron';
+
+  @override
+  String get healthCronSchedulesExplanation =>
+      'يتأكّد أن كل معالج مجدول ما زال له سجل في pg_cron.';
+
+  @override
+  String get healthCronExecutionTitle => 'تنفيذ cron';
+
+  @override
+  String get healthCronExecutionExplanation =>
+      'يتأكّد أن كل معالج مجدول قد عمل فعلًا خلال النافذة المتوقعة له.';
+
+  @override
+  String get healthJobFailuresTitle => 'إخفاقات المهام';
+
+  @override
+  String get healthJobFailuresExplanation =>
+      'يتأكّد أن سجلات job_runs الأخيرة لا تُبلغ عن إخفاقات.';
+
+  @override
+  String get healthFxFreshnessTitle => 'حداثة أسعار الصرف';
+
+  @override
+  String get healthFxFreshnessExplanation =>
+      'يتأكّد أن الأسعار الثابتة والأسعار العائمة حُدِّثت خلال النافذة المتوقعة لها.';
+
+  @override
+  String get healthMarketCacheFreshnessTitle => 'حداثة ذاكرة السوق المؤقتة';
+
+  @override
+  String get healthMarketCacheFreshnessExplanation =>
+      'يتأكّد أن لقطات السوق المخزَّنة حُدِّثت خلال النافذة المتوقعة لها.';
+
+  @override
+  String get healthProviderGrantTitle => 'تفويض المزوّد';
+
+  @override
+  String get healthProviderGrantExplanation =>
+      'يتأكّد أنه لا يوجد تفويض مزوّد على وشك الانتهاء دون تجديد قيد التنفيذ.';
+
+  @override
+  String get healthProviderConfigurationTitle => 'تهيئة المزوّد';
+
+  @override
+  String get healthProviderConfigurationExplanation =>
+      'يتأكّد أن كل مزوّد مفعّل ما زال له تهيئة مسجّلة.';
 }

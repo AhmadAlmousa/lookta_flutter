@@ -255,6 +255,35 @@ void main() {
       }
     });
 
+    testWidgets('every job in the catalogue now records a run, but only a '
+        'cron job still carries the never-fired caveat', (tester) async {
+      await tester.pumpWidget(
+        _Harness(
+          repository: _FakeAdminRepository(runs: _runs),
+          child: const AdminJobsPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // All nine jobs write to job_runs now, including the six SQL
+      // processors the dispatcher backs.
+      expect(
+        find.text('Records a run here.'),
+        findsNWidgets(ScheduledJob.values.length),
+      );
+      // Only the six cron-only jobs still need the caveat: a console-started
+      // job cannot go untried the way a paused cron schedule can.
+      expect(
+        find.text(
+          'Only when it fires — an absent row means it has not run, not '
+          'that it ran clean.',
+        ),
+        findsNWidgets(
+          ScheduledJob.values.where((job) => !job.isRerunnable).length,
+        ),
+      );
+    });
+
     testWidgets('an empty table says why, and does not imply the schedules '
         'are healthy', (tester) async {
       await tester.pumpWidget(

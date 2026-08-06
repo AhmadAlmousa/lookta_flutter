@@ -31,6 +31,7 @@ void main() {
     '/admin/users',
     '/admin/broadcasts',
     '/admin/jobs',
+    '/admin/health',
     '/admin/audit',
     '/admin/earnings',
     '/admin/settings',

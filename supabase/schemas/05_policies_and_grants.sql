@@ -1561,3 +1561,41 @@ grant execute on function public.process_analytics_reports() to service_role;
 revoke all on function public.recompute_scores()
 from public, anon, authenticated;
 grant execute on function public.recompute_scores() to authenticated;
+
+-- Three functions created without the `revoke` every sibling carries, so
+-- all three sat on the PostgreSQL default of `execute` to PUBLIC while the
+-- authorization audit recorded that none did. `create or replace` preserves
+-- an existing ACL; only a first `create` takes the default, which is why the
+-- drift appeared one function at a time and never in a re-run. Found by
+-- `system_health`'s `function_execute_grants` check on its first run.
+revoke all on function public.log_page_event_context(uuid, text, uuid, uuid)
+from public;
+grant execute on function
+  public.log_page_event_context(uuid, text, uuid, uuid)
+to anon, authenticated, service_role;
+
+revoke all on function public.product_detail_locale(text, text, text)
+from public;
+grant execute on function public.product_detail_locale(text, text, text)
+to anon, authenticated, service_role;
+
+revoke all on function
+  public.related_products_locale(uuid, text, text, integer)
+from public;
+grant execute on function
+  public.related_products_locale(uuid, text, text, integer)
+to anon, authenticated, service_role;
+
+-- The scheduled-job dispatcher is reachable only by `pg_cron`, which runs it
+-- as the owner. It carries no administrator assertion and needs none: inside
+-- a `security definer` function `current_user` is always the owner, so the
+-- guard the six processors carry can never fire, and the grant is the whole
+-- protection for all seven.
+revoke all on function public.run_scheduled_job(text)
+from public, anon, authenticated;
+grant execute on function public.run_scheduled_job(text) to service_role;
+
+-- `system_health` is administrator-only, asserted inside its own body. It
+-- reports whether a provider credential reference exists and never reads one.
+revoke all on function public.system_health() from public, anon, authenticated;
+grant execute on function public.system_health() to authenticated;

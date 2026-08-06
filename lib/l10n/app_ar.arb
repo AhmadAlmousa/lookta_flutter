@@ -1884,12 +1884,12 @@
   "jobRunErrors": "الأخطاء التي احتفظت بها",
   "jobRunCursorState": "ما سجّلته",
   "jobRunsEmptyTitle": "لا توجد تشغيلات مسجّلة",
-  "jobRunsEmptyBody": "ثلاث مهام فقط تكتب سجل تشغيل، ولم تكتب أي منها بعد. أما المعالجات المجدولة أدناه فتُبلغ cron بدلًا من ذلك، لذا فبقاء هذه القائمة فارغة ليس دليلًا على أنها عملت.",
+  "jobRunsEmptyBody": "لم تكتب أي مهمة سجل تشغيل بعد. كل مهمة تسجّل تشغيلًا الآن باسمها الخاص، لكن مهمة cron التي لا تُطلَق إطلاقًا لا تكتب شيئًا أيضًا — لذا فبقاء هذه القائمة فارغة ليس دليلًا على أنها عملت.",
   "jobRunsEmptyFilteredBody": "لا يوجد تشغيل يطابق هذه المرشّحات. وسّعها لعرض البقية.",
   "jobCatalogueTitle": "كل المهام",
-  "jobCatalogueBody": "المهام التي يعرفها هذا الإصدار. الثلاث التي لها زر فقط تسجّل تشغيلًا؛ وبقيتها تُبلغ cron ولا تترك شيئًا هنا، لذا فإخفاق إحداها غير مرئي في هذه الشاشة.",
+  "jobCatalogueBody": "المهام التي يعرفها هذا الإصدار، وكيف تُشغَّل كل واحدة منها. كل واحدة منها تكتب الآن سطرها الخاص هنا، بما فيها المعالجات الست المجدولة — لكن مهمة cron التي لا تُطلَق إطلاقًا تبقى لا تترك شيئًا، لذا فغياب السطر يعني أنها لم تعمل، لا أنها عملت بلا أخطاء.",
   "jobRecordsRuns": "تسجّل تشغيلًا هنا.",
-  "jobRecordsNoRuns": "لا تسجّل شيئًا هنا.",
+  "jobCronRecordsRunsCaveat": "فقط حين تُطلَق — غياب السطر يعني أنها لم تعمل، لا أنها عملت بلا أخطاء.",
   "jobCronOnly": "مجدولة فقط — لا يمكن لأي عميل تشغيلها.",
   "jobNameAliSync": "مزامنة الكتالوج وكشف الانحراف",
   "jobNameAliOrders": "سحب طلبات الأفلييت",
@@ -1924,5 +1924,106 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navHealth": "سلامة النظام",
+  "adminHealthBody": "الفحوصات التشغيلية التي تتطلبها المرحلة 9 — المخطط، الجداول، حداثة البيانات، وتهيئة المزوّدين — تُشغَّل على قاعدة البيانات الحية بدلًا من الملفات التي تصفها.",
+  "healthRefreshTooltip": "تحديث",
+  "healthWorstStatus": "أسوأ حالة: {status}.",
+  "@healthWorstStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGeneratedAt": "أُنشئ في {when}.",
+  "@healthGeneratedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCounts": "{ok} سليمة، {warning} تحذير، {failed} فاشلة، {unmeasurable} غير قابلة للقياس.",
+  "@healthCounts": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "warning": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "unmeasurable": {
+        "type": "int"
+      }
+    }
+  },
+  "healthStatusOk": "سليمة",
+  "healthStatusWarning": "تحذير",
+  "healthStatusFailed": "فشلت",
+  "healthStatusUnmeasurable": "غير قابلة للقياس",
+  "healthObserved": "فُحص {observed}.",
+  "@healthObserved": {
+    "placeholders": {
+      "observed": {
+        "type": "int"
+      }
+    }
+  },
+  "healthItemsTruncated": "يُعرض {shown} من {failing}.",
+  "@healthItemsTruncated": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "failing": {
+        "type": "int"
+      }
+    }
+  },
+  "healthUnknownCheckTitle": "فحص غير معروف ({key})",
+  "@healthUnknownCheckTitle": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGroupAuthorization": "التفويض",
+  "healthGroupSchema": "المخطط",
+  "healthGroupSchedules": "الجداول",
+  "healthGroupData": "البيانات",
+  "healthGroupProviders": "المزوّدون",
+  "healthGroupOther": "أخرى",
+  "healthEmptyChecksTitle": "لم تُعَد أي فحوصات",
+  "healthEmptyChecksBody": "أجابت system_health() بلا أي من فحوصاتها الثلاثة عشر. هذا إخفاق يجب عرضه كإخفاق، لا كقائمة فارغة.",
+  "healthRowLevelSecurityTitle": "أمان مستوى الصف",
+  "healthRowLevelSecurityExplanation": "يتأكّد أن أمان مستوى الصف مفعّل على كل جدول مكشوف عبر PostgREST.",
+  "healthPolicyWithCheckTitle": "سياسات التحديث تقرن USING بـ WITH CHECK",
+  "healthPolicyWithCheckExplanation": "يتأكّد أن كل سياسة تحديث تقرن شرط USING بشرط WITH CHECK، حتى لا يُحدَّث صفٌّ إلى شكل ترفضه سياسته نفسها.",
+  "healthFunctionSearchPathTitle": "مسار بحث الدوال",
+  "healthFunctionSearchPathExplanation": "يتأكّد أن كل دالة SECURITY DEFINER تثبّت مسار بحث صريحًا، حتى لا تُخدَع بمخطط يسبقها في مسار المستدعي.",
+  "healthFunctionExecuteGrantsTitle": "صلاحيات تنفيذ الدوال",
+  "healthFunctionExecuteGrantsExplanation": "يتأكّد أن صلاحية EXECUTE لأي دالة لا تتجاوز الدور الذي يحتاجها فعلًا.",
+  "healthMigrationOrderTitle": "ترتيب الترحيلات",
+  "healthMigrationOrderExplanation": "يتأكّد أن أسماء ملفات الترحيل تُرتَّب بحسب ترتيب تطبيقها الفعلي، دون أي فجوة.",
+  "healthForeignKeyIndexesTitle": "فهارس المفاتيح الأجنبية",
+  "healthForeignKeyIndexesExplanation": "يتأكّد أن كل عمود مفتاح أجنبي يحمل فهرسًا داعمًا.",
+  "healthCronSchedulesTitle": "جداول cron",
+  "healthCronSchedulesExplanation": "يتأكّد أن كل معالج مجدول ما زال له سجل في pg_cron.",
+  "healthCronExecutionTitle": "تنفيذ cron",
+  "healthCronExecutionExplanation": "يتأكّد أن كل معالج مجدول قد عمل فعلًا خلال النافذة المتوقعة له.",
+  "healthJobFailuresTitle": "إخفاقات المهام",
+  "healthJobFailuresExplanation": "يتأكّد أن سجلات job_runs الأخيرة لا تُبلغ عن إخفاقات.",
+  "healthFxFreshnessTitle": "حداثة أسعار الصرف",
+  "healthFxFreshnessExplanation": "يتأكّد أن الأسعار الثابتة والأسعار العائمة حُدِّثت خلال النافذة المتوقعة لها.",
+  "healthMarketCacheFreshnessTitle": "حداثة ذاكرة السوق المؤقتة",
+  "healthMarketCacheFreshnessExplanation": "يتأكّد أن لقطات السوق المخزَّنة حُدِّثت خلال النافذة المتوقعة لها.",
+  "healthProviderGrantTitle": "تفويض المزوّد",
+  "healthProviderGrantExplanation": "يتأكّد أنه لا يوجد تفويض مزوّد على وشك الانتهاء دون تجديد قيد التنفيذ.",
+  "healthProviderConfigurationTitle": "تهيئة المزوّد",
+  "healthProviderConfigurationExplanation": "يتأكّد أن كل مزوّد مفعّل ما زال له تهيئة مسجّلة."
 }

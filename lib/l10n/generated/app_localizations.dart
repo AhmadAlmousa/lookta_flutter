@@ -7085,7 +7085,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobRunsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Only three jobs write run records, and none has written one yet. The scheduled processors below report to cron instead, so this list staying empty is not evidence that they ran.'**
+  /// **'No job has ever written a run record. Every job writes one under its own name, but a cron job that never fires also writes nothing — so this list staying empty is not evidence that they ran.'**
   String get jobRunsEmptyBody;
 
   /// No description provided for @jobRunsEmptyFilteredBody.
@@ -7103,7 +7103,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobCatalogueBody.
   ///
   /// In en, this message translates to:
-  /// **'The jobs this build knows of. Only the three with a button record a run; the rest report to cron and leave nothing here, so a failure of one of those is invisible on this screen.'**
+  /// **'The jobs this build knows of, and how each one is started. Every one of them now writes its own row here, including the six scheduled processors — but a cron job that never fires at all still leaves nothing, so an absent row means it has not run, not that it ran clean.'**
   String get jobCatalogueBody;
 
   /// No description provided for @jobRecordsRuns.
@@ -7112,11 +7112,11 @@ abstract class AppLocalizations {
   /// **'Records a run here.'**
   String get jobRecordsRuns;
 
-  /// No description provided for @jobRecordsNoRuns.
+  /// No description provided for @jobCronRecordsRunsCaveat.
   ///
   /// In en, this message translates to:
-  /// **'Records nothing here.'**
-  String get jobRecordsNoRuns;
+  /// **'Only when it fires — an absent row means it has not run, not that it ran clean.'**
+  String get jobCronRecordsRunsCaveat;
 
   /// No description provided for @jobCronOnly.
   ///
@@ -7189,6 +7189,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{seconds}s'**
   String jobRunSeconds(int seconds);
+
+  /// No description provided for @navHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'System health'**
+  String get navHealth;
+
+  /// No description provided for @adminHealthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The operational checks phase 9 requires — schema, schedules, data freshness, and provider configuration — run against the live database rather than the files that describe it.'**
+  String get adminHealthBody;
+
+  /// No description provided for @healthRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get healthRefreshTooltip;
+
+  /// No description provided for @healthWorstStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst status: {status}.'**
+  String healthWorstStatus(String status);
+
+  /// No description provided for @healthGeneratedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated {when}.'**
+  String healthGeneratedAt(String when);
+
+  /// No description provided for @healthCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{ok} ok, {warning} warning, {failed} failed, {unmeasurable} unmeasurable.'**
+  String healthCounts(int ok, int warning, int failed, int unmeasurable);
+
+  /// No description provided for @healthStatusOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get healthStatusOk;
+
+  /// No description provided for @healthStatusWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get healthStatusWarning;
+
+  /// No description provided for @healthStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get healthStatusFailed;
+
+  /// No description provided for @healthStatusUnmeasurable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmeasurable'**
+  String get healthStatusUnmeasurable;
+
+  /// No description provided for @healthObserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Examined {observed}.'**
+  String healthObserved(int observed);
+
+  /// No description provided for @healthItemsTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {shown} of {failing}.'**
+  String healthItemsTruncated(int shown, int failing);
+
+  /// No description provided for @healthUnknownCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized check ({key})'**
+  String healthUnknownCheckTitle(String key);
+
+  /// No description provided for @healthGroupAuthorization.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorization'**
+  String get healthGroupAuthorization;
+
+  /// No description provided for @healthGroupSchema.
+  ///
+  /// In en, this message translates to:
+  /// **'Schema'**
+  String get healthGroupSchema;
+
+  /// No description provided for @healthGroupSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedules'**
+  String get healthGroupSchedules;
+
+  /// No description provided for @healthGroupData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get healthGroupData;
+
+  /// No description provided for @healthGroupProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Providers'**
+  String get healthGroupProviders;
+
+  /// No description provided for @healthGroupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get healthGroupOther;
+
+  /// No description provided for @healthEmptyChecksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No checks returned'**
+  String get healthEmptyChecksTitle;
+
+  /// No description provided for @healthEmptyChecksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'system_health() answered with none of its thirteen checks. That is a failure to render as one, not an empty catalogue.'**
+  String get healthEmptyChecksBody;
+
+  /// No description provided for @healthRowLevelSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Row-level security'**
+  String get healthRowLevelSecurityTitle;
+
+  /// No description provided for @healthRowLevelSecurityExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms row-level security is enabled on every table exposed to PostgREST.'**
+  String get healthRowLevelSecurityExplanation;
+
+  /// No description provided for @healthPolicyWithCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update policies pair USING with WITH CHECK'**
+  String get healthPolicyWithCheckTitle;
+
+  /// No description provided for @healthPolicyWithCheckExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms every update policy pairs a USING clause with a WITH CHECK clause, so a row cannot be updated into a shape its own policy would refuse.'**
+  String get healthPolicyWithCheckExplanation;
+
+  /// No description provided for @healthFunctionSearchPathTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Function search_path'**
+  String get healthFunctionSearchPathTitle;
+
+  /// No description provided for @healthFunctionSearchPathExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms every SECURITY DEFINER function pins an explicit search_path, so it cannot be tricked by a schema earlier on the calling path.'**
+  String get healthFunctionSearchPathExplanation;
+
+  /// No description provided for @healthFunctionExecuteGrantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Function execute grants'**
+  String get healthFunctionExecuteGrantsTitle;
+
+  /// No description provided for @healthFunctionExecuteGrantsExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms a function EXECUTE grant is no wider than the role that actually needs it.'**
+  String get healthFunctionExecuteGrantsExplanation;
+
+  /// No description provided for @healthMigrationOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Migration order'**
+  String get healthMigrationOrderTitle;
+
+  /// No description provided for @healthMigrationOrderExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms every migration file name sorts into the order it was actually applied, with no gap.'**
+  String get healthMigrationOrderExplanation;
+
+  /// No description provided for @healthForeignKeyIndexesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign key indexes'**
+  String get healthForeignKeyIndexesTitle;
+
+  /// No description provided for @healthForeignKeyIndexesExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms every foreign key column carries a supporting index.'**
+  String get healthForeignKeyIndexesExplanation;
+
+  /// No description provided for @healthCronSchedulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cron schedules'**
+  String get healthCronSchedulesTitle;
+
+  /// No description provided for @healthCronSchedulesExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms every scheduled processor still has a pg_cron entry.'**
+  String get healthCronSchedulesExplanation;
+
+  /// No description provided for @healthCronExecutionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cron execution'**
+  String get healthCronExecutionTitle;
+
+  /// No description provided for @healthCronExecutionExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms every scheduled processor has actually run inside its expected window.'**
+  String get healthCronExecutionExplanation;
+
+  /// No description provided for @healthJobFailuresTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job failures'**
+  String get healthJobFailuresTitle;
+
+  /// No description provided for @healthJobFailuresExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms recent job_runs rows are not reporting failures.'**
+  String get healthJobFailuresExplanation;
+
+  /// No description provided for @healthFxFreshnessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency rate freshness'**
+  String get healthFxFreshnessTitle;
+
+  /// No description provided for @healthFxFreshnessExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms the currency pegs and the floating rates were refreshed inside their expected window.'**
+  String get healthFxFreshnessExplanation;
+
+  /// No description provided for @healthMarketCacheFreshnessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Market cache freshness'**
+  String get healthMarketCacheFreshnessTitle;
+
+  /// No description provided for @healthMarketCacheFreshnessExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms cached market snapshots were refreshed inside their expected window.'**
+  String get healthMarketCacheFreshnessExplanation;
+
+  /// No description provided for @healthProviderGrantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider authorization'**
+  String get healthProviderGrantTitle;
+
+  /// No description provided for @healthProviderGrantExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms no provider authorization is due to expire without a renewal in flight.'**
+  String get healthProviderGrantExplanation;
+
+  /// No description provided for @healthProviderConfigurationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider configuration'**
+  String get healthProviderConfigurationTitle;
+
+  /// No description provided for @healthProviderConfigurationExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms every enabled provider still has its configuration on file.'**
+  String get healthProviderConfigurationExplanation;
 }
 
 class _AppLocalizationsDelegate

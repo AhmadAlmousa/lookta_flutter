@@ -2876,6 +2876,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      run_scheduled_job: { Args: { p_job_name: string }; Returns: Json };
       save_analytics_report_subscription: {
         Args: {
           p_delivery?: string;
@@ -3080,6 +3081,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      system_health: { Args: never; Returns: Json };
       trending_products_locale: {
         Args: {
           p_currency_code?: string;

@@ -10,6 +10,7 @@ import '../../features/account/presentation/profile_page.dart';
 import '../../features/admin/presentation/admin_analytics_page.dart';
 import '../../features/admin/presentation/admin_dashboard.dart';
 import '../../features/admin/presentation/admin_earnings_page.dart';
+import '../../features/admin/presentation/admin_health_page.dart';
 import '../../features/admin/presentation/admin_jobs_page.dart';
 import '../../features/admin/presentation/admin_product_analytics_page.dart';
 import '../../features/admin/presentation/admin_products_page.dart';
@@ -299,6 +300,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           _section('/admin/snapshots', const AdminSnapshotsPage()),
           _section('/admin/affiliate-alerts', const AffiliateAlertsPage()),
           _section('/admin/jobs', const AdminJobsPage()),
+          _section('/admin/health', const AdminHealthPage()),
         ],
       ),
       GoRoute(

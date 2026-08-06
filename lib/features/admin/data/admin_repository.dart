@@ -15,6 +15,7 @@ import '../domain/operations_models.dart';
 import '../domain/product_analytics.dart';
 import '../domain/report_subscription.dart';
 import '../domain/shop_analytics.dart';
+import '../domain/system_health.dart';
 
 /// Reads and mutates the whole catalogue on behalf of an administrator.
 ///
@@ -1381,6 +1382,20 @@ class AdminRepository {
         params: <String, Object?>{'p_days': days, 'p_limit': limit},
       );
       return ShopAnalytics.fromJson(response);
+    });
+  }
+
+  // --- Operational health (phase 9) ---------------------------------------
+
+  /// Runs the thirteen operational checks against the live catalogue.
+  ///
+  /// `system_health` is administrator-gated on the server and raises `42501`
+  /// for anyone else, the same refusal every other governance RPC raises —
+  /// `_guard` already maps it to [AppFailureCode.forbidden].
+  Future<SystemHealthReport> fetchSystemHealth() {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>('system_health');
+      return SystemHealthReport.fromJson(response);
     });
   }
 }
