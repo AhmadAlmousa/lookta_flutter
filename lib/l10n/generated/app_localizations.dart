@@ -7825,6 +7825,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lookta product history'**
   String get csvShareSubjectProductHistory;
+
+  /// No description provided for @imageStudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image studio'**
+  String get imageStudioTitle;
+
+  /// No description provided for @imageStudioOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get imageStudioOriginal;
+
+  /// No description provided for @imageStudioVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {index}'**
+  String imageStudioVersion(int index);
+
+  /// No description provided for @imageStudioUseThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this version'**
+  String get imageStudioUseThis;
+
+  /// No description provided for @imageStudioEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing: {version}'**
+  String imageStudioEditing(String version);
 }
 
 class _AppLocalizationsDelegate

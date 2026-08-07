@@ -1524,13 +1524,21 @@
   "translationsFailedTitle": "لم تُنفّذ خدمة الترجمة",
   "grantExpiredTitle": "انقطع الاتصال بـ {provider}",
   "@grantExpiredTitle": {
-    "placeholders": { "provider": { "type": "String" } }
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
   },
   "grantExpiringTitle": "ينقطع الاتصال بـ {provider} خلال {hours} ساعة",
   "@grantExpiringTitle": {
     "placeholders": {
-      "provider": { "type": "String" },
-      "hours": { "type": "int" }
+      "provider": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "grantExpiringBody": "تكلفة الشحن ومدة التوصيل وبلد الإرسال غير متاحة على كل المنتجات حتى إعادة الاتصال.",
@@ -1598,6 +1606,17 @@
   "aiDraftStaged": "اقتراحات غير محفوظة. تكتب «إضافة» الحقل عبر المسار نفسه الذي يستخدمه نموذج إضافة حقل.",
   "aiDraftOptionsMissing": "حقل الاختيار يحتاج خيارات ولم يُقترح أي خيار، لذا لا يمكن إضافة هذا الحقل.",
   "aiDraftAdded": "أُضيف الحقل إلى القالب.",
+  "aiDraftUrlsLabel": "روابط منتجات AliExpress",
+  "aiDraftUrlsHelp": "رابط واحد في كل سطر. اختياري — يؤسس الاقتراحات على منتجات فعلية بدل الاعتماد على اسم التصنيف وحده.",
+  "aiDraftUrlsFailed": "تعذّرت قراءة كل هذه الروابط. تحقق منها وحاول مجددًا.",
+  "aiDraftUrlsSkipped": "{count, plural, =1{تعذّرت قراءة رابط واحد وتم تجاوزه.} other{تعذّرت قراءة {count} روابط وتم تجاوزها.}}",
+  "@aiDraftUrlsSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "aiDiscard": "تجاهل",
   "auditBody": "ما قبلته قاعدة البيانات، تكتبه دوال سير العمل نفسها.",
   "auditEmptyTitle": "لا شيء مسجّل",
@@ -2087,5 +2106,10 @@
   "csvShareSubjectEarningsTopProducts": "أفضل منتجات Lookta",
   "csvShareSubjectEarningsTopCurators": "أفضل قيّمي Lookta",
   "csvShareSubjectEarningsFunnel": "قمع الأداء التابع لـ Lookta",
-  "csvShareSubjectProductHistory": "سجل منتج Lookta"
+  "csvShareSubjectProductHistory": "سجل منتج Lookta",
+  "imageStudioTitle": "استوديو الصور",
+  "imageStudioOriginal": "الأصل",
+  "imageStudioVersion": "النسخة {index}",
+  "imageStudioUseThis": "استخدم هذه النسخة",
+  "imageStudioEditing": "التعديل على: {version}"
 }

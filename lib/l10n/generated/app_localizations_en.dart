@@ -4466,4 +4466,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvShareSubjectProductHistory => 'Lookta product history';
+
+  @override
+  String get imageStudioTitle => 'Image studio';
+
+  @override
+  String get imageStudioOriginal => 'Original';
+
+  @override
+  String imageStudioVersion(int index) {
+    return 'Version $index';
+  }
+
+  @override
+  String get imageStudioUseThis => 'Use this version';
+
+  @override
+  String imageStudioEditing(String version) {
+    return 'Editing: $version';
+  }
 }

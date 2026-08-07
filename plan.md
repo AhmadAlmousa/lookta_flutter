@@ -1240,6 +1240,44 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**7 August 2026 — an image edit is a proposal until somebody accepts it**
+
+No migration. The second half of item 7: the flow around the image editor,
+rather than the 503 underneath it.
+
+- **The old dialog asked the curator to commit to an edit they had not seen.**
+  One prompt, one call, and whatever came back went straight into the gallery;
+  undoing it meant finding the new row and removing it. The complaint was not
+  that the dialog was ugly. It was that there was no moment between generating
+  and keeping.
+- **`showImageStudio` is that moment.** A full-screen surface holding the
+  original and every version generated from it, a `PageView` to compare them, a
+  chip strip that names each one by the instruction that produced it, and an
+  accept button. The gallery does not change until a version is accepted, and
+  the accepted version still never becomes hero — promoting a generated
+  photograph to the one a shopper sees first stays a judgement.
+- **A second instruction edits the version on screen, not the original.** That
+  is what makes it a refinement rather than a restart, and it is the reason the
+  composer states which version it is about: it is the one thing the picture
+  alone cannot tell you, and getting it wrong costs a provider call.
+- **Accepting the original is refused rather than offered.** It is already in
+  the gallery, so accepting it would add a duplicate — which is also the honest
+  state of a studio nobody has generated anything in yet.
+- **Rejected versions stay in storage, unreferenced.** `image-edit` stages the
+  object before it answers, so nothing on the client can un-upload one. Said
+  plainly in the doc comment rather than left for somebody to discover in a
+  bucket listing.
+- **Failures are reported inside the studio, which stays open.** They used to
+  land on the page behind it, so reading why an attempt failed meant closing
+  the surface you would have to reopen to try again.
+- **Three existing tests described the old contract and now describe the new
+  one** — generating no longer commits, so the gallery assertion moved behind an
+  explicit "Use this version". A fourth thing had to be fixed to make them run
+  at all: the studio renders through `LooktaImage.network`, whose placeholder
+  animates for as long as the image has not loaded, and in a test it never
+  loads — so `pumpAndSettle` timed out on a tree working exactly as intended.
+  The frames are counted out instead. 147 curator and router tests pass.
+
 **7 August 2026 — back stops closing the app, and three silences learn to
 speak**
 

@@ -1613,13 +1613,21 @@
   "translationsFailedTitle": "The translation service did not run",
   "grantExpiredTitle": "{provider} is disconnected",
   "@grantExpiredTitle": {
-    "placeholders": { "provider": { "type": "String" } }
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
   },
   "grantExpiringTitle": "{provider} disconnects in {hours} hours",
   "@grantExpiringTitle": {
     "placeholders": {
-      "provider": { "type": "String" },
-      "hours": { "type": "int" }
+      "provider": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "grantExpiringBody": "Shipping cost, delivery window and dispatch country are unavailable on every product until it is reconnected.",
@@ -2262,5 +2270,24 @@
   "csvShareSubjectEarningsTopProducts": "Lookta top products",
   "csvShareSubjectEarningsTopCurators": "Lookta top curators",
   "csvShareSubjectEarningsFunnel": "Lookta affiliate funnel",
-  "csvShareSubjectProductHistory": "Lookta product history"
+  "csvShareSubjectProductHistory": "Lookta product history",
+  "imageStudioTitle": "Image studio",
+  "imageStudioOriginal": "Original",
+  "imageStudioVersion": "Version {index}",
+  "imageStudioUseThis": "Use this version",
+  "imageStudioEditing": "Editing: {version}",
+  "@imageStudioVersion": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "@imageStudioEditing": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
 }

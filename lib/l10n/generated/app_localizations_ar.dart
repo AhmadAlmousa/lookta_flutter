@@ -3254,25 +3254,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiDraftAdded => 'أُضيف الحقل إلى القالب.';
 
   @override
-  String get aiDraftUrlsLabel => 'AliExpress product URLs';
+  String get aiDraftUrlsLabel => 'روابط منتجات AliExpress';
 
   @override
   String get aiDraftUrlsHelp =>
-      'One per line. Optional — grounds suggestions in real listings instead of the category name alone.';
+      'رابط واحد في كل سطر. اختياري — يؤسس الاقتراحات على منتجات فعلية بدل الاعتماد على اسم التصنيف وحده.';
 
   @override
   String get aiDraftUrlsFailed =>
-      'None of those URLs could be read. Check the links and try again.';
+      'تعذّرت قراءة كل هذه الروابط. تحقق منها وحاول مجددًا.';
 
   @override
   String aiDraftUrlsSkipped(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count links',
-      one: '1 link',
+      other: 'تعذّرت قراءة $count روابط وتم تجاوزها.',
+      one: 'تعذّرت قراءة رابط واحد وتم تجاوزه.',
     );
-    return '$_temp0 could not be read and were skipped.';
+    return '$_temp0';
   }
 
   @override
@@ -4428,4 +4428,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get csvShareSubjectProductHistory => 'سجل منتج Lookta';
+
+  @override
+  String get imageStudioTitle => 'استوديو الصور';
+
+  @override
+  String get imageStudioOriginal => 'الأصل';
+
+  @override
+  String imageStudioVersion(int index) {
+    return 'النسخة $index';
+  }
+
+  @override
+  String get imageStudioUseThis => 'استخدم هذه النسخة';
+
+  @override
+  String imageStudioEditing(String version) {
+    return 'التعديل على: $version';
+  }
 }

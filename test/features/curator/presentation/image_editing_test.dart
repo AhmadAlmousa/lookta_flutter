@@ -131,13 +131,20 @@ void main() {
       await tester.ensureVisible(find.byTooltip('Edit image with AI'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Edit image with AI'));
-      await tester.pumpAndSettle();
+      await _studio(tester);
       await tester.enterText(find.byType(TextField).last, 'Remove background');
-      await tester.pumpAndSettle();
+      await _studio(tester);
       await tester.tap(find.text('Generate'));
+      await _studio(tester);
+
+      // Generating no longer commits: the version exists in the studio, and
+      // the gallery is untouched until the curator says which one they want.
+      expect(repository.instruction, 'Remove background');
+      expect(find.textContaining('AI-generated'), findsNothing);
+
+      await tester.tap(find.text('Use this version'));
       await tester.pumpAndSettle();
 
-      expect(repository.instruction, 'Remove background');
       expect(
         find.text('Image 2 of 2 · Full frame · AI-generated'),
         findsOneWidget,
@@ -166,13 +173,16 @@ void main() {
       await tester.ensureVisible(find.byTooltip('Edit image with AI'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Edit image with AI'));
-      await tester.pumpAndSettle();
+      await _studio(tester);
       await tester.enterText(find.byType(TextField).last, 'Brighten');
-      await tester.pumpAndSettle();
+      await _studio(tester);
       await tester.tap(find.text('Generate'));
-      await tester.pumpAndSettle();
+      await _studio(tester);
 
+      // Reported in the studio, which stays open: a curator who has to close
+      // the surface to read why an attempt failed cannot act on the answer.
       expect(find.text('No key is configured for ai_image.'), findsOneWidget);
+      expect(find.text('Image studio'), findsOneWidget);
       expect(find.textContaining('AI-generated'), findsNothing);
     });
 
@@ -188,15 +198,32 @@ void main() {
       await tester.ensureVisible(find.byTooltip('Edit image with AI'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Edit image with AI'));
-      await tester.pumpAndSettle();
+      await _studio(tester);
 
       final generate = tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, 'Generate'),
       );
       expect(generate.onPressed, isNull);
+      // Nor is there anything to accept before anything has been generated.
+      final accept = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Use this version'),
+      );
+      expect(accept.onPressed, isNull);
       expect(repository.instruction, isNull);
     });
   });
+}
+
+/// Advances the studio without waiting for it to go quiet.
+///
+/// The studio renders every version through `LooktaImage.network`, whose
+/// placeholder animates for as long as the image has not loaded — and in a test
+/// it never loads. `pumpAndSettle` therefore times out on a tree that is
+/// working exactly as intended, so the frames are counted out instead.
+Future<void> _studio(WidgetTester tester) async {
+  for (var frame = 0; frame < 6; frame += 1) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }
 
 class _FakeImageEdit implements ImageEditRepository {

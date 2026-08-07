@@ -24,6 +24,7 @@ import '../application/curator_providers.dart';
 import '../data/curator_repository.dart';
 import '../domain/curator_models.dart';
 import 'curator_widgets.dart';
+import 'image_studio_sheet.dart';
 
 /// Edits one owned draft and submits it for administrator review.
 class ProductEditorPage extends ConsumerWidget {
@@ -335,22 +336,17 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       setState(() => _aiNotice = context.l10n.imageNotAddressable);
       return;
     }
-    final instruction = await showDialog<String>(
-      context: context,
-      builder: (context) => const _ImageInstructionDialog(),
+    // The studio owns the whole round trip now, including its own failures:
+    // generating is something the curator does repeatedly while comparing, and
+    // reporting each attempt on the page behind it meant closing the studio to
+    // read why one had failed.
+    final accepted = await showImageStudio(
+      context,
+      repository: repository,
+      productId: _product.id,
+      original: ImageVersion(displayUrl: source),
     );
-    if (instruction == null || !mounted) return;
-
-    setState(() {
-      _aiBusy = true;
-      _aiNotice = null;
-    });
-    try {
-      final generated = await repository.edit(
-        productId: _product.id,
-        sourceUrl: source,
-        instruction: instruction,
-      );
+    if (accepted?.storagePath case final path?) {
       if (!mounted) return;
       setState(() {
         _media = normalizedMedia([
@@ -358,18 +354,13 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           CuratorMedia(
             isHero: false,
             sortOrder: _media.length,
-            storagePath: generated.storagePath,
+            storagePath: path,
             isGenerated: true,
           ),
         ]);
         _aiNotice = context.l10n.imageGeneratedNotice;
       });
       await _resolveGeneratedUrls();
-    } on AiException catch (error) {
-      if (!mounted) return;
-      setState(() => _aiNotice = error.message);
-    } finally {
-      if (mounted) setState(() => _aiBusy = false);
     }
   }
 
@@ -2306,67 +2297,5 @@ void _applyCopy(_CopyFields fields, Map<String, Object?> content) {
 void _applyLines(TextEditingController controller, List<String> lines) {
   if (lines.isNotEmpty) {
     controller.text = lines.join('\n');
-  }
-}
-
-/// Asks what to change before an image is sent for editing.
-///
-/// A dialog rather than an inline field because generating costs a provider
-/// call and produces an object in storage: the curator should have said what
-/// they wanted before either happens, not discovered it by pressing a button.
-class _ImageInstructionDialog extends StatefulWidget {
-  const _ImageInstructionDialog();
-
-  @override
-  State<_ImageInstructionDialog> createState() =>
-      _ImageInstructionDialogState();
-}
-
-class _ImageInstructionDialogState extends State<_ImageInstructionDialog> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.editImageWithAi),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.editImageWithAiBody,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            maxLength: 2000,
-            maxLines: 3,
-            decoration: InputDecoration(labelText: l10n.editImageInstruction),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _controller.text.trim().isEmpty
-              ? null
-              : () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(l10n.generateImage),
-        ),
-      ],
-    );
   }
 }
