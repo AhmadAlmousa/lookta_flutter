@@ -14,6 +14,79 @@ const _railBreakpoint = 600.0;
 /// Width below which the visible rail uses its narrow measure.
 const _wideRailBreakpoint = 900.0;
 
+/// Sends a workspace back gesture somewhere useful instead of out of the app.
+///
+/// Rail navigation replaces its sibling rather than stacking, so at a module
+/// there is nothing below to pop to and the honest answer is the workspace
+/// index. At the index itself the stack may still hold whatever pushed the
+/// workspace open; when a `go` has since cleared it, Profile is where both
+/// workspaces are entered from.
+///
+/// This is a function rather than a method so the router can wrap the *role
+/// gate* in it. The gate renders its own scaffold while the server decides
+/// what someone may see, and a `PopScope` living inside [RoleWorkspacePage]
+/// does not exist during that window — which is one of the two ways back used
+/// to close Lookta outright.
+void handleWorkspaceBack(
+  BuildContext context, {
+  required WorkspaceRole role,
+  required String activeDestination,
+}) {
+  final prefix = role == WorkspaceRole.curator ? '/curator' : '/admin';
+  if (activeDestination != 'dashboard') {
+    context.go(prefix);
+    return;
+  }
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go('/profile');
+  }
+}
+
+/// Answers the back gesture on a page that may have nothing beneath it.
+///
+/// `GoRouterDelegate.popRoute` walks the navigators and returns `false` when
+/// none will handle the gesture; Android reads that `false` as "there is
+/// nowhere to go" and closes the app. A workspace record page declared outside
+/// the shell has no stack of its own unless it was pushed — and the rail
+/// navigates with `go`, which replaces the root stack — so relying on having
+/// been pushed is how back came to close Lookta.
+///
+/// Wrap this *outside* any role check. The gate renders its own scaffold while
+/// the server decides what someone may see, and a scope living inside it does
+/// not exist during that window.
+class WorkspaceRecordScope extends StatelessWidget {
+  /// Guarantees [child] answers back, falling back to [fallback].
+  const WorkspaceRecordScope({
+    required this.fallback,
+    required this.child,
+    super.key,
+  });
+
+  /// Location to return to when there is no stack to pop.
+  final String fallback;
+
+  /// The page this stands in front of.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(fallback);
+        }
+      },
+      child: child,
+    );
+  }
+}
+
 /// Role workspace shell hosting the curator and administrator modules.
 ///
 /// Built once by a `ShellRoute`, so moving between destinations swaps only
@@ -36,106 +109,81 @@ class RoleWorkspacePage extends StatelessWidget {
   /// Module content.
   final Widget child;
 
-  /// Location this workspace's own destinations hang from.
-  String get _prefix => role == WorkspaceRole.curator ? '/curator' : '/admin';
-
-  /// Sends the back gesture somewhere useful instead of out of the app.
-  ///
-  /// Rail navigation replaces its sibling rather than stacking, so at a module
-  /// there is nothing below to pop to and the honest answer is the workspace
-  /// index. At the index itself the stack may still hold whatever pushed the
-  /// workspace open; when a `go` has since cleared it, Profile is where both
-  /// workspaces are entered from.
-  void _handleBack(BuildContext context) {
-    if (activeDestination != 'dashboard') {
-      context.go(_prefix);
-      return;
-    }
-    if (Navigator.of(context).canPop()) {
-      context.pop();
-    } else {
-      context.go('/profile');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final destinations = role == WorkspaceRole.curator
         ? _curatorDestinations
         : _adminDestinations;
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        _handleBack(context);
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: () => _handleBack(context)),
-          title: Text(
-            role == WorkspaceRole.curator
-                ? context.l10n.curatorStudio
-                : context.l10n.adminConsole,
+    return Scaffold(
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () => handleWorkspaceBack(
+            context,
+            role: role,
+            activeDestination: activeDestination,
           ),
-          actions: [
-            IconButton(
-              onPressed: () => context.go('/'),
-              icon: const Icon(Icons.home_outlined),
-              tooltip: context.l10n.backHome,
+        ),
+        title: Text(
+          role == WorkspaceRole.curator
+              ? context.l10n.curatorStudio
+              : context.l10n.adminConsole,
+        ),
+        actions: [
+          IconButton(
+            onPressed: () => context.go('/'),
+            icon: const Icon(Icons.home_outlined),
+            tooltip: context.l10n.backHome,
+          ),
+          if (MediaQuery.sizeOf(context).width < _railBreakpoint)
+            Builder(
+              builder: (context) => IconButton(
+                onPressed: Scaffold.of(context).openEndDrawer,
+                icon: const Icon(Icons.menu_rounded),
+                tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+              ),
             ),
-            if (MediaQuery.sizeOf(context).width < _railBreakpoint)
-              Builder(
-                builder: (context) => IconButton(
-                  onPressed: Scaffold.of(context).openEndDrawer,
-                  icon: const Icon(Icons.menu_rounded),
-                  tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+        ],
+      ),
+      // The drawer only exists where the rail cannot fit: the app bar's
+      // leading slot is the back button at every width, so the opener is an
+      // action beside Home rather than the usual hamburger.
+      endDrawer: MediaQuery.sizeOf(context).width < _railBreakpoint
+          ? Drawer(
+              child: SafeArea(
+                child: _DestinationList(
+                  role: role,
+                  destinations: destinations,
+                  activeDestination: activeDestination,
                 ),
               ),
-          ],
-        ),
-        // The drawer only exists where the rail cannot fit: the app bar's
-        // leading slot is the back button at every width, so the opener is an
-        // action beside Home rather than the usual hamburger.
-        endDrawer: MediaQuery.sizeOf(context).width < _railBreakpoint
-            ? Drawer(
-                child: SafeArea(
-                  child: _DestinationList(
-                    role: role,
-                    destinations: destinations,
-                    activeDestination: activeDestination,
-                  ),
-                ),
-              )
-            : null,
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth < _railBreakpoint) {
-              return child;
-            }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: constraints.maxWidth >= _wideRailBreakpoint
-                      ? 286
-                      : 220,
-                  child: Material(
-                    color: Theme.of(context).cardTheme.color,
-                    child: SafeArea(
-                      top: false,
-                      child: _DestinationList(
-                        role: role,
-                        destinations: destinations,
-                        activeDestination: activeDestination,
-                      ),
+            )
+          : null,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < _railBreakpoint) {
+            return child;
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: constraints.maxWidth >= _wideRailBreakpoint ? 286 : 220,
+                child: Material(
+                  color: Theme.of(context).cardTheme.color,
+                  child: SafeArea(
+                    top: false,
+                    child: _DestinationList(
+                      role: role,
+                      destinations: destinations,
+                      activeDestination: activeDestination,
                     ),
                   ),
                 ),
-                Expanded(child: child),
-              ],
-            );
-          },
-        ),
+              ),
+              Expanded(child: child),
+            ],
+          );
+        },
       ),
     );
   }

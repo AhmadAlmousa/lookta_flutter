@@ -301,12 +301,25 @@ class OutboundController extends AsyncNotifier<void> {
         countryCode: country,
         currencyCode: currency,
       );
+      // `externalApplication` is what makes this leave Lookta: the shopper is
+      // going to a seller's page to spend money, and doing that inside an
+      // embedded view would hide the address bar they need to see.
       final opened = await launchUrl(
         destination,
         mode: LaunchMode.externalApplication,
       );
+      if (!opened) {
+        // A refusal without an exception is the platform saying it found
+        // nothing to hand the link to. Reporting it as success left the button
+        // looking dead — the tap was counted, the click was attributed, and no
+        // browser ever opened. It is an error state so the page can say so.
+        throw const AppFailure(
+          code: AppFailureCode.unavailable,
+          message: 'No application on this device could open the link.',
+        );
+      }
       state = const AsyncData<void>(null);
-      return opened;
+      return true;
     } on Object catch (error, stackTrace) {
       state = AsyncError<void>(error, stackTrace);
       return false;

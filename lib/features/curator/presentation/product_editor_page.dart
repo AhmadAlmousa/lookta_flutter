@@ -3,6 +3,7 @@ import 'package:croppy/croppy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
@@ -318,10 +319,22 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   /// photograph to the one a shopper sees first is a judgement, and doing it
   /// silently would be the single most consequential thing this action could
   /// get wrong.
+  /// A generated image is edited from the address its storage path resolves
+  /// to, so a second pass builds on the first rather than being refused. The
+  /// two are the only ways an image can be addressed, and an entry carrying
+  /// neither cannot be sent anywhere — but that is now said rather than
+  /// returned from silently, which is what made a tap on a generated image
+  /// look like the feature was broken.
   Future<void> _editImage(CuratorMedia item) async {
     final repository = ref.read(imageEditRepositoryProvider);
-    final source = item.sourceUrl;
-    if (repository == null || source == null) return;
+    if (repository == null) return;
+    final source =
+        item.sourceUrl ??
+        (item.storagePath == null ? null : _generatedUrls[item.storagePath]);
+    if (source == null) {
+      setState(() => _aiNotice = context.l10n.imageNotAddressable);
+      return;
+    }
     final instruction = await showDialog<String>(
       context: context,
       builder: (context) => const _ImageInstructionDialog(),
@@ -561,16 +574,22 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     });
   }
 
-  Future<void> _run(
+  /// Runs one server action, reporting whether it actually succeeded.
+  ///
+  /// The boolean exists because submitting has to leave the editor and a
+  /// refused submission must not: every early return here — a form that does
+  /// not validate, no repository, a rejected write — is a reason to stay on
+  /// the page with the message that explains why.
+  Future<bool> _run(
     Future<CuratorProduct> Function(CuratorRepository repository) action, {
     required String successMessage,
   }) async {
     if (!(_formKey.currentState?.validate() ?? false)) {
-      return;
+      return false;
     }
     final repository = ref.read(curatorRepositoryProvider);
     if (repository == null) {
-      return;
+      return false;
     }
     setState(() {
       _busy = true;
@@ -590,7 +609,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       if (failure.code == AppFailureCode.conflict) {
         ref.invalidate(ownedProductProvider(_product.id));
       }
-      return;
+      return false;
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -604,6 +623,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     ref
       ..invalidate(ownedProductProvider(_product.id))
       ..invalidate(ownedProductsProvider);
+    return true;
   }
 
   Future<void> _save() => _run(
@@ -615,10 +635,6 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     successMessage: context.l10n.draftSaved,
   );
 
-  /// Saves first, then submits the revision the save produced.
-  ///
-  /// Submitting a stale draft would silently review whatever was last saved,
-  /// so the two steps are chained rather than offered as a choice.
   /// Submits, asking first when the draft carries quality warnings.
   ///
   /// The warnings never block: the server accepts every one of them, so
@@ -655,17 +671,35 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     await _submit();
   }
 
-  Future<void> _submit() => _run((repository) async {
-    final saved = await repository.saveDraft(
-      productId: _product.id,
-      expectedRevision: _product.editorRevision,
-      patch: _patch,
-    );
-    return repository.submitProduct(
-      productId: saved.id,
-      expectedRevision: saved.editorRevision,
-    );
-  }, successMessage: context.l10n.submittedForReview);
+  /// Saves first, then submits the revision the save produced, then leaves.
+  ///
+  /// Submitting a stale draft would silently review whatever was last saved,
+  /// so the two steps are chained rather than offered as a choice.
+  ///
+  /// Leaving is part of the action, not a courtesy. A submitted product is no
+  /// longer the curator's to edit — the next write is refused by the server —
+  /// so staying on the editor offered a page whose Save button had quietly
+  /// stopped working. It closes only on success: every refusal keeps the
+  /// curator on the draft, beside the message explaining what to fix.
+  Future<void> _submit() async {
+    final submitted = await _run((repository) async {
+      final saved = await repository.saveDraft(
+        productId: _product.id,
+        expectedRevision: _product.editorRevision,
+        patch: _patch,
+      );
+      return repository.submitProduct(
+        productId: saved.id,
+        expectedRevision: saved.editorRevision,
+      );
+    }, successMessage: context.l10n.submittedForReview);
+    if (!submitted || !mounted) return;
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/curator/products');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,13 @@
 import { findProviderValue } from "../_shared/aliexpress.ts";
-import { boundedStrings, sourceCategoryFrom } from "./index.ts";
+import {
+  noDsCatalog,
+  normalizeDsCatalog,
+} from "../_shared/ds_catalog.ts";
+import {
+  boundedStrings,
+  sourceCategoryFrom,
+  stringOrNull,
+} from "./index.ts";
 
 // A trimmed but structurally exact `aliexpress.affiliate.productdetail.get`
 // reply, captured live on 26 July 2026 for product 1005010011746112. The
@@ -111,4 +119,34 @@ Deno.test("a bare image string still parses", () => {
     ["https://example.test/a.jpg", "https://example.test/b.jpg"],
     "split media",
   );
+});
+
+Deno.test("an empty affiliate title does not shadow the catalogue's", () => {
+  // The failure this pins: `findProviderValue` answers whatever the provider
+  // put there, and for a product outside the affiliate feed that is an empty
+  // reply — or worse, an empty string, which satisfies `??` and would leave
+  // the Dropshipping title unread. Both must resolve to nothing here so the
+  // catalogue fallback in the handler is the value that survives.
+  assertEqual(stringOrNull(""), null, "empty string");
+  assertEqual(stringOrNull("   "), null, "blank string");
+  assertEqual(stringOrNull(undefined), null, "absent key");
+  assertEqual(stringOrNull("  Mini PC  "), "Mini PC", "trimmed");
+  assertEqual(stringOrNull(1005011713629031), "1005011713629031", "numeric");
+});
+
+Deno.test("the catalogue names the product the affiliate feed does not", () => {
+  // `subject` is what `aliexpress.ds.product.get` calls the title, and it sits
+  // inside `ae_item_base_info_dto` rather than at the top level.
+  assertEqual(
+    normalizeDsCatalog({
+      ae_item_base_info_dto: {
+        subject: "New Intel i9-10980HK N150 Portable Mini PC",
+        detail: "<div>seller HTML</div>",
+      },
+    }).title,
+    "New Intel i9-10980HK N150 Portable Mini PC",
+    "title from subject",
+  );
+  assertEqual(normalizeDsCatalog({}).title, null, "nothing to name");
+  assertEqual(noDsCatalog.title, null, "the empty catalogue names nothing");
 });

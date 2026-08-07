@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/transport/ai_contract.dart';
@@ -127,30 +128,7 @@ class _Identity extends StatelessWidget {
           if (product.sourceShopName case final shop?)
             _Line(label: context.l10n.reviewSeller, value: shop),
           const SizedBox(height: 8),
-          // The outbound destination is generated server-side per tap, so the
-          // only thing reviewable here is that a usable source address exists.
-          Row(
-            children: [
-              Icon(
-                product.sourceUrl.startsWith('https://')
-                    ? Icons.link
-                    : Icons.link_off,
-                size: 18,
-                color: product.sourceUrl.startsWith('https://')
-                    ? context.lookta.success
-                    : context.lookta.danger,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: SelectableText(
-                  product.sourceUrl.isEmpty
-                      ? context.l10n.reviewNoSource
-                      : product.sourceUrl,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
-          ),
+          _SourceLink(url: product.sourceUrl),
           if (product.rejectionNote case final note?) ...[
             const SizedBox(height: 12),
             Container(
@@ -937,6 +915,69 @@ class _DecisionsState extends ConsumerState<_Decisions> {
         context.go('/admin/products');
       }
     }
+  }
+}
+
+/// The product's source address, openable and still readable in full.
+///
+/// A reviewer's first question about an import is what the seller's page
+/// actually says, and the answer used to be a `SelectableText` they had to
+/// copy and paste into a browser by hand. The address stays visible rather
+/// than collapsing into the word "source": half of reviewing a link is seeing
+/// where it points before following it.
+///
+/// This is the *source* URL, not an outbound affiliate destination — no click
+/// is attributed and no commission is involved, so it opens directly instead
+/// of going through `affiliate-link`.
+class _SourceLink extends StatelessWidget {
+  const _SourceLink({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final isUsable = url.startsWith('https://');
+    final target = isUsable ? Uri.tryParse(url) : null;
+    final label = url.isEmpty ? context.l10n.reviewNoSource : url;
+    final body = Row(
+      children: [
+        Icon(
+          isUsable ? Icons.link : Icons.link_off,
+          size: 18,
+          color: isUsable ? context.lookta.success : context.lookta.danger,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: target == null ? null : context.lookta.coral,
+              decoration: target == null ? null : TextDecoration.underline,
+            ),
+          ),
+        ),
+        if (target != null)
+          Icon(
+            Icons.open_in_new_rounded,
+            size: 16,
+            color: context.lookta.coral,
+          ),
+      ],
+    );
+    // An unusable address is still shown, just not offered: wrapping it in a
+    // dead `InkWell` would promise a tap that does nothing.
+    if (target == null) return body;
+    return Semantics(
+      link: true,
+      child: InkWell(
+        onTap: () => launchUrl(target, mode: LaunchMode.externalApplication),
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: body,
+        ),
+      ),
+    );
   }
 }
 

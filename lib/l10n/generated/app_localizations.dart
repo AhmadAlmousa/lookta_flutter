@@ -4322,6 +4322,18 @@ abstract class AppLocalizations {
   /// **'No parent'**
   String get noParent;
 
+  /// No description provided for @categoryNameEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (English)'**
+  String get categoryNameEnglish;
+
+  /// No description provided for @dragToReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder. Position is saved automatically.'**
+  String get dragToReorderHint;
+
   /// No description provided for @tagsBody.
   ///
   /// In en, this message translates to:
@@ -4586,6 +4598,12 @@ abstract class AppLocalizations {
   /// **'Label'**
   String get fieldLabel;
 
+  /// No description provided for @fieldLabelEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Label (English)'**
+  String get fieldLabelEnglish;
+
   /// No description provided for @fieldKey.
   ///
   /// In en, this message translates to:
@@ -4622,6 +4640,12 @@ abstract class AppLocalizations {
   /// **'Placeholder'**
   String get fieldPlaceholder;
 
+  /// No description provided for @fieldPlaceholderEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder (English)'**
+  String get fieldPlaceholderEnglish;
+
   /// No description provided for @fieldUnit.
   ///
   /// In en, this message translates to:
@@ -4645,6 +4669,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filterable'**
   String get fieldFilterable;
+
+  /// No description provided for @fieldFilterableHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as a filter shoppers can narrow results by.'**
+  String get fieldFilterableHelp;
 
   /// No description provided for @fieldCritical.
   ///
@@ -5510,6 +5540,12 @@ abstract class AppLocalizations {
   /// **'Provider'**
   String get aiProviderNameLabel;
 
+  /// No description provided for @aiProviderNameUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a provider. This service will not run until one is set.'**
+  String get aiProviderNameUnset;
+
   /// No description provided for @aiProviderModelLabel.
   ///
   /// In en, this message translates to:
@@ -5689,6 +5725,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Field added to the template.'**
   String get aiDraftAdded;
+
+  /// No description provided for @aiDraftUrlsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AliExpress product URLs'**
+  String get aiDraftUrlsLabel;
+
+  /// No description provided for @aiDraftUrlsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line. Optional — grounds suggestions in real listings instead of the category name alone.'**
+  String get aiDraftUrlsHelp;
+
+  /// No description provided for @aiDraftUrlsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'None of those URLs could be read. Check the links and try again.'**
+  String get aiDraftUrlsFailed;
+
+  /// No description provided for @aiDraftUrlsSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 link} other{{count} links}} could not be read and were skipped.'**
+  String aiDraftUrlsSkipped(int count);
 
   /// No description provided for @aiDiscard.
   ///
@@ -7087,6 +7147,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generated image added to the gallery. Save the draft to keep it.'**
   String get imageGeneratedNotice;
+
+  /// No description provided for @imageNotAddressable.
+  ///
+  /// In en, this message translates to:
+  /// **'This image has no address to send yet. Save the draft, then try again.'**
+  String get imageNotAddressable;
 
   /// No description provided for @warningGeneratedImage.
   ///

@@ -1240,6 +1240,78 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**7 August 2026 — back stops closing the app, and three silences learn to
+speak**
+
+No migration. Items 2, 6, 7, 9, 10 and 13 of the fourteen-item field report.
+Four of the six turned out to be the *same* defect wearing different clothes:
+something failed, and nothing said so.
+
+- **Back closed Lookta because six pages never claimed the gesture.**
+  `GoRouterDelegate.popRoute` walks the navigators innermost-first and returns
+  `false` when none will handle the pop; Android reads that `false` as "close
+  the app". The six record pages — `/curator/new`, `/curator/edit/:id`,
+  `/curator/campaigns/:id`, `/admin/review/:id`, `/admin/templates/:id`,
+  `/admin/collections/:id` — are declared outside the shell and carried no
+  `PopScope` at all, relying on having been `push`ed. **`/curator/new` is also
+  a rail destination**, and the rail navigates with `context.go`, which
+  replaces the root stack: reaching it the ordinary way guaranteed a stack of
+  one and an exit. Each route now declares the list it belongs to and falls
+  back to it.
+- **The shell's own `PopScope` was inside the role gate, which is a window
+  where it does not exist.** `RoleGate` renders its own scaffold *instead of*
+  the workspace while the server-authoritative role resolves, so back during
+  that check found nothing either. `handleWorkspaceBack` moved out of
+  `RoleWorkspacePage` into a function precisely so the router can wrap the gate
+  in it rather than the other way round.
+- **The regression test asks the platform's question, not a proxy for it.**
+  `check(await router.routerDelegate.popRoute()).isTrue()` at seven locations.
+  Two things had to be got right for it to mean anything: it signs in as an
+  administrator, because a signed-out workspace never mounts the shell
+  navigator and `popRoute` throws instead of answering; and it settles rather
+  than pumping a fixed number of frames, because `go` between two shells
+  reparents a global-keyed `StatefulNavigationShell` and a single pump catches
+  the tree mid-move.
+- **`ali-ingest` had a Dropshipping title all along and never read it.** A
+  product outside the affiliate feed returns an empty `productdetail.get`
+  result for a share link that resolved perfectly well, and the curator was
+  told "the provider did not return a source title" — the symptom, not the
+  cause. `normalizeDsCatalog` now reads `subject`, and the handler falls back
+  to it. There is deliberately no description counterpart: that reply carries
+  the description only as `detail`/`mobile_detail`, seller HTML `evidenceFrom`
+  strips and nothing may render. `stringOrNull` exists because the provider
+  returns `""` as readily as it returns nothing, and `""` would have satisfied
+  a `??` and shadowed the fallback.
+- **The AI image editor did nothing because both provider rows held a URL where
+  a name belongs.** `provider_name` was
+  `https://generativelanguage.googleapis.com/v1beta/openai/` for `ai_image` and
+  `https://generativelanguage.googleapis.com` for `ai_text`; `providerBaseUrl`
+  matches `^[a-z][a-z0-9_]{0,30}$` and *selects* a preset, because an
+  administrator may name a provider and never an address. Both answered 503 on
+  every call — confirmed in the live edge-function log, not inferred. Set to
+  `google`, and `/admin/ai` is now a picker over the preset names rather than
+  the free-text field that allowed the paste in the first place.
+- **A generated image could never be edited twice.** `_editImage` returned
+  silently when `sourceUrl` was null, which is exactly the shape of every image
+  it had just generated — those carry a storage path. It now falls back to the
+  resolved preview address, and an entry with neither says so instead of
+  returning.
+- **Submitting for review left the curator on an editor whose Save button had
+  quietly stopped working.** A submitted product is no longer theirs to write.
+  `_run` returns whether it actually succeeded — every early return, including
+  a failed validation and a rejected write, is a reason to *stay* — and the
+  editor closes only on the success.
+- **The review page's source address is a link.** It was a `SelectableText` a
+  reviewer had to copy and paste. It stays visible in full rather than
+  collapsing to a word, because half of reviewing a link is seeing where it
+  points before following it. An unusable address renders without a tap target
+  rather than inside a dead one.
+- **The outbound button reported a refusal as a success.** `launchUrl` returns
+  `false` when the platform finds nothing to hand the link to — no exception —
+  and the caller only showed its message when `hasError` was set. So the tap
+  was counted, the click was attributed, and no browser opened, silently. That
+  `false` is now an `AppFailure`.
+
 **7 August 2026 — a click outlives the product it was about**
 
 One migration, `20260813090000`, **applied to `bblputvpaalqekxxican`**. First

@@ -2443,6 +2443,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noParent => 'بدون تصنيف أب';
 
   @override
+  String get categoryNameEnglish => 'الاسم (بالإنجليزية)';
+
+  @override
+  String get dragToReorderHint => 'اسحب لإعادة الترتيب. يُحفظ الموضع تلقائيًا.';
+
+  @override
   String get tagsBody =>
       'المفردات المشتركة التي يختار منها المنسّقون ولا يضيفون إليها.';
 
@@ -2593,6 +2599,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fieldLabel => 'التسمية';
 
   @override
+  String get fieldLabelEnglish => 'التسمية (بالإنجليزية)';
+
+  @override
   String get fieldKey => 'المفتاح';
 
   @override
@@ -2612,6 +2621,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fieldPlaceholder => 'النص الإرشادي';
 
   @override
+  String get fieldPlaceholderEnglish => 'النص الإرشادي (بالإنجليزية)';
+
+  @override
   String get fieldUnit => 'الوحدة';
 
   @override
@@ -2622,6 +2634,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldFilterable => 'قابل للتصفية';
+
+  @override
+  String get fieldFilterableHelp =>
+      'يظهر كخيار تصفية يستخدمه المتسوقون لتضييق النتائج.';
 
   @override
   String get fieldCritical => 'أساسي';
@@ -3138,6 +3154,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiProviderNameLabel => 'المزوّد';
 
   @override
+  String get aiProviderNameUnset =>
+      'اختر مزوّدًا. لن تعمل هذه الخدمة حتى يتم تعيين واحد.';
+
+  @override
   String get aiProviderModelLabel => 'النموذج';
 
   @override
@@ -3232,6 +3252,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiDraftAdded => 'أُضيف الحقل إلى القالب.';
+
+  @override
+  String get aiDraftUrlsLabel => 'AliExpress product URLs';
+
+  @override
+  String get aiDraftUrlsHelp =>
+      'One per line. Optional — grounds suggestions in real listings instead of the category name alone.';
+
+  @override
+  String get aiDraftUrlsFailed =>
+      'None of those URLs could be read. Check the links and try again.';
+
+  @override
+  String aiDraftUrlsSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links',
+      one: '1 link',
+    );
+    return '$_temp0 could not be read and were skipped.';
+  }
 
   @override
   String get aiDiscard => 'تجاهل';
@@ -4008,6 +4050,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get imageGeneratedNotice =>
       'أُضيفت الصورة المنشأة إلى المعرض. احفظ المسودة للاحتفاظ بها.';
+
+  @override
+  String get imageNotAddressable =>
+      'لا يوجد عنوان لهذه الصورة بعد. احفظ المسودة ثم أعد المحاولة.';
 
   @override
   String get warningGeneratedImage =>

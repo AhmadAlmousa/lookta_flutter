@@ -219,32 +219,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // Pages that drill into one record carry their own scaffold and back
-      // button, so they are declared outside the shell: a `push` puts them on
-      // the root navigator above the workspace, which is what gives them a
-      // stack to pop back to.
-      GoRoute(
-        path: '/curator/new',
-        builder: (context, state) => _guarded(
-          state,
-          RoleRequirement.curator,
-          NewProductPage(initialUrl: state.uri.queryParameters['url']),
-        ),
+      // button, so they are declared outside the shell. A `push` puts them on
+      // the root navigator above the workspace and gives them a stack to pop
+      // back to — but nothing guarantees they were pushed, so each declares
+      // the parent it falls back to when they were not.
+      _record(
+        '/curator/new',
+        RoleRequirement.curator,
+        '/curator',
+        (state) => NewProductPage(initialUrl: state.uri.queryParameters['url']),
       ),
-      GoRoute(
-        path: '/curator/edit/:id',
-        builder: (context, state) => _guarded(
-          state,
-          RoleRequirement.curator,
-          ProductEditorPage(productId: state.pathParameters['id'] ?? ''),
-        ),
+      _record(
+        '/curator/edit/:id',
+        RoleRequirement.curator,
+        '/curator/products',
+        (state) =>
+            ProductEditorPage(productId: state.pathParameters['id'] ?? ''),
       ),
-      GoRoute(
-        path: '/curator/campaigns/:id',
-        builder: (context, state) => _guarded(
-          state,
-          RoleRequirement.curator,
-          CampaignEditorPage(campaignId: state.pathParameters['id'] ?? ''),
-        ),
+      _record(
+        '/curator/campaigns/:id',
+        RoleRequirement.curator,
+        '/curator/campaigns',
+        (state) =>
+            CampaignEditorPage(campaignId: state.pathParameters['id'] ?? ''),
       ),
       // The administrator console, on the same shape.
       ShellRoute(
@@ -303,28 +300,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           _section('/admin/health', const AdminHealthPage()),
         ],
       ),
-      GoRoute(
-        path: '/admin/review/:id',
-        builder: (context, state) => _guarded(
-          state,
-          RoleRequirement.administrator,
-          ProductReviewPage(productId: state.pathParameters['id'] ?? ''),
-        ),
+      _record(
+        '/admin/review/:id',
+        RoleRequirement.administrator,
+        '/admin/review',
+        (state) =>
+            ProductReviewPage(productId: state.pathParameters['id'] ?? ''),
       ),
-      GoRoute(
-        path: '/admin/templates/:id',
-        builder: (context, state) => _guarded(
-          state,
-          RoleRequirement.administrator,
-          TemplateFieldsPage(templateId: state.pathParameters['id'] ?? ''),
-        ),
+      _record(
+        '/admin/templates/:id',
+        RoleRequirement.administrator,
+        '/admin/templates',
+        (state) =>
+            TemplateFieldsPage(templateId: state.pathParameters['id'] ?? ''),
       ),
-      GoRoute(
-        path: '/admin/collections/:id',
-        builder: (context, state) => _guarded(
-          state,
-          RoleRequirement.administrator,
-          CollectionEditorPage(collectionId: state.pathParameters['id'] ?? ''),
+      _record(
+        '/admin/collections/:id',
+        RoleRequirement.administrator,
+        '/admin/collections',
+        (state) => CollectionEditorPage(
+          collectionId: state.pathParameters['id'] ?? '',
         ),
       ),
     ],
@@ -372,22 +367,61 @@ GoRoute _section(String path, Widget child) {
   );
 }
 
+/// Declares one out-of-shell workspace record page that back cannot strand.
+///
+/// [fallback] is the list this record belongs to, used only when there is no
+/// stack to pop — which is the common case, not the exceptional one: the rail
+/// navigates with `go`, and `go` replaces the root stack, so by the time a
+/// curator reaches `/curator/new` from the rail there is nothing underneath it.
+GoRoute _record(
+  String path,
+  RoleRequirement requirement,
+  String fallback,
+  Widget Function(GoRouterState state) build,
+) {
+  return GoRoute(
+    path: path,
+    builder: (context, state) => WorkspaceRecordScope(
+      fallback: fallback,
+      child: _guarded(state, requirement, build(state)),
+    ),
+  );
+}
+
 /// Wraps a workspace module in the shared shell, behind its role check.
 ///
 /// The shell renders its own grouped navigation, so the active destination is
 /// read from the location rather than each route naming itself.
 Widget _workspace(GoRouterState state, WorkspaceRole role, Widget child) {
   final curator = role == WorkspaceRole.curator;
-  return _guarded(
-    state,
-    curator ? RoleRequirement.curator : RoleRequirement.administrator,
-    RoleWorkspacePage(
-      role: role,
-      activeDestination: _workspaceSection(
-        state.uri.path,
-        curator ? '/curator' : '/admin',
+  final activeDestination = _workspaceSection(
+    state.uri.path,
+    curator ? '/curator' : '/admin',
+  );
+  // The back handler wraps the gate rather than sitting inside the workspace,
+  // so it answers for the role check too. Rail navigation uses `go`, which
+  // leaves the root stack a single entry, and a window with no `PopScope` at
+  // all is one Android back press from closing Lookta.
+  return Builder(
+    builder: (context) => PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        handleWorkspaceBack(
+          context,
+          role: role,
+          activeDestination: activeDestination,
+        );
+      },
+      child: _guarded(
+        state,
+        curator ? RoleRequirement.curator : RoleRequirement.administrator,
+        RoleWorkspacePage(
+          role: role,
+          activeDestination: activeDestination,
+          child: child,
+        ),
       ),
-      child: child,
     ),
   );
 }

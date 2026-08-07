@@ -21,6 +21,16 @@ export interface DsVariant {
 /// delivery, and a shopper's shipping quote and a curator's import have
 /// nothing to say to each other.
 export interface DsCatalog {
+  /// The provider's own name for the product, from `subject`.
+  ///
+  /// Read here because the affiliate `productdetail.get` reply is empty for
+  /// any product outside the affiliate feed — a share link resolves, the
+  /// identifier extracts, and the import still arrives with no title at all.
+  /// Dropshipping answers for those products, and `subject` is what it calls
+  /// the title. There is deliberately no description counterpart: the DS
+  /// reply's `detail` and `mobile_detail` are seller-authored HTML that
+  /// `evidenceFrom` strips and nothing may render.
+  title: string | null;
   variants: DsVariant[];
   properties: { name: string; value: string }[];
   media: string[];
@@ -35,6 +45,7 @@ export interface DsCatalog {
 }
 
 export const noDsCatalog: DsCatalog = {
+  title: null,
   variants: [],
   properties: [],
   media: [],
@@ -230,6 +241,9 @@ export function normalizeDsCatalog(result: Record<string, unknown>): DsCatalog {
     findProviderValue(result, ["evaluation_count"]),
   );
   return {
+    title: stringFrom(
+      findProviderValue(result, ["subject", "product_title", "title"]),
+    )?.slice(0, 300) ?? null,
     variants: variantsFrom(result),
     properties: propertiesFrom(result),
     media: mediaFrom(result),

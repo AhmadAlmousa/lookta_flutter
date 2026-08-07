@@ -40,6 +40,17 @@ export function boundedStrings(value: unknown, maximum: number): string[] {
     .slice(0, maximum);
 }
 
+/// A non-empty trimmed string, or nothing.
+///
+/// `findProviderValue` answers whatever the provider put there, and an empty
+/// string is one of the things it puts there. Without this an affiliate reply
+/// carrying `""` would satisfy a `??` and shadow the Dropshipping title that
+/// was actually available.
+export function stringOrNull(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+}
+
 /// A finite number, or nothing. Provider prices arrive as strings.
 export function numberOrNull(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
@@ -141,8 +152,8 @@ async function dsCatalog(
     // and the key names are what a fix needs. Names only — the reply itself is
     // a whole product payload and does not belong in a log.
     if (
-      catalog.variants.length === 0 && catalog.properties.length === 0 &&
-      catalog.media.length === 0
+      catalog.title === null && catalog.variants.length === 0 &&
+      catalog.properties.length === 0 && catalog.media.length === 0
     ) {
       console.warn(
         "Dropshipping answered but nothing mapped; top-level keys:",
@@ -204,6 +215,19 @@ export default {
         ...new Set([...boundedStrings(imageValue, 24), ...catalog.media]),
       ].slice(0, 24);
 
+      // The affiliate reply leads, Dropshipping answers when it is silent.
+      // A product outside the affiliate feed returns an empty result for a
+      // link that resolved perfectly well, and the import used to arrive with
+      // no title — reported to the curator as "the provider did not return a
+      // source title", which named the symptom and not the cause.
+      const sourceTitle = stringOrNull(
+        findProviderValue(providerResult, [
+          "product_title",
+          "subject",
+          "title",
+        ]),
+      ) ?? catalog.title;
+
       return noStore({
         source: {
           product_id: productId,
@@ -214,15 +238,16 @@ export default {
           ),
         },
         content: {
-          source_title: findProviderValue(providerResult, [
-            "product_title",
-            "subject",
-            "title",
-          ]),
-          source_description: findProviderValue(providerResult, [
-            "product_description",
-            "description",
-          ]),
+          source_title: sourceTitle,
+          // No Dropshipping counterpart: that reply carries the description
+          // only as `detail`/`mobile_detail`, seller-authored HTML which
+          // `evidenceFrom` strips and nothing may render.
+          source_description: stringOrNull(
+            findProviderValue(providerResult, [
+              "product_description",
+              "description",
+            ]),
+          ),
         },
         trust: {
           // The affiliate reply leads because it is what this field has always
@@ -278,9 +303,7 @@ export default {
         // fire. The draft writer stores this verbatim.
         source_payload: catalog.payload,
         completeness: {
-          has_title: Boolean(
-            findProviderValue(providerResult, ["product_title", "subject"]),
-          ),
+          has_title: sourceTitle !== null,
           has_media: media.length > 0,
           requires_editor_review: true,
         },

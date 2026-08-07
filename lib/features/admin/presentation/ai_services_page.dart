@@ -246,15 +246,37 @@ class _AiProviderCard extends ConsumerStatefulWidget {
   ConsumerState<_AiProviderCard> createState() => _AiProviderCardState();
 }
 
+/// Provider names the Edge Functions will actually resolve.
+///
+/// The authority is `presetProviderNames` in
+/// `supabase/functions/_shared/ai_text.ts`; Dart cannot import it, so this is
+/// the second copy and the two must be changed together.
+///
+/// It is a picker rather than a text field because free text is what broke
+/// this: `provider_name` is matched against `^[a-z][a-z0-9_]{0,30}$` and then
+/// used to *select* a preset endpoint — an administrator may name a provider,
+/// never an address. Both live rows held a pasted URL, so every image edit and
+/// every text completion answered 503 with a message no curator ever saw.
+const _providerNames = [
+  'google',
+  'openai',
+  'anthropic',
+  'groq',
+  'openrouter',
+  'together',
+  'custom',
+];
+
 class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
-  late final _name = TextEditingController(text: widget.service.name);
+  late String? _name = _providerNames.contains(widget.service.name)
+      ? widget.service.name
+      : null;
   late final _model = TextEditingController(text: widget.service.modelName);
   final _key = TextEditingController();
   var _busy = false;
 
   @override
   void dispose() {
-    _name.dispose();
     _model.dispose();
     _key.dispose();
     super.dispose();
@@ -274,7 +296,25 @@ class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
                 : l10n.aiProviderNotConfigured,
           ),
           const SizedBox(height: 16),
-          _Field(controller: _name, label: l10n.aiProviderNameLabel),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _name,
+              decoration: InputDecoration(
+                labelText: l10n.aiProviderNameLabel,
+                // A row seeded with a display label or a pasted URL selects
+                // nothing, and saying so is the point: the card would
+                // otherwise look configured while every call answered 503.
+                helperText: _name == null ? l10n.aiProviderNameUnset : null,
+              ),
+              items: [
+                for (final name in _providerNames)
+                  DropdownMenuItem(value: name, child: Text(name)),
+              ],
+              onChanged: (value) => setState(() => _name = value),
+            ),
+          ),
           _Field(controller: _model, label: l10n.aiProviderModelLabel),
           TextField(
             controller: _key,
@@ -325,7 +365,12 @@ class _AiProviderCardState extends ConsumerState<_AiProviderCard> {
         // An empty field means "keep the stored key", which is the only way to
         // change a model without re-pasting a secret nobody can read back.
         apiKey: _key.text.trim().isEmpty ? null : _key.text.trim(),
-        providerName: _name.text.trim(),
+        // An unrecognised stored name is left exactly as it was rather than
+        // blanked. Saving is still allowed with the picker unselected because
+        // changing only the model is a legitimate edit, and the translation
+        // route ignores the provider name altogether — but writing `''` over
+        // whatever is there would turn a wrong name into a missing one.
+        providerName: _name ?? widget.service.name,
         modelName: _model.text.trim(),
       ),
       refresh: () => ref.invalidate(adminProviderGrantsProvider),
