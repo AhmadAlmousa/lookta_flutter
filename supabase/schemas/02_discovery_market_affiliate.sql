@@ -22,7 +22,7 @@ create index collections_created_by_idx
 create table public.collection_products (
   collection_id uuid not null
     references public.collections (id) on delete cascade,
-  product_id uuid not null references public.products (id) on delete restrict,
+  product_id uuid not null references public.products (id) on delete cascade,
   sort_order integer not null default 0,
   added_at timestamptz not null default now(),
   primary key (collection_id, product_id)
@@ -137,7 +137,7 @@ create index product_campaigns_schedule_idx
 create table public.product_campaign_items (
   campaign_id uuid not null
     references public.product_campaigns (id) on delete cascade,
-  product_id uuid not null references public.products (id) on delete restrict,
+  product_id uuid not null references public.products (id) on delete cascade,
   sort_order integer not null default 0,
   added_at timestamptz not null default now(),
   primary key (campaign_id, product_id)
@@ -322,7 +322,14 @@ create table public.affiliate_clicks (
   idempotency_key uuid not null unique,
   user_id uuid references public.profiles (id) on delete set null,
   anonymous_session_id uuid,
-  product_id uuid not null references public.products (id) on delete restrict,
+  -- Detached rather than restricted when the product goes. A tap is history,
+  -- and history that blocks a deletion is not being protected, it is being
+  -- used as a lock. `source_ali_product_id` and `source_product_slug` are
+  -- frozen at insert by `private.freeze_click_source`, so a click stays
+  -- identifiable once the product it named no longer exists.
+  product_id uuid references public.products (id) on delete set null,
+  source_ali_product_id text,
+  source_product_slug text,
   placement text not null check (length(placement) between 1 and 80),
   campaign_id uuid references public.product_campaigns (id) on delete set null,
   country_code text not null check (private.is_country(country_code)),
@@ -428,3 +435,29 @@ for each row execute function private.set_updated_at();
 create trigger affiliate_orders_set_updated_at
 before update on public.affiliate_orders
 for each row execute function private.set_updated_at();
+
+-- Copies the product's identity onto the click that names it.
+--
+-- The snapshot is taken here rather than in `affiliate-link` so it cannot be
+-- forgotten by a second writer and cannot disagree with the row it describes.
+-- A caller that supplied its own values is left alone.
+create or replace function private.freeze_click_source()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.product_id is not null and new.source_ali_product_id is null then
+    select product.ali_product_id, product.slug
+    into new.source_ali_product_id, new.source_product_slug
+    from public.products product
+    where product.id = new.product_id;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger affiliate_clicks_freeze_source
+before insert on public.affiliate_clicks
+for each row execute function private.freeze_click_source();

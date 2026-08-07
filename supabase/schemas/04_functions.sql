@@ -2848,6 +2848,7 @@ set search_path = ''
 as $$
 declare
   before_product public.products;
+  order_count integer;
 begin
   perform private.assert_administrator();
 
@@ -2861,6 +2862,29 @@ begin
     raise exception using
       errcode = 'P0002',
       message = 'Product not found.';
+  end if;
+
+  -- The only history a delete can still destroy. Clicks detach and keep their
+  -- own copy of what they were for, and collection and campaign membership is
+  -- not history at all — but `affiliate_orders.product_id` is `on delete set
+  -- null`, so a product that earned a commission would be unlinked in silence.
+  -- Stated as a rule rather than caught as a constraint violation, because a
+  -- refusal a curator can act on has to name what is in the way.
+  select count(*)
+  into order_count
+  from public.affiliate_orders affiliate_order
+  where affiliate_order.product_id = p_product_id
+     or affiliate_order.attributed_click_id in (
+       select click.id
+       from public.affiliate_clicks click
+       where click.product_id = p_product_id
+     );
+
+  if order_count > 0 then
+    raise exception using
+      errcode = '23503',
+      message = 'This product has ' || order_count || ' attributed order(s). '
+        || 'Unpublish it instead of deleting it.';
   end if;
 
   insert into public.audit_events (
@@ -2878,19 +2902,7 @@ begin
     to_jsonb(before_product)
   );
 
-  begin
-    delete from public.products where id = p_product_id;
-  exception
-    -- `affiliate_clicks`, `collection_products`, and `product_campaign_items`
-    -- all reference a product with `on delete restrict`. Losing a click row
-    -- would silently destroy outbound attribution, so the refusal is reported
-    -- with the reversible alternative rather than worked around.
-    when foreign_key_violation then
-      raise exception using
-        errcode = '23503',
-        message = 'This product has attribution or placement history. '
-          || 'Unpublish it instead of deleting it.';
-  end;
+  delete from public.products where id = p_product_id;
 end;
 $$;
 

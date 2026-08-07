@@ -220,10 +220,9 @@ with check (private.is_administrator());
 -- A curator may remove their own draft, and nothing else.
 --
 -- Only `draft` and `rejected` qualify: anything published or awaiting review
--- is not the curator's alone to destroy. `collection_products`,
--- `product_campaign_items`, and `affiliate_clicks` still reference a product
--- `on delete restrict`, so a draft that somehow carries attribution is
--- refused rather than taking the click history with it.
+-- is not the curator's alone to destroy. Everything a draft can accumulate
+-- either cascades or detaches, so the delete succeeds and the click history it
+-- may have gathered survives it, still naming the provider product it was for.
 create policy "products_owner_delete_unpublished"
 on public.products
 for delete

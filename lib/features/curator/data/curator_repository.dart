@@ -463,9 +463,10 @@ class CuratorRepository {
   ///
   /// Row-level security answers a forbidden delete by removing nothing rather
   /// than by raising, so the deleted rows are read back: without that check a
-  /// refusal would look exactly like a success. A draft that already carries
-  /// outbound attribution is refused by the database itself, because
-  /// `affiliate_clicks` references it `on delete restrict`.
+  /// refusal would look exactly like a success. Outbound attribution no longer
+  /// blocks this: a click detaches and keeps its own record of the provider
+  /// product it was for, so a draft the curator tapped once while testing is
+  /// theirs to remove.
   Future<void> deleteDraft(String productId) {
     return _guard(() async {
       final removed = await _client

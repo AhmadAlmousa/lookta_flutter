@@ -1240,6 +1240,50 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**7 August 2026 — a click outlives the product it was about**
+
+One migration, `20260813090000`, **applied to `bblputvpaalqekxxican`**. First
+item of a fourteen-item field report from the product owner; this is the only
+one that was a database decision rather than a screen.
+
+- **The refusal was real, the reason for it was not.** Four products could not
+  be deleted — one `approved`, one `rejected`, two `unpublished` — each blocked
+  by exactly **one** `affiliate_clicks` row, and **none** with an attributed
+  order. They were the owner's own taps while testing their own drafts. The
+  `on delete restrict` was written to stop a delete silently destroying
+  outbound attribution, which is a real thing to protect; but the choice was
+  never between keeping the product and losing the history, it was between
+  keeping the product and keeping the *link*.
+- **So the click now records what it was about instead of only pointing at
+  it.** `source_ali_product_id` and `source_product_slug` are frozen at insert
+  by `private.freeze_click_source`, a `before insert` trigger rather than a
+  line in `affiliate-link`, so a second writer cannot forget it and the
+  snapshot cannot disagree with the row it describes. The reference becomes
+  `on delete set null`.
+- **The per-product figures losing a detached click is the correct answer, not
+  a regression.** Every analytics read — `curator_performance`,
+  `product_analytics`, the discovery scorer — joins `products` inline, so a
+  detached row drops out of anything keyed by product, which is right because
+  the product is gone. The catalogue-wide click total in `admin_dashboard`
+  never joins, so it keeps counting the tap that genuinely happened.
+- **`collection_products` and `product_campaign_items` carried the same
+  `restrict` and had nothing to protect.** They are membership rows; a product
+  that no longer exists is not in a collection. Both cascade now. Three
+  `RESTRICT` constraints on `products` before, zero after — verified by
+  querying `information_schema` rather than by reading the schema file.
+- **The one refusal worth keeping is now stated rather than caught.**
+  `delete_product` used to wrap the delete in an exception handler and turn any
+  `foreign_key_violation` into the same sentence. It now counts attributed
+  orders first — `affiliate_orders.product_id` was *already* `on delete set
+  null`, so a product that earned a commission would have been unlinked in
+  silence, which is the one case the old handler never actually covered — and
+  names the count in the refusal.
+- **Verified by rehearsal, inside a transaction that was rolled back.** All
+  four blocked products deleted without a `23503`; the clicks came back with
+  `product_id` null and `source_ali_product_id` still set; the rollback left
+  all four products in place, confirmed by a follow-up count. Nothing was
+  destroyed to prove the fix.
+
 **7 August 2026 — the product page carries a rating that is not Lookta's, and
 says so four different ways**
 

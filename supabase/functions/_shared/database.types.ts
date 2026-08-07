@@ -24,8 +24,10 @@ export type Database = {
           id: string;
           idempotency_key: string;
           placement: string;
-          product_id: string;
+          product_id: string | null;
           safe_tracking_id: string;
+          source_ali_product_id: string | null;
+          source_product_slug: string | null;
           user_id: string | null;
         };
         Insert: {
@@ -37,8 +39,10 @@ export type Database = {
           id?: string;
           idempotency_key: string;
           placement: string;
-          product_id: string;
+          product_id?: string | null;
           safe_tracking_id: string;
+          source_ali_product_id?: string | null;
+          source_product_slug?: string | null;
           user_id?: string | null;
         };
         Update: {
@@ -50,8 +54,10 @@ export type Database = {
           id?: string;
           idempotency_key?: string;
           placement?: string;
-          product_id?: string;
+          product_id?: string | null;
           safe_tracking_id?: string;
+          source_ali_product_id?: string | null;
+          source_product_slug?: string | null;
           user_id?: string | null;
         };
         Relationships: [
