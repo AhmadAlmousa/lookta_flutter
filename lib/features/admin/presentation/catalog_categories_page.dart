@@ -21,7 +21,11 @@ class CatalogCategoriesPage extends ConsumerWidget {
       description: context.l10n.categoriesBody,
       onRefresh: () async => ref.invalidate(adminCategoriesProvider),
       action: FilledButton.icon(
-        onPressed: () => _edit(context, ref, null, const []),
+        // The empty literal this used to pass here was the parent dropdown
+        // bug an operator would actually see: every new category offered no
+        // parent to choose, no matter how many already existed.
+        onPressed: () =>
+            _edit(context, ref, null, categories.asData?.value ?? const []),
         icon: const Icon(Icons.add),
         label: Text(context.l10n.addCategory),
       ),
@@ -35,14 +39,21 @@ class CatalogCategoriesPage extends ConsumerWidget {
                 body: context.l10n.categoriesEmptyBody,
               )
             : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final entry in categoryOutline(value))
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: entry.depth * 24.0,
-                      ),
-                      child: _CategoryRow(category: entry.category, all: value),
+                  Text(
+                    context.l10n.dragToReorderHint,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.lookta.mutedInk,
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  _CategorySiblings(
+                    parentId: null,
+                    depth: 0,
+                    groups: categoryGroups(value),
+                    all: value,
+                  ),
                 ],
               ),
       ),
@@ -50,25 +61,118 @@ class CatalogCategoriesPage extends ConsumerWidget {
   }
 }
 
+/// One set of category siblings, reorderable among themselves.
+///
+/// Recursive rather than one flat list: dragging a category can only ever
+/// change the `sort_order` of its own siblings, so each parent's children are
+/// their own [ReorderableListView] nested under that parent's row.
+class _CategorySiblings extends ConsumerWidget {
+  const _CategorySiblings({
+    required this.parentId,
+    required this.depth,
+    required this.groups,
+    required this.all,
+  });
+
+  final String? parentId;
+  final int depth;
+  final Map<String?, List<CatalogCategory>> groups;
+  final List<CatalogCategory> all;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final siblings = groups[parentId] ?? const <CatalogCategory>[];
+    if (siblings.isEmpty) return const SizedBox.shrink();
+    return ReorderableListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      onReorderItem: (oldIndex, newIndex) =>
+          _reorder(context, ref, siblings, oldIndex, newIndex),
+      children: [
+        for (var i = 0; i < siblings.length; i++)
+          Padding(
+            key: ValueKey(siblings[i].id),
+            padding: EdgeInsetsDirectional.only(start: depth * 24.0),
+            child: Column(
+              children: [
+                _CategoryRow(category: siblings[i], all: all, dragIndex: i),
+                _CategorySiblings(
+                  parentId: siblings[i].id,
+                  depth: depth + 1,
+                  groups: groups,
+                  all: all,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _reorder(
+    BuildContext context,
+    WidgetRef ref,
+    List<CatalogCategory> siblings,
+    int oldIndex,
+    int newIndex,
+  ) async {
+    final repository = ref.read(adminRepositoryProvider);
+    if (repository == null) return;
+    final sortOrders = reorderedSortOrders(
+      siblings,
+      oldIndex,
+      newIndex,
+      (category) => category.id,
+    );
+    await runAdminAction(
+      context,
+      ref,
+      () => repository.reorderCategories(sortOrders),
+      refresh: () => ref.invalidate(adminCategoriesProvider),
+    );
+  }
+}
+
 class _CategoryRow extends ConsumerWidget {
-  const _CategoryRow({required this.category, required this.all});
+  const _CategoryRow({
+    required this.category,
+    required this.all,
+    required this.dragIndex,
+  });
 
   final CatalogCategory category;
   final List<CatalogCategory> all;
+
+  /// This row's position among its own siblings, for the drag handle.
+  final int dragIndex;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        leading: Text(
-          category.emoji ?? '•',
-          style: Theme.of(context).textTheme.titleLarge,
+        leading: ReorderableDragStartListener(
+          index: dragIndex,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.drag_indicator, color: context.lookta.mutedInk),
+              const SizedBox(width: 8),
+              Text(
+                category.emoji ?? '•',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ],
+          ),
         ),
         title: Text(category.defaultName),
         subtitle: Text(
-          '${category.slug} · ${context.l10n.sortOrderShort(category.sortOrder)}'
-          '${category.isVisible ? '' : ' · ${context.l10n.hidden}'}',
+          [
+            category.slug,
+            ?category.translations['en'],
+            if (!category.isVisible) context.l10n.hidden,
+          ].join(' · '),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -149,42 +253,45 @@ Future<void> _edit(
     builder: (context) => _CategoryDialog(category: category, all: all),
   );
   if (result == null || !context.mounted) return;
-  await runAdminAction(
-    context,
-    ref,
-    () => category == null
-        ? repository.createCategory(
+  await runAdminAction(context, ref, () async {
+    final categoryId = category == null
+        ? await repository.createCategory(
             name: result.name,
             slug: result.slug,
             parentId: result.parentId,
             emoji: result.emoji,
-            sortOrder: result.sortOrder,
+            sortOrder: nextSortOrder([
+              for (final sibling in all)
+                if (sibling.parentId == result.parentId) sibling.sortOrder,
+            ]),
           )
-        : repository.updateCategory(category.id, <String, Object?>{
-            'default_name': result.name,
-            'slug': result.slug,
-            'parent_id': result.parentId,
-            'emoji': result.emoji,
-            'sort_order': result.sortOrder,
-          }),
-    refresh: () => ref.invalidate(adminCategoriesProvider),
-  );
+        : category.id;
+    if (category != null) {
+      await repository.updateCategory(category.id, <String, Object?>{
+        'default_name': result.name,
+        'slug': result.slug,
+        'parent_id': result.parentId,
+        'emoji': result.emoji,
+      });
+    }
+    await repository.saveCategoryTranslation(categoryId, result.nameEnglish);
+  }, refresh: () => ref.invalidate(adminCategoriesProvider));
 }
 
 class _CategoryDraft {
   const _CategoryDraft({
     required this.name,
     required this.slug,
-    required this.sortOrder,
     this.parentId,
     this.emoji,
+    this.nameEnglish,
   });
 
   final String name;
   final String slug;
-  final int sortOrder;
   final String? parentId;
   final String? emoji;
+  final String? nameEnglish;
 }
 
 class _CategoryDialog extends StatefulWidget {
@@ -201,22 +308,21 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   late final _name = TextEditingController(
     text: widget.category?.defaultName ?? '',
   );
+  late final _nameEnglish = TextEditingController(
+    text: widget.category?.translations['en'] ?? '',
+  );
   late final _slug = TextEditingController(text: widget.category?.slug ?? '');
   late final _emoji = TextEditingController(text: widget.category?.emoji ?? '');
-  late final _sortOrder = TextEditingController(
-    text: '${widget.category?.sortOrder ?? 0}',
-  );
   late String? _parentId = widget.category?.parentId;
 
-  /// Whether the operator has taken the slug over from the generated one.
-  late bool _slugEdited = widget.category != null;
+  bool get _isNew => widget.category == null;
 
   @override
   void dispose() {
     _name.dispose();
+    _nameEnglish.dispose();
     _slug.dispose();
     _emoji.dispose();
-    _sortOrder.dispose();
     super.dispose();
   }
 
@@ -239,29 +345,38 @@ class _CategoryDialogState extends State<_CategoryDialog> {
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextField(
               controller: _name,
               decoration: InputDecoration(labelText: context.l10n.fieldName),
               onChanged: (value) {
-                if (!_slugEdited) _slug.text = slugify(value);
+                // The Save button below only rebuilds when this widget does.
+                setState(() {});
+                if (_isNew) _slug.text = slugify(value);
               },
             ),
+            const SizedBox(height: 12),
             TextField(
-              controller: _slug,
-              decoration: InputDecoration(labelText: context.l10n.fieldSlug),
-              onChanged: (_) => _slugEdited = true,
+              controller: _nameEnglish,
+              decoration: InputDecoration(
+                labelText: context.l10n.categoryNameEnglish,
+              ),
             ),
+            if (!_isNew) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _slug,
+                decoration: InputDecoration(
+                  labelText: context.l10n.fieldSlug,
+                  helperText: context.l10n.slugHelp,
+                ),
+              ),
+            ],
+            const Divider(height: 28),
             TextField(
               controller: _emoji,
               decoration: InputDecoration(labelText: context.l10n.fieldEmoji),
-            ),
-            TextField(
-              controller: _sortOrder,
-              decoration: InputDecoration(
-                labelText: context.l10n.fieldSortOrder,
-              ),
-              keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
@@ -269,7 +384,10 @@ class _CategoryDialogState extends State<_CategoryDialog> {
               initialValue: _parentId,
               decoration: InputDecoration(labelText: context.l10n.fieldParent),
               items: [
-                DropdownMenuItem(child: Text(context.l10n.noParent)),
+                DropdownMenuItem(
+                  value: null,
+                  child: Text(context.l10n.noParent),
+                ),
                 for (final candidate in parents)
                   DropdownMenuItem(
                     value: candidate.id,
@@ -295,12 +413,15 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   }
 
   void _submit() {
+    final slugSource = _isNew
+        ? _name.text
+        : (_slug.text.trim().isEmpty ? _name.text : _slug.text);
     Navigator.of(context).pop(
       _CategoryDraft(
         name: _name.text.trim(),
-        slug: slugify(_slug.text.trim().isEmpty ? _name.text : _slug.text),
+        nameEnglish: _nameEnglish.text.trim(),
+        slug: slugify(slugSource),
         emoji: _emoji.text.trim().isEmpty ? null : _emoji.text.trim(),
-        sortOrder: int.tryParse(_sortOrder.text.trim()) ?? 0,
         parentId: _parentId,
       ),
     );

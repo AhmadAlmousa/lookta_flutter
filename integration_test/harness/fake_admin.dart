@@ -298,7 +298,7 @@ class FakeAdminRepository implements AdminRepository {
       categories.map(CatalogCategory.fromRow).toList(growable: false);
 
   @override
-  Future<void> createCategory({
+  Future<String> createCategory({
     required String name,
     required String slug,
     String? parentId,
@@ -306,8 +306,9 @@ class FakeAdminRepository implements AdminRepository {
     int sortOrder = 0,
   }) async {
     _record('category.create', slug);
+    final id = _uuid(categories.length + 100);
     categories.add(<String, Object?>{
-      'id': _uuid(categories.length + 100),
+      'id': id,
       'slug': slug,
       'default_name': name,
       'parent_id': parentId,
@@ -315,6 +316,7 @@ class FakeAdminRepository implements AdminRepository {
       'sort_order': sortOrder,
       'is_visible': true,
     });
+    return id;
   }
 
   @override
@@ -330,6 +332,29 @@ class FakeAdminRepository implements AdminRepository {
   Future<void> deleteCategory(String categoryId) async {
     _record('category.delete', categoryId);
     categories.removeWhere((row) => row['id'] == categoryId);
+  }
+
+  @override
+  Future<void> saveCategoryTranslation(String categoryId, String? name) async {
+    _record('category.translation', categoryId);
+    final row = _row(categories, categoryId);
+    if (row == null) return;
+    final trimmed = name?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      row.remove('category_translations');
+      return;
+    }
+    row['category_translations'] = <Object?>[
+      <String, Object?>{'language_code': 'en', 'name': trimmed},
+    ];
+  }
+
+  @override
+  Future<void> reorderCategories(Map<String, int> sortOrders) async {
+    _record('category.reorder', '${sortOrders.length}');
+    for (final entry in sortOrders.entries) {
+      _row(categories, entry.key)?['sort_order'] = entry.value;
+    }
   }
 
   @override
@@ -421,7 +446,7 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
-  Future<void> saveTemplateField({
+  Future<String> saveTemplateField({
     String? fieldId,
     required String templateId,
     required Map<String, Object?> patch,
@@ -430,13 +455,49 @@ class FakeAdminRepository implements AdminRepository {
     final existing = fieldId == null ? null : _row(templateFields, fieldId);
     if (existing != null) {
       existing.addAll(patch);
-      return;
+      return fieldId!;
     }
+    final id = fieldId ?? _uuid(templateFields.length + 400);
     templateFields.add(<String, Object?>{
-      'id': fieldId ?? _uuid(templateFields.length + 400),
+      'id': id,
       'template_id': templateId,
       ...patch,
     });
+    return id;
+  }
+
+  @override
+  Future<void> saveTemplateFieldTranslation(
+    String fieldId, {
+    required String? label,
+    String? placeholder,
+  }) async {
+    _record('template_field.translation', fieldId);
+    final row = _row(templateFields, fieldId);
+    if (row == null) return;
+    final trimmedLabel = label?.trim();
+    if (trimmedLabel == null || trimmedLabel.isEmpty) {
+      row.remove('template_field_translations');
+      return;
+    }
+    final trimmedPlaceholder = placeholder?.trim();
+    row['template_field_translations'] = <Object?>[
+      <String, Object?>{
+        'language_code': 'en',
+        'label': trimmedLabel,
+        'placeholder': trimmedPlaceholder == null || trimmedPlaceholder.isEmpty
+            ? null
+            : trimmedPlaceholder,
+      },
+    ];
+  }
+
+  @override
+  Future<void> reorderTemplateFields(Map<String, int> sortOrders) async {
+    _record('template_field.reorder', '${sortOrders.length}');
+    for (final entry in sortOrders.entries) {
+      _row(templateFields, entry.key)?['sort_order'] = entry.value;
+    }
   }
 
   @override

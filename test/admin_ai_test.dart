@@ -347,14 +347,22 @@ class _FakeAdminRepository implements AdminRepository {
   String? savedTemplateId;
 
   @override
-  Future<void> saveTemplateField({
+  Future<String> saveTemplateField({
     String? fieldId,
     required String templateId,
     required Map<String, Object?> patch,
   }) async {
     saved = patch;
     savedTemplateId = templateId;
+    return fieldId ?? 'field-1';
   }
+
+  @override
+  Future<void> saveTemplateFieldTranslation(
+    String fieldId, {
+    required String? label,
+    String? placeholder,
+  }) async {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

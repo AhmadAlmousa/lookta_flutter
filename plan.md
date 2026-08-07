@@ -1240,6 +1240,63 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**7 August 2026 — the catalogue governance dialogs stop asking for numbers**
+
+No migration, and the reason is worth recording: `category_translations` and
+`template_field_translations` already carry `_admin_all` policies for
+`authenticated`, and the blanket table grant already covers them — checked
+against `pg_policies` on the live project rather than inferred from the schema
+file. Items 3, 4 and 5, built by a second worker against a file split that gave
+it no overlap with the wave in progress.
+
+- **The category Save button could never be pressed.** `onPressed` was gated on
+  the name being non-empty, and nothing called `setState` when the name was
+  typed into — so the dialog never rebuilt and the button stayed disabled
+  forever. The same bug sat in the template field dialog. This, not the
+  styling, is what "does not look nice / needs more work" was describing.
+- **"Parent category dropdown shows no parent" had a second, sharper cause.**
+  The Add button called `_edit(context, ref, null, const [])` — an *empty*
+  sibling list, always, regardless of what had loaded. A brand-new category
+  therefore had no candidate parents to offer at all. Editing an existing one
+  passed the real list, which is why the fault looked intermittent.
+- **The slug field is gone from the create path.** `slugify()` already ran on
+  submit, so asking for it was asking the operator to duplicate what the code
+  was about to do anyway. It survives only when *editing*, where changing a
+  live slug breaks published URLs and must stay deliberate.
+- **Ordering is dragged, not typed.** `ReorderableListView` per sibling group,
+  persisted in one batch. `reorderedSortOrders` is deliberately written against
+  `onReorderItem` rather than the obsolete `onReorder`: Flutter's own
+  documentation states that the newer callback "adjusts the newIndex parameter
+  for a removed item at the oldIndex", so the classic move-down off-by-one does
+  not apply — and the unit test pins exactly that case, a `0 → 1` drag, because
+  it is the one the old convention would have got wrong.
+- **Both dialogs are bilingual, through tables that already existed.** English
+  names and labels round-trip via `category_translations` and
+  `template_field_translations`. A pre-existing gap the code's own comment had
+  flagged closed with them: the AI-draft path wrote only the catalogue-language
+  label and now writes the English one too.
+- **`is_filterable` was already a column and is now a control.** Defaulted to
+  true for new fields — read as "expose it and choose sensibly", not as "force
+  every field filterable", which is not something a schema flag should decide
+  on an operator's behalf.
+- **Field drafting can be grounded in real products.** An optional box takes one
+  or more AliExpress URLs, each validated by the existing
+  `extractAliExpressUri`, ingested through the unmodified `ali-ingest` client,
+  and the resulting titles and provider `properties` ride into
+  `suggest_template` as a new `source_products` input key. No Edge Function and
+  no `ali_ingest_contract.dart` change — `ai-assist` forwards `input` to the
+  model as-is, which is what let this land without the contract-first dance a
+  widened response would have required. Optional rather than mandatory, so
+  drafting from a category alone still works; an unreadable URL is skipped and
+  counted, never blocking the rest.
+- **Verified independently of the worker's report**: project-wide analyzer
+  clean, 261 admin tests pass, the RLS claim checked against `pg_policies`, the
+  `onReorderItem` semantics checked against the Flutter source, and every new
+  string present in Arabic — zero keys missing from `app_ar.arb`.
+- **Left undone, and said so**: no drag-*gesture* test, because simulating a
+  `ReorderableListView` drag in `flutter_test` is fragile; the ordering maths is
+  covered by pure-function tests instead.
+
 **7 August 2026 — an image edit is a proposal until somebody accepts it**
 
 No migration. The second half of item 7: the flow around the image editor,

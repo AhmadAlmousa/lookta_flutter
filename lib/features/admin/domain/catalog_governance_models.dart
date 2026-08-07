@@ -28,9 +28,10 @@ class CatalogCategory {
     required this.isVisible,
     this.parentId,
     this.emoji,
+    this.translations = const <String, String>{},
   });
 
-  /// Reads a `categories` row.
+  /// Reads a `categories` row, optionally joined to `category_translations`.
   factory CatalogCategory.fromRow(Map<String, Object?> row) {
     return CatalogCategory(
       id: row['id']! as String,
@@ -40,6 +41,7 @@ class CatalogCategory {
       emoji: row['emoji'] as String?,
       sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
       isVisible: row['is_visible'] as bool? ?? true,
+      translations: _translationMap(row['category_translations'], 'name'),
     );
   }
 
@@ -50,6 +52,10 @@ class CatalogCategory {
   final String slug;
 
   /// Name used when no translation exists.
+  ///
+  /// Written in Arabic by convention, the same way `products.title_ar` is: it
+  /// is the catalogue's primary language, and `translations['en']` is the
+  /// only other one this build authors.
   final String defaultName;
 
   /// Parent category, or null for a top-level mood.
@@ -63,14 +69,17 @@ class CatalogCategory {
 
   /// Whether the public catalogue lists it.
   final bool isVisible;
+
+  /// Names from `category_translations`, keyed by language code.
+  final Map<String, String> translations;
 }
 
-/// Categories arranged as top-level entries followed by their children.
+/// Categories grouped by parent, each group sorted by its own sort order.
 ///
-/// The schema allows arbitrary depth but the product only presents two levels,
-/// so anything deeper is listed under its nearest presented ancestor rather
-/// than hidden.
-List<({CatalogCategory category, int depth})> categoryOutline(
+/// This is the grouping the reorderable category tree drags within: a group
+/// is exactly one set of siblings, so a drag inside it can only ever change
+/// positions the same `sort_order` batch already governs.
+Map<String?, List<CatalogCategory>> categoryGroups(
   List<CatalogCategory> categories,
 ) {
   final byParent = <String?, List<CatalogCategory>>{};
@@ -83,6 +92,18 @@ List<({CatalogCategory category, int depth})> categoryOutline(
       return order != 0 ? order : a.defaultName.compareTo(b.defaultName);
     });
   }
+  return byParent;
+}
+
+/// Categories arranged as top-level entries followed by their children.
+///
+/// The schema allows arbitrary depth but the product only presents two levels,
+/// so anything deeper is listed under its nearest presented ancestor rather
+/// than hidden.
+List<({CatalogCategory category, int depth})> categoryOutline(
+  List<CatalogCategory> categories,
+) {
+  final byParent = categoryGroups(categories);
   final known = {for (final category in categories) category.id};
   final outline = <({CatalogCategory category, int depth})>[];
   void walk(String? parentId, int depth) {
@@ -122,6 +143,39 @@ bool wouldCycle(
     cursor = next;
   }
   return true;
+}
+
+/// The sort order a newly created sibling should take: after every existing
+/// one.
+///
+/// A new row appended at the end rather than at `0` is why adding a category
+/// or a field never silently reshuffles what an operator was just looking at.
+int nextSortOrder(Iterable<int> existingSortOrders) {
+  var next = -1;
+  for (final value in existingSortOrders) {
+    if (value > next) next = value;
+  }
+  return next + 1;
+}
+
+/// The `sort_order` patch produced by dragging one sibling within [siblings].
+///
+/// Takes [oldIndex] and [newIndex] exactly as
+/// `ReorderableListView.onReorderItem` reports them: [newIndex] already
+/// accounts for the moved item's removal, so no further adjustment is needed
+/// here.
+Map<String, int> reorderedSortOrders<T>(
+  List<T> siblings,
+  int oldIndex,
+  int newIndex,
+  String Function(T) idOf,
+) {
+  final reordered = List<T>.of(siblings);
+  final moved = reordered.removeAt(oldIndex);
+  reordered.insert(newIndex, moved);
+  return <String, int>{
+    for (var i = 0; i < reordered.length; i++) idOf(reordered[i]): i,
+  };
 }
 
 /// One reusable catalogue tag.
@@ -249,9 +303,11 @@ class CatalogTemplateField {
     required this.sortOrder,
     this.defaultPlaceholder,
     this.unit,
+    this.translations = const <String, FieldTranslation>{},
   });
 
-  /// Reads a `template_fields` row.
+  /// Reads a `template_fields` row, optionally joined to
+  /// `template_field_translations`.
   factory CatalogTemplateField.fromRow(Map<String, Object?> row) {
     final options = row['canonical_options'];
     return CatalogTemplateField(
@@ -269,6 +325,7 @@ class CatalogTemplateField {
       isFilterable: row['is_filterable'] as bool? ?? false,
       isCritical: row['is_critical'] as bool? ?? false,
       sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+      translations: _fieldTranslationMap(row['template_field_translations']),
     );
   }
 
@@ -311,6 +368,14 @@ class CatalogTemplateField {
   /// Position within the template.
   final int sortOrder;
 
+  /// Labels and placeholders from `template_field_translations`, keyed by
+  /// language code.
+  ///
+  /// [defaultLabel] and [defaultPlaceholder] are written in Arabic by
+  /// convention; `translations['en']` is the only other language this build
+  /// authors.
+  final Map<String, FieldTranslation> translations;
+
   /// Whether this type carries a list of permitted values.
   bool get isSelect => isSelectType(fieldType);
 
@@ -329,6 +394,18 @@ class CatalogTemplateField {
     'single_select',
     'multi_select',
   ];
+}
+
+/// One language's label and placeholder for a template field.
+class FieldTranslation {
+  /// Creates a field translation.
+  const FieldTranslation({required this.label, this.placeholder});
+
+  /// Translated label.
+  final String label;
+
+  /// Translated placeholder, when one was given.
+  final String? placeholder;
 }
 
 /// One editorial collection.
@@ -556,4 +633,36 @@ Map<String, String> _stringMap(Object? value) {
       if (entry.key is String && entry.value is String)
         entry.key! as String: entry.value! as String,
   };
+}
+
+/// Reads a `*_translations` join — a list of rows keyed by `language_code` —
+/// into a map from language code to the single text column [field] names.
+Map<String, String> _translationMap(Object? value, String field) {
+  if (value is! List<Object?>) return const <String, String>{};
+  return <String, String>{
+    for (final row in value)
+      if (row is Map<Object?, Object?> &&
+          row['language_code'] is String &&
+          row[field] is String)
+        row['language_code']! as String: row[field]! as String,
+  };
+}
+
+/// Reads a `template_field_translations` join into a map keyed by language
+/// code, the same shape [_translationMap] reads but with two text columns
+/// instead of one.
+Map<String, FieldTranslation> _fieldTranslationMap(Object? value) {
+  if (value is! List<Object?>) return const <String, FieldTranslation>{};
+  final result = <String, FieldTranslation>{};
+  for (final row in value) {
+    if (row is! Map<Object?, Object?>) continue;
+    final language = row['language_code'];
+    final label = row['label'];
+    if (language is! String || label is! String) continue;
+    result[language] = FieldTranslation(
+      label: label,
+      placeholder: row['placeholder'] as String?,
+    );
+  }
+  return Map.unmodifiable(result);
 }

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/incoming_share/incoming_share_coordinator.dart';
 import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../operations/application/ai_provider.dart';
+import '../../operations/application/ali_ingest_provider.dart';
 import '../application/admin_providers.dart';
 import '../domain/catalog_governance_models.dart';
 import 'admin_widgets.dart';
@@ -43,7 +45,13 @@ class TemplateFieldsPage extends ConsumerWidget {
         onRefresh: () async =>
             ref.invalidate(adminTemplateFieldsProvider(templateId)),
         action: FilledButton.icon(
-          onPressed: () => _edit(context, ref, templateId, null),
+          onPressed: () => _edit(
+            context,
+            ref,
+            templateId,
+            null,
+            fields.asData?.value ?? const [],
+          ),
           icon: const Icon(Icons.add),
           label: Text(context.l10n.addField),
         ),
@@ -61,9 +69,15 @@ class TemplateFieldsPage extends ConsumerWidget {
                       body: context.l10n.fieldsEmptyBody,
                     )
                   : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final field in value)
-                          _FieldRow(field: field, templateId: templateId),
+                        Text(
+                          context.l10n.dragToReorderHint,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: context.lookta.mutedInk),
+                        ),
+                        const SizedBox(height: 12),
+                        _FieldList(templateId: templateId, fields: value),
                       ],
                     ),
             ),
@@ -74,23 +88,89 @@ class TemplateFieldsPage extends ConsumerWidget {
   }
 }
 
+/// The template's fields, reorderable by drag.
+class _FieldList extends ConsumerWidget {
+  const _FieldList({required this.templateId, required this.fields});
+
+  final String templateId;
+  final List<CatalogTemplateField> fields;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ReorderableListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      onReorderItem: (oldIndex, newIndex) =>
+          _reorder(context, ref, oldIndex, newIndex),
+      children: [
+        for (var i = 0; i < fields.length; i++)
+          _FieldRow(
+            key: ValueKey(fields[i].id),
+            field: fields[i],
+            templateId: templateId,
+            allFields: fields,
+            dragIndex: i,
+          ),
+      ],
+    );
+  }
+
+  Future<void> _reorder(
+    BuildContext context,
+    WidgetRef ref,
+    int oldIndex,
+    int newIndex,
+  ) async {
+    final repository = ref.read(adminRepositoryProvider);
+    if (repository == null) return;
+    final sortOrders = reorderedSortOrders(
+      fields,
+      oldIndex,
+      newIndex,
+      (field) => field.id,
+    );
+    await runAdminAction(
+      context,
+      ref,
+      () => repository.reorderTemplateFields(sortOrders),
+      refresh: () => ref.invalidate(adminTemplateFieldsProvider(templateId)),
+    );
+  }
+}
+
 class _FieldRow extends ConsumerWidget {
-  const _FieldRow({required this.field, required this.templateId});
+  const _FieldRow({
+    required this.field,
+    required this.templateId,
+    required this.allFields,
+    required this.dragIndex,
+    super.key,
+  });
 
   final CatalogTemplateField field;
   final String templateId;
+  final List<CatalogTemplateField> allFields;
+
+  /// This row's position among the template's fields, for the drag handle.
+  final int dragIndex;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
+        leading: ReorderableDragStartListener(
+          index: dragIndex,
+          child: Icon(Icons.drag_indicator, color: context.lookta.mutedInk),
+        ),
         title: Text(field.defaultLabel),
         subtitle: Text(
           [
             field.fieldKey,
             field.fieldType,
             ?field.unit,
+            if (field.translations['en'] case final english?) english.label,
             if (field.isRequired) context.l10n.fieldRequired,
             if (field.isFilterable) context.l10n.fieldFilterable,
             if (field.isCritical) context.l10n.fieldCritical,
@@ -104,7 +184,8 @@ class _FieldRow extends ConsumerWidget {
             IconButton(
               tooltip: context.l10n.edit,
               icon: const Icon(Icons.edit_outlined),
-              onPressed: () => _edit(context, ref, templateId, field),
+              onPressed: () =>
+                  _edit(context, ref, templateId, field, allFields),
             ),
             IconButton(
               tooltip: context.l10n.delete,
@@ -175,6 +256,23 @@ List<_Proposal> _proposalsOf(Map<String, Object?> result) {
   return proposals;
 }
 
+/// Parses the AliExpress URLs an operator pasted, one per line.
+///
+/// Blank lines and duplicates are dropped silently; a line that is not a
+/// recognizable AliExpress URL is dropped too, since [_Drafts._draft] can only
+/// report how many links were unusable, not which.
+List<String> _parsedUrls(String text) {
+  final seen = <String>{};
+  final urls = <String>[];
+  for (final line in text.split('\n')) {
+    final uri = IncomingShareCoordinator.extractAliExpressUri(line);
+    if (uri == null) continue;
+    final normalized = uri.toString();
+    if (seen.add(normalized)) urls.add(normalized);
+  }
+  return urls;
+}
+
 /// Fields drafted by the assistant, staged until an administrator adds one.
 ///
 /// Nothing here reaches the database on its own: [_DraftsState._add] goes
@@ -191,10 +289,24 @@ class _Drafts extends ConsumerStatefulWidget {
 }
 
 class _DraftsState extends ConsumerState<_Drafts> {
+  final _urls = TextEditingController();
   var _proposals = const <_Proposal>[];
   String? _error;
+  String? _skippedNotice;
   var _drafted = false;
   var _busy = false;
+
+  /// Most product URLs one draft request will ground suggestions in.
+  ///
+  /// Bounded the same way [AdminRepository.bulkLimit] bounds a batch: enough
+  /// to be useful, few enough that a person can still tell what was read.
+  static const _maxUrls = 5;
+
+  @override
+  void dispose() {
+    _urls.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -208,6 +320,19 @@ class _DraftsState extends ConsumerState<_Drafts> {
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _urls,
+            minLines: 1,
+            maxLines: 4,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(
+              labelText: context.l10n.aiDraftUrlsLabel,
+              helperText: context.l10n.aiDraftUrlsHelp,
+              hintText: 'https://www.aliexpress.com/item/…',
+              prefixIcon: const Icon(Icons.link),
+            ),
           ),
           const SizedBox(height: 12),
           Row(
@@ -234,6 +359,15 @@ class _DraftsState extends ConsumerState<_Drafts> {
           if (_error case final message?) ...[
             const SizedBox(height: 12),
             LooktaInlineError(message: message, contentRemainsAvailable: true),
+          ],
+          if (_skippedNotice case final message?) ...[
+            const SizedBox(height: 12),
+            Text(
+              message,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            ),
           ],
           if (_drafted && _proposals.isEmpty && _error == null) ...[
             const SizedBox(height: 12),
@@ -267,10 +401,43 @@ class _DraftsState extends ConsumerState<_Drafts> {
       setState(() => _error = context.l10n.aiUnavailable);
       return;
     }
+    final urls = _parsedUrls(_urls.text).take(_maxUrls).toList(growable: false);
     setState(() {
       _busy = true;
       _error = null;
+      _skippedNotice = null;
     });
+    // Grounding is optional: with no URL the assistant still drafts from the
+    // template and category name alone, the way it always has.
+    final sourceProducts = <Map<String, Object?>>[];
+    var failedCount = 0;
+    if (urls.isNotEmpty) {
+      final ingest = ref.read(aliIngestRepositoryProvider);
+      for (final url in urls) {
+        try {
+          final response = await ingest.preview(url);
+          sourceProducts.add(<String, Object?>{
+            'title': response.content.sourceTitle,
+            'properties': [
+              for (final property in response.properties)
+                <String, Object?>{
+                  'name': property.name,
+                  'value': property.value,
+                },
+            ],
+          });
+        } on AliIngestException {
+          failedCount += 1;
+        }
+      }
+      if (sourceProducts.isEmpty) {
+        setState(() {
+          _busy = false;
+          _error = context.l10n.aiDraftUrlsFailed;
+        });
+        return;
+      }
+    }
     try {
       final response = await assistant.assist(
         action: 'suggest_template',
@@ -286,12 +453,16 @@ class _DraftsState extends ConsumerState<_Drafts> {
                     const <CatalogTemplateField>[])
               field.fieldKey,
           ],
+          'source_products': sourceProducts,
         },
       );
       if (!mounted) return;
       setState(() {
         _proposals = _proposalsOf(response.result);
         _drafted = true;
+        _skippedNotice = failedCount == 0
+            ? null
+            : context.l10n.aiDraftUrlsSkipped(failedCount);
       });
     } on AiException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -307,18 +478,24 @@ class _DraftsState extends ConsumerState<_Drafts> {
     final added = await runAdminAction(
       context,
       ref,
-      () => repository.saveTemplateField(
-        templateId: widget.templateId,
-        patch: <String, Object?>{
-          'field_key': proposal.fieldKey,
-          // ponytail: only the catalogue-language label is written; the English
-          // one lives in `template_field_translations` and needs its own write.
-          'default_label': proposal.label,
-          'field_type': proposal.fieldType,
-          'canonical_options': isSelect ? proposal.options : const <String>[],
-          'is_required': proposal.isRequired,
-        },
-      ),
+      () async {
+        final id = await repository.saveTemplateField(
+          templateId: widget.templateId,
+          patch: <String, Object?>{
+            'field_key': proposal.fieldKey,
+            'default_label': proposal.label,
+            'field_type': proposal.fieldType,
+            'canonical_options': isSelect ? proposal.options : const <String>[],
+            'is_required': proposal.isRequired,
+          },
+        );
+        if (proposal.englishLabel.isNotEmpty) {
+          await repository.saveTemplateFieldTranslation(
+            id,
+            label: proposal.englishLabel,
+          );
+        }
+      },
       refresh: () =>
           ref.invalidate(adminTemplateFieldsProvider(widget.templateId)),
       successMessage: context.l10n.aiDraftAdded,
@@ -397,24 +574,56 @@ Future<void> _edit(
   WidgetRef ref,
   String templateId,
   CatalogTemplateField? field,
+  List<CatalogTemplateField> allFields,
 ) async {
   final repository = ref.read(adminRepositoryProvider);
   if (repository == null) return;
-  final patch = await showDialog<Map<String, Object?>>(
+  final result = await showDialog<_FieldDraft>(
     context: context,
     builder: (context) => _FieldDialog(field: field),
   );
-  if (patch == null || !context.mounted) return;
+  if (result == null || !context.mounted) return;
+  final patch = result.patch;
+  if (field == null) {
+    patch['sort_order'] = nextSortOrder(
+      allFields.map((existing) => existing.sortOrder),
+    );
+  }
   await runAdminAction(
     context,
     ref,
-    () => repository.saveTemplateField(
-      fieldId: field?.id,
-      templateId: templateId,
-      patch: patch,
-    ),
+    () async {
+      final id = await repository.saveTemplateField(
+        fieldId: field?.id,
+        templateId: templateId,
+        patch: patch,
+      );
+      await repository.saveTemplateFieldTranslation(
+        id,
+        label: result.labelEnglish,
+        placeholder: result.placeholderEnglish,
+      );
+    },
     refresh: () => ref.invalidate(adminTemplateFieldsProvider(templateId)),
   );
+}
+
+/// What one field dialog session produced.
+class _FieldDraft {
+  const _FieldDraft({
+    required this.patch,
+    this.labelEnglish,
+    this.placeholderEnglish,
+  });
+
+  /// The `template_fields` columns to write.
+  final Map<String, Object?> patch;
+
+  /// English label, or null/blank to clear the translation row.
+  final String? labelEnglish;
+
+  /// English placeholder, ignored unless [labelEnglish] is also set.
+  final String? placeholderEnglish;
 }
 
 class _FieldDialog extends StatefulWidget {
@@ -430,20 +639,26 @@ class _FieldDialogState extends State<_FieldDialog> {
   late final _label = TextEditingController(
     text: widget.field?.defaultLabel ?? '',
   );
+  late final _labelEnglish = TextEditingController(
+    text: widget.field?.translations['en']?.label ?? '',
+  );
   late final _key = TextEditingController(text: widget.field?.fieldKey ?? '');
   late final _placeholder = TextEditingController(
     text: widget.field?.defaultPlaceholder ?? '',
+  );
+  late final _placeholderEnglish = TextEditingController(
+    text: widget.field?.translations['en']?.placeholder ?? '',
   );
   late final _unit = TextEditingController(text: widget.field?.unit ?? '');
   late final _options = TextEditingController(
     text: widget.field?.canonicalOptions.join('\n') ?? '',
   );
-  late final _sortOrder = TextEditingController(
-    text: '${widget.field?.sortOrder ?? 0}',
-  );
   late String _type = widget.field?.fieldType ?? 'text';
   late bool _required = widget.field?.isRequired ?? false;
-  late bool _filterable = widget.field?.isFilterable ?? false;
+  // A newly authored field defaults to filterable: most specification values
+  // are useful public facets, and this is easier to switch off for the few
+  // that are not than to remember to switch on for the many that are.
+  late bool _filterable = widget.field?.isFilterable ?? true;
   late bool _critical = widget.field?.isCritical ?? false;
 
   /// The key is immutable once products answer it; only a new field sets one.
@@ -452,11 +667,12 @@ class _FieldDialogState extends State<_FieldDialog> {
   @override
   void dispose() {
     _label.dispose();
+    _labelEnglish.dispose();
     _key.dispose();
     _placeholder.dispose();
+    _placeholderEnglish.dispose();
     _unit.dispose();
     _options.dispose();
-    _sortOrder.dispose();
     super.dispose();
   }
 
@@ -468,14 +684,24 @@ class _FieldDialogState extends State<_FieldDialog> {
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextField(
               controller: _label,
               decoration: InputDecoration(labelText: context.l10n.fieldLabel),
               onChanged: (value) {
+                setState(() {});
                 if (_isNew) _key.text = _keyOf(value);
               },
             ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _labelEnglish,
+              decoration: InputDecoration(
+                labelText: context.l10n.fieldLabelEnglish,
+              ),
+            ),
+            const SizedBox(height: 12),
             TextField(
               controller: _key,
               enabled: _isNew,
@@ -484,7 +710,7 @@ class _FieldDialogState extends State<_FieldDialog> {
                 helperText: context.l10n.fieldKeyHelp,
               ),
             ),
-            const SizedBox(height: 12),
+            const Divider(height: 28),
             DropdownButtonFormField<String>(
               isExpanded: true,
               initialValue: CatalogTemplateField.authorableTypes.contains(_type)
@@ -497,7 +723,8 @@ class _FieldDialogState extends State<_FieldDialog> {
               ],
               onChanged: (value) => setState(() => _type = value ?? _type),
             ),
-            if (isSelect)
+            if (isSelect) ...[
+              const SizedBox(height: 12),
               TextField(
                 controller: _options,
                 decoration: InputDecoration(
@@ -506,35 +733,43 @@ class _FieldDialogState extends State<_FieldDialog> {
                 ),
                 maxLines: 4,
               ),
+            ],
+            const Divider(height: 28),
             TextField(
               controller: _placeholder,
               decoration: InputDecoration(
                 labelText: context.l10n.fieldPlaceholder,
               ),
             ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _placeholderEnglish,
+              decoration: InputDecoration(
+                labelText: context.l10n.fieldPlaceholderEnglish,
+              ),
+            ),
+            const SizedBox(height: 12),
             TextField(
               controller: _unit,
               decoration: InputDecoration(labelText: context.l10n.fieldUnit),
             ),
-            TextField(
-              controller: _sortOrder,
-              decoration: InputDecoration(
-                labelText: context.l10n.fieldSortOrder,
-              ),
-              keyboardType: TextInputType.number,
-            ),
+            const Divider(height: 28),
             SwitchListTile(
+              contentPadding: EdgeInsets.zero,
               value: _required,
               onChanged: (value) => setState(() => _required = value),
               title: Text(context.l10n.fieldRequired),
               subtitle: Text(context.l10n.fieldRequiredHelp),
             ),
             SwitchListTile(
+              contentPadding: EdgeInsets.zero,
               value: _filterable,
               onChanged: (value) => setState(() => _filterable = value),
               title: Text(context.l10n.fieldFilterable),
+              subtitle: Text(context.l10n.fieldFilterableHelp),
             ),
             SwitchListTile(
+              contentPadding: EdgeInsets.zero,
               value: _critical,
               onChanged: (value) => setState(() => _critical = value),
               title: Text(context.l10n.fieldCritical),
@@ -547,7 +782,10 @@ class _FieldDialogState extends State<_FieldDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(context.l10n.cancel),
         ),
-        FilledButton(onPressed: _submit, child: Text(context.l10n.save)),
+        FilledButton(
+          onPressed: _label.text.trim().isEmpty ? null : _submit,
+          child: Text(context.l10n.save),
+        ),
       ],
     );
   }
@@ -558,22 +796,27 @@ class _FieldDialogState extends State<_FieldDialog> {
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
         .toList(growable: false);
-    Navigator.of(context).pop(<String, Object?>{
-      'default_label': _label.text.trim(),
-      if (_isNew) 'field_key': _keyOf(_key.text),
-      'field_type': _type,
-      'canonical_options': CatalogTemplateField.isSelectType(_type)
-          ? options
-          : [],
-      'default_placeholder': _placeholder.text.trim().isEmpty
-          ? null
-          : _placeholder.text.trim(),
-      'unit': _unit.text.trim().isEmpty ? null : _unit.text.trim(),
-      'is_required': _required,
-      'is_filterable': _filterable,
-      'is_critical': _critical,
-      'sort_order': int.tryParse(_sortOrder.text.trim()) ?? 0,
-    });
+    Navigator.of(context).pop(
+      _FieldDraft(
+        patch: <String, Object?>{
+          'default_label': _label.text.trim(),
+          if (_isNew) 'field_key': _keyOf(_key.text),
+          'field_type': _type,
+          'canonical_options': CatalogTemplateField.isSelectType(_type)
+              ? options
+              : [],
+          'default_placeholder': _placeholder.text.trim().isEmpty
+              ? null
+              : _placeholder.text.trim(),
+          'unit': _unit.text.trim().isEmpty ? null : _unit.text.trim(),
+          'is_required': _required,
+          'is_filterable': _filterable,
+          'is_critical': _critical,
+        },
+        labelEnglish: _labelEnglish.text.trim(),
+        placeholderEnglish: _placeholderEnglish.text.trim(),
+      ),
+    );
   }
 }
 

@@ -50,6 +50,104 @@ void main() {
     });
   });
 
+  group('categoryGroups', () {
+    test('groups siblings under their own parent, each sorted', () {
+      final groups = categoryGroups([
+        _category('child-b', parentId: 'top', sortOrder: 2),
+        _category('top', sortOrder: 1),
+        _category('child-a', parentId: 'top', sortOrder: 1),
+        _category('other', sortOrder: 0),
+      ]);
+
+      check(
+        groups[null]!.map((c) => c.id).toList(),
+      ).deepEquals(['other', 'top']);
+      check(
+        groups['top']!.map((c) => c.id).toList(),
+      ).deepEquals(['child-a', 'child-b']);
+    });
+  });
+
+  group('nextSortOrder', () {
+    test('is one past the highest existing value', () {
+      check(nextSortOrder([2, 0, 1])).equals(3);
+    });
+
+    test('starts a fresh group at zero', () {
+      check(nextSortOrder(const <int>[])).equals(0);
+    });
+  });
+
+  group('reorderedSortOrders', () {
+    test(
+      'assigns positions in the dragged order, onReorderItem convention',
+      () {
+        final siblings = [_category('a'), _category('b'), _category('c')];
+
+        // Moving "a" to land after "b": onReorderItem already reports the
+        // post-removal index, so no further adjustment happens here.
+        final patch = reorderedSortOrders(siblings, 0, 1, (c) => c.id);
+
+        check(patch).deepEquals(<String, int>{'b': 0, 'a': 1, 'c': 2});
+      },
+    );
+  });
+
+  group('CatalogCategory', () {
+    test('reads its English translation from the joined row', () {
+      final category = CatalogCategory.fromRow(<String, Object?>{
+        'id': 'c1',
+        'slug': 'lighting',
+        'default_name': 'إضاءة',
+        'sort_order': 0,
+        'is_visible': true,
+        'category_translations': <Object?>[
+          <String, Object?>{'language_code': 'en', 'name': 'Lighting'},
+        ],
+      });
+
+      check(category.translations['en']).equals('Lighting');
+    });
+
+    test('a category with no translation row reads as empty', () {
+      final category = CatalogCategory.fromRow(<String, Object?>{
+        'id': 'c1',
+        'slug': 'lighting',
+        'default_name': 'إضاءة',
+        'sort_order': 0,
+        'is_visible': true,
+      });
+
+      check(category.translations).isEmpty();
+    });
+  });
+
+  group('CatalogTemplateField', () {
+    test('reads its English label and placeholder from the joined row', () {
+      final field = CatalogTemplateField.fromRow(<String, Object?>{
+        'id': 'f1',
+        'template_id': 't1',
+        'field_key': 'wattage',
+        'default_label': 'القدرة',
+        'field_type': 'number',
+        'is_required': false,
+        'is_filterable': true,
+        'is_critical': false,
+        'sort_order': 0,
+        'template_field_translations': <Object?>[
+          <String, Object?>{
+            'language_code': 'en',
+            'label': 'Wattage',
+            'placeholder': 'e.g. 60W',
+          },
+        ],
+      });
+
+      check(field.translations['en']!.label).equals('Wattage');
+      check(field.translations['en']!.placeholder).equals('e.g. 60W');
+    });
+  });
+
   group('wouldCycle', () {
     final categories = [
       _category('a'),

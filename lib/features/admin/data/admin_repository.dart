@@ -311,14 +311,14 @@ class AdminRepository {
 
   // --- Catalogue governance -------------------------------------------------
 
-  /// Loads every category, including hidden ones.
+  /// Loads every category, including hidden ones, with its English name.
   Future<List<CatalogCategory>> fetchCategories() {
     return _guard(() async {
       final rows = await _client
           .from('categories')
           .select(
             'id, parent_id, slug, default_name, emoji, sort_order, '
-            'is_visible',
+            'is_visible, category_translations(language_code, name)',
           )
           .order('sort_order', ascending: true)
           .order('default_name', ascending: true);
@@ -326,8 +326,8 @@ class AdminRepository {
     });
   }
 
-  /// Creates a category.
-  Future<void> createCategory({
+  /// Creates a category and returns its identifier.
+  Future<String> createCategory({
     required String name,
     required String slug,
     String? parentId,
@@ -335,13 +335,18 @@ class AdminRepository {
     int sortOrder = 0,
   }) {
     return _guard(() async {
-      await _client.from('categories').insert(<String, Object?>{
-        'default_name': name,
-        'slug': slug,
-        'parent_id': parentId,
-        'emoji': emoji,
-        'sort_order': sortOrder,
-      });
+      final row = await _client
+          .from('categories')
+          .insert(<String, Object?>{
+            'default_name': name,
+            'slug': slug,
+            'parent_id': parentId,
+            'emoji': emoji,
+            'sort_order': sortOrder,
+          })
+          .select('id')
+          .single();
+      return row['id']! as String;
     });
   }
 
@@ -356,6 +361,48 @@ class AdminRepository {
   Future<void> deleteCategory(String categoryId) {
     return _guard(() async {
       await _client.from('categories').delete().eq('id', categoryId);
+    });
+  }
+
+  /// Saves or clears a category's English name.
+  ///
+  /// Arabic lives on `categories.default_name` itself; English is the only
+  /// other language `app_settings` lists, so this is the one row this build
+  /// ever writes to `category_translations`. A blank [name] deletes the row
+  /// rather than leaving a stale translation behind.
+  Future<void> saveCategoryTranslation(String categoryId, String? name) {
+    return _guard(() async {
+      final trimmed = name?.trim();
+      if (trimmed == null || trimmed.isEmpty) {
+        await _client
+            .from('category_translations')
+            .delete()
+            .eq('category_id', categoryId)
+            .eq('language_code', 'en');
+        return;
+      }
+      await _client.from('category_translations').upsert(<String, Object?>{
+        'category_id': categoryId,
+        'language_code': 'en',
+        'name': trimmed,
+      }, onConflict: 'category_id,language_code');
+    });
+  }
+
+  /// Applies a full reordering within one set of category siblings.
+  ///
+  /// Sequential rather than one batch write: PostgREST has no endpoint that
+  /// updates many rows with different values at once, and a partial failure
+  /// here should leave whichever rows did save saved, the reasoning
+  /// [applyBulk] documents for the same shape of loop.
+  Future<void> reorderCategories(Map<String, int> sortOrders) {
+    return _guard(() async {
+      for (final entry in sortOrders.entries) {
+        await _client
+            .from('categories')
+            .update(<String, Object?>{'sort_order': entry.value})
+            .eq('id', entry.key);
+      }
     });
   }
 
@@ -485,7 +532,7 @@ class AdminRepository {
     });
   }
 
-  /// Loads one template's fields in display order.
+  /// Loads one template's fields in display order, with their English label.
   Future<List<CatalogTemplateField>> fetchTemplateFields(String templateId) {
     return _guard(() async {
       final rows = await _client
@@ -493,7 +540,8 @@ class AdminRepository {
           .select(
             'id, template_id, field_key, default_label, '
             'default_placeholder, field_type, canonical_options, unit, '
-            'is_required, is_filterable, is_critical, sort_order',
+            'is_required, is_filterable, is_critical, sort_order, '
+            'template_field_translations(language_code, label, placeholder)',
           )
           .eq('template_id', templateId)
           .order('sort_order', ascending: true);
@@ -501,21 +549,59 @@ class AdminRepository {
     });
   }
 
-  /// Creates or replaces one template field.
-  Future<void> saveTemplateField({
+  /// Creates or replaces one template field, and returns its identifier.
+  Future<String> saveTemplateField({
     String? fieldId,
     required String templateId,
     required Map<String, Object?> patch,
   }) {
     return _guard(() async {
       if (fieldId == null) {
-        await _client.from('template_fields').insert(<String, Object?>{
-          'template_id': templateId,
-          ...patch,
-        });
-      } else {
-        await _client.from('template_fields').update(patch).eq('id', fieldId);
+        final row = await _client
+            .from('template_fields')
+            .insert(<String, Object?>{'template_id': templateId, ...patch})
+            .select('id')
+            .single();
+        return row['id']! as String;
       }
+      await _client.from('template_fields').update(patch).eq('id', fieldId);
+      return fieldId;
+    });
+  }
+
+  /// Saves or clears one field's English label and placeholder.
+  ///
+  /// Arabic lives on `template_fields.default_label`/`default_placeholder`;
+  /// English is the only other language `app_settings` lists, so this is the
+  /// one row this build ever writes to `template_field_translations`. A
+  /// blank [label] deletes the row rather than leaving a stale translation.
+  Future<void> saveTemplateFieldTranslation(
+    String fieldId, {
+    required String? label,
+    String? placeholder,
+  }) {
+    return _guard(() async {
+      final trimmedLabel = label?.trim();
+      if (trimmedLabel == null || trimmedLabel.isEmpty) {
+        await _client
+            .from('template_field_translations')
+            .delete()
+            .eq('field_id', fieldId)
+            .eq('language_code', 'en');
+        return;
+      }
+      final trimmedPlaceholder = placeholder?.trim();
+      await _client
+          .from('template_field_translations')
+          .upsert(<String, Object?>{
+            'field_id': fieldId,
+            'language_code': 'en',
+            'label': trimmedLabel,
+            'placeholder':
+                trimmedPlaceholder == null || trimmedPlaceholder.isEmpty
+                ? null
+                : trimmedPlaceholder,
+          }, onConflict: 'field_id,language_code');
     });
   }
 
@@ -526,6 +612,22 @@ class AdminRepository {
   Future<void> deleteTemplateField(String fieldId) {
     return _guard(() async {
       await _client.from('template_fields').delete().eq('id', fieldId);
+    });
+  }
+
+  /// Applies a full reordering within one template's fields.
+  ///
+  /// Sequential for the same reason [reorderCategories] is: PostgREST batches
+  /// one value per write, and a partial failure should leave whatever did
+  /// save saved.
+  Future<void> reorderTemplateFields(Map<String, int> sortOrders) {
+    return _guard(() async {
+      for (final entry in sortOrders.entries) {
+        await _client
+            .from('template_fields')
+            .update(<String, Object?>{'sort_order': entry.value})
+            .eq('id', entry.key);
+      }
     });
   }
 
