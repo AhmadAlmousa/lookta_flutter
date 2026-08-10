@@ -1891,6 +1891,8 @@ export type Database = {
           positive_feedback_percent: number | null;
           price_amount: number | null;
           price_currency: string | null;
+          price_display: Database["public"]["Enums"]["price_display_mode"];
+          price_variant_id: string | null;
           pros: Json;
           rejected_at: string | null;
           rejection_note: string | null;
@@ -1905,6 +1907,8 @@ export type Database = {
           title_ar: string;
           updated_at: string;
           use_cases: Json;
+          variant_price_high: number | null;
+          variant_price_low: number | null;
         };
         Insert: {
           admin_rating_override?: number | null;
@@ -1929,6 +1933,8 @@ export type Database = {
           positive_feedback_percent?: number | null;
           price_amount?: number | null;
           price_currency?: string | null;
+          price_display?: Database["public"]["Enums"]["price_display_mode"];
+          price_variant_id?: string | null;
           pros?: Json;
           rejected_at?: string | null;
           rejection_note?: string | null;
@@ -1943,6 +1949,8 @@ export type Database = {
           title_ar: string;
           updated_at?: string;
           use_cases?: Json;
+          variant_price_high?: number | null;
+          variant_price_low?: number | null;
         };
         Update: {
           admin_rating_override?: number | null;
@@ -1967,6 +1975,8 @@ export type Database = {
           positive_feedback_percent?: number | null;
           price_amount?: number | null;
           price_currency?: string | null;
+          price_display?: Database["public"]["Enums"]["price_display_mode"];
+          price_variant_id?: string | null;
           pros?: Json;
           rejected_at?: string | null;
           rejection_note?: string | null;
@@ -1981,6 +1991,8 @@ export type Database = {
           title_ar?: string;
           updated_at?: string;
           use_cases?: Json;
+          variant_price_high?: number | null;
+          variant_price_low?: number | null;
         };
         Relationships: [
           {
@@ -1995,6 +2007,13 @@ export type Database = {
             columns: ["owner_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "products_price_variant_id_fkey";
+            columns: ["price_variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
             referencedColumns: ["id"];
           },
           {
@@ -2660,6 +2679,8 @@ export type Database = {
           positive_feedback_percent: number | null;
           price_amount: number | null;
           price_currency: string | null;
+          price_display: Database["public"]["Enums"]["price_display_mode"];
+          price_variant_id: string | null;
           pros: Json;
           rejected_at: string | null;
           rejection_note: string | null;
@@ -2674,6 +2695,8 @@ export type Database = {
           title_ar: string;
           updated_at: string;
           use_cases: Json;
+          variant_price_high: number | null;
+          variant_price_low: number | null;
         };
         SetofOptions: {
           from: "*";
@@ -2767,6 +2790,8 @@ export type Database = {
           positive_feedback_percent: number | null;
           price_amount: number | null;
           price_currency: string | null;
+          price_display: Database["public"]["Enums"]["price_display_mode"];
+          price_variant_id: string | null;
           pros: Json;
           rejected_at: string | null;
           rejection_note: string | null;
@@ -2781,6 +2806,8 @@ export type Database = {
           title_ar: string;
           updated_at: string;
           use_cases: Json;
+          variant_price_high: number | null;
+          variant_price_low: number | null;
         };
         SetofOptions: {
           from: "*";
@@ -2875,6 +2902,8 @@ export type Database = {
           positive_feedback_percent: number | null;
           price_amount: number | null;
           price_currency: string | null;
+          price_display: Database["public"]["Enums"]["price_display_mode"];
+          price_variant_id: string | null;
           pros: Json;
           rejected_at: string | null;
           rejection_note: string | null;
@@ -2889,6 +2918,8 @@ export type Database = {
           title_ar: string;
           updated_at: string;
           use_cases: Json;
+          variant_price_high: number | null;
+          variant_price_low: number | null;
         };
         SetofOptions: {
           from: "*";
@@ -2937,6 +2968,8 @@ export type Database = {
           positive_feedback_percent: number | null;
           price_amount: number | null;
           price_currency: string | null;
+          price_display: Database["public"]["Enums"]["price_display_mode"];
+          price_variant_id: string | null;
           pros: Json;
           rejected_at: string | null;
           rejection_note: string | null;
@@ -2951,6 +2984,8 @@ export type Database = {
           title_ar: string;
           updated_at: string;
           use_cases: Json;
+          variant_price_high: number | null;
+          variant_price_low: number | null;
         };
         SetofOptions: {
           from: "*";
@@ -3031,6 +3066,8 @@ export type Database = {
           positive_feedback_percent: number | null;
           price_amount: number | null;
           price_currency: string | null;
+          price_display: Database["public"]["Enums"]["price_display_mode"];
+          price_variant_id: string | null;
           pros: Json;
           rejected_at: string | null;
           rejection_note: string | null;
@@ -3045,6 +3082,8 @@ export type Database = {
           title_ar: string;
           updated_at: string;
           use_cases: Json;
+          variant_price_high: number | null;
+          variant_price_low: number | null;
         };
         SetofOptions: {
           from: "*";
@@ -3086,6 +3125,8 @@ export type Database = {
           positive_feedback_percent: number | null;
           price_amount: number | null;
           price_currency: string | null;
+          price_display: Database["public"]["Enums"]["price_display_mode"];
+          price_variant_id: string | null;
           pros: Json;
           rejected_at: string | null;
           rejection_note: string | null;
@@ -3100,6 +3141,8 @@ export type Database = {
           title_ar: string;
           updated_at: string;
           use_cases: Json;
+          variant_price_high: number | null;
+          variant_price_low: number | null;
         };
         SetofOptions: {
           from: "*";
@@ -3142,6 +3185,7 @@ export type Database = {
       app_role: "shopper" | "curator" | "administrator";
       campaign_status: "draft" | "scheduled" | "published" | "archived";
       delivery_mode: "in_app" | "device" | "both";
+      price_display_mode: "range" | "average" | "variant";
       product_event_type:
         | "view"
         | "save"
@@ -3308,6 +3352,7 @@ export const Constants = {
       app_role: ["shopper", "curator", "administrator"],
       campaign_status: ["draft", "scheduled", "published", "archived"],
       delivery_mode: ["in_app", "device", "both"],
+      price_display_mode: ["range", "average", "variant"],
       product_event_type: [
         "view",
         "save",

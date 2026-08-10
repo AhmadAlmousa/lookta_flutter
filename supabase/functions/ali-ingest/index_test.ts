@@ -1,13 +1,6 @@
 import { findProviderValue } from "../_shared/aliexpress.ts";
-import {
-  noDsCatalog,
-  normalizeDsCatalog,
-} from "../_shared/ds_catalog.ts";
-import {
-  boundedStrings,
-  sourceCategoryFrom,
-  stringOrNull,
-} from "./index.ts";
+import { noDsCatalog, normalizeDsCatalog } from "../_shared/ds_catalog.ts";
+import { boundedStrings, sourceCategoryFrom, stringOrNull } from "./index.ts";
 
 // A trimmed but structurally exact `aliexpress.affiliate.productdetail.get`
 // reply, captured live on 26 July 2026 for product 1005010011746112. The
