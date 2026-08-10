@@ -265,14 +265,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // All nine jobs write to job_runs now, including the six SQL
+      // All ten jobs write to job_runs now, including the seven SQL
       // processors the dispatcher backs.
       expect(
         find.text('Records a run here.'),
         findsNWidgets(ScheduledJob.values.length),
       );
-      // Only the six cron-only jobs still need the caveat: a console-started
-      // job cannot go untried the way a paused cron schedule can.
+      // Only the seven cron-only jobs still need the caveat: a
+      // console-started job cannot go untried the way a paused cron schedule
+      // can.
       expect(
         find.text(
           'Only when it fires — an absent row means it has not run, not '
@@ -335,6 +336,51 @@ void main() {
       // The cursor state is rendered whole, so a key this build has never
       // heard of still reaches the reader.
       expect(find.textContaining('next_offset'), findsOneWidget);
+    });
+
+    testWidgets('a retention run names which table each deletion came from', (
+      tester,
+    ) async {
+      // The one job whose run row carries a breakdown rather than the
+      // "changed count only" note. A total of six with no table beside it
+      // would be the least useful thing this screen could say about a job
+      // that deletes rows, which is why `run_scheduled_job` publishes the
+      // processor's own object as `cursor_state` — and why rendering it
+      // whole, rather than parsing the keys this build knows, is what keeps a
+      // window added later from being invisible here.
+      final repository = _FakeAdminRepository(
+        runs: [
+          <String, Object?>{
+            ..._runs.first,
+            'job_name': 'process_data_retention',
+            'failed_count': 1,
+            'cursor_state': <String, Object?>{
+              'reports': 'per_table',
+              'deleted_total': 6,
+              'deleted': <String, Object?>{
+                'product_live_cache': 3,
+                'affiliate_link_cache': 3,
+                'job_runs': 0,
+              },
+              'rules': <String, Object?>{'run_history_days': 30},
+            },
+          },
+        ],
+      );
+      await tester.pumpWidget(
+        _Harness(repository: repository, child: const AdminJobsPage()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        _runNamed('Expired cache and run-history cleanup'),
+        findsOneWidget,
+      );
+      await tester.tap(_runNamed('Expired cache and run-history cleanup'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('product_live_cache'), findsOneWidget);
+      expect(find.textContaining('run_history_days'), findsOneWidget);
     });
   });
 }

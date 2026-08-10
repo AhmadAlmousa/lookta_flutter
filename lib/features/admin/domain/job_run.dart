@@ -232,7 +232,15 @@ enum ScheduledJob {
     'process_analytics_reports',
     JobRerun.cronOnly,
     recordsRuns: true,
-  );
+  ),
+
+  /// Deletes expired cache entries and ageing run history.
+  ///
+  /// The only job here whose work is deletion, and the only one whose run row
+  /// carries a per-table breakdown in `cursor_state` rather than the
+  /// "changed count only" note the other six SQL processors share — which is
+  /// why the disclosure on a run of this job is worth opening.
+  dataRetention('process_data_retention', JobRerun.cronOnly, recordsRuns: true);
 
   const ScheduledJob(this.wireName, this.rerun, {this.recordsRuns = false});
 
@@ -244,8 +252,8 @@ enum ScheduledJob {
 
   /// Whether the job appends to `job_runs` at all.
   ///
-  /// All nine do, as of the dispatcher every SQL processor's cron line now
-  /// calls: the two Edge Functions, `recompute_scores`, and the six SQL
+  /// All ten do, as of the dispatcher every SQL processor's cron line now
+  /// calls: the two Edge Functions, `recompute_scores`, and the seven SQL
   /// processors under their own names. A failure of any of them is visible
   /// here now. What is still invisible is different and worth stating
   /// precisely: a cron job that never *fires* at all also writes nothing, so

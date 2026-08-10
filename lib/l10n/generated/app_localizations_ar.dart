@@ -4170,6 +4170,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get jobNameAnalyticsReports => 'ملخّصات التقارير المجدولة';
 
   @override
+  String get jobNameDataRetention => 'تنظيف الذاكرة المنتهية وسجلّ التشغيل';
+
+  @override
   String jobRunCounts(int scanned, int changed, int skipped, int failed) {
     return 'فُحص $scanned، وتغيّر $changed، وتُخطّي $skipped، وفشل $failed.';
   }

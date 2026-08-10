@@ -2118,6 +2118,7 @@
   "jobNameFxRefresh": "Currency rate refresh",
   "jobNameProviderGrantAlerts": "Provider authorization alerts",
   "jobNameAnalyticsReports": "Scheduled report digests",
+  "jobNameDataRetention": "Expired cache and run-history cleanup",
   "jobRunCounts": "Scanned {scanned}, changed {changed}, skipped {skipped}, failed {failed}.",
   "@jobRunCounts": {
     "placeholders": {

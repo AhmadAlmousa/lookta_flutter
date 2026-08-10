@@ -154,10 +154,15 @@ void main() {
 
   group('ScheduledJob', () {
     test('every catalogued job writes to job_runs, now the dispatcher backs '
-        'the six SQL processors too', () {
-      // All nine: the two Edge Functions, `recompute_scores`, and the six SQL
-      // processors, which now write their own row through the dispatcher
+        'the seven SQL processors too', () {
+      // All ten: the two Edge Functions, `recompute_scores`, and the seven
+      // SQL processors, which now write their own row through the dispatcher
       // their cron line calls.
+      //
+      // This list is the one thing holding the client to the database's own
+      // allow-list in `run_scheduled_job`. A processor the migration added
+      // and this enum did not would render its runs as an unrecognized job
+      // name — which is exactly how `recompute_scores` was missed once.
       check(
         ScheduledJob.recorded.map((job) => job.wireName).toList(),
       ).deepEquals(<String>[
@@ -170,6 +175,7 @@ void main() {
         'process_fx_refresh',
         'process_provider_grant_alerts',
         'process_analytics_reports',
+        'process_data_retention',
       ]);
     });
 

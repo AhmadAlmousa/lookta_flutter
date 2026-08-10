@@ -460,6 +460,7 @@ String jobLabel(BuildContext context, ScheduledJob job) => switch (job) {
   ScheduledJob.fxRefresh => context.l10n.jobNameFxRefresh,
   ScheduledJob.providerGrantAlerts => context.l10n.jobNameProviderGrantAlerts,
   ScheduledJob.analyticsReports => context.l10n.jobNameAnalyticsReports,
+  ScheduledJob.dataRetention => context.l10n.jobNameDataRetention,
 };
 
 /// Words for a recorded run's job, falling back to the name the row carries.

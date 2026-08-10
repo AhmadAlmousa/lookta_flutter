@@ -4208,6 +4208,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jobNameAnalyticsReports => 'Scheduled report digests';
 
   @override
+  String get jobNameDataRetention => 'Expired cache and run-history cleanup';
+
+  @override
   String jobRunCounts(int scanned, int changed, int skipped, int failed) {
     return 'Scanned $scanned, changed $changed, skipped $skipped, failed $failed.';
   }

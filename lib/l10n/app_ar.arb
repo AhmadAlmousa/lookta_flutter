@@ -1954,6 +1954,7 @@
   "jobNameFxRefresh": "تحديث أسعار الصرف",
   "jobNameProviderGrantAlerts": "تنبيهات تفويض المزوّد",
   "jobNameAnalyticsReports": "ملخّصات التقارير المجدولة",
+  "jobNameDataRetention": "تنظيف الذاكرة المنتهية وسجلّ التشغيل",
   "jobRunCounts": "فُحص {scanned}، وتغيّر {changed}، وتُخطّي {skipped}، وفشل {failed}.",
   "@jobRunCounts": {
     "placeholders": {

@@ -2790,6 +2790,7 @@ export type Database = {
         };
       };
       process_analytics_reports: { Args: never; Returns: number };
+      process_data_retention: { Args: never; Returns: Json };
       process_fx_refresh: { Args: never; Returns: number };
       process_product_campaign_schedule: { Args: never; Returns: number };
       process_product_watchlists: { Args: never; Returns: number };

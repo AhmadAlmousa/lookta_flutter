@@ -1606,6 +1606,15 @@ revoke all on function public.run_scheduled_job(text)
 from public, anon, authenticated;
 grant execute on function public.run_scheduled_job(text) to service_role;
 
+-- Narrower than every other processor's grant, and deliberately so: this is
+-- the only scheduled function whose whole purpose is to delete rows, and
+-- `service_role` is a key no client holds. There is no administrator trigger
+-- for it on /admin/jobs for the same reason — a button that deletes history
+-- on demand is not a thing this console needs.
+revoke all on function public.process_data_retention()
+from public, anon, authenticated;
+grant execute on function public.process_data_retention() to service_role;
+
 -- `system_health` is administrator-only, asserted inside its own body. It
 -- reports whether a provider credential reference exists and never reads one.
 revoke all on function public.system_health() from public, anon, authenticated;

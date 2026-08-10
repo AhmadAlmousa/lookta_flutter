@@ -169,7 +169,6 @@ const _submitForReview = 'أرسل للمراجعة';
 const _submitAnywayTitle = 'إرسال رغم هذه الملاحظات؟';
 const _submitAnyway = 'إرسال على أي حال';
 const _pendingReview = 'بانتظار المراجعة';
-const _editorLocked = 'هذا المنتج مقفل';
 const _administratorFeedback = 'ملاحظات المشرف';
 
 /// Whether the editor is currently offering to submit.
@@ -204,10 +203,17 @@ Future<void> _write(
 /// warning and a blocker, and the reason submitting takes a second tap here
 /// instead of being refused.
 ///
-/// Success is read from the reloaded editor rather than from the confirmation
-/// notice: the notice is a four-second `SnackBar` and settling the reload
-/// outlives it, but a product waiting for review is locked and says so for as
-/// long as it is pending.
+/// Success is read from where the curator ends up, not from the confirmation
+/// notice: the notice is a four-second `SnackBar` and settling the navigation
+/// outlives it.
+///
+/// **A successful submission closes the editor**, which is the whole of field
+/// report item 4: a submitted product is no longer its curator's to write, so
+/// staying on it left the curator holding a form whose Save had quietly
+/// stopped working. Leaving is therefore the assertion, and the product's own
+/// list is where it lands. This journey asserted the opposite until 10 August
+/// 2026 — that the editor stayed open and said it was locked — and had been
+/// failing since the fix shipped on the 7th.
 Future<void> _submit(WidgetTester tester, AppHarness app) async {
   await tester.ensureVisible(find.text(_submitForReview));
   await app.settle();
@@ -218,6 +224,7 @@ Future<void> _submit(WidgetTester tester, AppHarness app) async {
   await tester.tap(find.text(_submitAnyway));
   await app.settle();
 
-  expect(find.text(_editorLocked), findsOneWidget);
+  expect(find.text(_submitForReview), findsNothing);
+  expect(find.text(_sourceEvidence), findsNothing);
   expect(find.text(_pendingReview), findsWidgets);
 }

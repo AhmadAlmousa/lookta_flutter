@@ -7370,6 +7370,12 @@ abstract class AppLocalizations {
   /// **'Scheduled report digests'**
   String get jobNameAnalyticsReports;
 
+  /// No description provided for @jobNameDataRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired cache and run-history cleanup'**
+  String get jobNameDataRetention;
+
   /// No description provided for @jobRunCounts.
   ///
   /// In en, this message translates to:
