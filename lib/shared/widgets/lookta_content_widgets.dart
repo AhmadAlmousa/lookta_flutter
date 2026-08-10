@@ -143,7 +143,6 @@ class LooktaCurrencyText extends StatelessWidget {
     // that every other part of the market context carries.
     final locale = Localizations.localeOf(context);
     final amount = value.format(locale.toLanguageTag());
-    final symbol = GccCurrency.symbolFor(value.currency);
     return Semantics(
       // Spoken as the code, always. A screen reader cannot pronounce a glyph
       // that has no name yet, and `#` would be read as "number sign".
@@ -153,17 +152,72 @@ class LooktaCurrencyText extends StatelessWidget {
       readOnly: true,
       child: ExcludeSemantics(
         child: Text.rich(
+          TextSpan(children: moneySpans(value, amount, amountStyle)),
+        ),
+      ),
+    );
+  }
+}
+
+/// The amount and its currency mark, as spans that keep the mark's own font.
+///
+/// Shared with [LooktaPriceRangeText] rather than copied into it: for SAR the
+/// symbol character is a literal hash in any family but its own, so a second
+/// renderer that forgot to carry `fontFamily` would print `#` at the exact
+/// moment a shopper is deciding whether to spend money.
+List<InlineSpan> moneySpans(Money value, String amount, TextStyle? style) {
+  final symbol = GccCurrency.symbolFor(value.currency);
+  return [
+    TextSpan(text: '$amount ', style: style),
+    TextSpan(
+      text: symbol.text,
+      style: (style ?? const TextStyle()).copyWith(
+        fontFamily: symbol.fontFamily,
+      ),
+    ),
+  ];
+}
+
+/// The cheapest and dearest an item's options cost.
+///
+/// Rendered only where the two genuinely differ — [PriceRange] does not exist
+/// otherwise — so this never prints a range a shopper cannot act on.
+///
+/// The currency mark is repeated on both ends rather than factored out to one
+/// side of the dash. It reads as redundant in English and is not: this renders
+/// right-to-left as well, where a single mark shared across a dash attaches
+/// visually to whichever end the direction happens to put last.
+class LooktaPriceRangeText extends StatelessWidget {
+  /// Creates a spread label.
+  const LooktaPriceRangeText({required this.range, this.style, super.key});
+
+  /// Bounds to render, cheapest first.
+  final PriceRange range;
+
+  /// Optional visible text style.
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final amountStyle = style?.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final locale = Localizations.localeOf(context);
+    final low = range.low.format(locale.toLanguageTag());
+    final high = range.high.format(locale.toLanguageTag());
+    return Semantics(
+      label: context.l10n.priceRangeSemantics(
+        context.l10n.currencyPrice(low, range.low.currency),
+        context.l10n.currencyPrice(high, range.high.currency),
+      ),
+      readOnly: true,
+      child: ExcludeSemantics(
+        child: Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: '$amount ', style: amountStyle),
-              TextSpan(
-                text: symbol.text,
-                // The family travels with the character, because for SAR the
-                // character alone is a literal hash.
-                style: (amountStyle ?? const TextStyle()).copyWith(
-                  fontFamily: symbol.fontFamily,
-                ),
-              ),
+              ...moneySpans(range.low, low, amountStyle),
+              TextSpan(text: ' – ', style: amountStyle),
+              ...moneySpans(range.high, high, amountStyle),
             ],
           ),
         ),

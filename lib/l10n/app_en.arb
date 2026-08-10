@@ -2289,5 +2289,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "priceRangeSemantics": "Price from {low} to {high}",
+  "@priceRangeSemantics": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "priceDisplayTitle": "Which price to show",
+  "priceDisplayBody": "These options are priced differently, so the catalogue needs to know which figure to show on cards and in filters.",
+  "priceDisplayRange": "Range",
+  "priceDisplayAverage": "Average",
+  "priceDisplayVariant": "One option",
+  "priceDisplayPinned": "Option to price from"
 }

@@ -466,10 +466,21 @@ class _ProductDetails extends ConsumerWidget {
         const SizedBox(height: 12),
         Text(product.title, style: Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height: 14),
-        LooktaCurrencyText(
-          money: product.price,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
+        // A product that sells options at different prices does not have one
+        // price, and printing the lowest unqualified would read as what every
+        // option costs. The range replaces the figure rather than sitting
+        // beside it, because two prices in the same block is the ambiguity
+        // this is meant to remove.
+        if (product.priceRange case final range?)
+          LooktaPriceRangeText(
+            range: range,
+            style: Theme.of(context).textTheme.headlineSmall,
+          )
+        else
+          LooktaCurrencyText(
+            money: product.price,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
         if (product.shopName case final shop?) ...[
           const SizedBox(height: 6),
           Text(

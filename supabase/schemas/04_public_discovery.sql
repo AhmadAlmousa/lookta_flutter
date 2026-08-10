@@ -844,6 +844,32 @@ as $$
           then p_currency_code
         else product.price_currency
       end,
+    -- The spread, converted on the same terms as the headline. Published only
+    -- when the options actually differ: a product whose every option costs the
+    -- same has a price, not a range, and rendering "$76 – $76" would invent a
+    -- choice the shopper does not have.
+    'price_low',
+      case
+        when product.variant_price_low is null
+          or product.variant_price_low = product.variant_price_high
+          then null
+        when product.price_currency = p_currency_code
+          then product.variant_price_low
+        when fx.rate is not null
+          then round(product.variant_price_low * fx.rate, 2)
+        else product.variant_price_low
+      end,
+    'price_high',
+      case
+        when product.variant_price_high is null
+          or product.variant_price_low = product.variant_price_high
+          then null
+        when product.price_currency = p_currency_code
+          then product.variant_price_high
+        when fx.rate is not null
+          then round(product.variant_price_high * fx.rate, 2)
+        else product.variant_price_high
+      end,
     'positive_feedback_percent', product.positive_feedback_percent,
     'orders_30d', product.orders_30d,
     'avg_evaluation_rating', product.avg_evaluation_rating,

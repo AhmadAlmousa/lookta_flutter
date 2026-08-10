@@ -84,6 +84,8 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   final _translations = <String, _TranslationFields>{};
   late List<CuratorMedia> _media;
   late List<CuratorVariant> _variants;
+  late PriceDisplayMode _priceDisplay;
+  late String? _priceVariantId;
   late final TextEditingController _title;
   late final TextEditingController _description;
   late final TextEditingController _editorialReason;
@@ -179,6 +181,8 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       );
     }
     _variants = normalizedVariants(widget.data.variants);
+    _priceDisplay = _product.priceDisplay;
+    _priceVariantId = _product.priceVariantId;
     _tagIds.addAll(widget.data.selectedTagIds);
     // Every language the patch will replace needs a form, or saving would
     // delete stored copy the editor never showed. That is the app's own
@@ -240,6 +244,13 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     ],
     'media': mediaPatch(_media),
     'variants': variantsPatch(_variants),
+    // The rule, never the amount: the server derives `price_amount` from the
+    // options and would only be overwritten with a figure that goes stale the
+    // moment a seller reprices one.
+    'price_display': _priceDisplay.wireName,
+    'price_variant_id': _priceDisplay == PriceDisplayMode.variant
+        ? _priceVariantId
+        : null,
     'tags': _tagIds.toList(growable: false),
     'translations': translationsPatch(
       _translations.values.map((fields) => fields.read()),
@@ -890,6 +901,23 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           _Variants(
             variants: _variants,
             editable: _editable && !_busy,
+            priceDisplay: _priceDisplay,
+            priceVariantId: _priceVariantId,
+            onPriceDisplay: (mode) => setState(() {
+              _priceDisplay = mode;
+              // Pinning is meaningless without something pinned, so choosing
+              // that mode with no option chosen falls to the first priced one
+              // rather than leaving a state the server would resolve silently.
+              if (mode == PriceDisplayMode.variant && _priceVariantId == null) {
+                _priceVariantId = _variants
+                    .firstWhere(
+                      (item) => item.price != null,
+                      orElse: () => _variants.first,
+                    )
+                    .id;
+              }
+            }),
+            onPriceVariant: (id) => setState(() => _priceVariantId = id),
             onMove: (from, to) =>
                 setState(() => _variants = movedVariant(_variants, from, to)),
             onRemove: (id) =>
@@ -1506,14 +1534,35 @@ class _Variants extends StatelessWidget {
   const _Variants({
     required this.variants,
     required this.editable,
+    required this.priceDisplay,
+    required this.priceVariantId,
+    required this.onPriceDisplay,
+    required this.onPriceVariant,
     required this.onMove,
     required this.onRemove,
   });
 
   final List<CuratorVariant> variants;
   final bool editable;
+  final PriceDisplayMode priceDisplay;
+  final String? priceVariantId;
+  final ValueChanged<PriceDisplayMode> onPriceDisplay;
+  final ValueChanged<String> onPriceVariant;
   final void Function(int from, int to) onMove;
   final ValueChanged<String> onRemove;
+
+  /// Whether the options actually disagree about price.
+  ///
+  /// The choice is offered only then. A product whose options all cost the
+  /// same has a price rather than a rule for picking one, and asking a curator
+  /// to choose between three identical answers is a question with no content.
+  bool get _pricesDiffer {
+    final priced = variants
+        .map((item) => item.price?.minorUnits)
+        .nonNulls
+        .toSet();
+    return priced.length > 1;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1542,6 +1591,17 @@ class _Variants extends StatelessWidget {
             ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
           ),
           const SizedBox(height: 14),
+          if (_pricesDiffer) ...[
+            _PriceDisplayChoice(
+              variants: variants,
+              editable: editable,
+              selected: priceDisplay,
+              variantId: priceVariantId,
+              onMode: onPriceDisplay,
+              onVariant: onPriceVariant,
+            ),
+            const SizedBox(height: 18),
+          ],
           if (variants.isEmpty)
             Text(
               context.l10n.noProductVariants,
@@ -1560,6 +1620,98 @@ class _Variants extends StatelessWidget {
               ),
         ],
       ),
+    );
+  }
+}
+
+/// How a product with differently-priced options names its price.
+///
+/// Offered only where the options genuinely disagree, so every product that
+/// shows this control has a real decision behind it. The amount is never typed
+/// here: the server derives it, and a figure a curator entered by hand would
+/// be wrong the first time a seller repriced one option.
+class _PriceDisplayChoice extends StatelessWidget {
+  const _PriceDisplayChoice({
+    required this.variants,
+    required this.editable,
+    required this.selected,
+    required this.variantId,
+    required this.onMode,
+    required this.onVariant,
+  });
+
+  final List<CuratorVariant> variants;
+  final bool editable;
+  final PriceDisplayMode selected;
+  final String? variantId;
+  final ValueChanged<PriceDisplayMode> onMode;
+  final ValueChanged<String> onVariant;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final priced = variants.where((item) => item.price != null).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.priceDisplayTitle,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.priceDisplayBody,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+        ),
+        const SizedBox(height: 10),
+        SegmentedButton<PriceDisplayMode>(
+          selected: {selected},
+          onSelectionChanged: editable
+              ? (chosen) => onMode(chosen.first)
+              : null,
+          segments: [
+            ButtonSegment(
+              value: PriceDisplayMode.range,
+              label: Text(l10n.priceDisplayRange),
+            ),
+            ButtonSegment(
+              value: PriceDisplayMode.average,
+              label: Text(l10n.priceDisplayAverage),
+            ),
+            ButtonSegment(
+              value: PriceDisplayMode.variant,
+              label: Text(l10n.priceDisplayVariant),
+            ),
+          ],
+        ),
+        if (selected == PriceDisplayMode.variant) ...[
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            initialValue: priced.any((item) => item.id == variantId)
+                ? variantId
+                : null,
+            decoration: InputDecoration(labelText: l10n.priceDisplayPinned),
+            items: [
+              for (final item in priced)
+                DropdownMenuItem(
+                  value: item.id,
+                  child: Text(
+                    '${item.label} — '
+                    '${item.price!.format(Localizations.localeOf(context).toLanguageTag())} '
+                    '${item.price!.currency}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: editable
+                ? (value) => value == null ? null : onVariant(value)
+                : null,
+          ),
+        ],
+      ],
     );
   }
 }

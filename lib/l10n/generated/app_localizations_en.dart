@@ -4485,4 +4485,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String imageStudioEditing(String version) {
     return 'Editing: $version';
   }
+
+  @override
+  String priceRangeSemantics(String low, String high) {
+    return 'Price from $low to $high';
+  }
+
+  @override
+  String get priceDisplayTitle => 'Which price to show';
+
+  @override
+  String get priceDisplayBody =>
+      'These options are priced differently, so the catalogue needs to know which figure to show on cards and in filters.';
+
+  @override
+  String get priceDisplayRange => 'Range';
+
+  @override
+  String get priceDisplayAverage => 'Average';
+
+  @override
+  String get priceDisplayVariant => 'One option';
+
+  @override
+  String get priceDisplayPinned => 'Option to price from';
 }

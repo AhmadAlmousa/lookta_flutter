@@ -268,6 +268,7 @@ class ProductDetail {
     required this.useCases,
     this.editorialReason,
     this.price,
+    this.priceRange,
     this.positiveFeedback,
     this.thirtyDayOrders,
     this.marketplaceRating,
@@ -303,6 +304,7 @@ class ProductDetail {
         'editorial_reason',
       ),
       price: _money(json, 'price_amount', 'price_currency'),
+      priceRange: _range(json),
       positiveFeedback: ContractValidation.nullableNumber(
         json,
         'positive_feedback_percent',
@@ -358,7 +360,19 @@ class ProductDetail {
   final String? editorialReason;
 
   /// Editorial price in the shopper's display currency.
+  ///
+  /// For a product that sells options this is one number chosen from many —
+  /// the lowest by default — so [priceRange] is what says whether that number
+  /// is the whole story.
   final Money? price;
+
+  /// The spread this product's options cover, when they differ.
+  ///
+  /// Null both for a product without options and for one whose options all
+  /// cost the same: neither has a range, and rendering equal bounds would
+  /// invent a choice the shopper does not have. The server decides this, so
+  /// the two clients cannot disagree about what counts as a range.
+  final PriceRange? priceRange;
 
   /// Source positive-feedback percentage. Never rendered as stars.
   final double? positiveFeedback;
@@ -437,6 +451,7 @@ class ProductDetail {
     description: description,
     editorialReason: editorialReason,
     price: price,
+    priceRange: priceRange,
     positiveFeedback: positiveFeedback,
     thirtyDayOrders: thirtyDayOrders,
     marketplaceRating: marketplaceRating,
@@ -453,6 +468,20 @@ class ProductDetail {
     cons: cons,
     useCases: useCases,
   );
+}
+
+/// The lowest and highest an option costs, when the server published both.
+///
+/// Both bounds share the headline's currency, so this reads it once rather
+/// than carrying a currency per bound: a range whose ends were quoted in
+/// different currencies would not be a range.
+PriceRange? _range(Map<String, Object?> json) {
+  final low = _money(json, 'price_low', 'price_currency');
+  final high = _money(json, 'price_high', 'price_currency');
+  if (low == null || high == null || low.minorUnits >= high.minorUnits) {
+    return null;
+  }
+  return PriceRange(low: low, high: high);
 }
 
 Money? _money(

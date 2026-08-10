@@ -2111,5 +2111,12 @@
   "imageStudioOriginal": "الأصل",
   "imageStudioVersion": "النسخة {index}",
   "imageStudioUseThis": "استخدم هذه النسخة",
-  "imageStudioEditing": "التعديل على: {version}"
+  "imageStudioEditing": "التعديل على: {version}",
+  "priceRangeSemantics": "السعر من {low} إلى {high}",
+  "priceDisplayTitle": "أي سعر يُعرض",
+  "priceDisplayBody": "أسعار هذه الخيارات مختلفة، لذا يحتاج الكتالوج إلى معرفة الرقم الذي يظهر على البطاقات وفي عوامل التصفية.",
+  "priceDisplayRange": "نطاق",
+  "priceDisplayAverage": "المتوسط",
+  "priceDisplayVariant": "خيار واحد",
+  "priceDisplayPinned": "الخيار المعتمد للسعر"
 }

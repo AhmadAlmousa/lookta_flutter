@@ -7855,6 +7855,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Editing: {version}'**
   String imageStudioEditing(String version);
+
+  /// No description provided for @priceRangeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Price from {low} to {high}'**
+  String priceRangeSemantics(String low, String high);
+
+  /// No description provided for @priceDisplayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which price to show'**
+  String get priceDisplayTitle;
+
+  /// No description provided for @priceDisplayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These options are priced differently, so the catalogue needs to know which figure to show on cards and in filters.'**
+  String get priceDisplayBody;
+
+  /// No description provided for @priceDisplayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get priceDisplayRange;
+
+  /// No description provided for @priceDisplayAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get priceDisplayAverage;
+
+  /// No description provided for @priceDisplayVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'One option'**
+  String get priceDisplayVariant;
+
+  /// No description provided for @priceDisplayPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Option to price from'**
+  String get priceDisplayPinned;
 }
 
 class _AppLocalizationsDelegate

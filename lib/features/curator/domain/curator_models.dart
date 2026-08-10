@@ -9,6 +9,41 @@ import '../../../core/domain/media_crop.dart';
 import '../../../core/domain/money.dart';
 import '../../../core/transport/contract_validation.dart';
 
+/// Which single price a product with differently-priced options presents.
+///
+/// The catalogue needs one number for a card, a filter and a sort, and a
+/// product with six options priced apart does not have one. This is the rule
+/// the server applies to pick it, not the number itself.
+enum PriceDisplayMode {
+  /// The lowest option's price, shown as a range where the page has room.
+  ///
+  /// The default, and the lowest rather than the mean because a shopper reads
+  /// an unqualified figure as what they will pay — and the lowest is the only
+  /// one of the three that is true of an option they can actually buy.
+  range('range'),
+
+  /// The mean of every priced option.
+  average('average'),
+
+  /// One option the curator pinned.
+  variant('variant');
+
+  const PriceDisplayMode(this.wireName);
+
+  /// Value stored in the `public.price_display_mode` column.
+  final String wireName;
+
+  /// Reads the column, falling back to [range] for anything unrecognized.
+  ///
+  /// Unlike a workflow status there is no `unknown` member: every mode has to
+  /// resolve to a price, so a value this build does not know becomes the
+  /// default rather than a state the editor cannot render.
+  static PriceDisplayMode fromWire(Object? value) => values.firstWhere(
+    (mode) => mode.wireName == value,
+    orElse: () => PriceDisplayMode.range,
+  );
+}
+
 /// Lifecycle state of a product in the editorial workflow.
 enum ProductWorkflowStatus {
   /// Being written; only its owner and administrators can see it.
@@ -76,6 +111,8 @@ class CuratorProduct {
     this.rejectionNote,
     this.templateId,
     this.hasSourceDrift = false,
+    this.priceDisplay = PriceDisplayMode.range,
+    this.priceVariantId,
   });
 
   /// Reads one `products` row returned by a table read or a workflow RPC.
@@ -98,6 +135,8 @@ class CuratorProduct {
       templateId: row['template_id'] as String?,
       rejectionNote: row['rejection_note'] as String?,
       hasSourceDrift: row['snapshot_has_drift'] as bool? ?? false,
+      priceDisplay: PriceDisplayMode.fromWire(row['price_display']),
+      priceVariantId: row['price_variant_id'] as String?,
       updatedAt:
           DateTime.tryParse(row['updated_at'] as String? ?? '')?.toLocal() ??
           DateTime.now(),
@@ -141,6 +180,18 @@ class CuratorProduct {
 
   /// Internal Lookta evaluation on a `0`–`5` scale.
   final double? curatorRating;
+
+  /// Which of the option prices this product presents as its headline.
+  ///
+  /// Only meaningful where the product sells options that differ in price.
+  /// The amount itself is never carried here because it is derived: the server
+  /// recomputes it from `product_variants` whenever either this or the
+  /// variants change, so a copy on the client could only ever be stale.
+  final PriceDisplayMode priceDisplay;
+
+  /// Option whose price is the headline, when [priceDisplay] is
+  /// [PriceDisplayMode.variant].
+  final String? priceVariantId;
 
   /// Optimistic-concurrency token the workflow RPCs check.
   final int editorRevision;

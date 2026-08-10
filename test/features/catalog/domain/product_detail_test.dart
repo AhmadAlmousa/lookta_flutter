@@ -43,6 +43,7 @@ Map<String, Object?> _payload({
 };
 
 void main() {
+  _priceRangeTests();
   group('ProductDetail', () {
     test('parses the localized detail payload', () {
       final product = ProductDetail.fromJson(_payload());
@@ -189,6 +190,56 @@ void main() {
 
       check(unsupported.isSupportedCountry).isFalse();
       check(supported.isSupportedCountry).isTrue();
+    });
+  });
+}
+
+/// A product with options priced apart does not have one price.
+///
+/// The bounds are published by the server rather than derived here so the app
+/// and the web catalogue cannot disagree about what counts as a range — but
+/// the client still refuses a degenerate pair, because a range is only worth
+/// rendering where it represents a choice.
+void _priceRangeTests() {
+  group('price range', () {
+    test('differing bounds become a range', () {
+      final detail = ProductDetail.fromJson(<String, Object?>{
+        ..._payload(),
+        'price_low': 194.31,
+        'price_high': 309.17,
+      });
+
+      check(detail.priceRange).isNotNull();
+      check(detail.priceRange!.low.minorUnits).equals(19431);
+      check(detail.priceRange!.high.minorUnits).equals(30917);
+      // The headline stays the figure the server chose, not either bound.
+      check(detail.price!.minorUnits).equals(18900);
+    });
+
+    test('equal bounds are not a range', () {
+      // The server already withholds these, so this is the client refusing to
+      // invent a choice if a future read model ever stops doing so.
+      final detail = ProductDetail.fromJson(<String, Object?>{
+        ..._payload(),
+        'price_low': 75.94,
+        'price_high': 75.94,
+      });
+
+      check(detail.priceRange).isNull();
+    });
+
+    test('an inverted pair is refused rather than rendered backwards', () {
+      final detail = ProductDetail.fromJson(<String, Object?>{
+        ..._payload(),
+        'price_low': 309.17,
+        'price_high': 194.31,
+      });
+
+      check(detail.priceRange).isNull();
+    });
+
+    test('a product without options has no range', () {
+      check(ProductDetail.fromJson(_payload()).priceRange).isNull();
     });
   });
 }

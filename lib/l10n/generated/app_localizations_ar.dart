@@ -4447,4 +4447,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String imageStudioEditing(String version) {
     return 'التعديل على: $version';
   }
+
+  @override
+  String priceRangeSemantics(String low, String high) {
+    return 'السعر من $low إلى $high';
+  }
+
+  @override
+  String get priceDisplayTitle => 'أي سعر يُعرض';
+
+  @override
+  String get priceDisplayBody =>
+      'أسعار هذه الخيارات مختلفة، لذا يحتاج الكتالوج إلى معرفة الرقم الذي يظهر على البطاقات وفي عوامل التصفية.';
+
+  @override
+  String get priceDisplayRange => 'نطاق';
+
+  @override
+  String get priceDisplayAverage => 'المتوسط';
+
+  @override
+  String get priceDisplayVariant => 'خيار واحد';
+
+  @override
+  String get priceDisplayPinned => 'الخيار المعتمد للسعر';
 }

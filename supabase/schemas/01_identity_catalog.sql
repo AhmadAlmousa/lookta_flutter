@@ -127,6 +127,19 @@ create table public.products (
   pros jsonb not null default '[]'::jsonb,
   cons jsonb not null default '[]'::jsonb,
   use_cases jsonb not null default '[]'::jsonb,
+  -- Derived, not typed, for any product that sells options: a product with
+  -- variants does not have *a* price. `private.refresh_product_price` keeps
+  -- these in step with `product_variants`, and `price_display` decides which
+  -- single number `price_amount` carries — the column every card, filter,
+  -- sort and score already reads. A product with no priced option is left
+  -- alone, so a provider's or a curator's own price is never overwritten with
+  -- a null derived from an empty set.
+  price_display public.price_display_mode not null default 'range',
+  price_variant_id uuid,
+  variant_price_low numeric(14, 2)
+    check (variant_price_low is null or variant_price_low >= 0),
+  variant_price_high numeric(14, 2)
+    check (variant_price_high is null or variant_price_high >= 0),
   price_amount numeric(14, 2) check (price_amount is null or price_amount >= 0),
   price_currency text check (
     price_currency is null or private.is_currency(price_currency)
@@ -411,3 +424,118 @@ for each row execute function private.set_updated_at();
 create trigger products_set_updated_at
 before update on public.products
 for each row execute function private.set_updated_at();
+
+-- Declared here rather than inline on the column: `products` is defined before
+-- `product_variants`, so the reference cannot exist until both tables do.
+alter table public.products
+  add constraint products_price_variant_id_fkey
+  foreign key (price_variant_id)
+  references public.product_variants (id) on delete set null;
+
+-- Recomputes one product's spread and headline price from its options.
+--
+-- A product with no priced option is left entirely alone. That is the reason
+-- for the early return rather than a clamp: the provider's own price, or the
+-- curator's, is the only thing known about a product without variants, and
+-- overwriting it with a null derived from an empty set would blank the price
+-- of most of the catalogue.
+--
+-- `variant` falling back to the low when the pinned option has gone is
+-- deliberate too. The reference is `on delete set null`, so the alternative is
+-- a product that silently loses its price the day a seller retires one colour.
+create or replace function private.refresh_product_price(p_product_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  low numeric(14, 2);
+  high numeric(14, 2);
+  mean numeric(14, 2);
+  option_currency text;
+  pinned numeric(14, 2);
+  mode public.price_display_mode;
+  pinned_id uuid;
+begin
+  select
+    min(variant.price_amount),
+    max(variant.price_amount),
+    round(avg(variant.price_amount), 2),
+    min(variant.price_currency)
+  into low, high, mean, option_currency
+  from public.product_variants variant
+  where variant.product_id = p_product_id
+    and variant.price_amount is not null;
+
+  if low is null then
+    return;
+  end if;
+
+  select product.price_display, product.price_variant_id
+  into mode, pinned_id
+  from public.products product
+  where product.id = p_product_id;
+
+  if mode = 'variant' and pinned_id is not null then
+    select variant.price_amount
+    into pinned
+    from public.product_variants variant
+    where variant.id = pinned_id
+      and variant.product_id = p_product_id;
+  end if;
+
+  update public.products
+  set
+    variant_price_low = low,
+    variant_price_high = high,
+    price_amount = case mode
+      when 'average' then mean
+      when 'variant' then coalesce(pinned, low)
+      else low
+    end,
+    price_currency = coalesce(option_currency, price_currency)
+  where id = p_product_id;
+end;
+$$;
+
+create or replace function private.refresh_price_from_variant()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.refresh_product_price(
+    coalesce(new.product_id, old.product_id)
+  );
+  return null;
+end;
+$$;
+
+create trigger product_variants_refresh_price
+after insert or update or delete on public.product_variants
+for each row execute function private.refresh_price_from_variant();
+
+create or replace function private.refresh_price_from_choice()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.refresh_product_price(new.id);
+  return null;
+end;
+$$;
+
+-- Fires only on the two columns that decide the headline. The recompute writes
+-- neither of them, so it cannot re-enter this trigger.
+create trigger products_refresh_price
+after update of price_display, price_variant_id on public.products
+for each row
+when (
+  old.price_display is distinct from new.price_display
+  or old.price_variant_id is distinct from new.price_variant_id
+)
+execute function private.refresh_price_from_choice();

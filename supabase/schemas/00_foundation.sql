@@ -49,6 +49,17 @@ create type public.queue_status as enum (
   'failed'
 );
 
+-- Which single number a product with options presents as its price.
+--
+-- `range` carries the lowest, because a shopper reads an unqualified figure as
+-- what they will pay and the lowest is the only one of the three that is true
+-- of an option they can actually buy. The spread is published alongside it.
+create type public.price_display_mode as enum (
+  'range',
+  'average',
+  'variant'
+);
+
 create type public.product_event_type as enum (
   'view',
   'save',

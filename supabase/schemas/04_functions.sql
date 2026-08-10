@@ -845,6 +845,20 @@ begin
         then (p_patch ->> 'curator_rating')::numeric(2, 1)
       else curator_rating
     end,
+    -- Which of a product's option prices becomes its headline. Only these two
+    -- are the curator's to set: `price_amount` itself stays derived, because a
+    -- typed figure and a set of variant prices would disagree the moment a
+    -- seller changed one. Writing either fires `products_refresh_price`.
+    price_display = case
+      when p_patch ? 'price_display'
+        then (p_patch ->> 'price_display')::public.price_display_mode
+      else price_display
+    end,
+    price_variant_id = case
+      when p_patch ? 'price_variant_id'
+        then (p_patch ->> 'price_variant_id')::uuid
+      else price_variant_id
+    end,
     editor_revision = editor_revision + 1
   -- The rejection note and timestamp deliberately survive an edit. Clearing
   -- them here left `status = 'rejected'` with a null note, which the
