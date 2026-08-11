@@ -1295,6 +1295,87 @@
   "fieldTitle": "العنوان",
   "fieldBody": "النص",
   "fieldSlug": "المعرّف العام",
+  "editLayout": "تحرير التخطيط",
+  "editModeTitle": "وضع التحرير",
+  "editModeExit": "تم",
+  "editModeUndo": "تراجع",
+  "editModeRedo": "إعادة",
+  "editModeSave": "حفظ المسودة",
+  "editModeSaved": "حُفظت المسودة.",
+  "editModePublish": "نشر",
+  "editModeDiscard": "تجاهل التغييرات",
+  "editModeUnsaved": "{count, plural, =0{لا تغييرات غير محفوظة} =1{تغيير واحد غير محفوظ} other{{count} تغييرات غير محفوظة}}",
+  "@editModeUnsaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editModeViewport": "معاينة على",
+  "viewportPhone": "هاتف",
+  "viewportTablet": "لوحي",
+  "viewportDesktop": "سطح المكتب",
+  "editModeEmptyTitle": "لا يوجد شيء في هذه الصفحة بعد",
+  "editModeEmptyBody": "أضف عنصرًا للبدء. يظل المتسوقون يرون النسخة المنشورة حتى تنشر من جديد.",
+  "blockAdd": "إضافة عنصر",
+  "blockAddHere": "أضف هنا",
+  "blockDelete": "إزالة العنصر",
+  "blockDeleteConfirm": "هل تريد إزالة هذا العنصر من التخطيط؟ يظل المتسوقون يرون الصفحة المنشورة حتى تنشر من جديد.",
+  "blockSettings": "إعدادات العنصر",
+  "blockDragHandle": "اسحب للنقل",
+  "blockResizeHandle": "اسحب لتغيير الحجم",
+  "blockWidth": "العرض",
+  "blockHeight": "الارتفاع",
+  "blockWidthFull": "كامل",
+  "blockWidthHalf": "نصف",
+  "blockWidthThird": "ثلث",
+  "blockWidthQuarter": "ربع",
+  "blockIncomplete": "يحتاج مصدرًا",
+  "blockIncompleteBody": "{count, plural, =1{ما زال عنصر واحد يحتاج إلى تحديد ما يشير إليه. اختره قبل النشر.} other{ما زال {count} عناصر تحتاج إلى تحديد ما تشير إليه. اخترها قبل النشر.}}",
+  "@blockIncompleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "blockSourceLabel": "يعرض",
+  "blockLookLabel": "الشكل",
+  "publishConfirmTitle": "نشر هذا التخطيط؟",
+  "publishSummary": "{added, plural, =0{لم يُضف شيء} =1{أُضيف عنصر واحد} other{أُضيف {added} عناصر}}، {removed, plural, =0{ولم يُحذف شيء} =1{وحُذف عنصر واحد} other{وحُذف {removed} عناصر}}.",
+  "@publishSummary": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "publishedNotice": "نُشرت الصفحة الرئيسية.",
+  "sourceCategory": "تصنيف",
+  "sourceCollection": "مجموعة",
+  "sourceCampaign": "حملة",
+  "sourceProduct": "منتج واحد",
+  "sourceCurator": "منسّق",
+  "sourceTag": "وسم",
+  "sourceQuery": "تلقائي",
+  "sourceStatic": "صورة ورابط",
+  "sourceUnknown": "غير معروف",
+  "lookTile": "بلاطة",
+  "lookRail": "شريط",
+  "lookGrid": "شبكة",
+  "lookBanner": "لافتة",
+  "lookSpotlight": "إبراز",
+  "lookCarousel": "دوّار",
+  "lookList": "قائمة",
+  "lookMarquee": "شريط متحرك",
+  "queryTrending": "الأكثر رواجًا",
+  "queryNewest": "الأحدث",
+  "queryMostSaved": "الأكثر حفظًا",
+  "queryBiggestDiscount": "أكبر خصم",
   "fieldEmoji": "الرمز التعبيري",
   "emojiPickerTitle": "اختر رمزًا تعبيريًا",
   "emojiSearchLabel": "ابحث عن رمز",

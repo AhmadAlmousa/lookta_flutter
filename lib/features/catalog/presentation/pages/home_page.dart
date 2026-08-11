@@ -10,6 +10,7 @@ import '../../../../shared/widgets/lookta_image.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../../../shared/widgets/lookta_wordmark.dart';
+import '../../../admin/presentation/homepage_edit_entry.dart';
 import '../../../engagement/presentation/notification_bell.dart';
 import '../../application/discovery_providers.dart';
 import '../../domain/discovery_models.dart';
@@ -78,6 +79,9 @@ class _HomeDiscoveryContent extends StatelessWidget {
           body: context.l10n.browseByMoodBody,
           child: _CategoryRail(categories: discovery.categories),
         ),
+        // Admin-only, and rendered above the composition it edits so the
+        // action sits beside the thing it acts on.
+        const HomepageEditEntry(),
         if (discovery.sections.isNotEmpty) ...[
           const SizedBox(height: 42),
           // The whole composition, not one section per iteration: a block's

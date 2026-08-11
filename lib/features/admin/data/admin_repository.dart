@@ -10,6 +10,7 @@ import '../domain/admin_models.dart';
 import '../domain/catalog_governance_models.dart';
 import '../domain/drift_models.dart';
 import '../domain/earnings_models.dart';
+import '../domain/homepage_layout_models.dart';
 import '../domain/job_run.dart';
 import '../domain/operations_models.dart';
 import '../domain/product_analytics.dart';
@@ -795,6 +796,97 @@ class AdminRepository {
   Future<void> deleteHomepageSection(String sectionId) {
     return _guard(() async {
       await _client.from('homepage_sections').delete().eq('id', sectionId);
+    });
+  }
+
+  // --- Composed Home (decision 36) ------------------------------------------
+
+  /// Loads the draft blocks an administrator is editing for one market.
+  ///
+  /// Reads the tables rather than `home_sections_locale`, because the two
+  /// answer different questions. The public read composes a layout — resolved
+  /// titles, resolved products, no `category_id` anywhere — and an editor
+  /// needs the row as authored: which category, which sort order, which
+  /// English title. Row-level security is what makes this safe to read
+  /// directly; a shopper selects no draft row at all.
+  ///
+  /// Returns an empty list when no draft exists yet, which is a Home nobody
+  /// has composed rather than a failure.
+  Future<List<HomepageDraftBlock>> fetchHomepageDraft({String? countryCode}) {
+    return _guard(() async {
+      final layout = await _client
+          .from('homepage_layouts')
+          .select('id')
+          .isFilter('owner_id', null)
+          // Null country is the default layout, which PostgREST expresses as
+          // `is null` rather than `eq`; the two are different queries and
+          // `eq.null` matches nothing at all.
+          .filter(
+            'country_code',
+            countryCode == null ? 'is' : 'eq',
+            countryCode,
+          )
+          .eq('status', 'draft')
+          .maybeSingle();
+      if (layout == null) return const <HomepageDraftBlock>[];
+      final rows = await _client
+          .from('homepage_blocks')
+          .select(
+            'id, source_kind, presentation, column_span, row_span, '
+            'category_id, collection_id, campaign_id, product_id, '
+            'curator_id, tag_id, query_key, static_media, default_title, '
+            'translations, product_limit, is_visible',
+          )
+          .eq('layout_id', layout['id'] as Object)
+          .order('sort_order', ascending: true);
+      return rows.map(HomepageDraftBlock.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Replaces the whole draft for one market.
+  ///
+  /// The whole canvas in one call, never a block at a time: a layout written
+  /// in pieces exists half-finished between two requests, and a preview taken
+  /// then would show a Home nobody authored.
+  Future<void> saveHomepageDraft(
+    List<HomepageDraftBlock> blocks, {
+    String? countryCode,
+  }) {
+    return _guard(() async {
+      await _client.rpc<Object?>(
+        'save_homepage_draft',
+        params: <String, Object?>{
+          'p_blocks': [for (final block in blocks) block.toJson()],
+          'p_country_code': countryCode,
+        },
+      );
+    });
+  }
+
+  /// Publishes the draft and reports what changed.
+  Future<LayoutChangeSummary> publishHomepageLayout({
+    String? countryCode,
+    String? label,
+  }) {
+    return _guard(() async {
+      final response = await _client.rpc<Object?>(
+        'publish_homepage_layout',
+        params: <String, Object?>{
+          'p_country_code': countryCode,
+          'p_label': label,
+        },
+      );
+      return LayoutChangeSummary.fromJson(response);
+    });
+  }
+
+  /// Copies an archived revision over the draft, without publishing it.
+  Future<void> restoreHomepageLayout(String layoutId) {
+    return _guard(() async {
+      await _client.rpc<Object?>(
+        'restore_homepage_layout',
+        params: <String, Object?>{'p_layout_id': layoutId},
+      );
     });
   }
 

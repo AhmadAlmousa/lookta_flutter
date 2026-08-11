@@ -1,0 +1,14 @@
+{
+  "$comment": "Which presentations each homepage block source may be rendered as. The authority is private.homepage_presentation_allowed in the database, which backs a check constraint on homepage_blocks so a forbidden pair cannot be stored by anything. Dart cannot call that function to build a picker, so lib/features/admin/domain/homepage_layout_models.dart carries a second copy — and this file is how the two are held together: it was generated from the live function, and a test asserts the Dart map matches it exactly. Regenerate it whenever the function changes. See decision 36.",
+  "$generated_from": "select source_kind, presentation from private.homepage_presentation_allowed(...) — project bblputvpaalqekxxican, 11 August 2026",
+  "sources": {
+    "category": ["banner", "grid", "list", "rail", "tile"],
+    "collection": ["banner", "carousel", "grid", "list", "rail", "tile"],
+    "campaign": ["banner", "carousel", "grid", "marquee", "rail", "tile"],
+    "product": ["banner", "spotlight", "tile"],
+    "curator": ["banner", "grid", "list", "rail", "tile"],
+    "tag": ["grid", "list", "rail", "tile"],
+    "query": ["grid", "list", "rail"],
+    "static": ["banner", "marquee", "tile"]
+  }
+}

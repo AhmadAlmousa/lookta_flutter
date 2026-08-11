@@ -1363,6 +1363,66 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**11 August 2026 — Home becomes something you arrange (decision 36, phase 3 of
+six)**
+
+Edit mode: an overlay on the real Home with handles on it, for a pointer and
+for a thumb. The largest single piece of UI work in this project so far, and
+the phase where the feature becomes real.
+
+- **The logic is in a controller with no widgets near it.** What a drop does,
+  what a resize snaps to, what undo restores — all of it is arithmetic over an
+  immutable list, so twenty-four tests cover the rules without pumping a
+  canvas. Undo is free rather than clever: blocks are immutable, so a past
+  state is just a past list, and every editing method funnels through one
+  `_apply` that cannot be forgotten for a new one.
+- **Dirtiness is compared by content, not tracked as a flag**, so an edit and
+  its undo leave the editor genuinely clean instead of merely claiming unsaved
+  work. Blocks are compared through `toJson`, because two blocks that
+  serialize the same *are* the same edit.
+- **One resize rule, two controls.** The pointer grip snaps to the same set of
+  fractions the touch chips offer, so a layout reached by dragging and one
+  reached by tapping are reachable from each other. The grip appears only on a
+  platform with a pointer and is never the only way to a width.
+- **A tie in the snapping rule was accidental and is now deliberate.** A span
+  of five is equally far from four and six; it resolves to the wider, so a drag
+  that lands exactly between two stops commits to its own direction. It had
+  been falling out of the iteration order of the choice list, where reordering
+  that list would have silently reversed it.
+- **A drag handle rather than a long press**, which is a change from the
+  proposal and a better one: Home scrolls, and long-press-to-drag fights the
+  scroll it sits inside. A 44-point handle drags immediately on both input
+  models, cannot be triggered by accident, and is one code path. Edge
+  auto-scroll is implemented by hand because `Draggable` does not scroll its
+  ancestor — without it a phone could only reorder within one screenful.
+- **Two real bugs found by the widget tests before anyone saw them.** A
+  `Spacer` inside a `Wrap` threw on every build of the edit bar. And more
+  seriously: edit mode deliberately loads no products, so the presentations
+  *made* of products — rail, grid, list — rendered nothing, leaving their
+  chrome with no height and **no way to tap it**. An administrator could see a
+  rail on the canvas and neither open nor delete it. Every block now draws a
+  labelled floor first, and the shopper-facing widget paints over it.
+- **The second copy of the compatibility matrix is now held to the first.**
+  `contracts/homepage_block_matrix.json` was generated from
+  `private.homepage_presentation_allowed` and a test asserts the Dart map
+  matches it pair for pair. Without that, the first symptom of a drift would be
+  an administrator picking a look the database then refuses.
+- **Publishing saves first, deliberately.** Publishing promotes whatever the
+  draft *row* holds, so publishing without saving would ship the last saved
+  layout and leave the administrator looking at edits that silently did not go
+  out.
+- **Editing targets the default layout, not the administrator's own market.**
+  Passing a country here would fork the Gulf Home away from the default the
+  first time anyone saved. Choosing a market is a picker and belongs with the
+  properties surface.
+- **Verified live** in a rolled-back transaction: the exact JSON
+  `HomepageDraftBlock.toJson()` emits — no `sort_order`, no null targets,
+  `translations` only where an English title was typed — saved, published, and
+  read back with positions derived from array order and the English title
+  resolving.
+- `dart analyze lib test integration_test`: passed. `dart format`: no changes.
+  `flutter test`: 931 passed, 33 of them new.
+
 **11 August 2026 — Home starts looking like a layout (decision 36, phase 2 of
 six)**
 

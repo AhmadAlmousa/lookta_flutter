@@ -4664,6 +4664,348 @@ abstract class AppLocalizations {
   /// **'Slug'**
   String get fieldSlug;
 
+  /// No description provided for @editLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit layout'**
+  String get editLayout;
+
+  /// No description provided for @editModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit mode'**
+  String get editModeTitle;
+
+  /// No description provided for @editModeExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get editModeExit;
+
+  /// No description provided for @editModeUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get editModeUndo;
+
+  /// No description provided for @editModeRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get editModeRedo;
+
+  /// No description provided for @editModeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get editModeSave;
+
+  /// No description provided for @editModeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved.'**
+  String get editModeSaved;
+
+  /// No description provided for @editModePublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get editModePublish;
+
+  /// No description provided for @editModeDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get editModeDiscard;
+
+  /// No description provided for @editModeUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No unsaved changes} =1{1 unsaved change} other{{count} unsaved changes}}'**
+  String editModeUnsaved(int count);
+
+  /// No description provided for @editModeViewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview at'**
+  String get editModeViewport;
+
+  /// No description provided for @viewportPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get viewportPhone;
+
+  /// No description provided for @viewportTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get viewportTablet;
+
+  /// No description provided for @viewportDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get viewportDesktop;
+
+  /// No description provided for @editModeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this Home yet'**
+  String get editModeEmptyTitle;
+
+  /// No description provided for @editModeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a block to begin composing. Shoppers keep seeing what is published until you publish again.'**
+  String get editModeEmptyBody;
+
+  /// No description provided for @blockAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a block'**
+  String get blockAdd;
+
+  /// No description provided for @blockAddHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add here'**
+  String get blockAddHere;
+
+  /// No description provided for @blockDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove block'**
+  String get blockDelete;
+
+  /// No description provided for @blockDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this block from the layout? Shoppers keep seeing the published Home until you publish again.'**
+  String get blockDeleteConfirm;
+
+  /// No description provided for @blockSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Block settings'**
+  String get blockSettings;
+
+  /// No description provided for @blockDragHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move'**
+  String get blockDragHandle;
+
+  /// No description provided for @blockResizeHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize'**
+  String get blockResizeHandle;
+
+  /// No description provided for @blockWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get blockWidth;
+
+  /// No description provided for @blockHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get blockHeight;
+
+  /// No description provided for @blockWidthFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get blockWidthFull;
+
+  /// No description provided for @blockWidthHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Half'**
+  String get blockWidthHalf;
+
+  /// No description provided for @blockWidthThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Third'**
+  String get blockWidthThird;
+
+  /// No description provided for @blockWidthQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarter'**
+  String get blockWidthQuarter;
+
+  /// No description provided for @blockIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a source'**
+  String get blockIncomplete;
+
+  /// No description provided for @blockIncompleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 block still needs the thing it points at. Choose one before publishing.} other{{count} blocks still need the thing they point at. Choose them before publishing.}}'**
+  String blockIncompleteBody(int count);
+
+  /// No description provided for @blockSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows'**
+  String get blockSourceLabel;
+
+  /// No description provided for @blockLookLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get blockLookLabel;
+
+  /// No description provided for @publishConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish this layout?'**
+  String get publishConfirmTitle;
+
+  /// No description provided for @publishSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{added, plural, =0{Nothing added} =1{1 block added} other{{added} blocks added}}, {removed, plural, =0{nothing removed} =1{1 removed} other{{removed} removed}}.'**
+  String publishSummary(int added, int removed);
+
+  /// No description provided for @publishedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Home published.'**
+  String get publishedNotice;
+
+  /// No description provided for @sourceCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get sourceCategory;
+
+  /// No description provided for @sourceCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get sourceCollection;
+
+  /// No description provided for @sourceCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get sourceCampaign;
+
+  /// No description provided for @sourceProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'One product'**
+  String get sourceProduct;
+
+  /// No description provided for @sourceCurator.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator'**
+  String get sourceCurator;
+
+  /// No description provided for @sourceTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get sourceTag;
+
+  /// No description provided for @sourceQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get sourceQuery;
+
+  /// No description provided for @sourceStatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Image and link'**
+  String get sourceStatic;
+
+  /// No description provided for @sourceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognised'**
+  String get sourceUnknown;
+
+  /// No description provided for @lookTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile'**
+  String get lookTile;
+
+  /// No description provided for @lookRail.
+  ///
+  /// In en, this message translates to:
+  /// **'Rail'**
+  String get lookRail;
+
+  /// No description provided for @lookGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get lookGrid;
+
+  /// No description provided for @lookBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner'**
+  String get lookBanner;
+
+  /// No description provided for @lookSpotlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotlight'**
+  String get lookSpotlight;
+
+  /// No description provided for @lookCarousel.
+  ///
+  /// In en, this message translates to:
+  /// **'Carousel'**
+  String get lookCarousel;
+
+  /// No description provided for @lookList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get lookList;
+
+  /// No description provided for @lookMarquee.
+  ///
+  /// In en, this message translates to:
+  /// **'Marquee'**
+  String get lookMarquee;
+
+  /// No description provided for @queryTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get queryTrending;
+
+  /// No description provided for @queryNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get queryNewest;
+
+  /// No description provided for @queryMostSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Most saved'**
+  String get queryMostSaved;
+
+  /// No description provided for @queryBiggestDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest discount'**
+  String get queryBiggestDiscount;
+
   /// No description provided for @fieldEmoji.
   ///
   /// In en, this message translates to:

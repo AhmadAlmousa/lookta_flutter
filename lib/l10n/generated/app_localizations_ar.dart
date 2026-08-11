@@ -2704,6 +2704,213 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fieldSlug => 'المعرّف العام';
 
   @override
+  String get editLayout => 'تحرير التخطيط';
+
+  @override
+  String get editModeTitle => 'وضع التحرير';
+
+  @override
+  String get editModeExit => 'تم';
+
+  @override
+  String get editModeUndo => 'تراجع';
+
+  @override
+  String get editModeRedo => 'إعادة';
+
+  @override
+  String get editModeSave => 'حفظ المسودة';
+
+  @override
+  String get editModeSaved => 'حُفظت المسودة.';
+
+  @override
+  String get editModePublish => 'نشر';
+
+  @override
+  String get editModeDiscard => 'تجاهل التغييرات';
+
+  @override
+  String editModeUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغييرات غير محفوظة',
+      one: 'تغيير واحد غير محفوظ',
+      zero: 'لا تغييرات غير محفوظة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editModeViewport => 'معاينة على';
+
+  @override
+  String get viewportPhone => 'هاتف';
+
+  @override
+  String get viewportTablet => 'لوحي';
+
+  @override
+  String get viewportDesktop => 'سطح المكتب';
+
+  @override
+  String get editModeEmptyTitle => 'لا يوجد شيء في هذه الصفحة بعد';
+
+  @override
+  String get editModeEmptyBody =>
+      'أضف عنصرًا للبدء. يظل المتسوقون يرون النسخة المنشورة حتى تنشر من جديد.';
+
+  @override
+  String get blockAdd => 'إضافة عنصر';
+
+  @override
+  String get blockAddHere => 'أضف هنا';
+
+  @override
+  String get blockDelete => 'إزالة العنصر';
+
+  @override
+  String get blockDeleteConfirm =>
+      'هل تريد إزالة هذا العنصر من التخطيط؟ يظل المتسوقون يرون الصفحة المنشورة حتى تنشر من جديد.';
+
+  @override
+  String get blockSettings => 'إعدادات العنصر';
+
+  @override
+  String get blockDragHandle => 'اسحب للنقل';
+
+  @override
+  String get blockResizeHandle => 'اسحب لتغيير الحجم';
+
+  @override
+  String get blockWidth => 'العرض';
+
+  @override
+  String get blockHeight => 'الارتفاع';
+
+  @override
+  String get blockWidthFull => 'كامل';
+
+  @override
+  String get blockWidthHalf => 'نصف';
+
+  @override
+  String get blockWidthThird => 'ثلث';
+
+  @override
+  String get blockWidthQuarter => 'ربع';
+
+  @override
+  String get blockIncomplete => 'يحتاج مصدرًا';
+
+  @override
+  String blockIncompleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'ما زال $count عناصر تحتاج إلى تحديد ما تشير إليه. اخترها قبل النشر.',
+      one: 'ما زال عنصر واحد يحتاج إلى تحديد ما يشير إليه. اختره قبل النشر.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blockSourceLabel => 'يعرض';
+
+  @override
+  String get blockLookLabel => 'الشكل';
+
+  @override
+  String get publishConfirmTitle => 'نشر هذا التخطيط؟';
+
+  @override
+  String publishSummary(int added, int removed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: 'أُضيف $added عناصر',
+      one: 'أُضيف عنصر واحد',
+      zero: 'لم يُضف شيء',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      removed,
+      locale: localeName,
+      other: 'وحُذف $removed عناصر',
+      one: 'وحُذف عنصر واحد',
+      zero: 'ولم يُحذف شيء',
+    );
+    return '$_temp0، $_temp1.';
+  }
+
+  @override
+  String get publishedNotice => 'نُشرت الصفحة الرئيسية.';
+
+  @override
+  String get sourceCategory => 'تصنيف';
+
+  @override
+  String get sourceCollection => 'مجموعة';
+
+  @override
+  String get sourceCampaign => 'حملة';
+
+  @override
+  String get sourceProduct => 'منتج واحد';
+
+  @override
+  String get sourceCurator => 'منسّق';
+
+  @override
+  String get sourceTag => 'وسم';
+
+  @override
+  String get sourceQuery => 'تلقائي';
+
+  @override
+  String get sourceStatic => 'صورة ورابط';
+
+  @override
+  String get sourceUnknown => 'غير معروف';
+
+  @override
+  String get lookTile => 'بلاطة';
+
+  @override
+  String get lookRail => 'شريط';
+
+  @override
+  String get lookGrid => 'شبكة';
+
+  @override
+  String get lookBanner => 'لافتة';
+
+  @override
+  String get lookSpotlight => 'إبراز';
+
+  @override
+  String get lookCarousel => 'دوّار';
+
+  @override
+  String get lookList => 'قائمة';
+
+  @override
+  String get lookMarquee => 'شريط متحرك';
+
+  @override
+  String get queryTrending => 'الأكثر رواجًا';
+
+  @override
+  String get queryNewest => 'الأحدث';
+
+  @override
+  String get queryMostSaved => 'الأكثر حفظًا';
+
+  @override
+  String get queryBiggestDiscount => 'أكبر خصم';
+
+  @override
   String get fieldEmoji => 'الرمز التعبيري';
 
   @override

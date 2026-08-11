@@ -2715,6 +2715,214 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldSlug => 'Slug';
 
   @override
+  String get editLayout => 'Edit layout';
+
+  @override
+  String get editModeTitle => 'Edit mode';
+
+  @override
+  String get editModeExit => 'Done';
+
+  @override
+  String get editModeUndo => 'Undo';
+
+  @override
+  String get editModeRedo => 'Redo';
+
+  @override
+  String get editModeSave => 'Save draft';
+
+  @override
+  String get editModeSaved => 'Draft saved.';
+
+  @override
+  String get editModePublish => 'Publish';
+
+  @override
+  String get editModeDiscard => 'Discard changes';
+
+  @override
+  String editModeUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unsaved changes',
+      one: '1 unsaved change',
+      zero: 'No unsaved changes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editModeViewport => 'Preview at';
+
+  @override
+  String get viewportPhone => 'Phone';
+
+  @override
+  String get viewportTablet => 'Tablet';
+
+  @override
+  String get viewportDesktop => 'Desktop';
+
+  @override
+  String get editModeEmptyTitle => 'Nothing on this Home yet';
+
+  @override
+  String get editModeEmptyBody =>
+      'Add a block to begin composing. Shoppers keep seeing what is published until you publish again.';
+
+  @override
+  String get blockAdd => 'Add a block';
+
+  @override
+  String get blockAddHere => 'Add here';
+
+  @override
+  String get blockDelete => 'Remove block';
+
+  @override
+  String get blockDeleteConfirm =>
+      'Remove this block from the layout? Shoppers keep seeing the published Home until you publish again.';
+
+  @override
+  String get blockSettings => 'Block settings';
+
+  @override
+  String get blockDragHandle => 'Drag to move';
+
+  @override
+  String get blockResizeHandle => 'Drag to resize';
+
+  @override
+  String get blockWidth => 'Width';
+
+  @override
+  String get blockHeight => 'Height';
+
+  @override
+  String get blockWidthFull => 'Full';
+
+  @override
+  String get blockWidthHalf => 'Half';
+
+  @override
+  String get blockWidthThird => 'Third';
+
+  @override
+  String get blockWidthQuarter => 'Quarter';
+
+  @override
+  String get blockIncomplete => 'Needs a source';
+
+  @override
+  String blockIncompleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count blocks still need the thing they point at. Choose them before publishing.',
+      one:
+          '1 block still needs the thing it points at. Choose one before publishing.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blockSourceLabel => 'Shows';
+
+  @override
+  String get blockLookLabel => 'Style';
+
+  @override
+  String get publishConfirmTitle => 'Publish this layout?';
+
+  @override
+  String publishSummary(int added, int removed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: '$added blocks added',
+      one: '1 block added',
+      zero: 'Nothing added',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      removed,
+      locale: localeName,
+      other: '$removed removed',
+      one: '1 removed',
+      zero: 'nothing removed',
+    );
+    return '$_temp0, $_temp1.';
+  }
+
+  @override
+  String get publishedNotice => 'Home published.';
+
+  @override
+  String get sourceCategory => 'Category';
+
+  @override
+  String get sourceCollection => 'Collection';
+
+  @override
+  String get sourceCampaign => 'Campaign';
+
+  @override
+  String get sourceProduct => 'One product';
+
+  @override
+  String get sourceCurator => 'Curator';
+
+  @override
+  String get sourceTag => 'Tag';
+
+  @override
+  String get sourceQuery => 'Automatic';
+
+  @override
+  String get sourceStatic => 'Image and link';
+
+  @override
+  String get sourceUnknown => 'Unrecognised';
+
+  @override
+  String get lookTile => 'Tile';
+
+  @override
+  String get lookRail => 'Rail';
+
+  @override
+  String get lookGrid => 'Grid';
+
+  @override
+  String get lookBanner => 'Banner';
+
+  @override
+  String get lookSpotlight => 'Spotlight';
+
+  @override
+  String get lookCarousel => 'Carousel';
+
+  @override
+  String get lookList => 'List';
+
+  @override
+  String get lookMarquee => 'Marquee';
+
+  @override
+  String get queryTrending => 'Trending';
+
+  @override
+  String get queryNewest => 'Newest';
+
+  @override
+  String get queryMostSaved => 'Most saved';
+
+  @override
+  String get queryBiggestDiscount => 'Biggest discount';
+
+  @override
   String get fieldEmoji => 'Emoji';
 
   @override

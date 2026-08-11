@@ -5,6 +5,7 @@ import 'package:lookta/features/admin/domain/admin_models.dart';
 import 'package:lookta/features/admin/domain/catalog_governance_models.dart';
 import 'package:lookta/features/admin/domain/drift_models.dart';
 import 'package:lookta/features/admin/domain/earnings_models.dart';
+import 'package:lookta/features/admin/domain/homepage_layout_models.dart';
 import 'package:lookta/features/admin/domain/job_run.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
 import 'package:lookta/features/admin/domain/product_analytics.dart';
@@ -50,6 +51,12 @@ class FakeAdminRepository implements AdminRepository {
 
   /// `homepage_sections` rows.
   final List<Map<String, Object?>> homepageSections = <Map<String, Object?>>[];
+
+  /// Blocks of the draft layout an administrator is editing.
+  final List<HomepageDraftBlock> homepageDraft = <HomepageDraftBlock>[];
+
+  /// Blocks of the layout shoppers currently see.
+  final List<HomepageDraftBlock> publishedHomepage = <HomepageDraftBlock>[];
 
   /// `source_categories` rows.
   final List<Map<String, Object?>> sourceCategories = <Map<String, Object?>>[];
@@ -332,6 +339,50 @@ class FakeAdminRepository implements AdminRepository {
   Future<void> deleteCategory(String categoryId) async {
     _record('category.delete', categoryId);
     categories.removeWhere((row) => row['id'] == categoryId);
+  }
+
+  @override
+  Future<List<HomepageDraftBlock>> fetchHomepageDraft({
+    String? countryCode,
+  }) async {
+    _record('homepage.draft.read', countryCode ?? 'default');
+    return List<HomepageDraftBlock>.unmodifiable(homepageDraft);
+  }
+
+  @override
+  Future<void> saveHomepageDraft(
+    List<HomepageDraftBlock> blocks, {
+    String? countryCode,
+  }) async {
+    _record('homepage.draft.save', '${blocks.length}');
+    homepageDraft
+      ..clear()
+      ..addAll(blocks);
+  }
+
+  @override
+  Future<LayoutChangeSummary> publishHomepageLayout({
+    String? countryCode,
+    String? label,
+  }) async {
+    _record('homepage.publish', countryCode ?? 'default');
+    final summary = LayoutChangeSummary(
+      added: homepageDraft.length - publishedHomepage.length,
+      removed: 0,
+      unchanged: publishedHomepage.length,
+    );
+    publishedHomepage
+      ..clear()
+      ..addAll(homepageDraft);
+    return summary;
+  }
+
+  @override
+  Future<void> restoreHomepageLayout(String layoutId) async {
+    _record('homepage.restore', layoutId);
+    homepageDraft
+      ..clear()
+      ..addAll(publishedHomepage);
   }
 
   @override

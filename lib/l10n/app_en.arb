@@ -1384,6 +1384,87 @@
   "fieldTitle": "Title",
   "fieldBody": "Body",
   "fieldSlug": "Slug",
+  "editLayout": "Edit layout",
+  "editModeTitle": "Edit mode",
+  "editModeExit": "Done",
+  "editModeUndo": "Undo",
+  "editModeRedo": "Redo",
+  "editModeSave": "Save draft",
+  "editModeSaved": "Draft saved.",
+  "editModePublish": "Publish",
+  "editModeDiscard": "Discard changes",
+  "editModeUnsaved": "{count, plural, =0{No unsaved changes} =1{1 unsaved change} other{{count} unsaved changes}}",
+  "@editModeUnsaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editModeViewport": "Preview at",
+  "viewportPhone": "Phone",
+  "viewportTablet": "Tablet",
+  "viewportDesktop": "Desktop",
+  "editModeEmptyTitle": "Nothing on this Home yet",
+  "editModeEmptyBody": "Add a block to begin composing. Shoppers keep seeing what is published until you publish again.",
+  "blockAdd": "Add a block",
+  "blockAddHere": "Add here",
+  "blockDelete": "Remove block",
+  "blockDeleteConfirm": "Remove this block from the layout? Shoppers keep seeing the published Home until you publish again.",
+  "blockSettings": "Block settings",
+  "blockDragHandle": "Drag to move",
+  "blockResizeHandle": "Drag to resize",
+  "blockWidth": "Width",
+  "blockHeight": "Height",
+  "blockWidthFull": "Full",
+  "blockWidthHalf": "Half",
+  "blockWidthThird": "Third",
+  "blockWidthQuarter": "Quarter",
+  "blockIncomplete": "Needs a source",
+  "blockIncompleteBody": "{count, plural, =1{1 block still needs the thing it points at. Choose one before publishing.} other{{count} blocks still need the thing they point at. Choose them before publishing.}}",
+  "@blockIncompleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "blockSourceLabel": "Shows",
+  "blockLookLabel": "Style",
+  "publishConfirmTitle": "Publish this layout?",
+  "publishSummary": "{added, plural, =0{Nothing added} =1{1 block added} other{{added} blocks added}}, {removed, plural, =0{nothing removed} =1{1 removed} other{{removed} removed}}.",
+  "@publishSummary": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "publishedNotice": "Home published.",
+  "sourceCategory": "Category",
+  "sourceCollection": "Collection",
+  "sourceCampaign": "Campaign",
+  "sourceProduct": "One product",
+  "sourceCurator": "Curator",
+  "sourceTag": "Tag",
+  "sourceQuery": "Automatic",
+  "sourceStatic": "Image and link",
+  "sourceUnknown": "Unrecognised",
+  "lookTile": "Tile",
+  "lookRail": "Rail",
+  "lookGrid": "Grid",
+  "lookBanner": "Banner",
+  "lookSpotlight": "Spotlight",
+  "lookCarousel": "Carousel",
+  "lookList": "List",
+  "lookMarquee": "Marquee",
+  "queryTrending": "Trending",
+  "queryNewest": "Newest",
+  "queryMostSaved": "Most saved",
+  "queryBiggestDiscount": "Biggest discount",
   "fieldEmoji": "Emoji",
   "emojiPickerTitle": "Choose an emoji",
   "emojiSearchLabel": "Search emoji",
