@@ -5,16 +5,136 @@
 /// composition, and the AliExpress source-taxonomy mapping.
 library;
 
+/// Arabic letters mapped to the Latin sequence a slug can carry.
+///
+/// The catalogue is written in Arabic, and `private.slug_is_valid` accepts
+/// `[a-z0-9-]` only. Without this every Arabic name reduced to the same empty
+/// string: the first category saved as `item`, and the second collided with it
+/// on the unique index and came back as "the backend rejected these values" —
+/// a refusal about the slug, reported against a name the administrator could
+/// see nothing wrong with.
+///
+/// This is a legibility aid, not a transliteration standard. A slug only has
+/// to be unique, stable and typable; it is never read back as Arabic.
+const _arabicRomanization = <String, String>{
+  'ا': 'a',
+  'أ': 'a',
+  'إ': 'i',
+  'آ': 'a',
+  'ب': 'b',
+  'ت': 't',
+  'ث': 'th',
+  'ج': 'j',
+  'ح': 'h',
+  'خ': 'kh',
+  'د': 'd',
+  'ذ': 'dh',
+  'ر': 'r',
+  'ز': 'z',
+  'س': 's',
+  'ش': 'sh',
+  'ص': 's',
+  'ض': 'd',
+  'ط': 't',
+  'ظ': 'z',
+  'ع': 'a',
+  'غ': 'gh',
+  'ف': 'f',
+  'ق': 'q',
+  'ك': 'k',
+  'ل': 'l',
+  'م': 'm',
+  'ن': 'n',
+  'ه': 'h',
+  'و': 'w',
+  'ي': 'y',
+  'ى': 'a',
+  'ة': 'h',
+  'ء': 'a',
+  'ؤ': 'w',
+  'ئ': 'y',
+  'پ': 'p',
+  'چ': 'ch',
+  'ژ': 'zh',
+  'گ': 'g',
+  '٠': '0',
+  '١': '1',
+  '٢': '2',
+  '٣': '3',
+  '٤': '4',
+  '٥': '5',
+  '٦': '6',
+  '٧': '7',
+  '٨': '8',
+  '٩': '9',
+};
+
 /// Turns a display name into a stable slug.
 ///
 /// Slugs are generated from the first name entered and stay editable, so this
 /// is a starting point rather than the authority. `private.slug_is_valid`
 /// remains the authority, and refuses anything this cannot produce.
+///
+/// Arabic is romanized rather than stripped, so a name written in the
+/// catalogue's own language produces a slug of its own instead of the shared
+/// fallback every other Arabic name would also land on.
 String slugify(String value) {
-  final lowered = value.toLowerCase().trim();
-  final ascii = lowered.replaceAll(RegExp('[^a-z0-9]+'), '-');
+  final buffer = StringBuffer();
+  for (final rune in value.trim().toLowerCase().runes) {
+    final character = String.fromCharCode(rune);
+    buffer.write(_arabicRomanization[character] ?? character);
+  }
+  final ascii = buffer.toString().replaceAll(RegExp('[^a-z0-9]+'), '-');
   final trimmed = ascii.replaceAll(RegExp('^-+|-+\$'), '');
   return trimmed.isEmpty ? 'item' : trimmed;
+}
+
+/// Makes [slug] unique against [taken], appending `-2`, `-3` and so on.
+///
+/// The database's unique index is still the authority. This exists so the
+/// common collision — two names that romanize the same way, or two names with
+/// no Latin characters at all — is resolved before the write rather than
+/// reported afterwards as a refusal about values that look correct.
+String uniqueSlug(String slug, Iterable<String> taken) {
+  final used = taken.toSet();
+  if (!used.contains(slug)) return slug;
+  for (var suffix = 2; ; suffix++) {
+    final candidate = '$slug-$suffix';
+    if (!used.contains(candidate)) return candidate;
+  }
+}
+
+/// What still references a category, and therefore blocks deleting it.
+///
+/// Every count here comes from a `on delete restrict` foreign key. The server
+/// refuses the delete while any of them is above zero, so naming them is the
+/// difference between "this cannot be done" and a list of what to clear.
+class CategoryDependents {
+  /// Creates a dependency summary.
+  const CategoryDependents({
+    required this.products,
+    required this.templates,
+    required this.subcategories,
+    required this.homepageSections,
+  });
+
+  /// Products filed under the category.
+  final int products;
+
+  /// Specification templates bound to it.
+  final int templates;
+
+  /// Categories naming it as their parent.
+  final int subcategories;
+
+  /// Homepage sections composing from it.
+  final int homepageSections;
+
+  /// Whether anything at all still depends on the category.
+  bool get isBlocking => total > 0;
+
+  /// Every dependent row, across all four kinds.
+  int get total => products + templates + subcategories + homepageSections;
 }
 
 /// One editorial category.

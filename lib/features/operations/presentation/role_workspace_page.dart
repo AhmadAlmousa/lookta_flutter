@@ -14,6 +14,19 @@ const _railBreakpoint = 600.0;
 /// Width below which the visible rail uses its narrow measure.
 const _wideRailBreakpoint = 900.0;
 
+/// Rail measure once there is room for it.
+///
+/// Sized for the longest destination in either language rather than for the
+/// shortest: "Promotion calendar", "Homepage sections" and their Arabic
+/// equivalents wrapped or ellipsed at the old 286, which left a column of
+/// half-read labels down the side of every console screen. The rail carries
+/// labels at every width by design, so the width has to be the one that fits
+/// them.
+const _wideRailWidth = 340.0;
+
+/// Rail measure between the two breakpoints.
+const _narrowRailWidth = 272.0;
+
 /// Sends a workspace back gesture somewhere useful instead of out of the app.
 ///
 /// Rail navigation replaces its sibling rather than stacking, so at a module
@@ -149,6 +162,7 @@ class RoleWorkspacePage extends StatelessWidget {
       // action beside Home rather than the usual hamburger.
       endDrawer: MediaQuery.sizeOf(context).width < _railBreakpoint
           ? Drawer(
+              width: _narrowRailWidth,
               child: SafeArea(
                 child: _DestinationList(
                   role: role,
@@ -167,7 +181,9 @@ class RoleWorkspacePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                width: constraints.maxWidth >= _wideRailBreakpoint ? 286 : 220,
+                width: constraints.maxWidth >= _wideRailBreakpoint
+                    ? _wideRailWidth
+                    : _narrowRailWidth,
                 child: Material(
                   color: Theme.of(context).cardTheme.color,
                   child: SafeArea(
@@ -290,10 +306,15 @@ class _DestinationList extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
+              // Tightened so the label gets the width instead of the gutters.
+              horizontalTitleGap: 12,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14),
               leading: Icon(destination.icon),
               // Labels stay visible at every width: the destinations are too
-              // numerous and too similar for icons alone to identify them.
-              title: Text(destination.label),
+              // numerous and too similar for icons alone to identify them. A
+              // long one wraps rather than ellipsing, because half a
+              // destination name is not a destination name.
+              title: Text(destination.label, softWrap: true),
               onTap: () {
                 // In the drawer the list sits above the content it is about to
                 // change, so it has to get out of the way itself.

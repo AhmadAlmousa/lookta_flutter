@@ -6,6 +6,21 @@ enum AppFailureCode {
   notFound,
   validation,
   conflict,
+
+  /// A name or address is already taken by another row.
+  ///
+  /// Separate from [validation] because the two need opposite advice: a
+  /// validation failure means the values are wrong, a duplicate means they are
+  /// fine but belong to something else already.
+  duplicate,
+
+  /// The row cannot be removed while other rows still reference it.
+  ///
+  /// The database enforces this with `on delete restrict`, which arrives as a
+  /// foreign-key violation and used to fall through to [unavailable] — telling
+  /// an administrator only that it did not work, never that something depends
+  /// on it or what to clear first.
+  inUse,
   unavailable,
   unknown,
 }

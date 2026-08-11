@@ -593,6 +593,8 @@
     }
   },
   "makeHeroImage": "اجعلها الصورة الرئيسية",
+  "dragImagesToReorder": "اسحب الصورة من المقبض لإعادة ترتيب المعرض.",
+  "dragImageHandle": "اسحب لإعادة الترتيب",
   "moveImageEarlier": "تقديم",
   "moveImageLater": "تأخير",
   "hideImage": "إخفاء الصورة",
@@ -664,6 +666,8 @@
   "curatorConflict": "تغيّر هذا المنتج في مكان آخر. أعد تحميله قبل الحفظ مجدداً.",
   "curatorForbidden": "رفض الخادم هذا التغيير لحسابك.",
   "curatorValidation": "رفض الخادم هذه القيم.",
+  "curatorDuplicate": "يوجد عنصر آخر بالعنوان نفسه. اختر عنوانًا مختلفًا وحاول مجددًا.",
+  "curatorInUse": "ما زال هذا مستخدَمًا في مكان آخر، لذا لا يمكن حذفه الآن.",
   "curatorNotFound": "لم يعد هذا المنتج موجوداً.",
   "curatorUnavailable": "تعذّر إتمام التغيير.",
   "reloadAction": "أعد التحميل",
@@ -1179,6 +1183,41 @@
   "editCategory": "تحرير التصنيف",
   "deleteCategory": "حذف التصنيف",
   "deleteCategoryConfirm": "يرفض الخادم الحذف ما دام أي منتج أو قالب أو تصنيف فرعي يعتمد عليه.",
+  "categoryInUseTitle": "ما زال هذا التصنيف مستخدَمًا",
+  "categoryInUseBody": "لا يمكن حذف تصنيف إلا بعد ألا يشير إليه شيء. عالِج ما يلي أولًا ثم احذفه.",
+  "categoryInUseProducts": "{count, plural, =1{يوجد منتج واحد مصنَّف هنا. انقله إلى تصنيف آخر أو احذفه.} other{يوجد {count} منتجات مصنَّفة هنا. انقلها إلى تصنيف آخر أو احذفها.}}",
+  "@categoryInUseProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryInUseTemplates": "{count, plural, =1{يرتبط به قالب مواصفات واحد. انقله إلى تصنيف آخر من صفحة القوالب.} other{يرتبط به {count} قوالب مواصفات. انقلها إلى تصنيف آخر من صفحة القوالب.}}",
+  "@categoryInUseTemplates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryInUseSubcategories": "{count, plural, =1{يوجد تصنيف فرعي واحد يتّخذه أبًا له. اختر له أبًا آخر أو احذفه أولًا.} other{يوجد {count} تصنيفات فرعية تتّخذه أبًا لها. اختر لها أبًا آخر أو احذفها أولًا.}}",
+  "@categoryInUseSubcategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryInUseSections": "{count, plural, =1{يعتمد عليه قسم واحد في الصفحة الرئيسية. وجّهه إلى مصدر آخر من صفحة أقسام الرئيسية أو احذفه.} other{تعتمد عليه {count} أقسام في الصفحة الرئيسية. وجّهها إلى مصدر آخر من صفحة أقسام الرئيسية أو احذفها.}}",
+  "@categoryInUseSections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryHideInstead": "إن كنت تريد إخفاءه من الكتالوج فقط، فأخفِه بدل حذفه — فذلك يُبقي كل ما هو مصنَّف تحته سليمًا.",
   "noParent": "بدون تصنيف أب",
   "categoryNameEnglish": "الاسم (بالإنجليزية)",
   "dragToReorderHint": "اسحب لإعادة الترتيب. يُحفظ الموضع تلقائيًا.",
@@ -1205,6 +1244,7 @@
     }
   },
   "slugHelp": "المعرّف العام قيمة تصفية عامة؛ تغييره يغيّر رابطًا قد يكون مشاركًا.",
+  "slugTaken": "يستخدم تصنيف آخر هذا العنوان بالفعل.",
   "templatesBody": "لكل تصنيف قالب نشط واحد تتبنّاه المسودة تلقائيًا. لا يختار المنسّق القالب.",
   "templatesEmptyTitle": "لا توجد قوالب",
   "templatesEmptyBody": "بدون قالب لا يمكن إرسال مسودات التصنيف.",
@@ -1256,6 +1296,12 @@
   "fieldBody": "النص",
   "fieldSlug": "المعرّف العام",
   "fieldEmoji": "الرمز التعبيري",
+  "emojiPickerTitle": "اختر رمزًا تعبيريًا",
+  "emojiSearchLabel": "ابحث عن رمز",
+  "emojiNoResults": "لا يوجد رمز يطابق هذا البحث.",
+  "emojiNone": "لم يُختَر أي رمز",
+  "emojiRemove": "إزالة",
+  "fieldEmojiHelp": "يظهر بجانب الاسم في الكتالوج.",
   "fieldSortOrder": "ترتيب العرض",
   "fieldParent": "التصنيف الأب",
   "fieldCategory": "التصنيف",

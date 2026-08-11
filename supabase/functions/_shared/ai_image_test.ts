@@ -1,4 +1,8 @@
-import { editImage, imageFromContent } from "./ai_image.ts";
+import {
+  editImage,
+  imageFromContent,
+  imageFromMessage,
+} from "./ai_image.ts";
 import { presetProviderNames, providerBaseUrl } from "./ai_text.ts";
 import { HttpError } from "./http.ts";
 
@@ -82,6 +86,15 @@ function completion(content: unknown): Response {
   );
 }
 
+/// A reply carrying its image beside the prose, as Gemini's compatible layer
+/// and OpenRouter both do.
+function completionWithImages(content: unknown, images: unknown): Response {
+  return new Response(
+    JSON.stringify({ choices: [{ message: { content, images } }] }),
+    { status: 200, headers: { "content-type": "application/json" } },
+  );
+}
+
 Deno.test("a data URI image part is read back", () => {
   assertEqual(
     imageFromContent([
@@ -108,6 +121,35 @@ Deno.test("prose alone carries no image", () => {
   assertEqual(imageFromContent("plain string"), null, "string");
 });
 
+Deno.test("an image beside the prose is read back", () => {
+  // The shape that made this fail in production: `content` is the model's
+  // sentence and the pixels ride in a sibling `images` array.
+  assertEqual(
+    imageFromMessage({
+      content: "Here is the edited photograph.",
+      images: [
+        { type: "image_url", image_url: { url: "data:image/png;base64,PPPP" } },
+      ],
+    }),
+    { mimeType: "image/png", base64: "PPPP" },
+    "sibling images",
+  );
+  assertEqual(
+    imageFromMessage({ content: "I cannot do that." }),
+    null,
+    "prose only",
+  );
+  assertEqual(imageFromMessage(undefined), null, "no message");
+});
+
+Deno.test("a bare b64_json payload is read back as a PNG", () => {
+  assertEqual(
+    imageFromContent([{ b64_json: "BBBB" }]),
+    { mimeType: "image/png", base64: "BBBB" },
+    "b64_json",
+  );
+});
+
 Deno.test("the request is a multimodal chat completion", async () => {
   await withFetch(
     () =>
@@ -124,6 +166,9 @@ Deno.test("the request is a multimodal chat completion", async () => {
         "endpoint",
       );
       assertEqual(body.model, "gemini-2.5-flash-image", "model");
+      // Both modalities: a surface asked for pixels alone may answer with
+      // nothing rather than drop the prose it wanted to send with them.
+      assertEqual(body.modalities, ["text", "image"], "modalities");
       const messages = body.messages as { role: string; content: unknown }[];
       const parts = messages[1].content as Record<string, unknown>[];
       assertEqual(
@@ -158,6 +203,45 @@ Deno.test("a reply with no image is refused, not treated as partial", async () =
         "no image",
       );
       assertEqual(error.status, 502, "status");
+      // The usual cause is a text-only model configured for `ai_image`, so the
+      // refusal names the model and where to change it.
+      assertTrue(error.message.includes("gemini-2.5-flash-image"), "names it");
+      assertTrue(error.message.includes("/admin/ai"), "names the surface");
+    },
+  );
+});
+
+Deno.test("an image beside the prose is staged, not refused", async () => {
+  await withFetch(
+    () =>
+      completionWithImages("Here it is.", [
+        { type: "image_url", image_url: { url: "data:image/png;base64,YYYY" } },
+      ]),
+    async () => {
+      const result = await editImage(payload, routing, "key-1");
+      assertEqual(result.image_base64, "YYYY", "image");
+      assertEqual(result.mime_type, "image/png", "mime type");
+    },
+  );
+});
+
+Deno.test("an upstream refusal is quoted rather than flattened", async () => {
+  await withFetch(
+    () =>
+      new Response(
+        JSON.stringify({
+          error: { message: "Quota exceeded for image generation." },
+        }),
+        { status: 429, headers: { "content-type": "application/json" } },
+      ),
+    async () => {
+      const error = await asyncRefusalOf(
+        () => editImage(payload, routing, "key-1"),
+        "quota",
+      );
+      assertEqual(error.status, 502, "status");
+      assertTrue(error.message.includes("429"), "names the status");
+      assertTrue(error.message.includes("Quota exceeded"), "names the reason");
     },
   );
 });

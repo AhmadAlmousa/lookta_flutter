@@ -682,6 +682,8 @@
     }
   },
   "makeHeroImage": "Make hero image",
+  "dragImagesToReorder": "Drag an image by its handle to reorder the gallery.",
+  "dragImageHandle": "Drag to reorder",
   "moveImageEarlier": "Move earlier",
   "moveImageLater": "Move later",
   "hideImage": "Hide image",
@@ -753,6 +755,8 @@
   "curatorConflict": "This product changed somewhere else. Reload it before saving again.",
   "curatorForbidden": "The backend refused this change for your account.",
   "curatorValidation": "The backend rejected these values.",
+  "curatorDuplicate": "Something with this address already exists. Give it a different address and try again.",
+  "curatorInUse": "This is still being used by something else, so it cannot be removed yet.",
   "curatorNotFound": "This product no longer exists.",
   "curatorUnavailable": "The change could not be completed.",
   "reloadAction": "Reload",
@@ -1268,6 +1272,41 @@
   "editCategory": "Edit category",
   "deleteCategory": "Delete category",
   "deleteCategoryConfirm": "The server refuses this while any product, template, or subcategory still depends on it.",
+  "categoryInUseTitle": "This category is still in use",
+  "categoryInUseBody": "A category can only be deleted once nothing points at it any more. Clear the following first, then delete it.",
+  "categoryInUseProducts": "{count, plural, =1{1 product is filed here. Move each one to another category, or delete it.} other{{count} products are filed here. Move them to another category, or delete them.}}",
+  "@categoryInUseProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryInUseTemplates": "{count, plural, =1{1 specification template is bound to it. Move the template to another category on Templates.} other{{count} specification templates are bound to it. Move them to another category on Templates.}}",
+  "@categoryInUseTemplates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryInUseSubcategories": "{count, plural, =1{1 subcategory names it as its parent. Give that subcategory another parent, or delete it first.} other{{count} subcategories name it as their parent. Give them another parent, or delete them first.}}",
+  "@categoryInUseSubcategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryInUseSections": "{count, plural, =1{1 homepage section composes from it. Point that section elsewhere on Homepage sections, or delete it.} other{{count} homepage sections compose from it. Point them elsewhere on Homepage sections, or delete them.}}",
+  "@categoryInUseSections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryHideInstead": "If you only want it out of the catalogue, hide it instead — that keeps everything filed under it intact.",
   "noParent": "No parent",
   "categoryNameEnglish": "Name (English)",
   "dragToReorderHint": "Drag to reorder. Position is saved automatically.",
@@ -1294,6 +1333,7 @@
     }
   },
   "slugHelp": "A slug is a public filter value; changing it changes a shared URL.",
+  "slugTaken": "Another category already uses this address.",
   "templatesBody": "One template is live per category, and a draft adopts it automatically. There is no template picker for curators.",
   "templatesEmptyTitle": "No templates",
   "templatesEmptyBody": "Without a template a category’s drafts cannot be submitted.",
@@ -1345,6 +1385,12 @@
   "fieldBody": "Body",
   "fieldSlug": "Slug",
   "fieldEmoji": "Emoji",
+  "emojiPickerTitle": "Choose an emoji",
+  "emojiSearchLabel": "Search emoji",
+  "emojiNoResults": "No emoji matches that search.",
+  "emojiNone": "None chosen",
+  "emojiRemove": "Remove",
+  "fieldEmojiHelp": "Shown beside the name in the catalogue.",
   "fieldSortOrder": "Sort order",
   "fieldParent": "Parent category",
   "fieldCategory": "Category",

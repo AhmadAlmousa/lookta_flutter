@@ -14,6 +14,10 @@ CatalogCategory _category(String id, {String? parentId, int sortOrder = 0}) =>
     );
 
 void main() {
+  /// The pattern `private.slug_is_valid` enforces, so a generated slug can be
+  /// checked against the authority rather than against an example of it.
+  final slugPattern = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
+
   group('slugify', () {
     test('produces a value private.slug_is_valid accepts', () {
       check(slugify('Warm Brass Desk Lamp')).equals('warm-brass-desk-lamp');
@@ -21,6 +25,56 @@ void main() {
       check(slugify('Café 2026!')).equals('caf-2026');
       // Never empty, because the column refuses an empty slug.
       check(slugify('؟؟؟')).equals('item');
+    });
+
+    test('romanizes Arabic instead of reducing it to the fallback', () {
+      // Every Arabic name used to produce `item`, so the first category saved
+      // and the second violated the unique index — reported to the
+      // administrator as "the backend rejected these values", about a name
+      // with nothing wrong with it.
+      final home = slugify('المنزل');
+      final kitchen = slugify('المطبخ');
+      check(home).not((it) => it.equals('item'));
+      check(kitchen).not((it) => it.equals('item'));
+      check(home).not((it) => it.equals(kitchen));
+      for (final slug in [home, kitchen, slugify('عروض رمضان ٢٠٢٦')]) {
+        check(slugPattern.hasMatch(slug)).isTrue();
+      }
+    });
+  });
+
+  group('uniqueSlug', () {
+    test('leaves a free slug alone and numbers a taken one', () {
+      check(uniqueSlug('lamps', const ['kitchen'])).equals('lamps');
+      check(uniqueSlug('lamps', const ['lamps'])).equals('lamps-2');
+      check(uniqueSlug('lamps', const ['lamps', 'lamps-2'])).equals('lamps-3');
+    });
+
+    test('still produces something the column accepts', () {
+      final slug = uniqueSlug(slugify('؟؟؟'), const ['item']);
+      check(slugPattern.hasMatch(slug)).isTrue();
+    });
+  });
+
+  group('CategoryDependents', () {
+    test('blocks only while something still points at the category', () {
+      const none = CategoryDependents(
+        products: 0,
+        templates: 0,
+        subcategories: 0,
+        homepageSections: 0,
+      );
+      check(none.isBlocking).isFalse();
+      check(none.total).equals(0);
+
+      const some = CategoryDependents(
+        products: 3,
+        templates: 1,
+        subcategories: 0,
+        homepageSections: 2,
+      );
+      check(some.isBlocking).isTrue();
+      check(some.total).equals(6);
     });
   });
 

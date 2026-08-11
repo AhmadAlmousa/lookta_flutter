@@ -603,7 +603,12 @@ class CuratorRepository {
 AppFailureCode curatorFailureCode(String? sqlState) => switch (sqlState) {
   '42501' => AppFailureCode.forbidden,
   '40001' => AppFailureCode.conflict,
-  '22023' || '23514' || '23505' => AppFailureCode.validation,
+  // Told apart from the other rule violations because each one needs different
+  // advice: a taken slug is fixed by renaming, a restricted delete by clearing
+  // whatever still points at the row, and neither is a malformed value.
+  '23505' => AppFailureCode.duplicate,
+  '23503' => AppFailureCode.inUse,
+  '22023' || '23514' => AppFailureCode.validation,
   'P0002' || 'PGRST116' => AppFailureCode.notFound,
   _ => AppFailureCode.unavailable,
 };

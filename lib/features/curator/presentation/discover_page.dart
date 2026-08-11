@@ -40,6 +40,17 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
   var _includeZeroCommission = false;
   DiscoveryQuery? _query;
 
+  // The import controls live on the page rather than under the result list.
+  // They used to sit below every candidate row, which put the only way to
+  // finish the task at the bottom of an arbitrarily long page: choosing a
+  // category meant scrolling past forty products, and confirming a selection
+  // meant scrolling back. They belong beside the selection they act on, and
+  // the selection is here.
+  String? _categoryId;
+  var _importBusy = false;
+  var _completed = 0;
+  List<ImportOutcome>? _outcomes;
+
   @override
   void dispose() {
     _keywords.dispose();
@@ -68,8 +79,129 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
   void _load(int page) {
     setState(() {
       _selection.clear();
+      _outcomes = null;
       _query = _queryAt(page);
     });
+  }
+
+  /// Imports each selected candidate, one at a time.
+  ///
+  /// Every item is re-fetched through `ali-ingest` before its draft is created,
+  /// so the draft is built from server-validated source facts rather than from
+  /// a discovery row that may already be stale. Sequential rather than
+  /// parallel: each item is a provider call, and a partial batch has to report
+  /// exactly which items landed.
+  Future<void> _import(AliDiscoverResponse response) async {
+    final curator = ref.read(curatorRepositoryProvider);
+    final categoryId = _categoryId;
+    if (curator == null || categoryId == null) {
+      return;
+    }
+    final selected = response.items
+        .where((item) => _selection.contains(item.productId))
+        .toList(growable: false);
+    // Read before the first await: the title column cannot be empty, and a
+    // localized stand-in is needed for a source the provider left untitled.
+    final untitledFallback = context.l10n.draftSourceTitleFallback;
+    setState(() {
+      _importBusy = true;
+      _completed = 0;
+      _outcomes = null;
+    });
+
+    final outcomes = <ImportOutcome>[];
+    try {
+      // Asked once for the whole batch: a product already in the catalogue is
+      // skipped before it costs a provider fetch and a refused insert.
+      final known = await curator.fetchKnownSourceIds(
+        selected.map((item) => item.productId),
+      );
+      for (final candidate in selected) {
+        outcomes.add(
+          known.contains(candidate.productId)
+              ? ImportOutcome(
+                  productId: candidate.productId,
+                  status: ImportStatus.skipped,
+                )
+              : await _importOne(
+                  candidate,
+                  categoryId,
+                  curator,
+                  untitledFallback,
+                ),
+        );
+        if (!mounted) {
+          return;
+        }
+        setState(() => _completed = outcomes.length);
+      }
+    } finally {
+      ref.invalidate(ownedProductsProvider);
+      if (mounted) {
+        setState(() {
+          _importBusy = false;
+          _outcomes = outcomes;
+        });
+      }
+    }
+  }
+
+  Future<ImportOutcome> _importOne(
+    AliDiscoverCandidate candidate,
+    String categoryId,
+    CuratorRepository curator,
+    String untitledFallback,
+  ) async {
+    try {
+      final preview = AliIngestPreview.fromResponse(
+        await ref
+            .read(aliIngestRepositoryProvider)
+            .preview(candidate.productUrl.toString()),
+      );
+      final sourceTitle = preview.sourceTitle ?? candidate.title;
+      await curator.createDraft(
+        slug: draftSlug(
+          sourceTitle: sourceTitle,
+          aliProductId: preview.productId,
+        ),
+        // Each product goes to the category an administrator mapped its own
+        // AliExpress category to; the batch choice is the fallback for a
+        // source category nobody has mapped yet. Picking the category also
+        // picks the specification template the draft adopts, so a mapped
+        // import arrives with the right fields to fill in.
+        categoryId: preview.mappedCategoryId ?? categoryId,
+        titleAr: sourceTitle?.trim().isNotEmpty ?? false
+            ? sourceTitle!.trim()
+            : untitledFallback,
+        aliProductId: preview.productId,
+        sourceUrl: preview.canonicalUrl,
+        media: preview.media,
+        variants: preview.variants,
+        sourcePayload: preview.sourcePayload,
+        priceAmount: preview.priceAmount,
+        priceCurrency: preview.priceCurrency,
+        positiveFeedbackPercent: preview.positiveFeedbackPercent,
+        orders30d: preview.orders30d,
+        marketplaceRating: preview.marketplaceRating,
+        marketplaceReviewCount: preview.marketplaceReviewCount,
+      );
+      return ImportOutcome(
+        productId: candidate.productId,
+        status: ImportStatus.imported,
+      );
+    } on AppFailure catch (failure) {
+      return ImportOutcome(
+        productId: candidate.productId,
+        status: ImportStatus.failed,
+        detail: failure.message,
+      );
+    } on AliIngestException catch (failure) {
+      return ImportOutcome(
+        productId: candidate.productId,
+        status: ImportStatus.failed,
+        detail: failure.message,
+      );
+    }
   }
 
   @override
@@ -78,7 +210,39 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     final results = query == null
         ? null
         : ref.watch(aliDiscoverProvider(query));
+    final loaded = results?.asData?.value;
+    final showImportBar = loaded != null && loaded.items.isNotEmpty;
+    return Stack(
+      children: [
+        _body(context, query, results, showImportBar: showImportBar),
+        if (showImportBar)
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            bottom: 0,
+            child: _ImportBar(
+              selectedCount: _selection.length,
+              categoryId: _categoryId,
+              busy: _importBusy,
+              completed: _completed,
+              onCategory: (value) => setState(() => _categoryId = value),
+              onImport: () => _import(loaded),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    DiscoveryQuery? query,
+    AsyncValue<AliDiscoverResponse>? results, {
+    required bool showImportBar,
+  }) {
     return SingleChildScrollView(
+      // Room for the floating bar, so the last candidate and the paging
+      // controls can still be reached rather than sitting under it.
+      padding: EdgeInsets.only(bottom: showImportBar ? 168 : 0),
       child: LooktaPage(
         maxWidth: 960,
         child: Column(
@@ -166,6 +330,7 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
                 _Results(
                   response: value,
                   selection: _selection,
+                  enabled: !_importBusy,
                   onToggle: (productId) => setState(() {
                     final next = toggledSelection(_selection, productId);
                     _selection
@@ -173,6 +338,10 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
                       ..addAll(next);
                   }),
                 ),
+              if (_outcomes case final outcomes?) ...[
+                const SizedBox(height: 20),
+                _ImportReport(outcomes: outcomes),
+              ],
               const SizedBox(height: 20),
               _Paging(page: value.page, onPage: _load),
             ] else if (results case AsyncError(:final error))
@@ -216,213 +385,191 @@ class _Threshold extends StatelessWidget {
   }
 }
 
-/// Candidate rows with the batch selection and the import action.
-class _Results extends ConsumerStatefulWidget {
+/// The candidate rows, with their selection checkboxes.
+///
+/// Presentation only. The category, the import action, and the batch state all
+/// moved up to the page, which owns the selection these rows toggle.
+class _Results extends StatelessWidget {
   const _Results({
     required this.response,
     required this.selection,
+    required this.enabled,
     required this.onToggle,
   });
 
   final AliDiscoverResponse response;
   final Set<String> selection;
+
+  /// Whether a row may be toggled; false while an import is running.
+  final bool enabled;
+
   final ValueChanged<String> onToggle;
 
   @override
-  ConsumerState<_Results> createState() => _ResultsState();
-}
-
-class _ResultsState extends ConsumerState<_Results> {
-  String? _categoryId;
-  var _busy = false;
-  var _completed = 0;
-  List<ImportOutcome>? _outcomes;
-
-  /// Imports each selected candidate, one at a time.
-  ///
-  /// Every item is re-fetched through `ali-ingest` before its draft is created,
-  /// so the draft is built from server-validated source facts rather than from
-  /// a discovery row that may already be stale. Sequential rather than
-  /// parallel: each item is a provider call, and a partial batch has to report
-  /// exactly which items landed.
-  Future<void> _import() async {
-    final curator = ref.read(curatorRepositoryProvider);
-    final categoryId = _categoryId;
-    if (curator == null || categoryId == null) {
-      return;
-    }
-    final selected = widget.response.items
-        .where((item) => widget.selection.contains(item.productId))
-        .toList(growable: false);
-    // Read before the first await: the title column cannot be empty, and a
-    // localized stand-in is needed for a source the provider left untitled.
-    final untitledFallback = context.l10n.draftSourceTitleFallback;
-    setState(() {
-      _busy = true;
-      _completed = 0;
-      _outcomes = null;
-    });
-
-    final outcomes = <ImportOutcome>[];
-    try {
-      // Asked once for the whole batch: a product already in the catalogue is
-      // skipped before it costs a provider fetch and a refused insert.
-      final known = await curator.fetchKnownSourceIds(
-        selected.map((item) => item.productId),
-      );
-      for (final candidate in selected) {
-        outcomes.add(
-          known.contains(candidate.productId)
-              ? ImportOutcome(
-                  productId: candidate.productId,
-                  status: ImportStatus.skipped,
-                )
-              : await _importOne(
-                  candidate,
-                  categoryId,
-                  curator,
-                  untitledFallback,
-                ),
-        );
-        if (!mounted) {
-          return;
-        }
-        setState(() => _completed = outcomes.length);
-      }
-    } finally {
-      ref.invalidate(ownedProductsProvider);
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _outcomes = outcomes;
-        });
-      }
-    }
-  }
-
-  Future<ImportOutcome> _importOne(
-    AliDiscoverCandidate candidate,
-    String categoryId,
-    CuratorRepository curator,
-    String untitledFallback,
-  ) async {
-    try {
-      final preview = AliIngestPreview.fromResponse(
-        await ref
-            .read(aliIngestRepositoryProvider)
-            .preview(candidate.productUrl.toString()),
-      );
-      final sourceTitle = preview.sourceTitle ?? candidate.title;
-      await curator.createDraft(
-        slug: draftSlug(
-          sourceTitle: sourceTitle,
-          aliProductId: preview.productId,
-        ),
-        // Each product goes to the category an administrator mapped its own
-        // AliExpress category to; the batch choice is the fallback for a
-        // source category nobody has mapped yet. Picking the category also
-        // picks the specification template the draft adopts, so a mapped
-        // import arrives with the right fields to fill in.
-        categoryId: preview.mappedCategoryId ?? categoryId,
-        titleAr: sourceTitle?.trim().isNotEmpty ?? false
-            ? sourceTitle!.trim()
-            : untitledFallback,
-        aliProductId: preview.productId,
-        sourceUrl: preview.canonicalUrl,
-        media: preview.media,
-        variants: preview.variants,
-        sourcePayload: preview.sourcePayload,
-        priceAmount: preview.priceAmount,
-        priceCurrency: preview.priceCurrency,
-        positiveFeedbackPercent: preview.positiveFeedbackPercent,
-        orders30d: preview.orders30d,
-        marketplaceRating: preview.marketplaceRating,
-        marketplaceReviewCount: preview.marketplaceReviewCount,
-      );
-      return ImportOutcome(
-        productId: candidate.productId,
-        status: ImportStatus.imported,
-      );
-    } on AppFailure catch (failure) {
-      return ImportOutcome(
-        productId: candidate.productId,
-        status: ImportStatus.failed,
-        detail: failure.message,
-      );
-    } on AliIngestException catch (failure) {
-      return ImportOutcome(
-        productId: candidate.productId,
-        status: ImportStatus.failed,
-        detail: failure.message,
-      );
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final categories =
-        ref.watch(homeDiscoveryProvider).asData?.value.categories ??
-        const <DiscoveryCategory>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final item in widget.response.items)
+        for (final item in response.items)
           _CandidateRow(
             key: ValueKey(item.productId),
             candidate: item,
-            selected: widget.selection.contains(item.productId),
-            enabled: !_busy,
-            onToggle: () => widget.onToggle(item.productId),
+            selected: selection.contains(item.productId),
+            enabled: enabled,
+            onToggle: () => onToggle(item.productId),
           ),
-        const SizedBox(height: 20),
-        Text(
-          context.l10n.selectedForImport(
-            widget.selection.length,
-            maximumBulkImport,
-          ),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 12),
-        // One Lookta category for the whole batch. Source-category mapping is
-        // administrator governance and does not exist yet, so the curator says
-        // where these belong instead of the import guessing.
-        DropdownButtonFormField<String>(
-          initialValue: _categoryId,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: context.l10n.draftCategoryLabel,
-            helperText: context.l10n.draftCategoryRequired,
-          ),
-          items: [
-            for (final category in categories)
-              DropdownMenuItem(
-                value: category.id,
-                child: Text(category.name, overflow: TextOverflow.ellipsis),
-              ),
-          ],
-          onChanged: _busy
-              ? null
-              : (value) => setState(() => _categoryId = value),
-        ),
-        const SizedBox(height: 14),
-        FilledButton.icon(
-          onPressed: _busy || _categoryId == null || widget.selection.isEmpty
-              ? null
-              : _import,
-          icon: const Icon(Icons.download_outlined),
-          label: Text(context.l10n.importSelected),
-        ),
-        if (_busy) ...[
-          const SizedBox(height: 12),
-          LooktaOperationalText(
-            context.l10n.importProgress(_completed, widget.selection.length),
-          ),
-        ],
-        if (_outcomes case final outcomes?) ...[
-          const SizedBox(height: 14),
-          _ImportReport(outcomes: outcomes),
-        ],
       ],
+    );
+  }
+}
+
+/// The batch controls, pinned to the bottom of the viewport.
+///
+/// Floating rather than in the flow because both of its controls act on a
+/// selection made anywhere in the list: a curator ticking the fortieth result
+/// should not have to scroll to the end to say where it goes, nor scroll back
+/// to check what is ticked.
+class _ImportBar extends ConsumerWidget {
+  const _ImportBar({
+    required this.selectedCount,
+    required this.categoryId,
+    required this.busy,
+    required this.completed,
+    required this.onCategory,
+    required this.onImport,
+  });
+
+  final int selectedCount;
+  final String? categoryId;
+  final bool busy;
+  final int completed;
+  final ValueChanged<String?> onCategory;
+  final VoidCallback onImport;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categories =
+        ref.watch(homeDiscoveryProvider).asData?.value.categories ??
+        const <DiscoveryCategory>[];
+    final canImport = !busy && categoryId != null && selectedCount > 0;
+    final theme = Theme.of(context);
+
+    return Material(
+      color: theme.cardTheme.color,
+      elevation: 0,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.lookta.border)),
+          boxShadow: context.lookta.deepShadow,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.selectedForImport(
+                        selectedCount,
+                        maximumBulkImport,
+                      ),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final picker = _CategoryPicker(
+                          categories: categories,
+                          categoryId: categoryId,
+                          enabled: !busy,
+                          onCategory: onCategory,
+                        );
+                        final action = FilledButton.icon(
+                          onPressed: canImport ? onImport : null,
+                          icon: const Icon(Icons.download_outlined),
+                          label: Text(context.l10n.importSelected),
+                        );
+                        // Side by side once the dropdown can hold a category
+                        // name; stacked below that, because a two-word label
+                        // in a 90-point box is not a choice anyone can make.
+                        return constraints.maxWidth >= 520
+                            ? Row(
+                                children: [
+                                  Expanded(child: picker),
+                                  const SizedBox(width: 12),
+                                  action,
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  picker,
+                                  const SizedBox(height: 10),
+                                  action,
+                                ],
+                              );
+                      },
+                    ),
+                    if (busy) ...[
+                      const SizedBox(height: 8),
+                      LooktaOperationalText(
+                        context.l10n.importProgress(completed, selectedCount),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One Lookta category for the whole batch.
+///
+/// Source-category mapping decides where a mapped import actually lands; this
+/// is the fallback for a source category nobody has mapped yet, which is why
+/// it is required even though most imports never use it.
+class _CategoryPicker extends StatelessWidget {
+  const _CategoryPicker({
+    required this.categories,
+    required this.categoryId,
+    required this.enabled,
+    required this.onCategory,
+  });
+
+  final List<DiscoveryCategory> categories;
+  final String? categoryId;
+  final bool enabled;
+  final ValueChanged<String?> onCategory;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      initialValue: categoryId,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: context.l10n.draftCategoryLabel,
+        helperText: categoryId == null
+            ? context.l10n.draftCategoryRequired
+            : null,
+        isDense: true,
+      ),
+      items: [
+        for (final category in categories)
+          DropdownMenuItem(
+            value: category.id,
+            child: Text(category.name, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: enabled ? onCategory : null,
     );
   }
 }

@@ -23,6 +23,15 @@ const _lighting = CatalogCategory(
   translations: <String, String>{'en': 'Lighting'},
 );
 
+/// A category named the way the live catalogue names them: in Arabic.
+const _home = CatalogCategory(
+  id: 'category-home',
+  slug: 'almnzl',
+  defaultName: 'المنزل',
+  sortOrder: 0,
+  isVisible: true,
+);
+
 const _kitchen = CatalogCategory(
   id: 'category-kitchen',
   slug: 'kitchen',
@@ -82,9 +91,13 @@ void main() {
       check(repository.translated.single.name).equals('Warm Brass Lamps EN');
     });
 
-    testWidgets('a new category has no slug field; an edited one does', (
+    testWidgets('the slug is offered when creating as well as editing', (
       tester,
     ) async {
+      // It used to be hidden on create, which is how a duplicate address
+      // became invisible: an Arabic name romanizes to a slug the
+      // administrator never saw, and a collision with an existing one was
+      // reported only as a refusal about values that looked correct.
       await tester.pumpWidget(
         _Harness(
           repository: _FakeAdminRepository(),
@@ -95,13 +108,71 @@ void main() {
 
       await tester.tap(find.text('Add category'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextField, 'Slug'), findsNothing);
+      expect(find.widgetWithText(TextField, 'Slug'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.edit_outlined).first);
       await tester.pumpAndSettle();
       expect(find.widgetWithText(TextField, 'Slug'), findsOneWidget);
+    });
+
+    testWidgets('an Arabic name gets a slug of its own, not a shared one', (
+      tester,
+    ) async {
+      // The bug this covers: every Arabic name reduced to the same fallback,
+      // so the first category saved and the second collided on the unique
+      // index. Two Arabic names must produce two addresses.
+      final repository = _FakeAdminRepository();
+      await tester.pumpWidget(
+        _Harness(repository: repository, categories: const [_home]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add category'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'المطبخ');
+      await tester.pump();
+
+      final slug = tester
+          .widget<TextField>(find.widgetWithText(TextField, 'Slug'))
+          .controller!
+          .text;
+      check(slug).not((it) => it.equals(_home.slug));
+      check(slug).not((it) => it.equals('item'));
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      check(repository.created.single.slug).equals(slug);
+    });
+
+    testWidgets('a slug already taken blocks Save and says so', (tester) async {
+      await tester.pumpWidget(
+        _Harness(
+          repository: _FakeAdminRepository(),
+          categories: const [_lighting],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add category'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Lamps');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Slug'),
+        _lighting.slug,
+      );
+      await tester.pump();
+
+      expect(
+        find.text('Another category already uses this address.'),
+        findsOne,
+      );
+      check(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
+            .onPressed,
+      ).isNull();
     });
 
     testWidgets('the parent dropdown defaults to "No parent" for a new one', (

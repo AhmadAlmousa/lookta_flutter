@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_emoji_picker.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
+import '../../curator/presentation/curator_widgets.dart';
 import '../application/admin_providers.dart';
 import '../domain/catalog_governance_models.dart';
 import 'admin_widgets.dart';
@@ -217,15 +220,38 @@ class _CategoryRow extends ConsumerWidget {
     );
   }
 
+  /// Deletes the category, or explains precisely why it cannot be deleted.
+  ///
+  /// The dependents are counted *before* asking rather than after refusing.
+  /// Products, templates, subcategories, and homepage sections all reference a
+  /// category with `on delete restrict`, so the delete used to be offered,
+  /// accepted, and then answered with one sentence saying it could not be
+  /// completed — which named neither what was in the way nor what to do about
+  /// it. Counting first turns the same refusal into a list of work.
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final repository = ref.read(adminRepositoryProvider);
     if (repository == null) return;
+    final CategoryDependents dependents;
+    try {
+      dependents = await repository.fetchCategoryDependents(category.id);
+    } on AppFailure catch (failure) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(curatorFailureMessage(context, failure))),
+      );
+      return;
+    }
+    if (!context.mounted) return;
+    if (dependents.isBlocking) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => _CategoryInUseDialog(dependents: dependents),
+      );
+      return;
+    }
     final confirmed = await confirmAction(
       context,
       title: context.l10n.deleteCategory,
-      // The category is referenced with `on delete restrict` by products,
-      // templates, and child categories, so the server refuses while anything
-      // depends on it. This only warns before asking.
       body: context.l10n.deleteCategoryConfirm,
       confirmLabel: context.l10n.delete,
       isDestructive: true,
@@ -236,6 +262,73 @@ class _CategoryRow extends ConsumerWidget {
       ref,
       () => repository.deleteCategory(category.id),
       refresh: () => ref.invalidate(adminCategoriesProvider),
+    );
+  }
+}
+
+/// Names everything standing between a category and its deletion.
+class _CategoryInUseDialog extends StatelessWidget {
+  const _CategoryInUseDialog({required this.dependents});
+
+  final CategoryDependents dependents;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reasons = <String>[
+      if (dependents.products > 0)
+        l10n.categoryInUseProducts(dependents.products),
+      if (dependents.templates > 0)
+        l10n.categoryInUseTemplates(dependents.templates),
+      if (dependents.subcategories > 0)
+        l10n.categoryInUseSubcategories(dependents.subcategories),
+      if (dependents.homepageSections > 0)
+        l10n.categoryInUseSections(dependents.homepageSections),
+    ];
+    return AlertDialog(
+      title: Text(l10n.categoryInUseTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.categoryInUseBody),
+            const SizedBox(height: 14),
+            for (final reason in reasons)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.link_rounded,
+                      size: 18,
+                      color: context.lookta.mutedInk,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(reason)),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 4),
+            // Offered because it is almost always what was actually wanted:
+            // taking a category off the catalogue does not require unpicking
+            // everything filed under it.
+            Text(
+              l10n.categoryHideInstead,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.close),
+        ),
+      ],
     );
   }
 }
@@ -312,17 +405,28 @@ class _CategoryDialogState extends State<_CategoryDialog> {
     text: widget.category?.translations['en'] ?? '',
   );
   late final _slug = TextEditingController(text: widget.category?.slug ?? '');
-  late final _emoji = TextEditingController(text: widget.category?.emoji ?? '');
+  late String? _emoji = widget.category?.emoji;
   late String? _parentId = widget.category?.parentId;
 
+  /// Whether the slug has been typed into rather than derived from the name.
+  ///
+  /// Once an administrator edits it, the name no longer overwrites it: the
+  /// slug is the public address and taking it back would be surprising.
+  var _slugEdited = false;
+
   bool get _isNew => widget.category == null;
+
+  /// Slugs already taken, so a generated one does not collide before saving.
+  Set<String> get _takenSlugs => {
+    for (final candidate in widget.all)
+      if (candidate.id != widget.category?.id) candidate.slug,
+  };
 
   @override
   void dispose() {
     _name.dispose();
     _nameEnglish.dispose();
     _slug.dispose();
-    _emoji.dispose();
     super.dispose();
   }
 
@@ -352,8 +456,9 @@ class _CategoryDialogState extends State<_CategoryDialog> {
               decoration: InputDecoration(labelText: context.l10n.fieldName),
               onChanged: (value) {
                 // The Save button below only rebuilds when this widget does.
-                setState(() {});
-                if (_isNew) _slug.text = slugify(value);
+                setState(() {
+                  if (_isNew && !_slugEdited) _slug.text = _suggestedSlug();
+                });
               },
             ),
             const SizedBox(height: 12),
@@ -362,21 +467,35 @@ class _CategoryDialogState extends State<_CategoryDialog> {
               decoration: InputDecoration(
                 labelText: context.l10n.categoryNameEnglish,
               ),
+              // The English name makes a far better address than a romanized
+              // Arabic one, so it takes over the suggestion while the slug is
+              // still being derived.
+              onChanged: (_) => setState(() {
+                if (_isNew && !_slugEdited) _slug.text = _suggestedSlug();
+              }),
             ),
-            if (!_isNew) ...[
-              const SizedBox(height: 12),
-              TextField(
-                controller: _slug,
-                decoration: InputDecoration(
-                  labelText: context.l10n.fieldSlug,
-                  helperText: context.l10n.slugHelp,
-                ),
-              ),
-            ],
-            const Divider(height: 28),
+            const SizedBox(height: 12),
+            // Shown when creating too. It was hidden here, which is how a
+            // duplicate address became invisible: every Arabic name produced
+            // the same generated slug, and the only report of the collision
+            // was a refusal naming values the administrator never saw.
             TextField(
-              controller: _emoji,
-              decoration: InputDecoration(labelText: context.l10n.fieldEmoji),
+              controller: _slug,
+              decoration: InputDecoration(
+                labelText: context.l10n.fieldSlug,
+                helperText: context.l10n.slugHelp,
+                errorText: _takenSlugs.contains(_slug.text.trim())
+                    ? context.l10n.slugTaken
+                    : null,
+              ),
+              onChanged: (_) => setState(() => _slugEdited = true),
+            ),
+            const Divider(height: 28),
+            EmojiField(
+              value: _emoji,
+              label: context.l10n.fieldEmoji,
+              helperText: context.l10n.fieldEmojiHelp,
+              onChanged: (value) => setState(() => _emoji = value),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
@@ -405,23 +524,43 @@ class _CategoryDialogState extends State<_CategoryDialog> {
           child: Text(context.l10n.cancel),
         ),
         FilledButton(
-          onPressed: _name.text.trim().isEmpty ? null : _submit,
+          onPressed:
+              _name.text.trim().isEmpty ||
+                  _takenSlugs.contains(_slug.text.trim())
+              ? null
+              : _submit,
           child: Text(context.l10n.save),
         ),
       ],
     );
   }
 
+  /// The address a name would get, made unique against its siblings.
+  ///
+  /// The primary name is the source whenever it can produce a Latin slug of
+  /// its own. Only a name with no Latin characters at all — the ordinary case
+  /// here, since the catalogue is written in Arabic — defers to the English
+  /// name, which makes a far better public address than a romanization does.
+  /// `uniqueSlug` then settles the case where two names reduce to the same
+  /// thing, which is what the unique index used to refuse after the fact.
+  String _suggestedSlug() {
+    final name = _name.text;
+    final english = _nameEnglish.text.trim();
+    final source = RegExp('[a-z0-9]').hasMatch(name.toLowerCase())
+        ? name
+        : (english.isEmpty ? name : english);
+    return uniqueSlug(slugify(source), _takenSlugs);
+  }
+
   void _submit() {
-    final slugSource = _isNew
-        ? _name.text
-        : (_slug.text.trim().isEmpty ? _name.text : _slug.text);
+    final typed = _slug.text.trim();
+    final slug = typed.isEmpty ? _suggestedSlug() : slugify(typed);
     Navigator.of(context).pop(
       _CategoryDraft(
         name: _name.text.trim(),
         nameEnglish: _nameEnglish.text.trim(),
-        slug: slugify(slugSource),
-        emoji: _emoji.text.trim().isEmpty ? null : _emoji.text.trim(),
+        slug: slug,
+        emoji: _emoji?.trim().isEmpty ?? true ? null : _emoji!.trim(),
         parentId: _parentId,
       ),
     );

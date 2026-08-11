@@ -1340,6 +1340,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get makeHeroImage => 'اجعلها الصورة الرئيسية';
 
   @override
+  String get dragImagesToReorder =>
+      'اسحب الصورة من المقبض لإعادة ترتيب المعرض.';
+
+  @override
+  String get dragImageHandle => 'اسحب لإعادة الترتيب';
+
+  @override
   String get moveImageEarlier => 'تقديم';
 
   @override
@@ -1521,6 +1528,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get curatorValidation => 'رفض الخادم هذه القيم.';
+
+  @override
+  String get curatorDuplicate =>
+      'يوجد عنصر آخر بالعنوان نفسه. اختر عنوانًا مختلفًا وحاول مجددًا.';
+
+  @override
+  String get curatorInUse =>
+      'ما زال هذا مستخدَمًا في مكان آخر، لذا لا يمكن حذفه الآن.';
 
   @override
   String get curatorNotFound => 'لم يعد هذا المنتج موجوداً.';
@@ -2485,6 +2500,66 @@ class AppLocalizationsAr extends AppLocalizations {
       'يرفض الخادم الحذف ما دام أي منتج أو قالب أو تصنيف فرعي يعتمد عليه.';
 
   @override
+  String get categoryInUseTitle => 'ما زال هذا التصنيف مستخدَمًا';
+
+  @override
+  String get categoryInUseBody =>
+      'لا يمكن حذف تصنيف إلا بعد ألا يشير إليه شيء. عالِج ما يلي أولًا ثم احذفه.';
+
+  @override
+  String categoryInUseProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوجد $count منتجات مصنَّفة هنا. انقلها إلى تصنيف آخر أو احذفها.',
+      one: 'يوجد منتج واحد مصنَّف هنا. انقله إلى تصنيف آخر أو احذفه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryInUseTemplates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'يرتبط به $count قوالب مواصفات. انقلها إلى تصنيف آخر من صفحة القوالب.',
+      one: 'يرتبط به قالب مواصفات واحد. انقله إلى تصنيف آخر من صفحة القوالب.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryInUseSubcategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'يوجد $count تصنيفات فرعية تتّخذه أبًا لها. اختر لها أبًا آخر أو احذفها أولًا.',
+      one:
+          'يوجد تصنيف فرعي واحد يتّخذه أبًا له. اختر له أبًا آخر أو احذفه أولًا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryInUseSections(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تعتمد عليه $count أقسام في الصفحة الرئيسية. وجّهها إلى مصدر آخر من صفحة أقسام الرئيسية أو احذفها.',
+      one:
+          'يعتمد عليه قسم واحد في الصفحة الرئيسية. وجّهه إلى مصدر آخر من صفحة أقسام الرئيسية أو احذفه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoryHideInstead =>
+      'إن كنت تريد إخفاءه من الكتالوج فقط، فأخفِه بدل حذفه — فذلك يُبقي كل ما هو مصنَّف تحته سليمًا.';
+
+  @override
   String get noParent => 'بدون تصنيف أب';
 
   @override
@@ -2525,6 +2600,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get slugHelp =>
       'المعرّف العام قيمة تصفية عامة؛ تغييره يغيّر رابطًا قد يكون مشاركًا.';
+
+  @override
+  String get slugTaken => 'يستخدم تصنيف آخر هذا العنوان بالفعل.';
 
   @override
   String get templatesBody =>
@@ -2627,6 +2705,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldEmoji => 'الرمز التعبيري';
+
+  @override
+  String get emojiPickerTitle => 'اختر رمزًا تعبيريًا';
+
+  @override
+  String get emojiSearchLabel => 'ابحث عن رمز';
+
+  @override
+  String get emojiNoResults => 'لا يوجد رمز يطابق هذا البحث.';
+
+  @override
+  String get emojiNone => 'لم يُختَر أي رمز';
+
+  @override
+  String get emojiRemove => 'إزالة';
+
+  @override
+  String get fieldEmojiHelp => 'يظهر بجانب الاسم في الكتالوج.';
 
   @override
   String get fieldSortOrder => 'ترتيب العرض';

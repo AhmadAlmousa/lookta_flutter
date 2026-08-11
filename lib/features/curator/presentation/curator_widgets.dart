@@ -43,6 +43,8 @@ String curatorFailureMessage(BuildContext context, Object error) {
     AppFailureCode.forbidden ||
     AppFailureCode.unauthorized => context.l10n.curatorForbidden,
     AppFailureCode.validation => context.l10n.curatorValidation,
+    AppFailureCode.duplicate => context.l10n.curatorDuplicate,
+    AppFailureCode.inUse => context.l10n.curatorInUse,
     AppFailureCode.notFound => context.l10n.curatorNotFound,
     _ => context.l10n.curatorUnavailable,
   };

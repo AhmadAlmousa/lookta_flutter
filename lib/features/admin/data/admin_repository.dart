@@ -364,6 +364,37 @@ class AdminRepository {
     });
   }
 
+  /// Counts what still references a category, so a refusal can be explained.
+  ///
+  /// Four head requests rather than one join: PostgREST counts a filtered
+  /// table without transferring its rows, and a category with ten thousand
+  /// products should cost the same to explain as one with three.
+  Future<CategoryDependents> fetchCategoryDependents(String categoryId) {
+    return _guard(() async {
+      Future<int> countIn(String table, String column) async {
+        final response = await _client
+            .from(table)
+            .select(column)
+            .eq(column, categoryId)
+            .count(CountOption.exact);
+        return response.count;
+      }
+
+      final counts = await Future.wait([
+        countIn('products', 'category_id'),
+        countIn('templates', 'category_id'),
+        countIn('categories', 'parent_id'),
+        countIn('homepage_sections', 'category_id'),
+      ]);
+      return CategoryDependents(
+        products: counts[0],
+        templates: counts[1],
+        subcategories: counts[2],
+        homepageSections: counts[3],
+      );
+    });
+  }
+
   /// Saves or clears a category's English name.
   ///
   /// Arabic lives on `categories.default_name` itself; English is the only

@@ -1334,6 +1334,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeHeroImage => 'Make hero image';
 
   @override
+  String get dragImagesToReorder =>
+      'Drag an image by its handle to reorder the gallery.';
+
+  @override
+  String get dragImageHandle => 'Drag to reorder';
+
+  @override
   String get moveImageEarlier => 'Move earlier';
 
   @override
@@ -1512,6 +1519,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get curatorValidation => 'The backend rejected these values.';
+
+  @override
+  String get curatorDuplicate =>
+      'Something with this address already exists. Give it a different address and try again.';
+
+  @override
+  String get curatorInUse =>
+      'This is still being used by something else, so it cannot be removed yet.';
 
   @override
   String get curatorNotFound => 'This product no longer exists.';
@@ -2490,6 +2505,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server refuses this while any product, template, or subcategory still depends on it.';
 
   @override
+  String get categoryInUseTitle => 'This category is still in use';
+
+  @override
+  String get categoryInUseBody =>
+      'A category can only be deleted once nothing points at it any more. Clear the following first, then delete it.';
+
+  @override
+  String categoryInUseProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count products are filed here. Move them to another category, or delete them.',
+      one:
+          '1 product is filed here. Move each one to another category, or delete it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryInUseTemplates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count specification templates are bound to it. Move them to another category on Templates.',
+      one:
+          '1 specification template is bound to it. Move the template to another category on Templates.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryInUseSubcategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count subcategories name it as their parent. Give them another parent, or delete them first.',
+      one:
+          '1 subcategory names it as its parent. Give that subcategory another parent, or delete it first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryInUseSections(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count homepage sections compose from it. Point them elsewhere on Homepage sections, or delete them.',
+      one:
+          '1 homepage section composes from it. Point that section elsewhere on Homepage sections, or delete it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoryHideInstead =>
+      'If you only want it out of the catalogue, hide it instead — that keeps everything filed under it intact.';
+
+  @override
   String get noParent => 'No parent';
 
   @override
@@ -2531,6 +2609,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get slugHelp =>
       'A slug is a public filter value; changing it changes a shared URL.';
+
+  @override
+  String get slugTaken => 'Another category already uses this address.';
 
   @override
   String get templatesBody =>
@@ -2635,6 +2716,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldEmoji => 'Emoji';
+
+  @override
+  String get emojiPickerTitle => 'Choose an emoji';
+
+  @override
+  String get emojiSearchLabel => 'Search emoji';
+
+  @override
+  String get emojiNoResults => 'No emoji matches that search.';
+
+  @override
+  String get emojiNone => 'None chosen';
+
+  @override
+  String get emojiRemove => 'Remove';
+
+  @override
+  String get fieldEmojiHelp => 'Shown beside the name in the catalogue.';
 
   @override
   String get fieldSortOrder => 'Sort order';

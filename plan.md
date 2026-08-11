@@ -1261,6 +1261,64 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**11 August 2026 — every Arabic category asked for the same address, and the
+image model was never an image model**
+
+Six reported defects. Two of them were the same class of mistake made twice: a
+value that looked configured and could not possibly work.
+
+- **"The image provider returned no image."** Not a parsing failure and not a
+  missing key. `private.provider_configs` had `ai_image.model_name` set to
+  `gemini-3.6-flash` — a **text** model. It can only ever answer with prose, so
+  the adapter's "no image" refusal was literally correct and told nobody
+  anything. Confirmed against the live key: text completions succeed, and every
+  image-capable Gemini model (`gemini-2.5-flash-image`, `gemini-3-pro-image`,
+  `gemini-3.1-flash-image`) answers **429 with a free-tier limit of 0**. Image
+  generation is not on the free tier at all, so this needs billing on the Google
+  AI project *and* a model change; neither is a code fix. Three code faults were
+  found while confirming it and are fixed: the adapter scanned only
+  `message.content`, while Gemini's OpenAI-compatible layer and OpenRouter both
+  return generated images in a sibling `message.images` array; it asked for
+  `modalities: ["image"]` rather than text *and* image; and it flattened every
+  upstream failure into one sentence, so a quota exhaustion and a refusal read
+  identically. The refusal now names the model and points at `/admin/ai`, and
+  quotes the vendor's own status and message.
+- **Adding a second category refused with "the backend rejected these values".**
+  `slugify` stripped every non-`[a-z0-9]` character, so *every* Arabic name
+  reduced to the empty string and took the `item` fallback. The live table
+  proves it: one row, `المنزل`, slug `item`. The second Arabic category
+  therefore violated the unique index — reported as a validation failure about
+  values with nothing wrong with them, and the slug field was hidden on create,
+  so the colliding value was never on screen. Arabic is now romanized, the
+  generated slug is made unique against its siblings before the write, the field
+  is shown when creating, and a taken address is named in place with Save
+  disabled.
+- **Deleting a category in use said only that it could not be done.** Four
+  tables reference `categories` with `on delete restrict`, and `23503` fell
+  through the failure map to `unavailable`. Dependents are now counted *before*
+  the delete is offered, and a blocked delete names each one — products,
+  templates, subcategories, homepage sections — with what to do about it, and
+  points out that hiding is what was usually wanted. `AppFailureCode` gained
+  `duplicate` and `inUse` so the two rule violations stop borrowing advice
+  written for malformed values.
+- **The gallery's ordering arrows.** Replaced by a drag handle, which is what
+  freed the width: star, crop, AI edit and hide now sit on one line. The hero
+  star fills amber when it is the hero and keeps that colour while disabled —
+  it is unpressable *because* it is already chosen, and dimming it said the
+  opposite. The caption still states "Hero image" in words, so nothing is
+  carried by colour alone.
+- **Symbol fields.** One searchable emoji picker, keyworded rather than
+  Unicode-named so "delivery" finds the truck, used by the category dialog.
+- **Studio rails and the discovery import bar.** The rail was 286/220 for
+  labels like "Promotion calendar"; it is 340/272 and wraps rather than
+  ellipses. The discovery category and import button were below every candidate
+  row — the only way to finish the task sat at the bottom of an arbitrarily long
+  page — and are now a floating bar over the scroll, with the import state
+  hoisted to the page that owns the selection.
+- `dart analyze lib test integration_test`: passed. `dart format`: no changes.
+  `flutter test`: 881 passed. `deno test supabase/functions/_shared`: 61 passed.
+  `image-edit` deployed to `bblputvpaalqekxxican`.
+
 **11 August 2026 — the back button was never asked, and three products told
 the whole variant story**
 

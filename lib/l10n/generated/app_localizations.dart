@@ -2348,6 +2348,18 @@ abstract class AppLocalizations {
   /// **'Make hero image'**
   String get makeHeroImage;
 
+  /// No description provided for @dragImagesToReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag an image by its handle to reorder the gallery.'**
+  String get dragImagesToReorder;
+
+  /// No description provided for @dragImageHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get dragImageHandle;
+
   /// No description provided for @moveImageEarlier.
   ///
   /// In en, this message translates to:
@@ -2629,6 +2641,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backend rejected these values.'**
   String get curatorValidation;
+
+  /// No description provided for @curatorDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Something with this address already exists. Give it a different address and try again.'**
+  String get curatorDuplicate;
+
+  /// No description provided for @curatorInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This is still being used by something else, so it cannot be removed yet.'**
+  String get curatorInUse;
 
   /// No description provided for @curatorNotFound.
   ///
@@ -4346,6 +4370,48 @@ abstract class AppLocalizations {
   /// **'The server refuses this while any product, template, or subcategory still depends on it.'**
   String get deleteCategoryConfirm;
 
+  /// No description provided for @categoryInUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is still in use'**
+  String get categoryInUseTitle;
+
+  /// No description provided for @categoryInUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A category can only be deleted once nothing points at it any more. Clear the following first, then delete it.'**
+  String get categoryInUseBody;
+
+  /// No description provided for @categoryInUseProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product is filed here. Move each one to another category, or delete it.} other{{count} products are filed here. Move them to another category, or delete them.}}'**
+  String categoryInUseProducts(int count);
+
+  /// No description provided for @categoryInUseTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 specification template is bound to it. Move the template to another category on Templates.} other{{count} specification templates are bound to it. Move them to another category on Templates.}}'**
+  String categoryInUseTemplates(int count);
+
+  /// No description provided for @categoryInUseSubcategories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subcategory names it as its parent. Give that subcategory another parent, or delete it first.} other{{count} subcategories name it as their parent. Give them another parent, or delete them first.}}'**
+  String categoryInUseSubcategories(int count);
+
+  /// No description provided for @categoryInUseSections.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 homepage section composes from it. Point that section elsewhere on Homepage sections, or delete it.} other{{count} homepage sections compose from it. Point them elsewhere on Homepage sections, or delete them.}}'**
+  String categoryInUseSections(int count);
+
+  /// No description provided for @categoryHideInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'If you only want it out of the catalogue, hide it instead — that keeps everything filed under it intact.'**
+  String get categoryHideInstead;
+
   /// No description provided for @noParent.
   ///
   /// In en, this message translates to:
@@ -4417,6 +4483,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A slug is a public filter value; changing it changes a shared URL.'**
   String get slugHelp;
+
+  /// No description provided for @slugTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another category already uses this address.'**
+  String get slugTaken;
 
   /// No description provided for @templatesBody.
   ///
@@ -4597,6 +4669,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Emoji'**
   String get fieldEmoji;
+
+  /// No description provided for @emojiPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an emoji'**
+  String get emojiPickerTitle;
+
+  /// No description provided for @emojiSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search emoji'**
+  String get emojiSearchLabel;
+
+  /// No description provided for @emojiNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No emoji matches that search.'**
+  String get emojiNoResults;
+
+  /// No description provided for @emojiNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None chosen'**
+  String get emojiNone;
+
+  /// No description provided for @emojiRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get emojiRemove;
+
+  /// No description provided for @fieldEmojiHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown beside the name in the catalogue.'**
+  String get fieldEmojiHelp;
 
   /// No description provided for @fieldSortOrder.
   ///

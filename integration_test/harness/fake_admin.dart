@@ -335,6 +335,22 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<CategoryDependents> fetchCategoryDependents(String categoryId) async {
+    _record('category.dependents', categoryId);
+    // Only the subcategories are modelled here, because they are the only
+    // dependency this harness's seeded rows can actually express. A journey
+    // needing a blocked delete for another reason should seed that count.
+    return CategoryDependents(
+      products: 0,
+      templates: 0,
+      subcategories: categories
+          .where((row) => row['parent_id'] == categoryId)
+          .length,
+      homepageSections: 0,
+    );
+  }
+
+  @override
   Future<void> saveCategoryTranslation(String categoryId, String? name) async {
     _record('category.translation', categoryId);
     final row = _row(categories, categoryId);

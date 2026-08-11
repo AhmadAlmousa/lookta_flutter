@@ -41,14 +41,21 @@ interface ImagePart {
   type?: string;
   image_url?: { url?: string };
   inline_data?: { mime_type?: string; data?: string };
+  b64_json?: string;
+}
+
+/// One assistant message, which may carry its images beside its content.
+interface ImageMessage {
+  content?: unknown;
+  images?: unknown;
 }
 
 /// Pulls `{mimeType, base64}` out of whatever shape the reply carried it in.
 ///
-/// Two shapes are accepted because the OpenAI-compatible surfaces disagree:
-/// some return a `data:` URI in an `image_url` part, others an `inline_data`
-/// object. Both are unambiguous, so accepting both costs nothing and avoids a
-/// second adapter for what is one response.
+/// Three shapes are accepted because the OpenAI-compatible surfaces disagree:
+/// a `data:` URI in an `image_url` part, an `inline_data` object, or a bare
+/// `b64_json` string. All three are unambiguous, so accepting them costs
+/// nothing and avoids a second adapter for what is one response.
 export function imageFromContent(
   content: unknown,
 ): { mimeType: string; base64: string } | null {
@@ -68,8 +75,27 @@ export function imageFromContent(
       const match = /^data:([^;,]+);base64,(.+)$/s.exec(url);
       if (match) return { mimeType: match[1], base64: match[2] };
     }
+    if (typeof part.b64_json === "string" && part.b64_json.length > 0) {
+      // No type is declared alongside a bare payload, and PNG is what every
+      // compatible surface returns here. Declaring it lets the allowed-type
+      // check below run on something rather than rejecting a good image.
+      return { mimeType: "image/png", base64: part.b64_json };
+    }
   }
   return null;
+}
+
+/// Reads the edited image out of one assistant message.
+///
+/// A generated image does not always ride in `content`. Gemini's OpenAI
+/// compatibility layer — and OpenRouter, on the same shape — put it in a
+/// sibling `images` array while `content` holds the model's prose, so scanning
+/// `content` alone reported "returned no image" for replies that carried one.
+export function imageFromMessage(
+  message: ImageMessage | undefined,
+): { mimeType: string; base64: string } | null {
+  return imageFromContent(message?.content) ??
+    imageFromContent(message?.images);
 }
 
 /// Edits one image through an OpenAI-compatible multimodal chat completion.
@@ -160,31 +186,43 @@ async function attemptImage(
           ],
         },
       ],
-      modalities: ["image"],
+      // Both, not `["image"]` alone. An image edit that also explains itself is
+      // a normal reply, and a surface asked for pixels only may answer with
+      // nothing at all rather than drop the prose.
+      modalities: ["text", "image"],
     }),
     signal: AbortSignal.timeout(60_000),
   });
 
   if (!response.ok) {
-    console.error("image provider failed", provider, response.status);
+    // The upstream reason is quoted rather than flattened. A missing image
+    // model, an exhausted quota and a genuine refusal are three different
+    // things for whoever has to fix it, and a single sentence naming none of
+    // them sent an operator to the wrong place every time.
+    const detail = await providerFailureDetail(response);
+    console.error("image provider failed", provider, response.status, detail);
     throw new HttpError(
       502,
       "provider_error",
-      "The image provider refused the request.",
+      `The image provider refused the request (${response.status}): ${detail}`,
     );
   }
 
   const body = await response.json() as {
-    choices?: { message?: { content?: unknown } }[];
+    choices?: { message?: { content?: unknown; images?: unknown } }[];
   };
-  const edited = imageFromContent(body.choices?.[0]?.message?.content);
+  const message = body.choices?.[0]?.message;
+  const edited = imageFromMessage(message);
   if (!edited) {
     // A model that answered with prose instead of pixels is a refusal, not a
-    // partial success: there is nothing to stage and nothing to show.
+    // partial success: there is nothing to stage and nothing to show. Naming
+    // the model matters here because the usual cause is a text-only one
+    // configured for `ai_image`, which can never answer any other way.
     throw new HttpError(
       502,
       "provider_error",
-      "The image provider returned no image.",
+      `${model} returned no image. Confirm it is an image-capable model on ` +
+        "/admin/ai.",
     );
   }
   if (!allowedMimeTypes.includes(edited.mimeType)) {
@@ -208,6 +246,38 @@ async function attemptImage(
     provider,
     model,
   };
+}
+
+/// Largest upstream refusal this will quote back, in characters.
+///
+/// Long enough for a vendor's own sentence and its quota name, short enough
+/// that a stack trace or an HTML error page cannot become the message.
+const maximumDetailLength = 300;
+
+/// Summarises why the upstream call failed, in one line.
+///
+/// Reads the body at most once and never throws: this runs on a path that is
+/// already failing, and a parse error here would replace a useful reason with
+/// an unrelated one.
+async function providerFailureDetail(response: Response): Promise<string> {
+  let text: string;
+  try {
+    text = await response.text();
+  } catch {
+    return "no response body";
+  }
+  try {
+    const parsed = JSON.parse(text) as
+      | { error?: { message?: string } }
+      | { error?: { message?: string } }[];
+    const error = Array.isArray(parsed) ? parsed[0]?.error : parsed.error;
+    if (typeof error?.message === "string" && error.message.length > 0) {
+      return error.message.slice(0, maximumDetailLength);
+    }
+  } catch {
+    // Not JSON. The raw text is still the best evidence available.
+  }
+  return text.slice(0, maximumDetailLength);
 }
 
 /// Names an administrator may configure, for a message that can be acted on.

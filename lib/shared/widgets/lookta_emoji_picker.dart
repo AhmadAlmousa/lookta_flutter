@@ -1,0 +1,451 @@
+/// The one emoji chooser every symbol field opens.
+///
+/// Symbols are typed nowhere in Lookta. A free text field asking for an emoji
+/// works only for someone with an emoji keyboard already open, which on the
+/// desktop web build is nobody, and it accepts an entire paragraph just as
+/// readily as one character. This offers a searchable set instead and returns
+/// exactly one grapheme or nothing.
+library;
+
+import 'package:flutter/material.dart';
+
+import '../../app/theme/lookta_tokens.dart';
+import '../../l10n/l10n.dart';
+
+/// One offered emoji and the words that should find it.
+///
+/// Keywords are carried beside the character rather than derived from it: an
+/// emoji has no searchable text of its own, and the Unicode name alone would
+/// not match "sale", "shipping" or "gift" the way an editorial catalogue needs.
+class EmojiOption {
+  /// Creates a searchable emoji.
+  const EmojiOption(this.emoji, this.keywords);
+
+  /// The character itself.
+  final String emoji;
+
+  /// Lowercase words that should match this emoji, space separated.
+  final String keywords;
+
+  /// Whether [query] should surface this emoji.
+  bool matches(String query) =>
+      query.isEmpty || keywords.contains(query) || emoji == query;
+}
+
+/// One named group of emoji in the picker.
+class EmojiGroup {
+  /// Creates a group.
+  const EmojiGroup(this.name, this.options);
+
+  /// Heading shown above the group.
+  final String name;
+
+  /// The group's emoji.
+  final List<EmojiOption> options;
+}
+
+/// A labelled field that opens [showEmojiPicker] instead of a keyboard.
+///
+/// Shows the current choice at the size it will be rendered at, so a symbol
+/// chosen for a category reads here the way it will read in the catalogue.
+class EmojiField extends StatelessWidget {
+  /// Creates an emoji field.
+  const EmojiField({
+    required this.value,
+    required this.onChanged,
+    required this.label,
+    this.helperText,
+    super.key,
+  });
+
+  /// Currently chosen emoji, or null for none.
+  final String? value;
+
+  /// Called with the new choice, or null when it is cleared.
+  final ValueChanged<String?> onChanged;
+
+  /// Field label.
+  final String label;
+
+  /// Optional line under the field.
+  final String? helperText;
+
+  @override
+  Widget build(BuildContext context) {
+    final chosen = value?.trim();
+    final hasValue = chosen != null && chosen.isNotEmpty;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () async {
+        final picked = await showEmojiPicker(context, selected: chosen);
+        // A dismissed sheet returns null and must not clear the field; only
+        // the sheet's own Remove action does that, and it returns an empty
+        // string to say so.
+        if (picked == null) return;
+        onChanged(picked.isEmpty ? null : picked);
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          helperText: helperText,
+          suffixIcon: const Icon(Icons.emoji_emotions_outlined),
+        ),
+        child: Row(
+          children: [
+            Text(
+              hasValue ? chosen : '—',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: hasValue ? null : context.lookta.mutedInk,
+              ),
+            ),
+            const SizedBox(width: 12),
+            if (!hasValue)
+              Text(
+                context.l10n.emojiNone,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: context.lookta.mutedInk,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens the picker and answers with the chosen emoji.
+///
+/// Returns null when dismissed, an empty string when the choice was removed,
+/// and the emoji otherwise. The three are distinct because "unchanged" and
+/// "cleared" are different intentions and a nullable string alone cannot carry
+/// both.
+Future<String?> showEmojiPicker(BuildContext context, {String? selected}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (context) => _EmojiPickerSheet(selected: selected),
+  );
+}
+
+class _EmojiPickerSheet extends StatefulWidget {
+  const _EmojiPickerSheet({required this.selected});
+
+  final String? selected;
+
+  @override
+  State<_EmojiPickerSheet> createState() => _EmojiPickerSheetState();
+}
+
+class _EmojiPickerSheetState extends State<_EmojiPickerSheet> {
+  final _search = TextEditingController();
+  var _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final groups = [
+      for (final group in emojiGroups)
+        (
+          name: group.name,
+          options: group.options
+              .where((option) => option.matches(_query))
+              .toList(growable: false),
+        ),
+    ].where((group) => group.options.isNotEmpty).toList(growable: false);
+
+    return SafeArea(
+      child: Padding(
+        // The viewInsets padding keeps the grid above the on-screen keyboard,
+        // which otherwise covers the results of the search that opened it.
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.l10n.emojiPickerTitle,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                if (widget.selected?.isNotEmpty ?? false)
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).pop(''),
+                    icon: const Icon(Icons.backspace_outlined, size: 18),
+                    label: Text(context.l10n.emojiRemove),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _search,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                labelText: context.l10n.emojiSearchLabel,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).deleteButtonTooltip,
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
+              ),
+              onChanged: (value) =>
+                  setState(() => _query = value.trim().toLowerCase()),
+            ),
+            const SizedBox(height: 14),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+              ),
+              child: groups.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Text(
+                        context.l10n.emojiNoResults,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: context.lookta.mutedInk,
+                        ),
+                      ),
+                    )
+                  : ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final group in groups) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(2, 10, 2, 8),
+                            child: Text(
+                              group.name.toUpperCase(),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                letterSpacing: 1.2,
+                                fontWeight: FontWeight.w800,
+                                color: context.lookta.mutedInk,
+                              ),
+                            ),
+                          ),
+                          Wrap(
+                            spacing: 4,
+                            runSpacing: 4,
+                            children: [
+                              for (final option in group.options)
+                                _EmojiCell(
+                                  option: option,
+                                  selected: option.emoji == widget.selected,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmojiCell extends StatelessWidget {
+  const _EmojiCell({required this.option, required this.selected});
+
+  final EmojiOption option;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      // The character alone is announced as its Unicode name, which is often
+      // nothing like the word someone searched for. The keywords are the words
+      // this catalogue actually uses for it.
+      label: option.keywords.split(' ').first,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => Navigator.of(context).pop(option.emoji),
+        child: Container(
+          width: 46,
+          height: 46,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: selected
+                ? context.lookta.coral.withValues(alpha: 0.16)
+                : null,
+            border: selected
+                ? Border.all(color: context.lookta.coral, width: 2)
+                : null,
+          ),
+          child: Text(option.emoji, style: const TextStyle(fontSize: 24)),
+        ),
+      ),
+    );
+  }
+}
+
+/// The offered emoji, grouped for browsing and keyworded for searching.
+///
+/// Deliberately a curated set rather than the whole Unicode emoji block. These
+/// mark editorial categories and sections in a shopping catalogue, and a
+/// complete list would bury the twenty that are ever wanted under two thousand
+/// that are not — while costing a megabyte of table to scroll past.
+const emojiGroups = <EmojiGroup>[
+  EmojiGroup('Shopping', [
+    EmojiOption('🛍️', 'shopping bag buy store retail'),
+    EmojiOption('🛒', 'cart trolley shopping buy basket'),
+    EmojiOption('🏷️', 'tag label price sale'),
+    EmojiOption('💰', 'money bag price cash deal'),
+    EmojiOption('💳', 'card payment credit pay'),
+    EmojiOption('🎁', 'gift present box surprise'),
+    EmojiOption('🔥', 'fire hot trending popular deal'),
+    EmojiOption('⭐', 'star favourite favorite rating best'),
+    EmojiOption('✨', 'sparkles new shine featured special'),
+    EmojiOption('💎', 'diamond gem premium luxury quality'),
+    EmojiOption('📦', 'package box parcel shipping delivery'),
+    EmojiOption('🚚', 'truck delivery shipping freight'),
+    EmojiOption('⚡', 'lightning fast flash quick deal'),
+    EmojiOption('🎯', 'target goal accurate picks'),
+  ]),
+  EmojiGroup('Home and living', [
+    EmojiOption('🏠', 'home house living room'),
+    EmojiOption('🛋️', 'sofa couch furniture living'),
+    EmojiOption('🛏️', 'bed bedroom sleep furniture'),
+    EmojiOption('🪑', 'chair seat furniture'),
+    EmojiOption('🚿', 'shower bathroom bath'),
+    EmojiOption('🧹', 'broom cleaning clean household'),
+    EmojiOption('🧺', 'basket laundry storage'),
+    EmojiOption('🕯️', 'candle decor light scent'),
+    EmojiOption('🪴', 'plant pot garden green decor'),
+    EmojiOption('🖼️', 'frame picture art decor wall'),
+    EmojiOption('💡', 'light bulb lamp lighting idea'),
+    EmojiOption('🔑', 'key lock security door'),
+  ]),
+  EmojiGroup('Kitchen and food', [
+    EmojiOption('🍳', 'cooking pan kitchen fry food'),
+    EmojiOption('🍽️', 'plate dining tableware dishes'),
+    EmojiOption('☕', 'coffee cup drink mug tea'),
+    EmojiOption('🍵', 'tea cup drink hot'),
+    EmojiOption('🥤', 'drink cup bottle beverage'),
+    EmojiOption('🧊', 'ice cold freezer fridge'),
+    EmojiOption('🔪', 'knife kitchen cutting blade'),
+    EmojiOption('🥘', 'pot food cooking dish meal'),
+    EmojiOption('🧁', 'cupcake baking dessert sweet'),
+    EmojiOption('🍯', 'honey jar food sweet'),
+  ]),
+  EmojiGroup('Technology', [
+    EmojiOption('📱', 'phone mobile smartphone device'),
+    EmojiOption('💻', 'laptop computer notebook device'),
+    EmojiOption('🖥️', 'desktop computer monitor screen'),
+    EmojiOption('⌨️', 'keyboard typing computer'),
+    EmojiOption('🖱️', 'mouse computer pointer'),
+    EmojiOption('🎧', 'headphones audio music sound'),
+    EmojiOption('🔊', 'speaker sound audio volume'),
+    EmojiOption('📷', 'camera photo photography'),
+    EmojiOption('🎮', 'gaming game controller console'),
+    EmojiOption('⌚', 'watch smartwatch wearable time'),
+    EmojiOption('🔋', 'battery power charge energy'),
+    EmojiOption('🔌', 'plug power cable charger'),
+    EmojiOption('📺', 'television tv screen display'),
+    EmojiOption('🛰️', 'satellite signal network'),
+  ]),
+  EmojiGroup('Fashion and beauty', [
+    EmojiOption('👗', 'dress clothing fashion women'),
+    EmojiOption('👕', 'shirt tshirt clothing top'),
+    EmojiOption('👖', 'jeans trousers pants clothing'),
+    EmojiOption('👟', 'shoes sneakers trainers footwear'),
+    EmojiOption('👜', 'handbag purse bag accessory'),
+    EmojiOption('🧢', 'cap hat headwear'),
+    EmojiOption('🕶️', 'sunglasses glasses eyewear'),
+    EmojiOption('💄', 'lipstick makeup cosmetics beauty'),
+    EmojiOption('💅', 'nails manicure beauty polish'),
+    EmojiOption('🧴', 'lotion skincare bottle cosmetics'),
+    EmojiOption('🪞', 'mirror beauty reflection'),
+    EmojiOption('💍', 'ring jewellery jewelry gem'),
+    EmojiOption('⌛', 'hourglass time waiting'),
+    EmojiOption('🧣', 'scarf winter clothing accessory'),
+  ]),
+  EmojiGroup('Sport and outdoors', [
+    EmojiOption('⚽', 'football soccer sport ball'),
+    EmojiOption('🏀', 'basketball sport ball'),
+    EmojiOption('🏋️', 'gym fitness weights workout'),
+    EmojiOption('🚴', 'cycling bike bicycle sport'),
+    EmojiOption('🏕️', 'camping outdoors tent nature'),
+    EmojiOption('🎣', 'fishing outdoors rod'),
+    EmojiOption('🥾', 'boots hiking outdoors footwear'),
+    EmojiOption('🏊', 'swimming pool water sport'),
+    EmojiOption('🧘', 'yoga wellness fitness calm'),
+    EmojiOption('🎒', 'backpack bag travel school'),
+  ]),
+  EmojiGroup('Kids, pets and hobbies', [
+    EmojiOption('🧸', 'toy teddy bear kids children'),
+    EmojiOption('🍼', 'baby bottle infant kids'),
+    EmojiOption('🐶', 'dog pet puppy animal'),
+    EmojiOption('🐱', 'cat pet kitten animal'),
+    EmojiOption('🐟', 'fish aquarium pet'),
+    EmojiOption('🎨', 'art paint craft hobby creative'),
+    EmojiOption('🧵', 'thread sewing craft textile'),
+    EmojiOption('🎵', 'music note audio song'),
+    EmojiOption('📚', 'books reading study education'),
+    EmojiOption('🧩', 'puzzle game toy hobby'),
+  ]),
+  EmojiGroup('Tools, car and workshop', [
+    EmojiOption('🔧', 'wrench tool repair spanner'),
+    EmojiOption('🔨', 'hammer tool build repair'),
+    EmojiOption('🪛', 'screwdriver tool repair'),
+    EmojiOption('🧰', 'toolbox tools repair kit'),
+    EmojiOption('🚗', 'car vehicle auto automotive'),
+    EmojiOption('🏍️', 'motorcycle bike vehicle'),
+    EmojiOption('🛞', 'tyre tire wheel car'),
+    EmojiOption('⛽', 'fuel petrol gas station car'),
+    EmojiOption('🪚', 'saw tool woodwork workshop'),
+    EmojiOption('📏', 'ruler measure tool'),
+  ]),
+  EmojiGroup('Health and office', [
+    EmojiOption('🩺', 'health medical doctor care'),
+    EmojiOption('💊', 'medicine pill health pharmacy'),
+    EmojiOption('🧼', 'soap hygiene cleaning wash'),
+    EmojiOption('😷', 'mask health protection'),
+    EmojiOption('✏️', 'pencil write office stationery'),
+    EmojiOption('📎', 'clip office stationery paper'),
+    EmojiOption('📁', 'folder office files documents'),
+    EmojiOption('🗓️', 'calendar date schedule planner'),
+    EmojiOption('📈', 'chart growth analytics trending'),
+    EmojiOption('🏢', 'office building business work'),
+  ]),
+  EmojiGroup('Marks and seasons', [
+    EmojiOption('❤️', 'heart love favourite favorite'),
+    EmojiOption('🌙', 'moon night ramadan crescent'),
+    EmojiOption('🕌', 'mosque ramadan eid islamic'),
+    EmojiOption('🌸', 'flower spring blossom season'),
+    EmojiOption('☀️', 'sun summer hot season'),
+    EmojiOption('❄️', 'snow winter cold season'),
+    EmojiOption('🍂', 'autumn fall leaves season'),
+    EmojiOption('🎉', 'party celebration festive event'),
+    EmojiOption('🎊', 'confetti celebration party'),
+    EmojiOption('🏆', 'trophy best winner award top'),
+    EmojiOption('✅', 'check done approved verified'),
+    EmojiOption('🌍', 'globe world international earth'),
+    EmojiOption('🔷', 'shape diamond blue marker'),
+    EmojiOption('◆', 'shape diamond marker plain'),
+  ]),
+];

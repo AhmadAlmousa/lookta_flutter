@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
+import 'package:lookta/app/theme/lookta_tokens.dart';
 import 'package:lookta/core/transport/image_edit_contract.dart';
 import 'package:lookta/features/curator/application/curator_providers.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
@@ -210,6 +211,73 @@ void main() {
       );
       expect(accept.onPressed, isNull);
       expect(repository.instruction, isNull);
+    });
+  });
+
+  group('Gallery controls', () {
+    testWidgets('ordering is a drag handle, not a pair of arrow buttons', (
+      tester,
+    ) async {
+      // Two buttons that each moved an image one place meant four taps to
+      // bring the fifth photograph to the front, and they took the width the
+      // remaining controls now share on one line.
+      await tester.pumpWidget(
+        _Harness(media: const [_sourceImage, _generatedImage]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Move earlier'), findsNothing);
+      expect(find.byTooltip('Move later'), findsNothing);
+      expect(find.byType(ReorderableDragStartListener), findsNWidgets(2));
+      expect(find.byTooltip('Drag to reorder'), findsNWidgets(2));
+    });
+
+    testWidgets('the hero star is filled and amber; the others are not', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _Harness(media: const [_sourceImage, _generatedImage]),
+      );
+      await tester.pumpAndSettle();
+
+      // The hero is the first image in this fixture.
+      final hero = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.star_rounded),
+          matching: find.byType(IconButton),
+        ),
+      );
+      final context = tester.element(find.byType(ProductEditorPage).first);
+      expect(hero.color, context.lookta.warning);
+      // Already the hero, so there is nothing to press — but it must still
+      // read as chosen rather than as unavailable.
+      expect(hero.onPressed, isNull);
+      expect(
+        hero.style?.foregroundColor?.resolve({WidgetState.disabled}),
+        context.lookta.warning,
+      );
+
+      // The image that is not the hero offers the outlined star instead.
+      expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+      expect(find.byTooltip('Make hero image'), findsOneWidget);
+    });
+
+    testWidgets('every control sits on one row per image', (tester) async {
+      await tester.pumpWidget(_Harness(media: const [_sourceImage]));
+      await tester.pumpAndSettle();
+
+      // Star, crop, AI edit — hiding is withheld because this is the only
+      // visible image and the product would have no hero to publish.
+      for (final tooltip in ['Crop image', 'Edit image with AI']) {
+        expect(find.byTooltip(tooltip), findsOneWidget);
+      }
+      final hide = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.visibility_outlined),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(hide.onPressed, isNull);
     });
   });
 }

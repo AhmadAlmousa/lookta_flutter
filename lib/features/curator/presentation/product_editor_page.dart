@@ -1365,6 +1365,15 @@ class _Gallery extends StatelessWidget {
               context,
             ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
           ),
+          if (editable && media.length > 1) ...[
+            const SizedBox(height: 10),
+            Text(
+              context.l10n.dragImagesToReorder,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            ),
+          ],
           const SizedBox(height: 14),
           if (media.isEmpty)
             Text(
@@ -1372,23 +1381,34 @@ class _Gallery extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyMedium,
             )
           else
-            for (final (index, item) in media.indexed)
-              _MediaRow(
-                key: ValueKey(item.key),
-                item: item,
-                position: index,
-                total: media.length,
-                editable: editable,
-                previewUrl: item.storagePath == null
-                    ? item.sourceUrl
-                    : generatedUrls[item.storagePath],
-                onMove: onMove,
-                onHero: onHero,
-                onToggleHidden: onToggleHidden,
-                onCrop: onCrop,
-                onEditImage: onEditImage,
-                canHide: visibleMedia(media).length > 1,
-              ),
+            // Dragging replaced a pair of arrow buttons per row. Two buttons
+            // that each moved an image one place meant four taps to move the
+            // fifth photograph to the front, and they took the width that the
+            // remaining controls now share on one line.
+            ReorderableListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              onReorderItem: onMove,
+              children: [
+                for (final (index, item) in media.indexed)
+                  _MediaRow(
+                    key: ValueKey(item.key),
+                    item: item,
+                    position: index,
+                    total: media.length,
+                    editable: editable,
+                    previewUrl: item.storagePath == null
+                        ? item.sourceUrl
+                        : generatedUrls[item.storagePath],
+                    onHero: onHero,
+                    onToggleHidden: onToggleHidden,
+                    onCrop: onCrop,
+                    onEditImage: onEditImage,
+                    canHide: visibleMedia(media).length > 1,
+                  ),
+              ],
+            ),
           if (editable) ...[
             const SizedBox(height: 14),
             _AddImageByUrl(onAdd: onAdd),
@@ -1468,13 +1488,19 @@ class _AddImageByUrlState extends State<_AddImageByUrl> {
   }
 }
 
+/// Width below which the controls sit under the caption rather than beside it.
+///
+/// They stay one line either way; only where that line goes changes. Below
+/// this measure the caption would be squeezed to a couple of words to keep the
+/// icons on the same line as it, which costs more than the extra row does.
+const _mediaControlsBreakpoint = 560.0;
+
 class _MediaRow extends StatelessWidget {
   const _MediaRow({
     required this.item,
     required this.position,
     required this.total,
     required this.editable,
-    required this.onMove,
     required this.onHero,
     required this.onToggleHidden,
     required this.onCrop,
@@ -1495,7 +1521,6 @@ class _MediaRow extends StatelessWidget {
   /// Whether hiding this image would still leave the product an image.
   final bool canHide;
 
-  final void Function(int from, int to) onMove;
   final ValueChanged<String> onHero;
   final ValueChanged<String> onToggleHidden;
   final ValueChanged<CuratorMedia> onCrop;
@@ -1506,11 +1531,67 @@ class _MediaRow extends StatelessWidget {
     final framing = item.crop == null
         ? context.l10n.imageFullFrame
         : context.l10n.imageCropped;
+    final caption = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          // Stated in words so neither the hero nor a generated image is
+          // signalled by position or colour alone.
+          [
+            if (item.isHero)
+              context.l10n.heroImage
+            else
+              context.l10n.imagePosition(position + 1, total),
+            framing,
+            if (item.isGenerated) context.l10n.generatedImageLabel,
+            if (item.isHidden) context.l10n.hiddenImageLabel,
+          ].join(' · '),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        if (item.isGenerated) ...[
+          const SizedBox(height: 2),
+          Text(
+            context.l10n.generatedImageCaution,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          ),
+        ],
+      ],
+    );
+    final controls = editable
+        ? _MediaControls(
+            item: item,
+            canHide: canHide,
+            onHero: onHero,
+            onToggleHidden: onToggleHidden,
+            onCrop: onCrop,
+            onEditImage: onEditImage,
+          )
+        : null;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (editable)
+            // The handle is its own control rather than the whole row: the row
+            // holds five buttons, and a drag that starts anywhere would make
+            // every one of them feel unreliable to press.
+            ReorderableDragStartListener(
+              index: position,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 30, right: 4),
+                child: Tooltip(
+                  message: context.l10n.dragImageHandle,
+                  child: Icon(
+                    Icons.drag_indicator,
+                    color: context.lookta.mutedInk,
+                  ),
+                ),
+              ),
+            ),
           SizedBox(
             width: 84,
             height: 84,
@@ -1530,98 +1611,142 @@ class _MediaRow extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  // Stated in words so neither the hero nor a generated image
-                  // is signalled by position or colour alone.
-                  [
-                    if (item.isHero)
-                      context.l10n.heroImage
-                    else
-                      context.l10n.imagePosition(position + 1, total),
-                    framing,
-                    if (item.isGenerated) context.l10n.generatedImageLabel,
-                    if (item.isHidden) context.l10n.hiddenImageLabel,
-                  ].join(' · '),
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                if (item.isGenerated) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    context.l10n.generatedImageCaution,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: context.lookta.mutedInk,
-                    ),
-                  ),
-                ],
-                if (editable) ...[
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 4,
-                    children: [
-                      IconButton(
-                        onPressed: position == 0
-                            ? null
-                            : () => onMove(position, position - 1),
-                        icon: const Icon(Icons.arrow_upward),
-                        tooltip: context.l10n.moveImageEarlier,
-                      ),
-                      IconButton(
-                        onPressed: position == total - 1
-                            ? null
-                            : () => onMove(position, position + 1),
-                        icon: const Icon(Icons.arrow_downward),
-                        tooltip: context.l10n.moveImageLater,
-                      ),
-                      IconButton(
-                        onPressed: item.isHero || item.isHidden
-                            ? null
-                            : () => onHero(item.key),
-                        icon: const Icon(Icons.star_outline_rounded),
-                        tooltip: context.l10n.makeHeroImage,
-                      ),
-                      IconButton(
-                        onPressed: () => onCrop(item),
-                        icon: const Icon(Icons.crop_rotate_outlined),
-                        tooltip: context.l10n.cropImage,
-                      ),
-                      // Offered only on a provider photograph: editing a
-                      // generated image would compound one model's invention
-                      // with another's, and the source evidence would be two
-                      // steps away rather than one.
-                      if (onEditImage != null && !item.isGenerated)
-                        IconButton(
-                          onPressed: () => onEditImage!(item),
-                          icon: const Icon(Icons.auto_fix_high_outlined),
-                          tooltip: context.l10n.editImageWithAi,
-                        ),
-                      // Hiding rather than deleting, so a misjudged tap costs
-                      // one more tap rather than the row, its position and its
-                      // crop. The last visible image cannot be hidden: the
-                      // product would have no hero to publish.
-                      IconButton(
-                        onPressed: item.isHidden || canHide
-                            ? () => onToggleHidden(item.key)
-                            : null,
-                        icon: Icon(
-                          item.isHidden
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                        ),
-                        tooltip: item.isHidden
-                            ? context.l10n.showImage
-                            : context.l10n.hideImage,
-                      ),
-                    ],
-                  ),
-                ],
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                if (controls == null) return caption;
+                return constraints.maxWidth >= _mediaControlsBreakpoint
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(child: caption),
+                          const SizedBox(width: 8),
+                          controls,
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          caption,
+                          const SizedBox(height: 4),
+                          controls,
+                        ],
+                      );
+              },
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The gallery actions for one image, on one line.
+///
+/// Compact by design: four buttons at the default 48-point measure took more
+/// width than the caption beside them, which is what pushed the ordering
+/// arrows onto a second line in the first place. The tap targets stay at 40
+/// with the row's own padding around them, and each carries a tooltip, so
+/// nothing is identified by its glyph alone.
+class _MediaControls extends StatelessWidget {
+  const _MediaControls({
+    required this.item,
+    required this.canHide,
+    required this.onHero,
+    required this.onToggleHidden,
+    required this.onCrop,
+    required this.onEditImage,
+  });
+
+  final CuratorMedia item;
+  final bool canHide;
+  final ValueChanged<String> onHero;
+  final ValueChanged<String> onToggleHidden;
+  final ValueChanged<CuratorMedia> onCrop;
+  final ValueChanged<CuratorMedia>? onEditImage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Filled and amber once this is the hero, outlined otherwise. The
+        // label beside it still says "Hero image", so the colour confirms the
+        // state rather than being the only thing that carries it.
+        _MediaAction(
+          icon: item.isHero ? Icons.star_rounded : Icons.star_outline_rounded,
+          color: item.isHero ? context.lookta.warning : null,
+          tooltip: item.isHero
+              ? context.l10n.heroImage
+              : context.l10n.makeHeroImage,
+          onPressed: item.isHero || item.isHidden
+              ? null
+              : () => onHero(item.key),
+        ),
+        _MediaAction(
+          icon: Icons.crop_rotate_outlined,
+          tooltip: context.l10n.cropImage,
+          onPressed: () => onCrop(item),
+        ),
+        // Offered only on a provider photograph: editing a generated image
+        // would compound one model's invention with another's, and the source
+        // evidence would be two steps away rather than one.
+        if (onEditImage != null && !item.isGenerated)
+          _MediaAction(
+            icon: Icons.auto_fix_high_outlined,
+            tooltip: context.l10n.editImageWithAi,
+            onPressed: () => onEditImage!(item),
+          ),
+        // Hiding rather than deleting, so a misjudged tap costs one more tap
+        // rather than the row, its position and its crop. The last visible
+        // image cannot be hidden: the product would have no hero to publish.
+        _MediaAction(
+          icon: item.isHidden
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined,
+          tooltip: item.isHidden
+              ? context.l10n.showImage
+              : context.l10n.hideImage,
+          onPressed: item.isHidden || canHide
+              ? () => onToggleHidden(item.key)
+              : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// One compact gallery button.
+class _MediaAction extends StatelessWidget {
+  const _MediaAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.color,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  /// Accent for a button whose state is worth seeing at a glance.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 22),
+      color: color,
+      tooltip: tooltip,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      padding: EdgeInsets.zero,
+      // A disabled hero star must still read as chosen: the button is
+      // unpressable *because* it is already the hero, so dimming it would say
+      // the opposite of what is true.
+      style: color == null
+          ? null
+          : IconButton.styleFrom(disabledForegroundColor: color),
     );
   }
 }
