@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/foundation/retry_policy.dart';
 import '../../../core/transport/contract_validation.dart';
+import '../domain/block_style.dart';
 import '../domain/catalog_item.dart';
 import '../domain/discovery_models.dart';
 import 'discovery_repository.dart';
@@ -218,6 +219,7 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
           columnSpan: _nullableNonNegativeInteger(json, 'column_span') ?? 12,
           rowSpan: _nullableNonNegativeInteger(json, 'row_span') ?? 1,
           media: BlockMedia.fromJson(json['media']),
+          style: BlockStyle.fromJson(json['style']),
         );
       }),
     );

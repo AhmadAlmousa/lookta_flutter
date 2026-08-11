@@ -1363,6 +1363,64 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**11 August 2026 — the whole vocabulary, and the console page that composed
+Home is retired (decision 36, phases 4 and 5 of six)**
+
+- **The style vocabulary is validated in the database, not only in the
+  editor.** `private.homepage_style_is_valid` refuses any key it does not know
+  and any value outside its set, and backs a check constraint — so a script, a
+  future client, or a revision restored from a build that allowed more are all
+  refused at the boundary that stores the row. Verified live: a hex colour, a
+  pixel length, an unknown value and a wrong type are each rejected; every one
+  of the eleven keys accepts its whole set.
+- **The rule that buys the freedom: every value is an enum resolving through
+  the theme — never a colour, never a length.** Because no author can type a
+  colour, contrast cannot be authored wrong; because no author can type a
+  length, nothing breaks in Arabic, in dark mode, at a large text scale, or on
+  a narrow phone. A test asserts no emittable value parses as a hex or a
+  measurement, which is the property the whole design rests on.
+- **One contrast failure is not authorable at all.** White type on a
+  photograph nobody chose for its legibility is the thing a palette cannot
+  prevent, so `effectiveOverlay` refuses to return `none` under a title that
+  sits on the image, and the control offering it is disabled with the reason
+  stated.
+- **`contracts/homepage_style_vocabulary.json` holds the two copies
+  together**, the same way the block matrix already does: generated from the
+  validator, verified against it live, and asserted in Dart. Without it the
+  first symptom of a drift is a block an administrator styled and then could
+  not save.
+- **A regression the tests caught, and it would have been permanent.** Adding
+  `style` made the block payload nested, and `_sameBlock` compared it with
+  `mapEquals`, which is shallow — so every block differed from itself. The
+  editor would have claimed unsaved work forever and grown the undo stack on
+  edits that changed nothing. Now compared through `jsonEncode`.
+- **Two layout bugs, also caught by tests.** `_BlockArtwork` put a fixed-height
+  image above a title in a Column, which overflowed anything that bounded it —
+  the row span is the height of the *whole* block, so a title below now takes
+  its share from the artwork. And the edit canvas was forcing every block to
+  the placeholder's exact height with `Positioned.fill`; the placeholder is a
+  floor, not a cage.
+- **The remaining four presentations.** Spotlight and marquee are their own
+  shapes; list is the answer for a narrow block that still has to say what is
+  in it, because a grid at four columns gives a card eighty points and no
+  title. A carousel renders as a rail until its animation exists — the same
+  content and the same gesture without the timer, which is honest rather than
+  absent. A marquee does **not** scroll: moving text is unreadable to some
+  people and `prefers-reduced-motion` would disable it for others, leaving a
+  design that only works for part of the audience.
+- **Targets, titles, scheduling, markets and revisions.** One repository read
+  serves six pickers, because the picker needs two strings from each of six
+  unrelated tables. Scheduling is per block rather than per layout, so a
+  Ramadan banner expires without anyone republishing the page around it.
+  Switching market discards unsaved work and asks first — a draft belongs to
+  one market. Restoring a revision copies it into the draft and is undoable,
+  and deliberately never publishes.
+- **`/admin/homepage` is retired.** The route is kept rather than deleted so a
+  bookmark lands somewhere that explains itself instead of on a 404 that reads
+  like the feature was removed.
+- `dart analyze lib test integration_test`: passed. `dart format`: no changes.
+  `flutter test`: 940 passed.
+
 **11 August 2026 — Home becomes something you arrange (decision 36, phase 3 of
 six)**
 

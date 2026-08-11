@@ -11,8 +11,10 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../application/homepage_editor_controller.dart';
+import '../data/admin_repository.dart';
 import '../domain/homepage_layout_models.dart';
 import 'homepage_editor_overlay.dart';
+import 'homepage_style_controls.dart';
 
 /// What the palette answers with.
 class BlockChoice {
@@ -138,22 +140,38 @@ class _PaletteSheetState extends State<_PaletteSheet> {
 Future<void> showBlockSheet(
   BuildContext context,
   HomepageEditorController controller,
-  String blockId,
-) {
+  String blockId, {
+  AdminRepository? repository,
+}) {
   controller.select(blockId);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => _BlockSheet(controller: controller, id: blockId),
+    // Nearly full height: this sheet carries the whole properties surface, and
+    // a half-height sheet would put the style controls behind a scroll nobody
+    // knows is there.
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+    ),
+    builder: (context) => _BlockSheet(
+      controller: controller,
+      id: blockId,
+      repository: repository,
+    ),
   ).whenComplete(() => controller.select(null));
 }
 
 class _BlockSheet extends StatelessWidget {
-  const _BlockSheet({required this.controller, required this.id});
+  const _BlockSheet({
+    required this.controller,
+    required this.id,
+    this.repository,
+  });
 
   final HomepageEditorController controller;
   final String id;
+  final AdminRepository? repository;
 
   @override
   Widget build(BuildContext context) {
@@ -202,6 +220,39 @@ class _BlockSheet extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
+                  // The target first: it is the question with a real answer,
+                  // and the one thing standing between this block and a
+                  // publish.
+                  if (block.source.needsTarget) ...[
+                    _TargetPicker(
+                      controller: controller,
+                      block: block,
+                      repository: repository,
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                  if (block.source == BlockSource.query) ...[
+                    _Label(context.l10n.blockTargetLabel),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final key in queryKeys)
+                          ChoiceChip(
+                            label: Text(_queryLabel(context, key)),
+                            selected: block.queryKey == key,
+                            onSelected: (_) => controller.update(
+                              id,
+                              (current) => current.copyWith(queryKey: key),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                  _TitleFields(controller: controller, block: block),
+                  const SizedBox(height: 20),
                   _Label(context.l10n.blockLookLabel),
                   const SizedBox(height: 8),
                   Wrap(
@@ -268,6 +319,29 @@ class _BlockSheet extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
+                  if (block.source.hasProducts &&
+                      block.look != BlockLook.tile &&
+                      block.look != BlockLook.banner) ...[
+                    _Label(context.l10n.blockProductLimit),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final limit in const [4, 6, 8, 12, 16, 24])
+                          ChoiceChip(
+                            label: Text('$limit'),
+                            selected: block.productLimit == limit,
+                            onSelected: (_) => controller.update(
+                              id,
+                              (current) =>
+                                  current.copyWith(productLimit: limit),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(context.l10n.show),
@@ -275,6 +349,19 @@ class _BlockSheet extends StatelessWidget {
                     onChanged: (value) => controller.update(
                       id,
                       (current) => current.copyWith(isVisible: value),
+                    ),
+                  ),
+                  _Schedule(controller: controller, block: block),
+                  const Divider(height: 32),
+                  _Label(context.l10n.blockStyleSection),
+                  const SizedBox(height: 10),
+                  BlockStyleControls(
+                    style: block.style,
+                    showsArtwork: block.look.drawsArtwork,
+                    showsProducts: block.source.hasProducts,
+                    onChanged: (style) => controller.update(
+                      id,
+                      (current) => current.copyWith(style: style),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -322,4 +409,325 @@ class _Label extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Picks the category, collection, campaign, product, curator or tag.
+///
+/// Loaded on demand rather than up front: six tables' worth of options is a
+/// lot to fetch for an administrator who only came to change a width.
+class _TargetPicker extends StatefulWidget {
+  const _TargetPicker({
+    required this.controller,
+    required this.block,
+    required this.repository,
+  });
+
+  final HomepageEditorController controller;
+  final HomepageDraftBlock block;
+  final AdminRepository? repository;
+
+  @override
+  State<_TargetPicker> createState() => _TargetPickerState();
+}
+
+class _TargetPickerState extends State<_TargetPicker> {
+  Future<List<BlockTargetOption>>? _options;
+  BlockSource? _loadedFor;
+
+  @override
+  Widget build(BuildContext context) {
+    final repository = widget.repository;
+    if (_loadedFor != widget.block.source) {
+      _loadedFor = widget.block.source;
+      _options = repository?.fetchBlockTargets(widget.block.source);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Label(context.l10n.blockTargetLabel),
+        const SizedBox(height: 8),
+        FutureBuilder<List<BlockTargetOption>>(
+          future: _options,
+          builder: (context, snapshot) {
+            if (_options == null) {
+              return Text(context.l10n.blockTargetEmpty);
+            }
+            if (!snapshot.hasData) {
+              return const LinearProgressIndicator(minHeight: 2);
+            }
+            final options = snapshot.data!;
+            if (options.isEmpty) {
+              return Text(context.l10n.blockTargetEmpty);
+            }
+            return DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _selectedId(widget.block),
+              decoration: InputDecoration(
+                labelText: context.l10n.blockTargetChoose,
+                helperText: widget.block.isComplete
+                    ? null
+                    : context.l10n.blockTargetNone,
+              ),
+              items: [
+                for (final option in options)
+                  DropdownMenuItem(
+                    value: option.id,
+                    child: Text(option.label, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (value) => widget.controller.update(
+                widget.block.id,
+                (current) => _withTarget(current, value),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// The identifier currently held for whichever target this source uses.
+String? _selectedId(HomepageDraftBlock block) => switch (block.source) {
+  BlockSource.category => block.categoryId,
+  BlockSource.collection => block.collectionId,
+  BlockSource.campaign => block.campaignId,
+  BlockSource.product => block.productId,
+  BlockSource.curator => block.curatorId,
+  BlockSource.tag => block.tagId,
+  _ => null,
+};
+
+/// Sets the one target column this source uses, leaving the others null.
+HomepageDraftBlock _withTarget(HomepageDraftBlock block, String? id) =>
+    switch (block.source) {
+      BlockSource.category => block.copyWith(categoryId: id),
+      BlockSource.collection => block.copyWith(collectionId: id),
+      BlockSource.campaign => block.copyWith(campaignId: id),
+      BlockSource.product => block.copyWith(productId: id),
+      BlockSource.curator => block.copyWith(curatorId: id),
+      BlockSource.tag => block.copyWith(tagId: id),
+      _ => block,
+    };
+
+/// Arabic and English titles, in that order.
+///
+/// Arabic first because it is the catalogue's primary language, and the field
+/// an editor fills. English is the only other language this build authors.
+class _TitleFields extends StatefulWidget {
+  const _TitleFields({required this.controller, required this.block});
+
+  final HomepageEditorController controller;
+  final HomepageDraftBlock block;
+
+  @override
+  State<_TitleFields> createState() => _TitleFieldsState();
+}
+
+class _TitleFieldsState extends State<_TitleFields> {
+  late final _arabic = TextEditingController(text: widget.block.title);
+  late final _english = TextEditingController(text: widget.block.titleEnglish);
+
+  @override
+  void dispose() {
+    _arabic.dispose();
+    _english.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        TextField(
+          controller: _arabic,
+          textDirection: TextDirection.rtl,
+          decoration: InputDecoration(labelText: context.l10n.blockTitleArabic),
+          onChanged: (value) => widget.controller.update(
+            widget.block.id,
+            (current) => current.copyWith(title: value),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _english,
+          textDirection: TextDirection.ltr,
+          decoration: InputDecoration(
+            labelText: context.l10n.blockTitleEnglish,
+          ),
+          onChanged: (value) => widget.controller.update(
+            widget.block.id,
+            (current) => current.copyWith(titleEnglish: value),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// When a block starts and stops showing.
+///
+/// Per block rather than per layout, so a Ramadan banner can expire on its own
+/// without anyone republishing the page around it.
+class _Schedule extends StatelessWidget {
+  const _Schedule({required this.controller, required this.block});
+
+  final HomepageEditorController controller;
+  final HomepageDraftBlock block;
+
+  Future<void> _pick(BuildContext context, {required bool isStart}) async {
+    final now = DateTime.now();
+    final initial = (isStart ? block.startsAt : block.endsAt) ?? now;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 5),
+    );
+    if (picked == null) return;
+    controller.update(
+      block.id,
+      (current) => isStart
+          ? current.copyWith(startsAt: picked)
+          : current.copyWith(endsAt: picked),
+    );
+  }
+
+  String _label(BuildContext context, DateTime? value) => value == null
+      ? context.l10n.blockScheduleAlways
+      : MaterialLocalizations.of(context).formatMediumDate(value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Label(context.l10n.blockSchedule),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _pick(context, isStart: true),
+                icon: const Icon(Icons.event_available_outlined, size: 16),
+                label: Text(
+                  '${context.l10n.blockScheduleFrom}: '
+                  '${_label(context, block.startsAt)}',
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _pick(context, isStart: false),
+                icon: const Icon(Icons.event_busy_outlined, size: 16),
+                label: Text(
+                  '${context.l10n.blockScheduleUntil}: '
+                  '${_label(context, block.endsAt)}',
+                ),
+              ),
+              if (block.startsAt != null || block.endsAt != null)
+                TextButton(
+                  onPressed: () => controller.update(
+                    block.id,
+                    (current) => current.copyWith(startsAt: null, endsAt: null),
+                  ),
+                  child: Text(context.l10n.blockScheduleAlways),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _queryLabel(BuildContext context, String key) => switch (key) {
+  'newest' => context.l10n.queryNewest,
+  'most_saved' => context.l10n.queryMostSaved,
+  'biggest_discount' => context.l10n.queryBiggestDiscount,
+  _ => context.l10n.queryTrending,
+};
+
+/// Past publishes, offered for copying back into the draft.
+///
+/// Restoring never publishes on its own. The point of keeping revisions is to
+/// look at one again, and a restore that went straight to shoppers would make
+/// the history the most dangerous control in the console.
+Future<String?> showRevisionHistory(
+  BuildContext context, {
+  required AdminRepository? repository,
+  required String? countryCode,
+}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l10n.revisionHistory,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+            FutureBuilder<List<HomepageRevision>>(
+              future: repository?.fetchHomepageRevisions(
+                countryCode: countryCode,
+              ),
+              builder: (context, snapshot) {
+                if (repository == null) {
+                  return Text(context.l10n.revisionEmpty);
+                }
+                if (!snapshot.hasData) {
+                  return const LinearProgressIndicator(minHeight: 2);
+                }
+                final revisions = snapshot.data!;
+                if (revisions.isEmpty) {
+                  return Text(context.l10n.revisionEmpty);
+                }
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final revision in revisions)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          revision.label.isEmpty
+                              ? context.l10n.revisionPublishedAt(
+                                  revision.publishedAt == null
+                                      ? '—'
+                                      : MaterialLocalizations.of(
+                                          context,
+                                        ).formatMediumDate(
+                                          revision.publishedAt!,
+                                        ),
+                                )
+                              : revision.label,
+                        ),
+                        subtitle: revision.publishedAt == null
+                            ? null
+                            : Text(
+                                MaterialLocalizations.of(
+                                  context,
+                                ).formatMediumDate(revision.publishedAt!),
+                              ),
+                        trailing: TextButton(
+                          onPressed: () =>
+                              Navigator.of(context).pop(revision.id),
+                          child: Text(context.l10n.revisionRestore),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

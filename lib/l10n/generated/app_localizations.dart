@@ -5006,6 +5006,456 @@ abstract class AppLocalizations {
   /// **'Biggest discount'**
   String get queryBiggestDiscount;
 
+  /// No description provided for @blockTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Points at'**
+  String get blockTargetLabel;
+
+  /// No description provided for @blockTargetChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what this shows'**
+  String get blockTargetChoose;
+
+  /// No description provided for @blockTargetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing chosen yet'**
+  String get blockTargetNone;
+
+  /// No description provided for @blockTargetEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing of this kind to choose yet.'**
+  String get blockTargetEmpty;
+
+  /// No description provided for @blockTitleArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (Arabic)'**
+  String get blockTitleArabic;
+
+  /// No description provided for @blockTitleEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (English)'**
+  String get blockTitleEnglish;
+
+  /// No description provided for @blockProductLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'How many products'**
+  String get blockProductLimit;
+
+  /// No description provided for @blockSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows between'**
+  String get blockSchedule;
+
+  /// No description provided for @blockScheduleFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get blockScheduleFrom;
+
+  /// No description provided for @blockScheduleUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get blockScheduleUntil;
+
+  /// No description provided for @blockScheduleAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get blockScheduleAlways;
+
+  /// No description provided for @blockStyleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get blockStyleSection;
+
+  /// No description provided for @styleAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get styleAccent;
+
+  /// No description provided for @styleSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get styleSurface;
+
+  /// No description provided for @styleImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get styleImage;
+
+  /// No description provided for @styleFocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Focal point'**
+  String get styleFocal;
+
+  /// No description provided for @styleOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay'**
+  String get styleOverlay;
+
+  /// No description provided for @styleTextPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Title position'**
+  String get styleTextPlacement;
+
+  /// No description provided for @styleTextScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Title size'**
+  String get styleTextScale;
+
+  /// No description provided for @styleAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get styleAspect;
+
+  /// No description provided for @styleCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners'**
+  String get styleCorner;
+
+  /// No description provided for @styleEmphasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get styleEmphasis;
+
+  /// No description provided for @styleContent.
+  ///
+  /// In en, this message translates to:
+  /// **'What it shows'**
+  String get styleContent;
+
+  /// No description provided for @styleOverlayLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'A title over an image always keeps a scrim: it is the one contrast the theme cannot guarantee on its own.'**
+  String get styleOverlayLocked;
+
+  /// No description provided for @accentNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get accentNone;
+
+  /// No description provided for @accentCoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get accentCoral;
+
+  /// No description provided for @accentLime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lime'**
+  String get accentLime;
+
+  /// No description provided for @accentOlive.
+  ///
+  /// In en, this message translates to:
+  /// **'Olive'**
+  String get accentOlive;
+
+  /// No description provided for @accentBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentBlue;
+
+  /// No description provided for @accentPlum.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get accentPlum;
+
+  /// No description provided for @accentTerracotta.
+  ///
+  /// In en, this message translates to:
+  /// **'Terracotta'**
+  String get accentTerracotta;
+
+  /// No description provided for @surfacePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get surfacePaper;
+
+  /// No description provided for @surfaceCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get surfaceCard;
+
+  /// No description provided for @surfaceSunk.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunk'**
+  String get surfaceSunk;
+
+  /// No description provided for @surfaceAccentWash.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent wash'**
+  String get surfaceAccentWash;
+
+  /// No description provided for @surfaceImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image only'**
+  String get surfaceImage;
+
+  /// No description provided for @imageArtwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Its own artwork'**
+  String get imageArtwork;
+
+  /// No description provided for @imageFirstProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'First product'**
+  String get imageFirstProduct;
+
+  /// No description provided for @imageUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get imageUploaded;
+
+  /// No description provided for @fitCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get fitCover;
+
+  /// No description provided for @fitContain.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get fitContain;
+
+  /// No description provided for @overlayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get overlayNone;
+
+  /// No description provided for @overlayScrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Even'**
+  String get overlayScrim;
+
+  /// No description provided for @overlayGradientBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'From the bottom'**
+  String get overlayGradientBottom;
+
+  /// No description provided for @overlayGradientStart.
+  ///
+  /// In en, this message translates to:
+  /// **'From the corner'**
+  String get overlayGradientStart;
+
+  /// No description provided for @placementBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Below the image'**
+  String get placementBelow;
+
+  /// No description provided for @placementOverTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the top'**
+  String get placementOverTop;
+
+  /// No description provided for @placementOverBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the bottom'**
+  String get placementOverBottom;
+
+  /// No description provided for @placementOverCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the centre'**
+  String get placementOverCenter;
+
+  /// No description provided for @scaleSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get scaleSmall;
+
+  /// No description provided for @scaleMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get scaleMedium;
+
+  /// No description provided for @scaleLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get scaleLarge;
+
+  /// No description provided for @scaleExtraLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hero'**
+  String get scaleExtraLarge;
+
+  /// No description provided for @aspectAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get aspectAuto;
+
+  /// No description provided for @aspectSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get aspectSquare;
+
+  /// No description provided for @aspectPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get aspectPortrait;
+
+  /// No description provided for @aspectLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get aspectLandscape;
+
+  /// No description provided for @aspectPanorama.
+  ///
+  /// In en, this message translates to:
+  /// **'Panorama'**
+  String get aspectPanorama;
+
+  /// No description provided for @cornerTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get cornerTheme;
+
+  /// No description provided for @cornerSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get cornerSquare;
+
+  /// No description provided for @cornerRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get cornerRound;
+
+  /// No description provided for @emphasisFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get emphasisFlat;
+
+  /// No description provided for @emphasisLifted.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifted'**
+  String get emphasisLifted;
+
+  /// No description provided for @showPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get showPrice;
+
+  /// No description provided for @showCurator.
+  ///
+  /// In en, this message translates to:
+  /// **'Curator'**
+  String get showCurator;
+
+  /// No description provided for @showCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Product count'**
+  String get showCount;
+
+  /// No description provided for @showViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'\"View all\" link'**
+  String get showViewAll;
+
+  /// No description provided for @marketLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Market'**
+  String get marketLabel;
+
+  /// No description provided for @marketDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default (every market)'**
+  String get marketDefault;
+
+  /// No description provided for @revisionRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get revisionRestore;
+
+  /// No description provided for @revisionRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision copied into the draft. Nothing is published yet.'**
+  String get revisionRestored;
+
+  /// No description provided for @revisionPublishedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Published {date}'**
+  String revisionPublishedAt(String date);
+
+  /// No description provided for @revisionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No previous revisions yet.'**
+  String get revisionEmpty;
+
+  /// No description provided for @homepageEditorMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Home is now composed on the page itself. Open Home as an administrator and choose \"Edit layout\" to arrange blocks, resize them, and publish when the layout is ready.'**
+  String get homepageEditorMoved;
+
+  /// No description provided for @homepageEditorOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Home'**
+  String get homepageEditorOpen;
+
   /// No description provided for @fieldEmoji.
   ///
   /// In en, this message translates to:

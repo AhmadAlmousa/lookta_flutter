@@ -2923,6 +2923,236 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queryBiggestDiscount => 'Biggest discount';
 
   @override
+  String get blockTargetLabel => 'Points at';
+
+  @override
+  String get blockTargetChoose => 'Choose what this shows';
+
+  @override
+  String get blockTargetNone => 'Nothing chosen yet';
+
+  @override
+  String get blockTargetEmpty => 'There is nothing of this kind to choose yet.';
+
+  @override
+  String get blockTitleArabic => 'Title (Arabic)';
+
+  @override
+  String get blockTitleEnglish => 'Title (English)';
+
+  @override
+  String get blockProductLimit => 'How many products';
+
+  @override
+  String get blockSchedule => 'Shows between';
+
+  @override
+  String get blockScheduleFrom => 'From';
+
+  @override
+  String get blockScheduleUntil => 'Until';
+
+  @override
+  String get blockScheduleAlways => 'Always';
+
+  @override
+  String get blockStyleSection => 'Appearance';
+
+  @override
+  String get styleAccent => 'Accent';
+
+  @override
+  String get styleSurface => 'Background';
+
+  @override
+  String get styleImage => 'Image';
+
+  @override
+  String get styleFocal => 'Focal point';
+
+  @override
+  String get styleOverlay => 'Overlay';
+
+  @override
+  String get styleTextPlacement => 'Title position';
+
+  @override
+  String get styleTextScale => 'Title size';
+
+  @override
+  String get styleAspect => 'Shape';
+
+  @override
+  String get styleCorner => 'Corners';
+
+  @override
+  String get styleEmphasis => 'Depth';
+
+  @override
+  String get styleContent => 'What it shows';
+
+  @override
+  String get styleOverlayLocked =>
+      'A title over an image always keeps a scrim: it is the one contrast the theme cannot guarantee on its own.';
+
+  @override
+  String get accentNone => 'None';
+
+  @override
+  String get accentCoral => 'Coral';
+
+  @override
+  String get accentLime => 'Lime';
+
+  @override
+  String get accentOlive => 'Olive';
+
+  @override
+  String get accentBlue => 'Blue';
+
+  @override
+  String get accentPlum => 'Plum';
+
+  @override
+  String get accentTerracotta => 'Terracotta';
+
+  @override
+  String get surfacePaper => 'Paper';
+
+  @override
+  String get surfaceCard => 'Card';
+
+  @override
+  String get surfaceSunk => 'Sunk';
+
+  @override
+  String get surfaceAccentWash => 'Accent wash';
+
+  @override
+  String get surfaceImage => 'Image only';
+
+  @override
+  String get imageArtwork => 'Its own artwork';
+
+  @override
+  String get imageFirstProduct => 'First product';
+
+  @override
+  String get imageUploaded => 'Uploaded';
+
+  @override
+  String get fitCover => 'Fill';
+
+  @override
+  String get fitContain => 'Fit';
+
+  @override
+  String get overlayNone => 'None';
+
+  @override
+  String get overlayScrim => 'Even';
+
+  @override
+  String get overlayGradientBottom => 'From the bottom';
+
+  @override
+  String get overlayGradientStart => 'From the corner';
+
+  @override
+  String get placementBelow => 'Below the image';
+
+  @override
+  String get placementOverTop => 'Over the top';
+
+  @override
+  String get placementOverBottom => 'Over the bottom';
+
+  @override
+  String get placementOverCenter => 'Over the centre';
+
+  @override
+  String get scaleSmall => 'Small';
+
+  @override
+  String get scaleMedium => 'Medium';
+
+  @override
+  String get scaleLarge => 'Large';
+
+  @override
+  String get scaleExtraLarge => 'Hero';
+
+  @override
+  String get aspectAuto => 'Automatic';
+
+  @override
+  String get aspectSquare => 'Square';
+
+  @override
+  String get aspectPortrait => 'Portrait';
+
+  @override
+  String get aspectLandscape => 'Landscape';
+
+  @override
+  String get aspectPanorama => 'Panorama';
+
+  @override
+  String get cornerTheme => 'Theme';
+
+  @override
+  String get cornerSquare => 'Square';
+
+  @override
+  String get cornerRound => 'Round';
+
+  @override
+  String get emphasisFlat => 'Flat';
+
+  @override
+  String get emphasisLifted => 'Lifted';
+
+  @override
+  String get showPrice => 'Price';
+
+  @override
+  String get showCurator => 'Curator';
+
+  @override
+  String get showCount => 'Product count';
+
+  @override
+  String get showViewAll => '\"View all\" link';
+
+  @override
+  String get marketLabel => 'Market';
+
+  @override
+  String get marketDefault => 'Default (every market)';
+
+  @override
+  String get revisionRestore => 'Restore';
+
+  @override
+  String get revisionRestored =>
+      'Revision copied into the draft. Nothing is published yet.';
+
+  @override
+  String revisionPublishedAt(String date) {
+    return 'Published $date';
+  }
+
+  @override
+  String get revisionEmpty => 'No previous revisions yet.';
+
+  @override
+  String get homepageEditorMoved =>
+      'Home is now composed on the page itself. Open Home as an administrator and choose \"Edit layout\" to arrange blocks, resize them, and publish when the layout is ready.';
+
+  @override
+  String get homepageEditorOpen => 'Open Home';
+
+  @override
   String get fieldEmoji => 'Emoji';
 
   @override

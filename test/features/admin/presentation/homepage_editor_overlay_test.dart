@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
+import 'package:lookta/features/admin/application/admin_providers.dart';
 import 'package:lookta/features/admin/application/homepage_editor_controller.dart';
 import 'package:lookta/features/admin/domain/homepage_layout_models.dart';
 import 'package:lookta/features/admin/presentation/homepage_editor_overlay.dart';
@@ -212,7 +213,13 @@ class _Harness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ProviderScope(
-      overrides: [guestLikesProvider.overrideWith(_FakeGuestLikes.new)],
+      overrides: [
+        guestLikesProvider.overrideWith(_FakeGuestLikes.new),
+        // No backend, matching the controller's own null repository: the
+        // target pickers say there is nothing to choose rather than throwing,
+        // which is exactly what an unconfigured build should do.
+        adminRepositoryProvider.overrideWithValue(null),
+      ],
       child: MaterialApp(
         theme: LooktaTheme.light,
         locale: const Locale('en'),

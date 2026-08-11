@@ -835,7 +835,8 @@ class AdminRepository {
             'id, source_kind, presentation, column_span, row_span, '
             'category_id, collection_id, campaign_id, product_id, '
             'curator_id, tag_id, query_key, static_media, default_title, '
-            'translations, product_limit, is_visible',
+            'translations, product_limit, is_visible, style, '
+            'starts_at, ends_at',
           )
           .eq('layout_id', layout['id'] as Object)
           .order('sort_order', ascending: true);
@@ -877,6 +878,83 @@ class AdminRepository {
         },
       );
       return LayoutChangeSummary.fromJson(response);
+    });
+  }
+
+  /// Past published layouts for one market, newest first.
+  ///
+  /// Archived only: the draft and the live layout are what the editor is
+  /// already showing, and offering to "restore" either of them would be
+  /// offering to do nothing.
+  Future<List<HomepageRevision>> fetchHomepageRevisions({String? countryCode}) {
+    return _guard(() async {
+      final rows = await _client
+          .from('homepage_layouts')
+          .select('id, label, published_at, country_code')
+          .isFilter('owner_id', null)
+          .filter(
+            'country_code',
+            countryCode == null ? 'is' : 'eq',
+            countryCode,
+          )
+          .eq('status', 'archived')
+          .order('published_at', ascending: false)
+          .limit(20);
+      return rows.map(HomepageRevision.fromRow).toList(growable: false);
+    });
+  }
+
+  /// Things a block of [source] may point at, as identifier and label.
+  ///
+  /// One method rather than six typed reads, because the picker needs exactly
+  /// two strings from each of six unrelated tables and six domain models would
+  /// be six shapes to convert back into the same chip.
+  Future<List<BlockTargetOption>> fetchBlockTargets(BlockSource source) {
+    return _guard(() async {
+      final (table, columns, order) = switch (source) {
+        BlockSource.category => (
+          'categories',
+          'id, default_name, slug',
+          'sort_order',
+        ),
+        BlockSource.collection => (
+          'collections',
+          'id, default_title, slug',
+          'default_title',
+        ),
+        BlockSource.campaign => (
+          'product_campaigns',
+          'id, default_title, slug',
+          'default_title',
+        ),
+        BlockSource.product => ('products', 'id, title_ar, slug', 'title_ar'),
+        BlockSource.curator => (
+          'profiles',
+          'id, display_name, role',
+          'display_name',
+        ),
+        BlockSource.tag => ('tags', 'id, default_name, slug', 'slug'),
+        // A query names a sort order and a static block names nothing: both
+        // are chosen from constants rather than from a table.
+        BlockSource.query ||
+        BlockSource.static ||
+        BlockSource.unknown => ('', '', ''),
+      };
+      if (table.isEmpty) return const <BlockTargetOption>[];
+
+      var query = _client.from(table).select(columns);
+      // Only an approved product and an active curator may be featured: a
+      // block pointing at a draft would compose a page a shopper cannot open.
+      if (source == BlockSource.product) {
+        query = query.eq('status', 'approved');
+      }
+      if (source == BlockSource.curator) {
+        query = query.inFilter('role', ['curator', 'administrator']);
+      }
+      final rows = await query.order(order, ascending: true).limit(200);
+      return rows
+          .map((row) => BlockTargetOption.fromRow(source, row))
+          .toList(growable: false);
     });
   }
 

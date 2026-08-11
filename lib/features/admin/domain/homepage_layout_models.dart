@@ -6,6 +6,7 @@
 /// widget. See decision 36.
 library;
 
+import '../../catalog/domain/block_style.dart';
 import '../../catalog/domain/homepage_grid.dart';
 
 /// What a block points at.
@@ -43,6 +44,15 @@ enum BlockSource {
   /// A static block does not: it is artwork and a destination, which is why it
   /// is the only source with no foreign key behind it.
   bool get hasProducts => this != static && this != unknown;
+
+  /// Whether this source is chosen from a table rather than from constants.
+  ///
+  /// A query names a sort order and a static block names its own artwork;
+  /// everything else points at a row somebody else authored.
+  bool get needsTarget => switch (this) {
+    query || static || unknown => false,
+    _ => true,
+  };
 }
 
 /// How a block draws itself.
@@ -63,7 +73,16 @@ enum BlockLook {
   );
 
   /// Whether this look occupies a whole row at every width.
-  bool get isFullWidth => this == rail;
+  bool get isFullWidth => this == rail || this == carousel || this == marquee;
+
+  /// Whether this look draws artwork of its own.
+  ///
+  /// A rail draws product cards, each with its own photograph, so a focal
+  /// point or an overlay on the *block* would have nothing to apply to.
+  bool get drawsArtwork => switch (this) {
+    tile || banner || spotlight => true,
+    _ => false,
+  };
 }
 
 /// Which looks each source may be rendered as.
@@ -163,6 +182,9 @@ class HomepageDraftBlock {
     this.titleEnglish = '',
     this.productLimit = 8,
     this.isVisible = true,
+    this.style = const BlockStyle(),
+    this.startsAt,
+    this.endsAt,
   });
 
   /// Reads a `homepage_blocks` row.
@@ -191,6 +213,9 @@ class HomepageDraftBlock {
           : '',
       productLimit: (row['product_limit'] as num?)?.toInt() ?? 8,
       isVisible: row['is_visible'] as bool? ?? true,
+      style: BlockStyle.fromJson(row['style']),
+      startsAt: DateTime.tryParse(row['starts_at'] as String? ?? ''),
+      endsAt: DateTime.tryParse(row['ends_at'] as String? ?? ''),
     );
   }
 
@@ -239,6 +264,15 @@ class HomepageDraftBlock {
   /// Whether the block is shown at all.
   final bool isVisible;
 
+  /// How the block was authored to look.
+  final BlockStyle style;
+
+  /// When the block starts showing, or null for immediately.
+  final DateTime? startsAt;
+
+  /// When it stops, or null for indefinitely.
+  final DateTime? endsAt;
+
   /// Whether the block names the thing it points at.
   ///
   /// A block missing its target composes nothing, so publishing is refused
@@ -283,6 +317,9 @@ class HomepageDraftBlock {
     String? titleEnglish,
     int? productLimit,
     bool? isVisible,
+    BlockStyle? style,
+    Object? startsAt = _keep,
+    Object? endsAt = _keep,
   }) {
     return HomepageDraftBlock(
       id: id,
@@ -306,6 +343,9 @@ class HomepageDraftBlock {
       titleEnglish: titleEnglish ?? this.titleEnglish,
       productLimit: productLimit ?? this.productLimit,
       isVisible: isVisible ?? this.isVisible,
+      style: style ?? this.style,
+      startsAt: startsAt == _keep ? this.startsAt : startsAt as DateTime?,
+      endsAt: endsAt == _keep ? this.endsAt : endsAt as DateTime?,
     );
   }
 
@@ -329,6 +369,9 @@ class HomepageDraftBlock {
       titleEnglish: titleEnglish,
       productLimit: productLimit,
       isVisible: isVisible,
+      style: style,
+      startsAt: startsAt,
+      endsAt: endsAt,
     );
   }
 
@@ -356,7 +399,90 @@ class HomepageDraftBlock {
       },
     'product_limit': productLimit,
     'is_visible': isVisible,
+    // Only what differs from the default, so the column records decisions
+    // rather than the editor's defaults at the time of writing.
+    'style': style.toJson(),
+    if (startsAt != null) 'starts_at': startsAt!.toUtc().toIso8601String(),
+    if (endsAt != null) 'ends_at': endsAt!.toUtc().toIso8601String(),
   };
+}
+
+/// One past published layout, offered for restoring.
+class HomepageRevision {
+  /// Creates a revision.
+  const HomepageRevision({
+    required this.id,
+    required this.label,
+    required this.publishedAt,
+  });
+
+  /// Reads a `homepage_layouts` row.
+  factory HomepageRevision.fromRow(Map<String, Object?> row) =>
+      HomepageRevision(
+        id: row['id']! as String,
+        label: (row['label'] as String?)?.trim() ?? '',
+        publishedAt: DateTime.tryParse(row['published_at'] as String? ?? ''),
+      );
+
+  /// Layout identifier, passed to `restore_homepage_layout`.
+  final String id;
+
+  /// What an administrator called this publish, if anything.
+  final String label;
+
+  /// When it went live.
+  final DateTime? publishedAt;
+}
+
+/// Markets a layout may be authored for.
+///
+/// The default is null and every unauthored market falls back to it, so this
+/// list is the set of markets worth composing a distinct Home for rather than
+/// every country the catalogue ships to.
+const homepageMarkets = <String?>[null, 'SA', 'AE', 'KW', 'QA', 'BH', 'OM'];
+
+/// One thing a block may point at, as the picker needs it.
+class BlockTargetOption {
+  /// Creates an option.
+  const BlockTargetOption({
+    required this.id,
+    required this.label,
+    this.sublabel,
+  });
+
+  /// Reads whichever row shape [source] came from.
+  ///
+  /// Six tables name their display column six different ways, and this is the
+  /// one place that knows which. A row with no usable name falls back to its
+  /// slug rather than rendering an empty chip nobody can pick deliberately.
+  factory BlockTargetOption.fromRow(
+    BlockSource source,
+    Map<String, Object?> row,
+  ) {
+    final slug = row['slug'] as String?;
+    final label = switch (source) {
+      BlockSource.collection ||
+      BlockSource.campaign => row['default_title'] as String?,
+      BlockSource.product => row['title_ar'] as String?,
+      BlockSource.curator => row['display_name'] as String?,
+      _ => row['default_name'] as String?,
+    };
+    final resolved = (label ?? '').trim();
+    return BlockTargetOption(
+      id: row['id']!.toString(),
+      label: resolved.isEmpty ? (slug ?? row['id']!.toString()) : resolved,
+      sublabel: slug,
+    );
+  }
+
+  /// Identifier written to the block's target column.
+  final String id;
+
+  /// What the picker shows.
+  final String label;
+
+  /// The public slug, where the thing has one.
+  final String? sublabel;
 }
 
 /// Sentinel separating "leave this alone" from "set this to null".

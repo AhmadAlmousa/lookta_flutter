@@ -19,7 +19,9 @@ import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../catalog/domain/discovery_models.dart';
 import '../../catalog/domain/homepage_grid.dart';
 import '../../catalog/presentation/widgets/home_grid.dart';
+import '../application/admin_providers.dart';
 import '../application/homepage_editor_controller.dart';
+import '../data/admin_repository.dart';
 import '../domain/homepage_layout_models.dart';
 import 'admin_widgets.dart';
 import 'homepage_block_sheet.dart';
@@ -107,6 +109,10 @@ class _HomepageEditorOverlayState extends ConsumerState<HomepageEditorOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    // Read once here rather than in each block: the target pickers all want
+    // the same repository, and a provider read per block would be a read per
+    // frame of a drag.
+    final repository = ref.watch(adminRepositoryProvider);
     return ValueListenableBuilder<HomepageEditorState>(
       valueListenable: widget.controller,
       builder: (context, state, _) {
@@ -118,6 +124,7 @@ class _HomepageEditorOverlayState extends ConsumerState<HomepageEditorOverlay> {
               preview: _preview,
               onPreview: (value) => setState(() => _preview = value),
               onExit: widget.onExit,
+              repository: repository,
             ),
             Expanded(
               child: state.isLoading
@@ -128,6 +135,7 @@ class _HomepageEditorOverlayState extends ConsumerState<HomepageEditorOverlay> {
                       preview: _preview,
                       scroll: _scroll,
                       onDragMove: _autoScroll,
+                      repository: repository,
                     ),
             ),
           ],
@@ -145,6 +153,7 @@ class _EditBar extends StatelessWidget {
     required this.preview,
     required this.onPreview,
     required this.onExit,
+    required this.repository,
   });
 
   final HomepageEditorController controller;
@@ -152,6 +161,7 @@ class _EditBar extends StatelessWidget {
   final HomeGridBreakpoint? preview;
   final ValueChanged<HomeGridBreakpoint?> onPreview;
   final VoidCallback onExit;
+  final AdminRepository? repository;
 
   Future<void> _publish(BuildContext context) async {
     final l10n = context.l10n;
@@ -173,6 +183,34 @@ class _EditBar extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _switchMarket(BuildContext context, String? market) async {
+    if (state.isDirty) {
+      final confirmed = await confirmAction(
+        context,
+        title: context.l10n.editModeDiscard,
+        body: context.l10n.editModeUnsaved(state.blocks.length),
+        confirmLabel: context.l10n.editModeDiscard,
+        isDestructive: true,
+      );
+      if (!confirmed) return;
+    }
+    await controller.switchMarket(market);
+  }
+
+  Future<void> _openRevisions(BuildContext context) async {
+    final notice = context.l10n.revisionRestored;
+    final messenger = ScaffoldMessenger.of(context);
+    final layoutId = await showRevisionHistory(
+      context,
+      repository: repository,
+      countryCode: controller.countryCode,
+    );
+    if (layoutId == null) return;
+    if (await controller.restore(layoutId)) {
+      messenger.showSnackBar(SnackBar(content: Text(notice)));
+    }
   }
 
   Future<void> _save(BuildContext context) async {
@@ -292,6 +330,43 @@ class _EditBar extends StatelessWidget {
                     ),
                 ],
               ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    l10n.marketLabel,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: context.lookta.mutedInk,
+                    ),
+                  ),
+                  // A market is a different draft, not a filter on this one, so
+                  // switching asks before discarding unsaved work.
+                  DropdownButton<String?>(
+                    value: controller.countryCode,
+                    underline: const SizedBox.shrink(),
+                    items: [
+                      for (final market in homepageMarkets)
+                        DropdownMenuItem(
+                          value: market,
+                          child: Text(market ?? l10n.marketDefault),
+                        ),
+                    ],
+                    onChanged: state.isBusy
+                        ? null
+                        : (value) => _switchMarket(context, value),
+                  ),
+                  TextButton.icon(
+                    onPressed: state.isBusy
+                        ? null
+                        : () => _openRevisions(context),
+                    icon: const Icon(Icons.history_rounded, size: 16),
+                    label: Text(l10n.revisionHistory),
+                  ),
+                ],
+              ),
               if (incomplete > 0) ...[
                 const SizedBox(height: 6),
                 Text(
@@ -328,8 +403,10 @@ class _Canvas extends StatelessWidget {
     required this.preview,
     required this.scroll,
     required this.onDragMove,
+    required this.repository,
   });
 
+  final AdminRepository? repository;
   final HomepageEditorController controller;
   final HomepageEditorState state;
   final HomeGridBreakpoint? preview;
@@ -381,6 +458,7 @@ class _Canvas extends StatelessWidget {
                       breakpoint: breakpoint,
                       available: constraints.maxWidth,
                       onDragMove: onDragMove,
+                      repository: repository,
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -478,9 +556,11 @@ class _EditableBlock extends StatelessWidget {
     required this.breakpoint,
     required this.available,
     required this.onDragMove,
+    required this.repository,
     super.key,
   });
 
+  final AdminRepository? repository;
   final HomepageEditorController controller;
   final HomepageDraftBlock block;
   final int index;
@@ -512,13 +592,12 @@ class _EditableBlock extends StatelessWidget {
             // no height to live in and could not be tapped: an administrator
             // could see a rail on the canvas and neither open nor delete it.
             _BlockPlaceholder(block: block),
-            // The block as a shopper would see it, not a mock of one. It
-            // paints over the placeholder wherever it has something to paint.
-            Positioned.fill(
-              child: IgnorePointer(
-                child: HomeBlock(section: _preview(context, block)),
-              ),
-            ),
+            // The block as a shopper would see it, not a mock of one. Left
+            // unpositioned on purpose: the Stack then takes the taller of the
+            // two, so the placeholder is a floor rather than a cage. Forcing
+            // the block to the placeholder's exact height made every block
+            // whose title sits below its artwork overflow.
+            IgnorePointer(child: HomeBlock(section: _preview(context, block))),
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -545,6 +624,7 @@ class _EditableBlock extends StatelessWidget {
                 span: span,
                 breakpoint: breakpoint,
                 onDragMove: onDragMove,
+                repository: repository,
               ),
             ),
             // The grip is a pointer affordance and is offered only where a
@@ -648,8 +728,10 @@ class _BlockChrome extends StatelessWidget {
     required this.span,
     required this.breakpoint,
     required this.onDragMove,
+    required this.repository,
   });
 
+  final AdminRepository? repository;
   final HomepageEditorController controller;
   final HomepageDraftBlock block;
   final int index;
@@ -725,7 +807,12 @@ class _BlockChrome extends StatelessWidget {
               ),
             IconButton(
               tooltip: l10n.blockSettings,
-              onPressed: () => showBlockSheet(context, controller, block.id),
+              onPressed: () => showBlockSheet(
+                context,
+                controller,
+                block.id,
+                repository: repository,
+              ),
               icon: const Icon(Icons.tune_rounded, size: 18),
               visualDensity: VisualDensity.compact,
               constraints: const BoxConstraints.tightFor(width: 40, height: 40),

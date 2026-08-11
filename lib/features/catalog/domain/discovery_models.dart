@@ -1,3 +1,4 @@
+import 'block_style.dart';
 import 'catalog_item.dart';
 
 /// Supported server-side ordering for public product discovery.
@@ -203,15 +204,13 @@ class DiscoveryCategory {
   final int productCount;
 }
 
-/// A homepage section supplied by editorial configuration or safe fallback.
 /// How a composed block draws itself.
 ///
-/// Separate from what the block points at, because the two are independent:
-/// a category can be a tile, a rail, a grid or a banner, and choosing between
-/// them is a layout decision rather than a data one. Four are implemented;
-/// the rest of the vocabulary arrives with the properties sheet, and anything
-/// unrecognised falls back to [rail] so an unknown value renders a section
-/// rather than a gap.
+/// Separate from what the block points at, because the two are independent: a
+/// category can be a tile, a rail, a grid or a banner, and choosing between
+/// them is a layout decision rather than a data one. Anything unrecognised
+/// falls back to [rail], so a presentation added server-side before a client
+/// ships renders a section rather than a gap.
 enum BlockPresentation {
   /// One image with its title over it, sized by its span.
   tile,
@@ -223,19 +222,35 @@ enum BlockPresentation {
   grid,
 
   /// A wide image with its title and supporting copy beside or over it.
-  banner;
+  banner,
+
+  /// One product, large, with the editorial reason it was chosen.
+  spotlight,
+
+  /// A rail that advances itself, one full-width item at a time.
+  carousel,
+
+  /// Compact rows: artwork, title, and one line of detail.
+  list,
+
+  /// A strip of text, for an announcement rather than a product.
+  marquee;
 
   /// Reads a server value, defaulting to [rail].
-  static BlockPresentation fromName(String? value) => switch (value) {
-    'tile' => tile,
-    'grid' => grid,
-    'banner' => banner,
-    // `rail` and every presentation this build has not implemented yet.
-    _ => rail,
-  };
+  static BlockPresentation fromName(String? value) =>
+      BlockPresentation.values.firstWhere(
+        (presentation) => presentation.name == value,
+        // Every presentation this build has not implemented yet lands here
+        // too: a section is better than a gap.
+        orElse: () => rail,
+      );
 
   /// Whether this presentation must occupy a whole row at every width.
-  bool get isFullWidth => this == rail;
+  ///
+  /// A rail and a carousel both scroll sideways, and a sideways scroller
+  /// inside a half-width box costs the shopper both axes. A marquee is a strip
+  /// of running text, which is not a thing that has a column count.
+  bool get isFullWidth => this == rail || this == carousel || this == marquee;
 }
 
 class DiscoverySection {
@@ -251,6 +266,7 @@ class DiscoverySection {
     this.columnSpan = 12,
     this.rowSpan = 1,
     this.media,
+    this.style = const BlockStyle(),
   });
 
   /// Stable section identity.
@@ -290,6 +306,9 @@ class DiscoverySection {
 
   /// Artwork and destination for a block with no catalogue query behind it.
   final BlockMedia? media;
+
+  /// How the block was authored to look, resolved through the theme.
+  final BlockStyle style;
 
   /// Artwork this block can render, whatever its source.
   ///

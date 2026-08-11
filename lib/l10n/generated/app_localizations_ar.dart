@@ -1143,7 +1143,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تبقى بيانات المزوّد كما وردت تماماً. التحرير لا يستبدلها أبداً.';
 
   @override
-  String get revisionHistory => 'سجل المراجعات';
+  String get revisionHistory => 'سجل النسخ';
 
   @override
   String get revisionHistoryBody =>
@@ -2909,6 +2909,235 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get queryBiggestDiscount => 'أكبر خصم';
+
+  @override
+  String get blockTargetLabel => 'يشير إلى';
+
+  @override
+  String get blockTargetChoose => 'اختر ما يعرضه هذا العنصر';
+
+  @override
+  String get blockTargetNone => 'لم يُختَر شيء بعد';
+
+  @override
+  String get blockTargetEmpty => 'لا يوجد شيء من هذا النوع للاختيار بعد.';
+
+  @override
+  String get blockTitleArabic => 'العنوان (عربي)';
+
+  @override
+  String get blockTitleEnglish => 'العنوان (إنجليزي)';
+
+  @override
+  String get blockProductLimit => 'عدد المنتجات';
+
+  @override
+  String get blockSchedule => 'يظهر بين';
+
+  @override
+  String get blockScheduleFrom => 'من';
+
+  @override
+  String get blockScheduleUntil => 'حتى';
+
+  @override
+  String get blockScheduleAlways => 'دائمًا';
+
+  @override
+  String get blockStyleSection => 'المظهر';
+
+  @override
+  String get styleAccent => 'اللون المميّز';
+
+  @override
+  String get styleSurface => 'الخلفية';
+
+  @override
+  String get styleImage => 'الصورة';
+
+  @override
+  String get styleFocal => 'نقطة التركيز';
+
+  @override
+  String get styleOverlay => 'التظليل';
+
+  @override
+  String get styleTextPlacement => 'موضع العنوان';
+
+  @override
+  String get styleTextScale => 'حجم العنوان';
+
+  @override
+  String get styleAspect => 'الشكل';
+
+  @override
+  String get styleCorner => 'الزوايا';
+
+  @override
+  String get styleEmphasis => 'العمق';
+
+  @override
+  String get styleContent => 'ما يعرضه';
+
+  @override
+  String get styleOverlayLocked =>
+      'يحتفظ العنوان فوق الصورة بتظليل دائمًا: هذا هو التباين الوحيد الذي لا يضمنه المظهر وحده.';
+
+  @override
+  String get accentNone => 'بلا';
+
+  @override
+  String get accentCoral => 'مرجاني';
+
+  @override
+  String get accentLime => 'ليموني';
+
+  @override
+  String get accentOlive => 'زيتوني';
+
+  @override
+  String get accentBlue => 'أزرق';
+
+  @override
+  String get accentPlum => 'برقوقي';
+
+  @override
+  String get accentTerracotta => 'طيني';
+
+  @override
+  String get surfacePaper => 'ورقي';
+
+  @override
+  String get surfaceCard => 'بطاقة';
+
+  @override
+  String get surfaceSunk => 'غائر';
+
+  @override
+  String get surfaceAccentWash => 'تدرّج مميّز';
+
+  @override
+  String get surfaceImage => 'صورة فقط';
+
+  @override
+  String get imageArtwork => 'صورته الخاصة';
+
+  @override
+  String get imageFirstProduct => 'أول منتج';
+
+  @override
+  String get imageUploaded => 'مرفوعة';
+
+  @override
+  String get fitCover => 'ملء';
+
+  @override
+  String get fitContain => 'احتواء';
+
+  @override
+  String get overlayNone => 'بلا';
+
+  @override
+  String get overlayScrim => 'متساوٍ';
+
+  @override
+  String get overlayGradientBottom => 'من الأسفل';
+
+  @override
+  String get overlayGradientStart => 'من الزاوية';
+
+  @override
+  String get placementBelow => 'تحت الصورة';
+
+  @override
+  String get placementOverTop => 'أعلى الصورة';
+
+  @override
+  String get placementOverBottom => 'أسفل الصورة';
+
+  @override
+  String get placementOverCenter => 'وسط الصورة';
+
+  @override
+  String get scaleSmall => 'صغير';
+
+  @override
+  String get scaleMedium => 'متوسط';
+
+  @override
+  String get scaleLarge => 'كبير';
+
+  @override
+  String get scaleExtraLarge => 'بارز';
+
+  @override
+  String get aspectAuto => 'تلقائي';
+
+  @override
+  String get aspectSquare => 'مربع';
+
+  @override
+  String get aspectPortrait => 'طولي';
+
+  @override
+  String get aspectLandscape => 'عرضي';
+
+  @override
+  String get aspectPanorama => 'بانورامي';
+
+  @override
+  String get cornerTheme => 'حسب المظهر';
+
+  @override
+  String get cornerSquare => 'قائمة';
+
+  @override
+  String get cornerRound => 'دائرية';
+
+  @override
+  String get emphasisFlat => 'مسطّح';
+
+  @override
+  String get emphasisLifted => 'مرتفع';
+
+  @override
+  String get showPrice => 'السعر';
+
+  @override
+  String get showCurator => 'المنسّق';
+
+  @override
+  String get showCount => 'عدد المنتجات';
+
+  @override
+  String get showViewAll => 'رابط «عرض الكل»';
+
+  @override
+  String get marketLabel => 'السوق';
+
+  @override
+  String get marketDefault => 'الافتراضي (كل الأسواق)';
+
+  @override
+  String get revisionRestore => 'استعادة';
+
+  @override
+  String get revisionRestored => 'نُسخت النسخة إلى المسودة. لم يُنشر شيء بعد.';
+
+  @override
+  String revisionPublishedAt(String date) {
+    return 'نُشرت $date';
+  }
+
+  @override
+  String get revisionEmpty => 'لا توجد نسخ سابقة بعد.';
+
+  @override
+  String get homepageEditorMoved =>
+      'أصبحت الصفحة الرئيسية تُنسّق من داخلها. افتح الصفحة الرئيسية كمسؤول واختر «تحرير التخطيط» لترتيب العناصر وتغيير أحجامها والنشر عندما يكتمل التخطيط.';
+
+  @override
+  String get homepageEditorOpen => 'افتح الصفحة الرئيسية';
 
   @override
   String get fieldEmoji => 'الرمز التعبيري';

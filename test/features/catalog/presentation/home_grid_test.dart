@@ -187,10 +187,16 @@ void main() {
     tester,
   ) async {
     // The vocabulary grows server-side before a client ships. A block naming a
-    // presentation this build has never heard of must still show its products.
-    expect(BlockPresentation.fromName('spotlight'), BlockPresentation.rail);
+    // presentation this build has never heard of must still show its
+    // products. Every name the database currently accepts is implemented, so
+    // the unknown case is tested with one that is deliberately not.
+    expect(BlockPresentation.fromName('mosaic'), BlockPresentation.rail);
     expect(BlockPresentation.fromName(null), BlockPresentation.rail);
     expect(BlockPresentation.fromName('tile'), BlockPresentation.tile);
+    expect(
+      BlockPresentation.fromName('spotlight'),
+      BlockPresentation.spotlight,
+    );
   });
 
   testWidgets('a composed Home survives large Arabic text without overflow', (

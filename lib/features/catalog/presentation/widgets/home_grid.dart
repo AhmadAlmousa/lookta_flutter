@@ -16,6 +16,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_image.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../application/product_detail_providers.dart';
+import '../../domain/block_style.dart';
 import '../../domain/catalog_item.dart';
 import '../../domain/discovery_models.dart';
 import '../../domain/homepage_grid.dart';
@@ -82,10 +83,26 @@ class HomeBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (section.presentation) {
-    BlockPresentation.tile => _BlockTile(section: section),
-    BlockPresentation.banner => _BlockBanner(section: section),
-    BlockPresentation.grid => _BlockProducts(section: section, asGrid: true),
-    BlockPresentation.rail => _BlockProducts(section: section, asGrid: false),
+    BlockPresentation.tile => _BlockArtwork(section: section),
+    BlockPresentation.banner => _BlockArtwork(section: section, wide: true),
+    // A spotlight is a banner of one product: the same artwork treatment, with
+    // the editorial reason it was chosen rather than a section description.
+    BlockPresentation.spotlight => _BlockArtwork(section: section, wide: true),
+    BlockPresentation.marquee => _BlockMarquee(section: section),
+    BlockPresentation.grid => _BlockProducts(
+      section: section,
+      layout: _ProductLayout.grid,
+    ),
+    BlockPresentation.list => _BlockProducts(
+      section: section,
+      layout: _ProductLayout.list,
+    ),
+    // A carousel advances itself; until that animation exists it is a rail,
+    // which is the same content and the same gesture without the timer.
+    BlockPresentation.rail || BlockPresentation.carousel => _BlockProducts(
+      section: section,
+      layout: _ProductLayout.rail,
+    ),
   };
 }
 
@@ -104,43 +121,108 @@ bool _hasDestination(DiscoverySection section) {
   return destination != null && destination.isNotEmpty;
 }
 
-/// A picture with its title over it, sized by its span.
-class _BlockTile extends StatelessWidget {
-  const _BlockTile({required this.section});
+/// A picture with its title on it: tile, banner and spotlight alike.
+///
+/// One widget rather than three, because the three differ only in how tall
+/// they are and how much copy they carry. Everything else about them — the
+/// artwork, the overlay, where the title sits, how large it is — is authored
+/// in [BlockStyle], and three copies of that resolution would drift.
+class _BlockArtwork extends StatelessWidget {
+  const _BlockArtwork({required this.section, this.wide = false});
 
   final DiscoverySection section;
 
+  /// Whether the block carries supporting copy under its title.
+  final bool wide;
+
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(context.lookta.cardRadius);
+    final style = section.style;
+    final radius = style.corner.resolve(context);
     final tappable = _hasDestination(section);
+    // A banner needs room for its copy; one row leaves none, and a banner
+    // without copy is a tile.
+    final rows = wide && section.rowSpan < 2 ? 2 : section.rowSpan;
+    final title = _BlockTitle(section: section, wide: wide);
+
+    final body = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (style.surface == BlockSurface.accentWash)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: (style.accent.resolve(context) ?? context.lookta.coral)
+                  .withValues(alpha: 0.14),
+            ),
+          ),
+        if (section.imageUrl case final url?)
+          LooktaImage.network(
+            url,
+            semanticLabel: '',
+            fit: style.imageFit,
+            alignment: style.focal.alignmentIn(context),
+          ),
+        // Never absent behind overlaid text: white type on a photograph
+        // nobody chose for its contrast is the one failure the theme cannot
+        // prevent, so `effectiveOverlay` refuses to turn it off there.
+        if (style.textPlacement.isOverImage)
+          if (style.effectiveOverlay.decoration() case final decoration?)
+            DecoratedBox(decoration: decoration),
+        if (style.textPlacement.isOverImage)
+          Padding(
+            padding: EdgeInsets.all(wide ? 24 : 16),
+            child: Align(
+              alignment: style.textPlacement.alignment,
+              child: title,
+            ),
+          ),
+      ],
+    );
+
     return Semantics(
       button: tappable,
       label: section.title,
-      child: SizedBox(
-        height: section.rowSpan * _rowUnit,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: style.emphasis.resolve(context),
+        ),
         child: Material(
-          color: context.lookta.mutedSurface,
+          color: _surfaceColor(context, style),
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: tappable ? () => _open(context, section) : null,
-            child: Stack(
-              fit: StackFit.expand,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (section.imageUrl case final url?)
-                  LooktaImage.network(url, semanticLabel: ''),
-                // The scrim is not decoration. Title text sits over a
-                // photograph nobody chose for its contrast, and it is the one
-                // failure the theme cannot prevent on its own.
-                const _TitleScrim(),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Align(
-                    alignment: AlignmentDirectional.bottomStart,
-                    child: _OverlayTitle(section: section),
+                // The aspect wins over the row span when one was chosen: an
+                // author asking for a square meant a square.
+                if (style.aspect.ratio case final ratio?)
+                  AspectRatio(aspectRatio: ratio, child: body)
+                // The row span is the height of the *whole* block, not of its
+                // artwork. A title below the image therefore takes its share
+                // from the image rather than adding to the total — otherwise
+                // the block overflows whatever bounded it, which is exactly
+                // what the edit canvas does.
+                else if (style.textPlacement.isOverImage)
+                  SizedBox(height: rows * _rowUnit, child: body)
+                else
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: rows * _rowUnit,
+                        minHeight: _rowUnit * 0.6,
+                      ),
+                      child: body,
+                    ),
                   ),
-                ),
+                if (!style.textPlacement.isOverImage)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                    child: title,
+                  ),
               ],
             ),
           ),
@@ -150,106 +232,102 @@ class _BlockTile extends StatelessWidget {
   }
 }
 
-/// A wide picture with its title and supporting copy over it.
-class _BlockBanner extends StatelessWidget {
-  const _BlockBanner({required this.section});
+Color _surfaceColor(BuildContext context, BlockStyle style) =>
+    switch (style.surface) {
+      BlockSurface.paper => context.lookta.paper,
+      BlockSurface.card => context.lookta.surface,
+      BlockSurface.accentWash || BlockSurface.image => Colors.transparent,
+      BlockSurface.sunk => context.lookta.mutedSurface,
+    };
+
+/// A block's title, and its supporting copy where there is room for it.
+class _BlockTitle extends StatelessWidget {
+  const _BlockTitle({required this.section, required this.wide});
+
+  final DiscoverySection section;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = section.style;
+    final overImage = style.textPlacement.isOverImage;
+    // White only where the overlay guarantees a dark ground beneath it.
+    final ink = overImage ? Colors.white : context.lookta.ink;
+    final muted = overImage
+        ? Colors.white.withValues(alpha: 0.86)
+        : context.lookta.mutedInk;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          section.title,
+          maxLines: wide ? 2 : 3,
+          overflow: TextOverflow.ellipsis,
+          style: style.textScale
+              .resolve(context)
+              ?.copyWith(color: ink, fontWeight: FontWeight.w800),
+        ),
+        if (wide && section.description.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            section.description,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: muted),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A strip of running text, for an announcement rather than a product.
+///
+/// Static rather than scrolling: moving text is unreadable to some people and
+/// unusable to others, and `prefers-reduced-motion` would turn it off for them
+/// anyway — leaving a design that only works for part of the audience. It
+/// wraps instead.
+class _BlockMarquee extends StatelessWidget {
+  const _BlockMarquee({required this.section});
 
   final DiscoverySection section;
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(context.lookta.cardRadius);
+    final accent =
+        section.style.accent.resolve(context) ?? context.lookta.coral;
     final tappable = _hasDestination(section);
     return Semantics(
       button: tappable,
-      label: section.title,
-      child: SizedBox(
-        // A banner is at least two rows tall whatever it was authored as:
-        // one row leaves no room for the copy that distinguishes it from a
-        // tile, and a banner without copy is a tile.
-        height: (section.rowSpan < 2 ? 2 : section.rowSpan) * _rowUnit,
-        child: Material(
-          color: context.lookta.mutedSurface,
-          borderRadius: radius,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: tappable ? () => _open(context, section) : null,
-            child: Stack(
-              fit: StackFit.expand,
+      child: Material(
+        color: accent.withValues(alpha: 0.14),
+        borderRadius: section.style.corner.resolve(context),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: tappable ? () => _open(context, section) : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            child: Row(
               children: [
-                if (section.imageUrl case final url?)
-                  LooktaImage.network(url, semanticLabel: ''),
-                const _TitleScrim(),
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _OverlayTitle(section: section, large: true),
-                        if (section.description.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            section.description,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: Colors.white),
-                          ),
-                        ],
-                      ],
+                Icon(Icons.campaign_outlined, size: 20, color: accent),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    section.title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
+                if (tappable) const Icon(Icons.arrow_forward_rounded, size: 18),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The gradient that keeps overlaid text legible on an unknown photograph.
-class _TitleScrim extends StatelessWidget {
-  const _TitleScrim();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        // Directional so it mirrors in Arabic along with the text it protects.
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.bottomStart,
-          end: AlignmentDirectional.topEnd,
-          colors: [
-            Colors.black.withValues(alpha: 0.72),
-            Colors.black.withValues(alpha: 0.12),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OverlayTitle extends StatelessWidget {
-  const _OverlayTitle({required this.section, this.large = false});
-
-  final DiscoverySection section;
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text(
-      section.title,
-      maxLines: large ? 2 : 3,
-      overflow: TextOverflow.ellipsis,
-      style:
-          (large ? theme.textTheme.headlineSmall : theme.textTheme.titleMedium)
-              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
     );
   }
 }
@@ -259,24 +337,88 @@ class _OverlayTitle extends StatelessWidget {
 /// This is what every homepage section was before blocks existed, which is why
 /// it keeps the heading, the supporting line and the "view all" action: a
 /// layout that has not been re-composed yet still reads exactly as it did.
+enum _ProductLayout { rail, grid, list }
+
 class _BlockProducts extends ConsumerWidget {
-  const _BlockProducts({required this.section, required this.asGrid});
+  const _BlockProducts({required this.section, required this.layout});
 
   final DiscoverySection section;
-  final bool asGrid;
+  final _ProductLayout layout;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (section.products.isEmpty) return const SizedBox.shrink();
-    final content = asGrid
-        ? ProductGrid(products: section.products, placement: 'home_section')
-        : ProductRail(products: section.products);
+    final content = switch (layout) {
+      _ProductLayout.grid => ProductGrid(
+        products: section.products,
+        placement: 'home_section',
+      ),
+      _ProductLayout.list => _ProductList(products: section.products),
+      _ProductLayout.rail => ProductRail(products: section.products),
+    };
+    // "View all" is a style switch rather than an assumption, because a block
+    // can be the whole of what it points at — a collection of four in a grid
+    // of four has nothing more to show.
+    final showAction = section.style.showViewAll && _hasDestination(section);
     return LooktaSection(
       title: section.title,
       body: section.description.isEmpty ? null : section.description,
-      actionLabel: _hasDestination(section) ? context.l10n.viewAll : null,
-      onAction: _hasDestination(section) ? () => _open(context, section) : null,
+      actionLabel: showAction ? context.l10n.viewAll : null,
+      onAction: showAction ? () => _open(context, section) : null,
       child: content,
+    );
+  }
+}
+
+/// Compact rows: artwork, title, and one line of detail.
+///
+/// The presentation for a narrow block that still has to say what is in it.
+/// A grid at four columns gives each card about eighty points of width, which
+/// is a picture and no title; a list gives the title the width instead.
+class _ProductList extends StatelessWidget {
+  const _ProductList({required this.products});
+
+  final List<CatalogItem> products;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (final product in products)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => context.push('/product/${product.slug}'),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: product.imageUrl == null
+                        ? const LooktaSkeleton(width: 56, height: 56)
+                        : LooktaImage.network(
+                            product.imageUrl!,
+                            semanticLabel: '',
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      product.title(
+                        Localizations.localeOf(context).languageCode,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

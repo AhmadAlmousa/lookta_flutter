@@ -9,6 +9,7 @@
 /// blocks are immutable, so a past state is just a past list. See decision 36.
 library;
 
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -133,10 +134,15 @@ bool _sameBlocks(List<HomepageDraftBlock> a, List<HomepageDraftBlock> b) {
 ///
 /// Compared through `toJson` because that is exactly what the server is sent:
 /// two blocks that serialize the same *are* the same edit, whatever else
-/// differs about the objects — including the local identifier a block created
-/// on the canvas carries and a saved one does not.
+/// differs about the objects.
+///
+/// Encoded rather than compared with `mapEquals`, which is shallow. The
+/// payload nests — `style` and `translations` are both objects — so a shallow
+/// compare found two equal-but-distinct nested maps unequal, and every block
+/// therefore differed from itself. That made the editor claim unsaved work
+/// permanently and grew the undo stack on edits that changed nothing.
 bool _sameBlock(HomepageDraftBlock a, HomepageDraftBlock b) =>
-    a.id == b.id && mapEquals(a.toJson(), b.toJson());
+    a.id == b.id && jsonEncode(a.toJson()) == jsonEncode(b.toJson());
 
 /// Drives edit mode.
 class HomepageEditorController extends ValueNotifier<HomepageEditorState> {
@@ -155,8 +161,14 @@ class HomepageEditorController extends ValueNotifier<HomepageEditorState> {
        super(const HomepageEditorState());
 
   final AdminRepository? _repository;
-  final String? _countryCode;
+
+  /// Market being composed. Null is the default layout every market falls
+  /// back to, and is what the editor opens on.
+  String? _countryCode;
   final String Function() _newId;
+
+  /// Market currently being edited.
+  String? get countryCode => _countryCode;
 
   static var _localCounter = 0;
 
@@ -351,6 +363,44 @@ class HomepageEditorController extends ValueNotifier<HomepageEditorState> {
     } on Object catch (error) {
       value = value.copyWith(isBusy: false, failure: '$error');
       return null;
+    }
+  }
+
+  /// Switches to another market's draft, discarding unsaved work.
+  ///
+  /// Discarding is the honest behaviour and the caller confirms it first: a
+  /// draft belongs to one market, so carrying edits across would silently
+  /// author the Gulf Home from something composed for the default.
+  Future<void> switchMarket(String? countryCode) async {
+    if (countryCode == _countryCode) return;
+    _countryCode = countryCode;
+    value = const HomepageEditorState();
+    await load();
+  }
+
+  /// Copies an archived revision over the draft. Never publishes.
+  Future<bool> restore(String layoutId) async {
+    final repository = _repository;
+    if (repository == null) return false;
+    value = value.copyWith(isBusy: true, failure: null);
+    try {
+      await repository.restoreHomepageLayout(layoutId);
+      final blocks = await repository.fetchHomepageDraft(
+        countryCode: _countryCode,
+      );
+      // The restored canvas is undoable back to what was on screen, so a
+      // restore opened by mistake costs one tap rather than an afternoon.
+      value = value.copyWith(
+        blocks: blocks,
+        past: [...value.past, value.blocks],
+        future: const <List<HomepageDraftBlock>>[],
+        savedBlocks: blocks,
+        isBusy: false,
+      );
+      return true;
+    } on Object catch (error) {
+      value = value.copyWith(isBusy: false, failure: '$error');
+      return false;
     }
   }
 

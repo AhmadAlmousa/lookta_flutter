@@ -342,6 +342,32 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<List<BlockTargetOption>> fetchBlockTargets(BlockSource source) async {
+    _record('homepage.targets', source.name);
+    // Only the sources this harness seeds rows for. A picker with nothing to
+    // choose is the honest answer for the rest, and matches what an
+    // unconfigured build shows.
+    final rows = switch (source) {
+      BlockSource.category => categories,
+      BlockSource.collection => collections,
+      BlockSource.tag => tags,
+      BlockSource.product => products,
+      _ => const <Map<String, Object?>>[],
+    };
+    return rows
+        .map((row) => BlockTargetOption.fromRow(source, row))
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<HomepageRevision>> fetchHomepageRevisions({
+    String? countryCode,
+  }) async {
+    _record('homepage.revisions', countryCode ?? 'default');
+    return const <HomepageRevision>[];
+  }
+
+  @override
   Future<List<HomepageDraftBlock>> fetchHomepageDraft({
     String? countryCode,
   }) async {

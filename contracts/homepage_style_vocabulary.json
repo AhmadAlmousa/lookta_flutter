@@ -1,0 +1,42 @@
+{
+  "$comment": "Every value a homepage block's `style` object may hold. The authority is private.homepage_style_is_valid in the database, which backs a check constraint on homepage_blocks — so a value outside these sets cannot be stored by anything, including a client older or newer than this file. lib/features/catalog/domain/block_style.dart carries the reading and writing half, and a test asserts every value it can emit appears here. Regenerate whenever the validator changes. See decision 36.",
+  "$rule": "Every value is an enum that resolves through the theme. No colour and no length is ever stored: that is what makes it safe to expose the whole vocabulary, because contrast cannot be authored wrong and nothing breaks in Arabic, in dark mode, at a large text scale, or on a narrow phone.",
+  "$verified_against": "project bblputvpaalqekxxican, 11 August 2026",
+  "keys": {
+    "accent": [
+      "coral",
+      "lime",
+      "olive",
+      "blue",
+      "plum",
+      "terracotta",
+      "none"
+    ],
+    "surface": ["paper", "card", "sunk", "accent_wash", "image"],
+    "image_source": ["artwork", "first_product", "uploaded"],
+    "image_fit": ["cover", "contain"],
+    "image_focal": [
+      "top_start",
+      "top",
+      "top_end",
+      "start",
+      "center",
+      "end",
+      "bottom_start",
+      "bottom",
+      "bottom_end"
+    ],
+    "overlay": ["none", "scrim", "gradient_bottom", "gradient_start"],
+    "text_placement": ["below", "over_top", "over_bottom", "over_center"],
+    "text_scale": ["s", "m", "l", "xl"],
+    "aspect": ["auto", "square", "portrait", "landscape", "panorama"],
+    "corner": ["theme", "square", "round"],
+    "emphasis": ["flat", "lifted"]
+  },
+  "boolean_keys": [
+    "show_price",
+    "show_curator",
+    "show_count",
+    "show_view_all"
+  ]
+}
