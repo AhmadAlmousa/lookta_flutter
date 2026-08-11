@@ -1,0 +1,83 @@
+{
+  "$comment": "The collapse rule for a composed Home, as data. One authored twelve-column layout is rendered by two clients — Flutter and the React catalogue — and the one thing they must never do is disagree about how wide a block is. Each implementation reads these vectors in its own test suite rather than reimplementing an English sentence twice. See decision 36 and lib/features/catalog/domain/homepage_grid.dart.",
+  "authored_columns": 12,
+  "breakpoints": [
+    { "name": "desktop", "columns": 12, "minimum_width": 1200 },
+    { "name": "tablet", "columns": 8, "minimum_width": 840 },
+    { "name": "phone", "columns": 4, "minimum_width": 0 }
+  ],
+  "breakpoint_selection": [
+    { "width": 1920, "expected": "desktop" },
+    { "width": 1200, "expected": "desktop" },
+    { "width": 1199, "expected": "tablet" },
+    { "width": 840, "expected": "tablet" },
+    { "width": 839, "expected": "phone" },
+    { "width": 390, "expected": "phone" },
+    { "width": 0, "expected": "phone" }
+  ],
+  "spans": [
+    { "authored": 12, "desktop": 12, "tablet": 8, "phone": 4 },
+    { "authored": 11, "desktop": 11, "tablet": 8, "phone": 4 },
+    { "authored": 10, "desktop": 10, "tablet": 7, "phone": 4 },
+    { "authored": 9, "desktop": 9, "tablet": 6, "phone": 4 },
+    { "authored": 8, "desktop": 8, "tablet": 6, "phone": 4 },
+    { "authored": 7, "desktop": 7, "tablet": 5, "phone": 4 },
+    { "authored": 6, "desktop": 6, "tablet": 4, "phone": 2 },
+    { "authored": 5, "desktop": 5, "tablet": 4, "phone": 2 },
+    { "authored": 4, "desktop": 4, "tablet": 3, "phone": 2 },
+    { "authored": 3, "desktop": 3, "tablet": 2, "phone": 2 },
+    { "authored": 2, "desktop": 2, "tablet": 2, "phone": 2 },
+    { "authored": 1, "desktop": 1, "tablet": 1, "phone": 2 }
+  ],
+  "$comment_full_width": "A rail scrolls horizontally, so it takes the whole row at every width regardless of what was authored: a scroll area inside a scroll area loses the shopper both.",
+  "full_width_spans": [
+    { "authored": 12, "desktop": 12, "tablet": 8, "phone": 4 },
+    { "authored": 6, "desktop": 12, "tablet": 8, "phone": 4 },
+    { "authored": 3, "desktop": 12, "tablet": 8, "phone": 4 }
+  ],
+  "$comment_widths": "Gaps belong to a spanning block rather than being lost at its edges, so two six-column blocks measure exactly one twelve-column block above them. available is the row's content width and gap the space between two columns.",
+  "widths": [
+    {
+      "available": 1188,
+      "gap": 12,
+      "breakpoint": "desktop",
+      "span": 12,
+      "expected": 1188
+    },
+    {
+      "available": 1188,
+      "gap": 12,
+      "breakpoint": "desktop",
+      "span": 6,
+      "expected": 588
+    },
+    {
+      "available": 1188,
+      "gap": 12,
+      "breakpoint": "desktop",
+      "span": 4,
+      "expected": 388
+    },
+    {
+      "available": 1188,
+      "gap": 12,
+      "breakpoint": "desktop",
+      "span": 3,
+      "expected": 288
+    },
+    {
+      "available": 360,
+      "gap": 12,
+      "breakpoint": "phone",
+      "span": 4,
+      "expected": 360
+    },
+    {
+      "available": 360,
+      "gap": 12,
+      "breakpoint": "phone",
+      "span": 2,
+      "expected": 174
+    }
+  ]
+}

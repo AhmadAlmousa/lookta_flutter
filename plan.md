@@ -1363,6 +1363,49 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**11 August 2026 — Home starts looking like a layout (decision 36, phase 2 of
+six)**
+
+The grid renderer, the collapse rule, and the first four presentations. Home
+composed from `homepage_sections` still renders exactly as it did, because a
+layout written before blocks existed *is* a column of full-width rails and now
+says so in the data rather than by omission.
+
+- **The collapse rule is a pure function in a domain library with no widgets in
+  it**, and its vectors live in `contracts/homepage_grid_vectors.json` rather
+  than in the test file. That is the whole point: the React catalogue renders
+  the same authored layout in phase 6, and the one thing two renderers must
+  never do is disagree about how wide a block is. Both implementations fail the
+  same file or neither does.
+- **Two properties are tested that the vectors cannot state.** Collapsing never
+  inverts two spans — a block authored wider than another must never render
+  narrower, which is easy to break by "improving" one branch — and a full row of
+  blocks measures exactly the row, because gaps belong to a spanning block
+  rather than being lost at its edges. The second is the difference between a
+  grid that looks aligned and one that looks almost aligned.
+- **Four presentations: tile, rail, grid, banner.** A rail ignores its authored
+  span and always takes the whole row; a horizontal scroller inside a
+  half-width box costs the shopper both scroll axes. Tile and banner carry
+  their title over the artwork behind a directional scrim — the one contrast
+  failure the theme cannot prevent on its own, since nobody chose that
+  photograph for its legibility.
+- **An unknown presentation renders as a rail rather than as a gap.** The
+  vocabulary grows server-side before a client ships, so `spotlight` reaching
+  this build shows its products plainly instead of nothing at all.
+- **The matrix caught its first real mistake during verification.** A
+  `query` block asked to render as a `tile` was refused by
+  `homepage_blocks_presentation_allowed` — correctly, because a query has no
+  artwork of its own. That was my test data being wrong, not the constraint,
+  which is exactly the order those two should fail in.
+- **Verified live end to end**, in a rolled-back transaction: a four-block
+  layout mixing banner, tile, grid and rail at spans 12/6/6/12 saved,
+  published, and read back to an `anon` shopper with `kind`, `presentation`,
+  `column_span`, `row_span` and `destination` all resolving. The query rail
+  correctly carries no destination — there is no canonical page to "view all"
+  of a sort order.
+- `dart analyze lib test integration_test`: passed. `dart format`: no changes.
+  `flutter test`: 898 passed, 17 of them new.
+
 **11 August 2026 — Home gets tables that can hold a layout (decision 36,
 phase 1 of six)**
 

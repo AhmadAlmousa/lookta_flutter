@@ -204,6 +204,40 @@ class DiscoveryCategory {
 }
 
 /// A homepage section supplied by editorial configuration or safe fallback.
+/// How a composed block draws itself.
+///
+/// Separate from what the block points at, because the two are independent:
+/// a category can be a tile, a rail, a grid or a banner, and choosing between
+/// them is a layout decision rather than a data one. Four are implemented;
+/// the rest of the vocabulary arrives with the properties sheet, and anything
+/// unrecognised falls back to [rail] so an unknown value renders a section
+/// rather than a gap.
+enum BlockPresentation {
+  /// One image with its title over it, sized by its span.
+  tile,
+
+  /// A horizontally scrolling row of product cards. Always full width.
+  rail,
+
+  /// Product cards wrapped into the block's own width.
+  grid,
+
+  /// A wide image with its title and supporting copy beside or over it.
+  banner;
+
+  /// Reads a server value, defaulting to [rail].
+  static BlockPresentation fromName(String? value) => switch (value) {
+    'tile' => tile,
+    'grid' => grid,
+    'banner' => banner,
+    // `rail` and every presentation this build has not implemented yet.
+    _ => rail,
+  };
+
+  /// Whether this presentation must occupy a whole row at every width.
+  bool get isFullWidth => this == rail;
+}
+
 class DiscoverySection {
   /// Creates a localized homepage section.
   const DiscoverySection({
@@ -213,6 +247,10 @@ class DiscoverySection {
     required this.products,
     this.description = '',
     this.destination,
+    this.presentation = BlockPresentation.rail,
+    this.columnSpan = 12,
+    this.rowSpan = 1,
+    this.media,
   });
 
   /// Stable section identity.
@@ -221,17 +259,76 @@ class DiscoverySection {
   /// Localized visible title.
   final String title;
 
-  /// Stable section type such as `new`, `curated`, or `trending`.
+  /// What the block points at: `category`, `collection`, `product`, and so on.
+  ///
+  /// Still called `kind` because that is what every existing client reads, and
+  /// what it meant then — the thing the section is about — is what it means
+  /// now. How the block *draws* is [presentation].
   final String kind;
 
   /// Optional localized supporting copy.
   final String description;
 
   /// Approved products in configured order.
+  ///
+  /// One entry for a block featuring a single product, so no caller has to
+  /// branch on cardinality; empty for a static block, which has no catalogue
+  /// query behind it.
   final List<CatalogItem> products;
 
   /// Optional canonical internal destination.
   final String? destination;
+
+  /// How the block draws itself.
+  final BlockPresentation presentation;
+
+  /// Authored width in twelve-column units, before the collapse rule.
+  final int columnSpan;
+
+  /// Authored height in row units, before the collapse rule.
+  final int rowSpan;
+
+  /// Artwork and destination for a block with no catalogue query behind it.
+  final BlockMedia? media;
+
+  /// Artwork this block can render, whatever its source.
+  ///
+  /// A static block carries its own; every other kind borrows the first
+  /// product's photograph, which is the catalogue's own evidence rather than
+  /// something an administrator had to upload.
+  String? get imageUrl =>
+      media?.imageUrl ?? (products.isEmpty ? null : products.first.imageUrl);
+}
+
+/// Artwork an administrator supplied for a block with no products.
+class BlockMedia {
+  /// Creates block artwork.
+  const BlockMedia({this.imageUrl, this.destination, this.alt});
+
+  /// Reads the `media` object the read function returns, if it carries one.
+  static BlockMedia? fromJson(Object? value) {
+    if (value is! Map<String, Object?>) return null;
+    final image = value['image_url'];
+    final destination = value['destination'];
+    final alt = value['alt'];
+    if (image is! String && destination is! String) return null;
+    return BlockMedia(
+      imageUrl: image is String && image.isNotEmpty ? image : null,
+      destination: destination is String && destination.isNotEmpty
+          ? destination
+          : null,
+      alt: alt is String && alt.isNotEmpty ? alt : null,
+    );
+  }
+
+  /// Address of the supplied image.
+  final String? imageUrl;
+
+  /// Where tapping the block goes.
+  final String? destination;
+
+  /// Spoken description, since a supplied image has no product title behind it.
+  final String? alt;
 }
 
 /// Complete bounded content for the public Home and Explore surfaces.

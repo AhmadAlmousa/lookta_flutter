@@ -12,11 +12,8 @@ import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../../../shared/widgets/lookta_wordmark.dart';
 import '../../../engagement/presentation/notification_bell.dart';
 import '../../application/discovery_providers.dart';
-import '../../application/product_detail_providers.dart';
-import '../../domain/catalog_item.dart';
 import '../../domain/discovery_models.dart';
-import '../../domain/market_context.dart';
-import '../widgets/product_card.dart';
+import '../widgets/home_grid.dart';
 import '../widgets/product_grid.dart';
 
 /// Arabic-first editorial landing page.
@@ -81,12 +78,12 @@ class _HomeDiscoveryContent extends StatelessWidget {
           body: context.l10n.browseByMoodBody,
           child: _CategoryRail(categories: discovery.categories),
         ),
-        for (final section in discovery.sections) ...[
+        if (discovery.sections.isNotEmpty) ...[
           const SizedBox(height: 42),
-          _EditorialSection(
-            section: section,
-            child: _ResponsiveProductRail(products: section.products),
-          ),
+          // The whole composition, not one section per iteration: a block's
+          // width is decided against its neighbours in the same row, so the
+          // grid has to see them together.
+          HomeGrid(sections: discovery.sections),
         ],
         const _FollowingRail(),
         const SizedBox(height: 42),
@@ -135,93 +132,9 @@ class _FollowingRail extends ConsumerWidget {
         const SizedBox(height: 42),
         LooktaSection(
           title: context.l10n.followingFeedTitle,
-          child: _ResponsiveProductRail(products: products),
+          child: ProductRail(products: products),
         ),
       ],
-    );
-  }
-}
-
-class _EditorialSection extends StatelessWidget {
-  const _EditorialSection({required this.section, required this.child});
-
-  final DiscoverySection section;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final sectionContent = LooktaSection(
-      title: section.title,
-      body: section.description.isEmpty ? null : section.description,
-      actionLabel: section.destination == null ? null : context.l10n.viewAll,
-      onAction: section.destination == null
-          ? null
-          : () => context.push(section.destination!),
-      child: child,
-    );
-    if (section.kind != 'curator') {
-      return sectionContent;
-    }
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: context.lookta.lime.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: context.lookta.border),
-      ),
-      child: sectionContent,
-    );
-  }
-}
-
-class _ResponsiveProductRail extends ConsumerWidget {
-  const _ResponsiveProductRail({required this.products});
-
-  final List<CatalogItem> products;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (products.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final badges =
-        ref
-            .watch(marketBadgesProvider(marketBadgeKey(products)))
-            .asData
-            ?.value ??
-        const <String, LiveMarket>{};
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth >= LooktaBreakpoints.expanded) {
-          return ProductGrid(products: products, placement: 'home_section');
-        }
-        final textScale = MediaQuery.textScalerOf(
-          context,
-        ).scale(1).clamp(1.0, 2.4);
-        final itemWidth = (constraints.maxWidth * 0.76).clamp(224.0, 310.0);
-        final itemHeight =
-            itemWidth +
-            190 +
-            (textScale - 1) * 120 +
-            marketBadgeExtent(context: context, badges: badges);
-        return SizedBox(
-          height: itemHeight,
-          child: ListView.separated(
-            key: const ValueKey('responsive-product-rail'),
-            scrollDirection: Axis.horizontal,
-            itemCount: products.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 14),
-            itemBuilder: (context, index) => SizedBox(
-              width: itemWidth,
-              child: ProductCard(
-                product: products[index],
-                placement: 'home_rail',
-                market: badges[products[index].id],
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

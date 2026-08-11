@@ -209,6 +209,15 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
             json['products'],
           ),
           destination: ContractValidation.nullableString(json, 'destination'),
+          // Absent rather than required, so this build reads a layout composed
+          // before blocks existed as a column of full-width rails — which is
+          // what such a layout is.
+          presentation: BlockPresentation.fromName(
+            ContractValidation.nullableString(json, 'presentation'),
+          ),
+          columnSpan: _nullableNonNegativeInteger(json, 'column_span') ?? 12,
+          rowSpan: _nullableNonNegativeInteger(json, 'row_span') ?? 1,
+          media: BlockMedia.fromJson(json['media']),
         );
       }),
     );
