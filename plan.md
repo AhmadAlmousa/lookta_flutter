@@ -959,6 +959,108 @@ release configuration, rollback, and runbooks.
    corpus Lookta neither hosts nor links to. That is a second product decision,
    recorded in the page's own comment, and nobody has made it.
 
+36. **Resolved by the product owner, 11 August 2026 — Home is composed
+   visually, on the real screen, by an administrator who may be holding a
+   phone.** `/admin/homepage` is a list of rows behind a dialog, and
+   `homepage_sections` is the table underneath it: a flat, ordered list in
+   which every row is a full-width rail of N products. Its columns admit
+   nothing else — `section_type`, `sort_order`, `product_limit`. There is
+   nowhere to record how wide a block is, how tall it is, that it points at one
+   specific product rather than a query, or that it belongs to a draft nobody
+   has published. So this is not a screen that can be bolted onto the existing
+   table; the block model, the revision model, and the read path change
+   together, and that is the honest cost of the feature.
+
+   Four choices were put to the owner and all four were made:
+
+   - **Edit surface: an overlay on the real Home, plus a properties sheet.**
+     Not a builder at a separate route. The blocks in edit mode are the *same
+     widget classes* a shopper sees, wrapped in chrome — which is the entire
+     argument for editing on Home rather than in a preview that can drift.
+   - **Layout: twelve-column spans, collapsed by one rule.** Twelve divides by
+     2, 3, 4 and 6, so halves, thirds and quarters are all expressible in one
+     grid. Authored once at desktop; 8 columns at tablet
+     (`ceil(span × 8 ÷ 12)`), 4 at phone (span ≥ 7 → full, else half), rails
+     always full width. Narrow screens are *derived*, never drawn.
+   - **Publishing: draft → publish, with restorable revisions.** A layout is
+     rows with real foreign keys rather than a JSONB document, because blocks
+     point at categories, collections, products and curators that get renamed
+     and deleted. As rows, the database refuses to delete a referenced category
+     — and the dialog shipped the same day already names homepage sections as a
+     reason a category cannot go. As a blob, Home silently renders a hole.
+   - **Scope: one layout per market, and curator pages later.**
+     `country_code` on the layout, resolving country → default → trending, so a
+     market nobody has authored is never empty. `owner_id` is nullable and
+     present **from the first migration** although no curator sees any of it
+     this year: retrofitting an owner into tables that assumed a single global
+     Home means rebuilding every index and every RPC that reads them. Both
+     nullable columns are coalesced inside the unique index, because Postgres
+     treats two nulls as distinct and "the default Home" could otherwise
+     quietly acquire a second draft with neither being wrong.
+
+   **The vocabulary is two axes, not one enum.** Eight sources — category,
+   collection, campaign, product, curator, tag, query, static — crossed with
+   eight presentations — tile, rail, grid, banner, spotlight, carousel, list,
+   marquee — governed by a small compatibility table. Enumerating the cross
+   product as forty section types is the version of this that becomes
+   unmaintainable. `product` and `campaign` are new capability: Home cannot
+   feature one specific product today, which is the most basic thing an
+   editorial front page does.
+
+   **Styling was left to this plan, with "flexibility and creativity freedom"
+   as the brief.** The answer is a wide vocabulary bought with one rule: every
+   style value is an enum that resolves through `LooktaTokens` — never a raw
+   hex, never a raw pixel. Accent picks among the six signal roles, each of
+   which already clears 4.5:1 on both grounds; overlay direction is logical, so
+   it mirrors in Arabic; text scale maps to the type scale rather than to point
+   sizes. The constraint is on what can be *typed*, not on what can be
+   *expressed*, which is what makes it safe to expose the whole set: an
+   off-theme, low-contrast or RTL-broken Home is not reachable through the
+   editor.
+
+   **The phone editor is a requirement, not a later adaptation.** A resize grip
+   is a mouse gesture — eight points across, needing pixel accuracy, entirely
+   covered by a thumb. Touch therefore has no grip: tapping a block opens a
+   sheet with size chips (Full/Half/Third/Quarter, heights S–XL), long-press
+   lifts with edge auto-scroll, properties are a draggable bottom sheet, and
+   Publish sits in an overflow rather than one stray tap from the handle just
+   dragged. What makes phone editing *safe* is that it still edits the authored
+   twelve-column layout — the phone is a viewport, not a second layout — so the
+   Phone/Tablet/Desktop chips appear in edit mode on **every** platform.
+   Without them, an administrator arranging Home on a phone authors something
+   that reads correctly under their thumb and wrongly on every laptop, and
+   nothing on screen would say so. One structural fact makes all of this
+   tractable: blocks *flow* rather than being absolutely positioned, so
+   reordering is a one-dimensional list operation even though the result reads
+   as two-dimensional.
+
+   **The web catalogue follows the same published layout.** Free on the server
+   — `home_sections_locale` is already the single function both
+   `supabase_discovery_repository.dart` and `web/lib/catalog.ts` call — and not
+   free on the client, since the presentations get written a second time in
+   React. The collapse rule is the part that must not drift, so it ships as a
+   pure function with shared test vectors in both languages rather than as two
+   independent readings of an English sentence. Taken last on purpose: the
+   layout model should be settled by something real before it is implemented
+   twice.
+
+   **Phases, in dependency order.** (1) Schema, revisions, the three RPCs, the
+   migration from `homepage_sections`, and the read path — Home renders
+   identically and is served from the new tables. (2) The grid renderer with
+   spans and the collapse rule, and four presentations: tile, rail, grid,
+   banner. (3) Edit mode: arranging, on pointer and touch. (4) The properties
+   sheet and the style vocabulary. (5) The remaining four presentations,
+   revision history, and retiring `/admin/homepage`. (6) Web parity. Phase 3 is
+   the largest single piece of UI work in this project so far, and supporting
+   both input models properly is most of that phase rather than a detail inside
+   it. Phases 2 and 5 deliberately split the presentations four and four:
+   shipping all eight before the grid and the editor are proven is how this
+   becomes a month.
+
+   The full proposal, including the live collapse-rule demonstration and the
+   editor anatomy, is at
+   `https://claude.ai/code/artifact/0d5cf47e-a6ce-4786-a547-2464338b3fa3`.
+
 ### Missing backend contracts
 
 The following specification contracts have no implementation yet:
