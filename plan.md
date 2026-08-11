@@ -1363,6 +1363,46 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**11 August 2026 — both clients draw the same authored layout (decision 36,
+phase 6 of six — complete)**
+
+The React catalogue now renders the published layout, and the collapse rule
+exists twice without being written twice.
+
+- **The rule is not in the stylesheet.** CSS could express the collapse in
+  media queries on its own, and that is exactly what would drift — the rule
+  would live somewhere nothing tests. Every span is computed by
+  `web/lib/homepage-grid.ts`, emitted as three custom properties, and the media
+  queries only choose which one applies. Both implementations read
+  `contracts/homepage_grid_vectors.json`: eight assertions each, including the
+  two properties the vectors cannot state — that collapsing never inverts two
+  spans, and that a full row measures exactly the row.
+- **The same RPC serves both**, which is what made the server side of this
+  free: `home_sections_locale` was already the one function
+  `supabase_discovery_repository.dart` and `web/lib/catalog.ts` both called. It
+  now takes the shopper's country in both.
+- **The same refusals, restated in the second renderer.** A carousel is a rail
+  until its animation exists; an unrecognised presentation is a rail too; a
+  marquee does not scroll; and the scrim behind overlaid text is unconditional
+  and uses a logical gradient direction, mirrored for Arabic.
+- **An unauthored Home changes nothing.** `HomeGrid` renders null on an empty
+  layout, so the catalogue keeps the editorial sections it has always had.
+- **Verified live**, in a rolled-back transaction: a four-block layout using
+  banner, tile, list and rail, with accent, text scale, overlay, emphasis,
+  aspect, focal point and `show_view_all` all set, saved → published → read
+  back to `anon` with every style key intact.
+- `web/npm run check`: passed. `web/npm test`: 16 passed. `web/npm run build`:
+  passed. `dart analyze lib test integration_test`: passed. `dart format`: no
+  changes. `flutter test`: 940 passed.
+
+**Decision 36 is complete.** Six phases: tables and revisions; the grid and its
+collapse rule; edit mode for pointer and touch; the properties surface and the
+style vocabulary; the remaining presentations, revisions and the retirement of
+`/admin/homepage`; and web parity. Home is composed on Home, by an
+administrator who may be holding a phone, per market, behind a draft nobody
+sees until it is published.
+
+
 **11 August 2026 — the whole vocabulary, and the console page that composed
 Home is retired (decision 36, phases 4 and 5 of six)**
 

@@ -854,3 +854,183 @@ a:focus-visible {
     color: #191b1b;
   }
 }
+
+/* --- Composed Home (decision 36) ------------------------------------------
+ *
+ * The collapse rule is NOT here. Every span was computed by
+ * `lib/homepage-grid.ts`, which is held to the same contract vectors as the
+ * Flutter implementation, and emitted as three custom properties; these media
+ * queries only choose which one applies. A stylesheet that recomputed the rule
+ * would be a third copy nothing tests.
+ */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-block: 42px;
+}
+
+.home-block {
+  grid-column: span var(--span-phone);
+  min-width: 0;
+}
+
+@media (min-width: 840px) {
+  .home-grid {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .home-block {
+    grid-column: span var(--span-tablet);
+  }
+}
+
+@media (min-width: 1200px) {
+  .home-grid {
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .home-block {
+    grid-column: span var(--span-desktop);
+  }
+}
+
+.home-artwork {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 22px;
+  min-height: calc(var(--rows, 1) * 104px);
+  background: var(--sunk, #ede4d7);
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-artwork img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Logical inset, so the gradient mirrors in Arabic along with the text it
+   protects rather than sitting behind the wrong corner. */
+.home-block-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top right,
+    rgba(0, 0, 0, 0.74),
+    rgba(0, 0, 0, 0.1)
+  );
+}
+
+[dir='rtl'] .home-block-scrim {
+  background: linear-gradient(
+    to top left,
+    rgba(0, 0, 0, 0.74),
+    rgba(0, 0, 0, 0.1)
+  );
+}
+
+.home-block-copy {
+  position: absolute;
+  inset-inline: 18px;
+  inset-block-end: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #fff;
+}
+
+.home-block-copy strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.home-artwork-wide .home-block-copy strong {
+  font-size: 1.5rem;
+}
+
+.home-block-copy span {
+  font-size: 0.9rem;
+  opacity: 0.88;
+}
+
+.home-marquee {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 20px;
+  border-radius: 18px;
+  font-weight: 700;
+  background: rgba(232, 110, 85, 0.14);
+}
+
+.home-products header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.home-products h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.home-products header p {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  opacity: 0.75;
+}
+
+/* A rail scrolls sideways and is always full width, for the same reason it is
+   in the app: a sideways scroller in a half-width box costs both axes. */
+.home-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(230px, 300px);
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 6px;
+}
+
+.home-rail > * {
+  scroll-snap-align: start;
+}
+
+.home-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.home-list figure {
+  margin: 0;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.home-list img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

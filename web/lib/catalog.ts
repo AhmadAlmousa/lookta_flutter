@@ -46,6 +46,23 @@ export interface PublicProductDetail extends PublicProduct {
   category?: { id: string; slug: string; name: string }
 }
 
+/** One composed block of the published Home layout. */
+export interface HomeBlock {
+  id: string
+  title: string
+  description: string
+  /** What the block points at: `category`, `query`, `product`, and so on. */
+  kind: string
+  /** How it draws: `tile`, `rail`, `grid`, `banner`, and the rest. */
+  presentation: string
+  column_span: number
+  row_span: number
+  destination: string | null
+  media?: { image_url?: string | null; destination?: string | null } | null
+  style?: Record<string, unknown> | null
+  products: PublicProduct[]
+}
+
 /** The four editorial destinations, in the shape their read models return. */
 export interface EditorialPageData {
   id?: string
@@ -343,6 +360,27 @@ export interface PublicCategory {
   product_count: number
 }
 
+/**
+ * The published Home layout for this market, as composed blocks.
+ *
+ * Same function the Flutter client reads, and the same resolution behind it:
+ * the layout authored for the shopper's country, else the default every
+ * unauthored market falls back to, else nothing. An empty array is a Home
+ * nobody has composed rather than a failure, and the page keeps its own
+ * editorial sections in that case.
+ */
+export async function getHomeBlocks(
+  locale: Locale,
+  market: Market = defaultMarket,
+): Promise<HomeBlock[]> {
+  const home = await rpc<{ sections: HomeBlock[] }>('home_sections_locale', {
+    p_language_code: locale,
+    p_currency_code: market.currency,
+    p_country_code: market.country,
+  })
+  return home?.sections ?? []
+}
+
 /** Visible categories, for the home page's destinations. */
 export async function getCategories(
   locale: Locale,
@@ -350,7 +388,11 @@ export async function getCategories(
 ): Promise<PublicCategory[]> {
   const sections = await rpc<{ categories: PublicCategory[] }>(
     'home_sections_locale',
-    { p_language_code: locale, p_currency_code: market.currency },
+    {
+      p_language_code: locale,
+      p_currency_code: market.currency,
+      p_country_code: market.country,
+    },
   )
   if (!sections) {
     return isConfigured()

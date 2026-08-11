@@ -2,8 +2,9 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { HomeGrid } from '@/components/home-grid'
 import { ProductCard } from '@/components/product-card'
-import { getCategories, getProducts } from '@/lib/catalog'
+import { getCategories, getHomeBlocks, getProducts } from '@/lib/catalog'
 import { dictionary, isLocale } from '@/lib/i18n'
 import { market } from '@/lib/market-server'
 
@@ -20,9 +21,13 @@ export default async function HomePage({
   if (!isLocale(locale)) notFound()
   const copy = dictionary(locale)
   const shopperMarket = await market()
-  const [products, categories] = await Promise.all([
+  const [products, categories, blocks] = await Promise.all([
     getProducts(locale, shopperMarket),
     getCategories(locale, shopperMarket),
+    // The same published layout the app draws, for this shopper's market.
+    // Empty is a Home nobody has composed rather than a failure, and the
+    // editorial sections below stand on their own in that case.
+    getHomeBlocks(locale, shopperMarket),
   ])
 
   return (
@@ -69,6 +74,11 @@ export default async function HomePage({
           ))}
         </nav>
       ) : null}
+
+      {/* The composed layout an administrator publishes, above the standing
+          editorial sections. It renders nothing at all when no layout has been
+          composed, so this page keeps working exactly as it did. */}
+      <HomeGrid blocks={blocks} locale={locale} />
 
       <section id="folio" className="folio shell">
         <header className="section-heading">
