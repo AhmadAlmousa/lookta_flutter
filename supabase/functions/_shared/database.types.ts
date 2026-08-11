@@ -1036,6 +1036,185 @@ export type Database = {
         };
         Relationships: [];
       };
+      homepage_blocks: {
+        Row: {
+          campaign_id: string | null;
+          category_id: string | null;
+          collection_id: string | null;
+          column_span: number;
+          curator_id: string | null;
+          default_title: string;
+          ends_at: string | null;
+          id: string;
+          is_visible: boolean;
+          layout_id: string;
+          presentation: string;
+          product_id: string | null;
+          product_limit: number;
+          query_key: string | null;
+          row_span: number;
+          sort_order: number;
+          source_kind: string;
+          starts_at: string | null;
+          static_media: Json | null;
+          style: Json;
+          tag_id: string | null;
+          translations: Json;
+          updated_at: string;
+        };
+        Insert: {
+          campaign_id?: string | null;
+          category_id?: string | null;
+          collection_id?: string | null;
+          column_span?: number;
+          curator_id?: string | null;
+          default_title?: string;
+          ends_at?: string | null;
+          id?: string;
+          is_visible?: boolean;
+          layout_id: string;
+          presentation: string;
+          product_id?: string | null;
+          product_limit?: number;
+          query_key?: string | null;
+          row_span?: number;
+          sort_order?: number;
+          source_kind: string;
+          starts_at?: string | null;
+          static_media?: Json | null;
+          style?: Json;
+          tag_id?: string | null;
+          translations?: Json;
+          updated_at?: string;
+        };
+        Update: {
+          campaign_id?: string | null;
+          category_id?: string | null;
+          collection_id?: string | null;
+          column_span?: number;
+          curator_id?: string | null;
+          default_title?: string;
+          ends_at?: string | null;
+          id?: string;
+          is_visible?: boolean;
+          layout_id?: string;
+          presentation?: string;
+          product_id?: string | null;
+          product_limit?: number;
+          query_key?: string | null;
+          row_span?: number;
+          sort_order?: number;
+          source_kind?: string;
+          starts_at?: string | null;
+          static_media?: Json | null;
+          style?: Json;
+          tag_id?: string | null;
+          translations?: Json;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "homepage_blocks_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "product_campaigns";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "homepage_blocks_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "homepage_blocks_collection_id_fkey";
+            columns: ["collection_id"];
+            isOneToOne: false;
+            referencedRelation: "collections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "homepage_blocks_curator_id_fkey";
+            columns: ["curator_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "homepage_blocks_layout_id_fkey";
+            columns: ["layout_id"];
+            isOneToOne: false;
+            referencedRelation: "homepage_layouts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "homepage_blocks_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "homepage_blocks_tag_id_fkey";
+            columns: ["tag_id"];
+            isOneToOne: false;
+            referencedRelation: "tags";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      homepage_layouts: {
+        Row: {
+          country_code: string | null;
+          created_at: string;
+          id: string;
+          label: string | null;
+          owner_id: string | null;
+          published_at: string | null;
+          published_by: string | null;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          country_code?: string | null;
+          created_at?: string;
+          id?: string;
+          label?: string | null;
+          owner_id?: string | null;
+          published_at?: string | null;
+          published_by?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          country_code?: string | null;
+          created_at?: string;
+          id?: string;
+          label?: string | null;
+          owner_id?: string | null;
+          published_at?: string | null;
+          published_by?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "homepage_layouts_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "homepage_layouts_published_by_fkey";
+            columns: ["published_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       homepage_sections: {
         Row: {
           category_id: string | null;
@@ -2732,7 +2911,12 @@ export type Database = {
         Returns: Json;
       };
       home_sections_locale: {
-        Args: { p_currency_code?: string; p_language_code?: string };
+        Args: {
+          p_country_code?: string;
+          p_currency_code?: string;
+          p_language_code?: string;
+          p_layout_id?: string;
+        };
         Returns: Json;
       };
       log_page_event_context: {
@@ -2858,6 +3042,14 @@ export type Database = {
           refresh_expires_at: string;
         }[];
       };
+      publish_homepage_layout: {
+        Args: {
+          p_country_code?: string;
+          p_label?: string;
+          p_owner_id?: string;
+        };
+        Returns: Json;
+      };
       read_provider_grant: { Args: { p_provider_kind: string }; Returns: Json };
       recompute_scores: { Args: never; Returns: Json };
       related_products_locale: {
@@ -2877,6 +3069,7 @@ export type Database = {
         Args: { p_actor_id: string; p_media_ids: string[] };
         Returns: Json;
       };
+      restore_homepage_layout: { Args: { p_layout_id: string }; Returns: Json };
       review_product: {
         Args: {
           p_decision: string;
@@ -2941,6 +3134,10 @@ export type Database = {
           p_timezone: string;
           p_weekday?: number;
         };
+        Returns: Json;
+      };
+      save_homepage_draft: {
+        Args: { p_blocks: Json; p_country_code?: string; p_owner_id?: string };
         Returns: Json;
       };
       save_product_draft: {

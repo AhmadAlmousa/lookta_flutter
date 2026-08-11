@@ -16,6 +16,8 @@ alter table public.product_tags enable row level security;
 alter table public.collections enable row level security;
 alter table public.collection_products enable row level security;
 alter table public.homepage_sections enable row level security;
+alter table public.homepage_layouts enable row level security;
+alter table public.homepage_blocks enable row level security;
 alter table public.ali_source_categories enable row level security;
 alter table public.saved_products enable row level security;
 alter table public.curator_follows enable row level security;
@@ -427,6 +429,52 @@ using (
 
 create policy "homepage_sections_admin_all"
 on public.homepage_sections
+for all
+to authenticated
+using (private.is_administrator())
+with check (private.is_administrator());
+
+-- A shopper reads the published revision and nothing else. Draft and archived
+-- layouts are an administrator's working state, and a draft is precisely the
+-- thing that must not be visible: the whole point of publishing separately is
+-- that a half-finished Home never reaches anyone.
+create policy "homepage_layouts_public_read"
+on public.homepage_layouts
+for select
+to anon, authenticated
+using (status = 'published' or private.is_administrator());
+
+create policy "homepage_layouts_admin_all"
+on public.homepage_layouts
+for all
+to authenticated
+using (private.is_administrator())
+with check (private.is_administrator());
+
+-- The block's own schedule is enforced here as well as in the read function,
+-- the way `homepage_sections` already does it: the function decides what to
+-- compose, and the policy decides what may be seen at all.
+create policy "homepage_blocks_public_read"
+on public.homepage_blocks
+for select
+to anon, authenticated
+using (
+  (
+    is_visible
+    and (starts_at is null or starts_at <= now())
+    and (ends_at is null or ends_at > now())
+    and exists (
+      select 1
+      from public.homepage_layouts layout
+      where layout.id = homepage_blocks.layout_id
+        and layout.status = 'published'
+    )
+  )
+  or private.is_administrator()
+);
+
+create policy "homepage_blocks_admin_all"
+on public.homepage_blocks
 for all
 to authenticated
 using (private.is_administrator())
@@ -1200,6 +1248,8 @@ to authenticated;
 grant usage on schema private to service_role;
 grant execute on function private.slug_is_valid(text)
 to anon, authenticated, service_role;
+grant execute on function private.homepage_presentation_allowed(text, text)
+to anon, authenticated, service_role;
 grant execute on function private.is_internal_path(text)
 to anon, authenticated, service_role;
 grant execute on function private.is_currency(text)
@@ -1238,6 +1288,8 @@ grant select on table
   public.collections,
   public.collection_products,
   public.homepage_sections,
+  public.homepage_layouts,
+  public.homepage_blocks,
   public.product_campaigns,
   public.product_campaign_items,
   public.ali_market_snapshots,

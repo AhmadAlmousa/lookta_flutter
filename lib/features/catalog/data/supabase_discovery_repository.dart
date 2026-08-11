@@ -15,6 +15,7 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
     this._client, {
     required this.languageCode,
     required this.displayCurrency,
+    this.countryCode,
     RetryPolicy? retryPolicy,
   }) : _retryPolicy = retryPolicy ?? const RetryPolicy();
 
@@ -27,11 +28,19 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
   /// Active ISO 4217 display currency.
   final String displayCurrency;
 
+  /// Shipping country, which selects the composed Home for that market.
+  ///
+  /// Null asks for the default layout outright. A country nobody has composed
+  /// a Home for resolves to that same default on the server, so this is never
+  /// the difference between a Home and a blank screen.
+  final String? countryCode;
+
   @override
   Future<HomeDiscovery> fetchHome() async {
     final response = await _rpc('home_sections_locale', <String, Object?>{
       'p_language_code': languageCode,
       'p_currency_code': displayCurrency,
+      'p_country_code': countryCode,
     });
     final json = ContractValidation.object(response, 'home discovery');
     return HomeDiscovery(

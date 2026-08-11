@@ -66,6 +66,201 @@ create index homepage_sections_active_order_idx
   on public.homepage_sections (sort_order, id)
   where is_active;
 
+comment on table public.homepage_sections is
+  'Superseded by homepage_layouts and homepage_blocks (decision 36). Kept '
+  'unread until the block path has been live long enough to trust; nothing '
+  'writes to it and home_sections_locale no longer reads it.';
+
+-- One revision of one composed surface, for one market.
+--
+-- `homepage_sections` could not carry this: it is a flat ordered list whose
+-- every row is a full-width rail, with nowhere to record a width, a height, a
+-- single featured product, or a draft nobody has published. See decision 36.
+--
+-- `owner_id` is null for the application's own Home and set for a curator's
+-- profile page. No curator surface exists yet and none is planned this year,
+-- but the column and the indexes below are written around it now: retrofitting
+-- an owner into tables that assumed one global Home means rebuilding every
+-- index and every function that reads them.
+--
+-- `country_code` is null for the default layout every market falls back to. A
+-- Ramadan hero is right for the Gulf and odd elsewhere, so the market is part
+-- of a layout's identity rather than a filter applied to one.
+create table public.homepage_layouts (
+  id uuid primary key default extensions.gen_random_uuid(),
+  owner_id uuid references public.profiles (id) on delete cascade,
+  country_code text check (
+    country_code is null or private.is_country(country_code)
+  ),
+  status text not null default 'draft'
+    check (status in ('draft', 'published', 'archived')),
+  label text,
+  published_at timestamptz,
+  published_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Exactly one draft and one published layout per surface, per market.
+--
+-- Both nullable columns are coalesced because Postgres treats two nulls as
+-- distinct in a unique index: without this, the default Home could quietly
+-- acquire a second draft and neither row would be wrong. Archived revisions
+-- are excluded, since keeping them is the entire point of archiving.
+create unique index homepage_layouts_live_idx
+  on public.homepage_layouts (
+    coalesce(owner_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    coalesce(country_code, '*'),
+    status
+  )
+  where status in ('draft', 'published');
+
+create index homepage_layouts_owner_idx
+  on public.homepage_layouts (owner_id)
+  where owner_id is not null;
+create index homepage_layouts_published_by_idx
+  on public.homepage_layouts (published_by);
+
+comment on column public.homepage_layouts.owner_id is
+  'Null for the application Home; a curator for their own profile page. '
+  'Present from the first migration so the unique index never has to change.';
+comment on column public.homepage_layouts.country_code is
+  'Null is the default layout every unauthored market falls back to.';
+
+-- One block of one layout: what it points at, how it renders, how big it is.
+--
+-- The vocabulary is deliberately two axes rather than one enum. Eight sources
+-- crossed with eight presentations is far more than an enum of forty section
+-- types could express, and the compatibility between them lives in
+-- `private.homepage_presentation_allowed` rather than in the column list.
+create table public.homepage_blocks (
+  id uuid primary key default extensions.gen_random_uuid(),
+  layout_id uuid not null
+    references public.homepage_layouts (id) on delete cascade,
+
+  source_kind text not null check (
+    source_kind in (
+      'category',
+      'collection',
+      'campaign',
+      'product',
+      'curator',
+      'tag',
+      'query',
+      'static'
+    )
+  ),
+  presentation text not null check (
+    presentation in (
+      'tile',
+      'rail',
+      'grid',
+      'banner',
+      'spotlight',
+      'carousel',
+      'list',
+      'marquee'
+    )
+  ),
+
+  -- Placement, authored once at twelve columns. Narrower viewports are
+  -- derived by the shared collapse rule and never stored.
+  sort_order integer not null default 0,
+  column_span smallint not null default 12
+    check (column_span between 1 and 12),
+  row_span smallint not null default 1 check (row_span between 1 and 6),
+
+  -- Every reference is `restrict`, exactly as `homepage_sections` was: a block
+  -- pointing at a deleted category would render a hole, and the console names
+  -- homepage composition as a reason a category cannot be deleted.
+  category_id uuid references public.categories (id) on delete restrict,
+  collection_id uuid references public.collections (id) on delete restrict,
+  campaign_id uuid
+    references public.product_campaigns (id) on delete restrict,
+  product_id uuid references public.products (id) on delete restrict,
+  curator_id uuid references public.profiles (id) on delete restrict,
+  tag_id uuid references public.tags (id) on delete restrict,
+  query_key text check (
+    query_key is null or query_key in (
+      'trending',
+      'newest',
+      'most_saved',
+      'biggest_discount'
+    )
+  ),
+  static_media jsonb,
+
+  default_title text not null default '',
+  translations jsonb not null default '{}'::jsonb,
+  product_limit smallint not null default 8
+    check (product_limit between 1 and 24),
+  -- Shaped but not yet validated in detail. The style vocabulary and its
+  -- validator arrive with the properties sheet; until then nothing writes a
+  -- key here, and an object is all the read path assumes.
+  style jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(style) = 'object'),
+
+  starts_at timestamptz,
+  ends_at timestamptz,
+  is_visible boolean not null default true,
+  updated_at timestamptz not null default now(),
+
+  check (ends_at is null or starts_at is null or ends_at > starts_at),
+
+  -- Exactly one target, and it is the one `source_kind` names. Two checks
+  -- rather than one because they refuse different mistakes: the first catches
+  -- a block with no target or two, the second a block whose `source_kind` was
+  -- changed without its old target being cleared.
+  constraint homepage_blocks_one_target check (
+    (category_id is not null)::int
+      + (collection_id is not null)::int
+      + (campaign_id is not null)::int
+      + (product_id is not null)::int
+      + (curator_id is not null)::int
+      + (tag_id is not null)::int
+      + (query_key is not null)::int
+      + (static_media is not null)::int = 1
+  ),
+  constraint homepage_blocks_target_matches_kind check (
+    case source_kind
+      when 'category' then category_id is not null
+      when 'collection' then collection_id is not null
+      when 'campaign' then campaign_id is not null
+      when 'product' then product_id is not null
+      when 'curator' then curator_id is not null
+      when 'tag' then tag_id is not null
+      when 'query' then query_key is not null
+      when 'static' then static_media is not null
+    end
+  ),
+  constraint homepage_blocks_presentation_allowed check (
+    private.homepage_presentation_allowed(source_kind, presentation)
+  )
+);
+
+create index homepage_blocks_layout_order_idx
+  on public.homepage_blocks (layout_id, sort_order, id);
+create index homepage_blocks_category_id_idx
+  on public.homepage_blocks (category_id);
+create index homepage_blocks_collection_id_idx
+  on public.homepage_blocks (collection_id);
+create index homepage_blocks_campaign_id_idx
+  on public.homepage_blocks (campaign_id);
+create index homepage_blocks_product_id_idx
+  on public.homepage_blocks (product_id);
+create index homepage_blocks_curator_id_idx
+  on public.homepage_blocks (curator_id);
+create index homepage_blocks_tag_id_idx
+  on public.homepage_blocks (tag_id);
+
+comment on column public.homepage_blocks.column_span is
+  'Authored against a twelve-column grid. Tablet and phone spans are derived '
+  'by the shared collapse rule, never stored, so there is one layout rather '
+  'than one per breakpoint.';
+comment on column public.homepage_blocks.style is
+  'Theme-resolved enums only — no colour and no length is ever stored here. '
+  'See decision 36.';
+
 create table public.ali_source_categories (
   id bigint generated always as identity primary key,
   source_category_id text not null unique,
@@ -422,6 +617,14 @@ for each row execute function private.set_updated_at();
 
 create trigger homepage_sections_set_updated_at
 before update on public.homepage_sections
+for each row execute function private.set_updated_at();
+
+create trigger homepage_layouts_set_updated_at
+before update on public.homepage_layouts
+for each row execute function private.set_updated_at();
+
+create trigger homepage_blocks_set_updated_at
+before update on public.homepage_blocks
 for each row execute function private.set_updated_at();
 
 create trigger product_campaigns_set_updated_at

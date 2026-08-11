@@ -20,6 +20,9 @@ import '../domain/discovery_models.dart';
 final discoveryRepositoryProvider = Provider<DiscoveryRepository>((ref) {
   final languageCode = ref.watch(localeControllerProvider).languageCode;
   final displayCurrency = ref.watch(displayCurrencyControllerProvider);
+  // Home is composed per market, so changing where a shopper ships to
+  // recomposes the page rather than only its prices.
+  final countryCode = ref.watch(shippingCountryControllerProvider);
   final fixtures = DemoDiscoveryRepository(languageCode: languageCode);
   if (!ref.watch(appConfigProvider).hasSupabase) {
     return fixtures;
@@ -30,6 +33,7 @@ final discoveryRepositoryProvider = Provider<DiscoveryRepository>((ref) {
         Supabase.instance.client,
         languageCode: languageCode,
         displayCurrency: displayCurrency,
+        countryCode: countryCode,
       ),
       fixtureRepository: fixtures,
     );

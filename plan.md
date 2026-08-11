@@ -1363,6 +1363,68 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**11 August 2026 — Home gets tables that can hold a layout (decision 36,
+phase 1 of six)**
+
+Nothing user-facing changes in this pass. That is the deliverable: Home renders
+exactly what it rendered before and is served from new tables, so every later
+phase builds on a read path that has already been exercised.
+
+- **Two tables, and the indexes are the interesting part.**
+  `homepage_layouts` carries `owner_id` and `country_code`, both nullable, both
+  present now for reasons that only bite later — a curator surface and a
+  per-market Home. The unique index that keeps one draft and one published
+  layout per surface per market **coalesces both**, because Postgres treats two
+  nulls as distinct: without it the default Home could quietly acquire a second
+  draft and neither row would be wrong. `homepage_blocks` holds the two axes,
+  the twelve-column span, seven possible targets and a `style` object.
+- **Three check constraints, each refusing a different mistake.** Exactly one
+  target; that target is the one `source_kind` names; and the presentation is
+  one the source allows, via `private.homepage_presentation_allowed` — an
+  immutable function, because a check constraint may only call one. Verified
+  live in a rolled-back transaction: two targets, a mismatched kind, a tile of
+  a query, a span of 13 and a second draft were each refused, and a valid block
+  accepted.
+- **The write surface is three functions and nothing else.**
+  `save_homepage_draft` replaces the whole draft in one transaction and takes
+  position from array order rather than a client-supplied `sort_order`;
+  `publish_homepage_layout` archives, promotes and re-clones a draft
+  atomically, so there is never a moment with no published layout for a shopper
+  to land on; `restore_homepage_layout` copies an archived revision over the
+  draft and deliberately does **not** publish. All three are
+  `assert_administrator` first.
+- **The read resolves country → default → trending.** `home_sections_locale`
+  gained `p_country_code` and `p_layout_id` and was dropped and recreated
+  rather than overloaded — a second function differing only by defaulted
+  trailing arguments is what made `product_detail_locale` ambiguous for every
+  two-argument caller, and that mistake is recorded above precisely so it is
+  not made twice. A market nobody has authored still gets the default layout,
+  and a catalogue with no layout at all still gets `trending`, which is what
+  Home has been showing all along: `homepage_sections` is **empty**, so the
+  migration's backfill correctly produced an empty published layout.
+- **The draft is not readable by a shopper, and this took two attempts to
+  prove.** The first test overrode `private.is_administrator()` to return true
+  and then switched to the `anon` role — but a `security definer` function
+  returning a literal answers "administrator" for anon too, so it defeated both
+  the function's gate and the row-level security behind it and proved nothing.
+  Re-run with the real authority restored *before* the anon read: an
+  administrator previewing the draft saw 1 block, a shopper saw the published
+  2, a shopper passing the draft's own identifier still saw 2, and `anon`
+  selected 0 draft rows at all. Recorded because the invalid version looked
+  exactly like a pass.
+- **Dart passes the shipping country**, so changing where a shopper ships to
+  recomposes Home rather than only reconverting its prices.
+- `dart analyze lib test integration_test`: passed. `dart format`: no changes.
+  `flutter test`: 881 passed. `deno test supabase/functions/_shared`: 61
+  passed. `web/npm run check`: passed. Three migrations pushed to
+  `bblputvpaalqekxxican`. Migration history had drifted — two changes applied
+  through the MCP under generated versions, with the matching local files never
+  recorded — and was repaired before pushing; both were idempotent
+  `create or replace` definitions, so re-applying them changed nothing.
+  `database.types.ts` regenerated, and the three hand-maintained nullable
+  arguments on `write_provider_grant` restored, as the comment beside them
+  instructs.
+
 **11 August 2026 — every Arabic category asked for the same address, and the
 image model was never an image model**
 
