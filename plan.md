@@ -1261,6 +1261,75 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**11 August 2026 — the back button was never asked, and three products told
+the whole variant story**
+
+Nine reported defects, and two of them were not what they looked like.
+
+- **Back closing the app from a console or Studio subpage.** Two previous
+  attempts fixed `popRoute`, and `popRoute` was never called. Since Android 13
+  the platform routes the gesture into Flutter only while the framework has
+  claimed it via `SystemNavigator.setFrameworkHandlesBack`, and every shell
+  here puts its `PopScope` *above* a nested navigator holding one page. That
+  navigator cannot pop and hosts no `PopScope`, so it announced "nothing to
+  handle"; `Navigator`'s own listener forwards that unchanged while the root
+  also cannot pop, and the last word Android heard was `false`. Proved by
+  spying on the platform channel: the claim sequence ended `…, false`. Fixed
+  at the one place that owns the signal — `MaterialApp.router`'s
+  `onNavigationNotification` — and pinned by a test that fails on the old code
+  with `Actual: <false>`. **The shopper shell had the same latent fault**, so
+  its "ask before leaving" dialog was dead on the same devices.
+- **"Unsupported image type" on every AI image edit.** Not an image problem.
+  `downloadImage` sent `accept: image/avif,…` and `ae01.alicdn.com`
+  content-negotiates on it, answering `content-type: image/avif` for a `.jpg`
+  address — which the three-type allowlist then refused. Confirmed against the
+  live CDN: the same URL returns `image/avif`, `image/webp` or `image/jpeg`
+  depending only on what is asked for. The header no longer requests a type
+  the deployment cannot use, and the file's own signature decides when a CDN
+  mislabels the transfer.
+- **Variant pictures.** The extraction was correct all along; the *data* told
+  the story. Of four products, the only one with per-option photographs
+  (soundcore, 3/3) is `unpublished`, and both approved products have none: the
+  intel mini-PC's SKUs carry no `sku_image` at all — verified in the frozen
+  snapshot — and the UGREEN headphones have **no options whatsoever**, because
+  they were imported while the Dropshipping grant was lapsed. That is the real
+  and previously unfixable gap: `create_product_draft` writes
+  `product_variants` once, `dsCatalog` swallows every provider failure into the
+  empty catalogue, and `update_product_draft` refuses to carry a label, price
+  or image from a client. So there was no path back. `ali-refresh-variants`
+  plus `replace_product_variants` is that path; it reconciles on the
+  provider's own `source_variant_id` so `price_variant_id` survives, and never
+  touches `translated_labels`. Verified live against the UGREEN product —
+  added, updated in place with a new image and price, removed a withdrawn
+  option, and kept the curator's Arabic through the update — then the probe
+  rows and the price columns the trigger recomputed from them were removed.
+- **The duplicate slug.** `products` is unique on both `slug` and
+  `ali_product_id`, and the slug ends in the identifier, so a re-import
+  violates both and Postgres named a column. The soundcore product was already
+  there, `unpublished` — invisible to a catalogue search, which is why the
+  error read as nonsense. `create_product_draft` now finds the collision
+  first, through row-level security so it can see a product the caller cannot,
+  and returns the existing draft's identifier only when the caller owns it.
+- **Both languages and the template in one pass.** The source arrives in
+  English; drafting Arabic alone meant English was produced by translating
+  *back* from that draft — two calls to reach an English worse than the
+  seller's own words. `draft_product` now answers both, plus `specs` keyed by
+  `field_key`, given the template's fields and the attributes the import
+  already froze. `resolveSuggestedSpecs` is the strict gate between a model's
+  output and a published claim.
+- **Deep links.** `lookta://` for the AliExpress grant callback, which needs no
+  origin and no certificate, plus the App Links half. Android hands over the
+  intent's whole URI, so `inboundDestination` reduces it and refuses anything
+  that is not ours — an AliExpress link most of all. The code is prefilled,
+  never exchanged: arriving at a URL is not consent.
+
+**Not deployed.** The five Edge Functions (`image-edit`, `media-health`,
+`ai-assist`, `translation`, and the new `ali-refresh-variants`) are written,
+type-checked and tested but **still serving the old code**: the CLI answers
+`Access token not provided` on this host and the MCP deploy path cannot carry
+the 103 KB `database.types.ts`. Both migrations *are* applied. This is exactly
+the split the 11 August entry below warned about, and it is open.
+
 **11 August 2026 — eight functions were running code the tree had replaced**
 
 No migration. All 57 were already applied and nothing was pending; the drift

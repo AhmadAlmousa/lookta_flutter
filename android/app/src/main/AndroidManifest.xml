@@ -23,10 +23,23 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Without this, the intent filters below match the link and the
+                 app then opens on its own start screen, because the embedding
+                 never reads Intent.getData(). It currently defaults to true,
+                 but a default is not a decision: both the AliExpress
+                 authorization redirect and every shared product link depend on
+                 the URI arriving, so this deployment states it. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="true" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Verified App Links for the public origin. Requires
+                 `assetlinks.json` to be served from that origin; until it is,
+                 these links open a browser rather than Lookta, which is why
+                 the private scheme below is not a duplicate of this. -->
             <intent-filter android:autoVerify="${appLinksAutoVerify}">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -35,6 +48,10 @@
                     android:scheme="https"
                     android:host="${appHost}" />
             </intent-filter>
+            <!-- The private scheme, which needs no origin, no certificate and
+                 no reverse proxy. It is how an AliExpress grant can be
+                 restored on a day the public site is the thing that is
+                 broken. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

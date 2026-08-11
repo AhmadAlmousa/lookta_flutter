@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_handler/share_handler.dart';
@@ -11,6 +12,7 @@ import '../core/navigation/pending_destination_repository.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/engagement/application/device_notifications.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'app_config.dart';
 import 'app_startup.dart';
 import 'router/app_router.dart';
 import 'startup_destination.dart';
@@ -64,8 +66,12 @@ class _LooktaAppState extends ConsumerState<LooktaApp>
 
   @override
   Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
-    final destination = validInternalDestination(
+    // The other door a link comes through: this one fires while Lookta is
+    // already running, which — with `singleTask` — is how a re-authorization
+    // redirect reaches an operator who never closed the app.
+    final destination = inboundDestination(
       routeInformation.uri.toString(),
+      siteUrl: ref.read(appConfigProvider).siteUrl,
     );
     if (destination == null) {
       return Future<bool>.value(false);
@@ -129,8 +135,38 @@ class _LooktaAppState extends ConsumerState<LooktaApp>
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      onNavigationNotification: _handlesBack,
       routerConfig: router,
     );
+  }
+
+  /// Tells Android that Lookta answers the back gesture, everywhere.
+  ///
+  /// This is the fix for back closing the app from a console or Studio
+  /// subpage, and the reason two earlier attempts at that bug did not work:
+  /// they made `popRoute` answer correctly, and `popRoute` was never called.
+  ///
+  /// Since Android 13, and by default for the SDK level this app targets, the
+  /// platform only routes back into Flutter when the framework has claimed the
+  /// gesture through `SystemNavigator.setFrameworkHandlesBack`. The default
+  /// implementation of this callback forwards whatever the innermost
+  /// [Navigator] last said — and every shell in this app puts a nested
+  /// navigator holding exactly one page under a `PopScope` that lives *above*
+  /// it. That navigator cannot pop and hosts no `PopScope` of its own, so it
+  /// reported "nothing to handle", `Navigator`'s own listener passes that
+  /// upward unchanged whenever the root navigator also cannot pop, and the last
+  /// word Android heard was `false`. Android then finished the activity itself
+  /// and no Lookta code ran at all.
+  ///
+  /// Answering `true` unconditionally is honest here rather than merely
+  /// convenient: every shell blocks the pop and routes it somewhere, and where
+  /// nothing does, `WidgetsBinding.handlePopRoute` falls through to
+  /// `SystemNavigator.pop()` — the same exit Android would have performed. The
+  /// cost is the platform's predictive-back preview animation, which a
+  /// `PopScope` that refuses to pop already suppresses.
+  bool _handlesBack(NavigationNotification notification) {
+    SystemNavigator.setFrameworkHandlesBack(true);
+    return true;
   }
 
   void _clearInitialDestination() {

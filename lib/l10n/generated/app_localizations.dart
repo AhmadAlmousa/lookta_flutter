@@ -2390,6 +2390,30 @@ abstract class AppLocalizations {
   /// **'The options as they stand. They can be changed again only while the product is a draft.'**
   String get productVariantsReadOnlyBody;
 
+  /// No description provided for @refreshVariants.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-read options from the source'**
+  String get refreshVariants;
+
+  /// No description provided for @refreshVariantsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetches the options AliExpress lists right now, with their prices and per-option photographs. Your own text is not touched.'**
+  String get refreshVariantsHelp;
+
+  /// No description provided for @variantsRefreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'{added, plural, =0{No new options.} =1{One option added.} other{{added} options added.}} {removed, plural, =0{}=1{One option is no longer sold.} other{{removed} options are no longer sold.}} {withImage, plural, =0{The seller publishes no photograph for any option.} =1{One option now has its own photograph.} other{{withImage} options now have their own photographs.}}'**
+  String variantsRefreshed(int added, int removed, int withImage);
+
+  /// No description provided for @variantsUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The source lists the same options it already had.'**
+  String get variantsUnchanged;
+
   /// No description provided for @noProductVariants.
   ///
   /// In en, this message translates to:
@@ -2647,6 +2671,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draft created. Continue in the editor.'**
   String get draftCreated;
+
+  /// No description provided for @openExistingDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the existing draft'**
+  String get openExistingDraft;
 
   /// No description provided for @draftSourceTitleFallback.
   ///
@@ -5408,6 +5438,12 @@ abstract class AppLocalizations {
   /// **'Open the authorization page as the operations account, then paste the code from the address bar.'**
   String get settingsProviderCodeHelp;
 
+  /// No description provided for @settingsProviderCodeFromLink.
+  ///
+  /// In en, this message translates to:
+  /// **'The authorization redirect brought this code back. Check it belongs to the operations account, then connect.'**
+  String get settingsProviderCodeFromLink;
+
   /// No description provided for @settingsProviderConnect.
   ///
   /// In en, this message translates to:
@@ -5509,6 +5545,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{One suggested tag is outside the catalogue tag vocabulary and was dropped.} other{{count} suggested tags are outside the catalogue tag vocabulary and were dropped.}}'**
   String aiTagsDropped(int count);
+
+  /// No description provided for @aiSpecsDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One suggested specification did not match a template field or its options and was dropped.} other{{count} suggested specifications did not match a template field or its options and were dropped.}}'**
+  String aiSpecsDropped(int count);
 
   /// No description provided for @navAiServices.
   ///

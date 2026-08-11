@@ -20,7 +20,11 @@ val configuredAppHost =
     providers
         .gradleProperty("LOOKTA_APP_HOST")
         .orElse(providers.environmentVariable("LOOKTA_APP_HOST"))
-        .getOrElse("lookta.invalid")
+        // The public origin this deployment actually serves, and the one
+        // `config/app_config.json` names as `LOOKTA_SITE_URL`. The two have to
+        // agree: Android verifies App Links against this host, and the app
+        // only unwraps an inbound `https://` URI whose host matches the site.
+        .getOrElse("lookta.almou.sa")
 
 android {
     namespace = "dev.lookta.lookta"

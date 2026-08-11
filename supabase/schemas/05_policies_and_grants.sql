@@ -1439,6 +1439,14 @@ revoke all on function public.resolve_media_health(uuid[], uuid)
 from public, anon, authenticated;
 grant execute on function public.resolve_media_health(uuid[], uuid)
 to service_role;
+-- Not granted to `authenticated` for the same reason, inverted: options are
+-- source evidence, and a curator able to call this directly could post labels,
+-- prices and images of their own invention. `ali-refresh-variants` reads the
+-- provider first and is the only caller.
+revoke all on function public.replace_product_variants(uuid, jsonb, uuid)
+from public, anon, authenticated;
+grant execute on function public.replace_product_variants(uuid, jsonb, uuid)
+to service_role;
 grant execute on function public.merge_guest_saved_products(uuid[])
 to authenticated;
 grant execute on function public.set_product_saved(uuid, boolean)

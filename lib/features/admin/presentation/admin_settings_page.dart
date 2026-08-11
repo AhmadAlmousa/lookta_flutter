@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
@@ -234,11 +235,44 @@ class _ProviderRow extends ConsumerStatefulWidget {
 class _ProviderRowState extends ConsumerState<_ProviderRow> {
   final _code = TextEditingController();
   var _busy = false;
+  var _readDeepLink = false;
+  var _arrivedByLink = false;
 
   @override
   void dispose() {
     _code.dispose();
     super.dispose();
+  }
+
+  /// Fills the code field from an authorization redirect that reached the app.
+  ///
+  /// The redirect is registered as `https://<site>/auth/ali/callback`, which a
+  /// verified App Link hands straight to Lookta, and answers to
+  /// `lookta://auth/ali/callback` when the public origin cannot be reached at
+  /// all. Either way the operator no longer copies a code out of an address
+  /// bar — the step this used to depend on, at the moment the catalogue is
+  /// already degraded.
+  ///
+  /// It stops at filling the field. Exchanging automatically would make
+  /// *arriving at a URL* the whole of the consent: any page can send a browser
+  /// to `lookta://auth/ali/callback?code=…`, and a code that came from
+  /// somebody else's authorization would silently replace the one grant this
+  /// deployment holds with their account. Pressing Connect is the part a
+  /// stranger cannot do.
+  /// Read through the router rather than `GoRouterState.of`, which throws
+  /// where there is no enclosing route — this card is also mounted directly,
+  /// and a settings page must not depend on how it was reached.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_readDeepLink) return;
+    _readDeepLink = true;
+    final code = GoRouter.maybeOf(
+      context,
+    )?.state.uri.queryParameters['ali_code'];
+    if (code == null || code.trim().isEmpty) return;
+    _code.text = code.trim();
+    _arrivedByLink = true;
   }
 
   @override
@@ -262,7 +296,9 @@ class _ProviderRowState extends ConsumerState<_ProviderRow> {
             controller: _code,
             decoration: InputDecoration(
               labelText: l10n.settingsProviderCodeLabel,
-              helperText: l10n.settingsProviderCodeHelp,
+              helperText: _arrivedByLink
+                  ? l10n.settingsProviderCodeFromLink
+                  : l10n.settingsProviderCodeHelp,
               helperMaxLines: 3,
             ),
           ),

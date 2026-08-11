@@ -147,6 +147,13 @@ class _DraftFormState extends ConsumerState<_DraftForm> {
   var _busy = false;
   String? _serverDetail;
 
+  /// The draft this import collided with, when the curator already owns one.
+  ///
+  /// Held so the refusal can offer the way out rather than only describe it:
+  /// re-importing a product is nearly always someone returning to work they
+  /// started, and the useful answer is the draft itself.
+  String? _existingProductId;
+
   Future<void> _create() async {
     final repository = ref.read(curatorRepositoryProvider);
     final categoryId = _categoryId;
@@ -157,6 +164,7 @@ class _DraftFormState extends ConsumerState<_DraftForm> {
     setState(() {
       _busy = true;
       _serverDetail = null;
+      _existingProductId = null;
     });
     try {
       final draft = await repository.createDraft(
@@ -195,7 +203,10 @@ class _DraftFormState extends ConsumerState<_DraftForm> {
       context.pushReplacement('/curator/edit/${draft.id}');
     } on AppFailure catch (failure) {
       if (mounted) {
-        setState(() => _serverDetail = failure.message);
+        setState(() {
+          _serverDetail = failure.message;
+          _existingProductId = alreadyImportedProductId(failure);
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(curatorFailureMessage(context, failure))),
         );
@@ -251,6 +262,18 @@ class _DraftFormState extends ConsumerState<_DraftForm> {
         if (_serverDetail case final detail?) ...[
           const SizedBox(height: 16),
           LooktaOperationalText(detail),
+        ],
+        if (_existingProductId case final productId?) ...[
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            // Replaces rather than stacks, for the same reason a successful
+            // creation does: the form behind this one only offers to make the
+            // draft that already exists.
+            onPressed: () =>
+                context.pushReplacement('/curator/edit/$productId'),
+            icon: const Icon(Icons.edit_note_outlined),
+            label: Text(context.l10n.openExistingDraft),
+          ),
         ],
       ],
     );

@@ -1357,6 +1357,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'The options as they stand. They can be changed again only while the product is a draft.';
 
   @override
+  String get refreshVariants => 'Re-read options from the source';
+
+  @override
+  String get refreshVariantsHelp =>
+      'Fetches the options AliExpress lists right now, with their prices and per-option photographs. Your own text is not touched.';
+
+  @override
+  String variantsRefreshed(int added, int removed, int withImage) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: '$added options added.',
+      one: 'One option added.',
+      zero: 'No new options.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      removed,
+      locale: localeName,
+      other: '$removed options are no longer sold.',
+      one: 'One option is no longer sold.',
+      zero: '',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      withImage,
+      locale: localeName,
+      other: '$withImage options now have their own photographs.',
+      one: 'One option now has its own photograph.',
+      zero: 'The seller publishes no photograph for any option.',
+    );
+    return '$_temp0 $_temp1 $_temp2';
+  }
+
+  @override
+  String get variantsUnchanged =>
+      'The source lists the same options it already had.';
+
+  @override
   String get noProductVariants =>
       'The provider listed no options for this product.';
 
@@ -1496,6 +1533,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get draftCreated => 'Draft created. Continue in the editor.';
+
+  @override
+  String get openExistingDraft => 'Open the existing draft';
 
   @override
   String get draftSourceTitleFallback => 'Untitled source product';
@@ -3092,6 +3132,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open the authorization page as the operations account, then paste the code from the address bar.';
 
   @override
+  String get settingsProviderCodeFromLink =>
+      'The authorization redirect brought this code back. Check it belongs to the operations account, then connect.';
+
+  @override
   String get settingsProviderConnect => 'Connect';
 
   @override
@@ -3155,6 +3199,19 @@ class AppLocalizationsEn extends AppLocalizations {
           '$count suggested tags are outside the catalogue tag vocabulary and were dropped.',
       one:
           'One suggested tag is outside the catalogue tag vocabulary and was dropped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSpecsDropped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count suggested specifications did not match a template field or its options and were dropped.',
+      one:
+          'One suggested specification did not match a template field or its options and was dropped.',
     );
     return '$_temp0';
   }

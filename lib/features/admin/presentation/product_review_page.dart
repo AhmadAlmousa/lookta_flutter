@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
+import '../../../core/navigation/external_link.dart';
 import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_image.dart';
@@ -970,7 +970,7 @@ class _SourceLink extends StatelessWidget {
     return Semantics(
       link: true,
       child: InkWell(
-        onTap: () => launchUrl(target, mode: LaunchMode.externalApplication),
+        onTap: () => openExternally(target),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),

@@ -54,6 +54,43 @@ export function approvedMediaUrl(value: string): URL {
   return url;
 }
 
+/// Image types this deployment can hand to a provider and store.
+///
+/// The same three everywhere: what `downloadImage` will accept back, what
+/// `ai_image.ts` refuses at the vendor boundary, and what `image-edit` uploads.
+const supportedImageTypes = ["image/jpeg", "image/png", "image/webp"];
+
+/// What to ask a media host for.
+///
+/// Deliberately *only* the types above. AliExpress content-negotiates on this
+/// header: asking for `image/avif` — which this once did — makes `ae01.alicdn`
+/// answer `content-type: image/avif` for a `.jpg` address, and every AI image
+/// edit then failed as "Unsupported image type" on an image that was never
+/// unsupported. Never list a type here that is not in [supportedImageTypes].
+const acceptImageTypes = supportedImageTypes.join(",");
+
+/// Names the image type from the first bytes of the file.
+///
+/// A host that answers `application/octet-stream`, or labels a JPEG `image/jpg`
+/// — neither is rare on a CDN — is describing the transfer, not the pixels. The
+/// signature is the fact, so it decides when the header is not one of the three
+/// supported types, and an unrecognised signature is still a refusal.
+export function sniffImageType(bytes: Uint8Array): string | null {
+  const starts = (...signature: number[]) =>
+    signature.every((byte, index) => bytes[index] === byte);
+  if (starts(0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) {
+    return "image/png";
+  }
+  if (
+    starts(0x52, 0x49, 0x46, 0x46) && bytes[8] === 0x57 && bytes[9] === 0x45 &&
+    bytes[10] === 0x42 && bytes[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
+
 export async function downloadImage(value: string): Promise<{
   bytes: Uint8Array;
   mimeType: string;
@@ -62,7 +99,7 @@ export async function downloadImage(value: string): Promise<{
   for (let redirect = 0; redirect < 3; redirect += 1) {
     const response = await fetch(url, {
       redirect: "manual",
-      headers: { accept: "image/avif,image/webp,image/png,image/jpeg" },
+      headers: { accept: acceptImageTypes },
       signal: AbortSignal.timeout(12_000),
     });
     if (response.status >= 300 && response.status < 400) {
@@ -85,12 +122,10 @@ export async function downloadImage(value: string): Promise<{
       );
     }
 
-    const mimeType = (response.headers.get("content-type") ?? "")
+    const declared = (response.headers.get("content-type") ?? "")
       .split(";")[0]
-      .trim();
-    if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
-      throw new HttpError(415, "unsupported_media", "Unsupported image type.");
-    }
+      .trim()
+      .toLowerCase();
     const contentLength = Number(response.headers.get("content-length") ?? "0");
     if (contentLength > 12 * 1024 * 1024) {
       throw new HttpError(413, "media_too_large", "The image is too large.");
@@ -99,6 +134,19 @@ export async function downloadImage(value: string): Promise<{
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.length > 12 * 1024 * 1024) {
       throw new HttpError(413, "media_too_large", "The image is too large.");
+    }
+    // The header leads only when it names one of the three; otherwise the file
+    // itself answers. Refusing on the header alone made a correct JPEG served
+    // as `image/jpg` or `application/octet-stream` unusable.
+    const mimeType = supportedImageTypes.includes(declared)
+      ? declared
+      : sniffImageType(bytes);
+    if (mimeType === null) {
+      throw new HttpError(
+        415,
+        "unsupported_media",
+        `Unsupported image type${declared === "" ? "" : ` (${declared})`}.`,
+      );
     }
     return { bytes, mimeType };
   }

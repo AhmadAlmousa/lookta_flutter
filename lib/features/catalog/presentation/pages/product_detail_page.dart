@@ -55,6 +55,14 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   /// Fractional gallery page, written by `ProductGallery` on every frame of a
   /// swipe and read only by the backdrop.
   final _galleryPosition = ValueNotifier<double>(0);
+
+  /// How far the page has scrolled, read only by the backdrop.
+  ///
+  /// A notifier rather than state: this changes on every scroll frame, and the
+  /// backdrop is the only thing that cares. Rebuilding the product page for it
+  /// would rebuild the gallery, the market modules and the related grid to move
+  /// a tint.
+  final _scrollOffset = ValueNotifier<double>(0);
   bool _showCompactTitle = false;
   String? _loggedProductId;
 
@@ -73,11 +81,15 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_updateCompactTitle);
+    _scrollController.addListener(_onScroll);
   }
 
-  void _updateCompactTitle() {
-    final shouldShow = _scrollController.offset >= 320;
+  void _onScroll() {
+    final offset = _scrollController.offset;
+    // Clamped at zero so an overscroll bounce cannot drag the backdrop band
+    // down over the page it is supposed to be leaving.
+    _scrollOffset.value = offset < 0 ? 0 : offset;
+    final shouldShow = offset >= 320;
     if (shouldShow != _showCompactTitle) {
       setState(() => _showCompactTitle = shouldShow);
     }
@@ -86,9 +98,10 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   @override
   void dispose() {
     _scrollController
-      ..removeListener(_updateCompactTitle)
+      ..removeListener(_onScroll)
       ..dispose();
     _galleryPosition.dispose();
+    _scrollOffset.dispose();
     super.dispose();
   }
 
@@ -162,6 +175,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                     item.url!,
               ],
               position: _galleryPosition,
+              scrollOffset: _scrollOffset,
             ),
           product.when(
             data: (item) => item == null
@@ -246,7 +260,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   }
 }
 
-/// Blurred tint behind the page, following the gallery rather than trailing it.
+/// Blurred tint behind the top of the page, following the gallery.
 ///
 /// This used to be one image swapped on `onPageChanged` through the page's own
 /// `setState`. Two things were wrong with that: the change was a hard cut that
@@ -255,11 +269,25 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 /// are stacked and cross-faded by the fractional page, with a small
 /// counter-slide so the backdrop reads as behind the gallery rather than
 /// glued to it — and nothing above this widget rebuilds.
+///
+/// It is a band at the top rather than a full-screen wash. Filling the viewport
+/// put a tinted photograph behind the specification table, the review counts
+/// and the related products, which is a long way from the image it is meant to
+/// be the halo of; the band ends where the gallery does, fades out over its
+/// last stretch, and scrolls up and away with the page so everything below the
+/// fold is read against the plain surface.
 class _AmbientBackdrop extends StatelessWidget {
-  const _AmbientBackdrop({required this.imageUrls, required this.position});
+  const _AmbientBackdrop({
+    required this.imageUrls,
+    required this.position,
+    required this.scrollOffset,
+  });
 
   final List<String> imageUrls;
   final ValueListenable<double> position;
+
+  /// Pixels the page has scrolled, which the band travels up by.
+  final ValueListenable<double> scrollOffset;
 
   @override
   Widget build(BuildContext context) {
@@ -267,42 +295,73 @@ class _AmbientBackdrop extends StatelessWidget {
     // Reduced motion gets the settled image and no movement at all: this is
     // decorative, so the honest response to that preference is to stop.
     final still = MediaQuery.disableAnimationsOf(context);
-    return Positioned.fill(
-      child: ExcludeSemantics(
-        child: ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
-          child: ValueListenableBuilder<double>(
-            valueListenable: position,
-            builder: (context, page, _) {
-              final clamped = page.clamp(0, imageUrls.length - 1).toDouble();
-              final lower = clamped.floor();
-              final upper = clamped.ceil();
-              final blend = clamped - lower;
-              if (still || lower == upper) {
-                return _AmbientLayer(
-                  url: imageUrls[clamped.round()],
-                  opacity: _ambientOpacity,
-                  shift: 0,
-                );
-              }
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  _AmbientLayer(
-                    url: imageUrls[lower],
-                    opacity: _ambientOpacity * (1 - blend),
-                    shift: -blend * _ambientParallax,
-                  ),
-                  _AmbientLayer(
-                    url: imageUrls[upper],
-                    opacity: _ambientOpacity * blend,
-                    shift: (1 - blend) * _ambientParallax,
-                  ),
-                ],
+    final size = MediaQuery.sizeOf(context);
+    // Tall enough to sit behind the gallery — which is a 0.92 aspect ratio of
+    // the content width — and no taller, so the band ends with the thing it
+    // is a halo of.
+    final bandHeight = (size.width * 0.92 + 160).clamp(
+      240.0,
+      size.height * 0.85,
+    );
+    final tint = ExcludeSemantics(
+      child: ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
+        child: ValueListenableBuilder<double>(
+          valueListenable: position,
+          builder: (context, page, _) {
+            final clamped = page.clamp(0, imageUrls.length - 1).toDouble();
+            final lower = clamped.floor();
+            final upper = clamped.ceil();
+            final blend = clamped - lower;
+            if (still || lower == upper) {
+              return _AmbientLayer(
+                url: imageUrls[clamped.round()],
+                opacity: _ambientOpacity,
+                shift: 0,
               );
-            },
-          ),
+            }
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                _AmbientLayer(
+                  url: imageUrls[lower],
+                  opacity: _ambientOpacity * (1 - blend),
+                  shift: -blend * _ambientParallax,
+                ),
+                _AmbientLayer(
+                  url: imageUrls[upper],
+                  opacity: _ambientOpacity * blend,
+                  shift: (1 - blend) * _ambientParallax,
+                ),
+              ],
+            );
+          },
         ),
+      ),
+    );
+
+    return ValueListenableBuilder<double>(
+      valueListenable: scrollOffset,
+      builder: (context, offset, child) => Positioned(
+        // The band is pinned to the content, not the viewport, so scrolling
+        // carries it off the top instead of dragging it down the page.
+        top: -offset,
+        left: 0,
+        right: 0,
+        height: bandHeight,
+        child: child!,
+      ),
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          // Opaque through the gallery, gone by the bottom edge: a hard cut
+          // across a blurred photograph reads as a rendering fault.
+          colors: [Colors.white, Colors.white, Colors.transparent],
+          stops: [0, 0.55, 1],
+        ).createShader(bounds),
+        child: tint,
       ),
     );
   }

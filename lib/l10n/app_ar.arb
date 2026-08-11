@@ -600,6 +600,17 @@
   "hiddenImageLabel": "مخفية",
   "productVariantsBody": "تأتي الخيارات من صفحة المزوّد، فلا يمكن كتابتها هنا. رتّبها بالترتيب الذي يقرأه به المتسوّق، أو أزل ما لا يخصّ هذا المنتج. لا يُطبَّق أي تغيير قبل حفظ المسودة.",
   "productVariantsReadOnlyBody": "الخيارات كما هي الآن. لا يمكن تعديلها إلا بينما المنتج مسودة.",
+  "refreshVariants": "إعادة قراءة الخيارات من المصدر",
+  "refreshVariantsHelp": "يجلب الخيارات التي يعرضها علي إكسبرس الآن، بأسعارها وصور كل خيار. لا يمس النصوص التي كتبتها.",
+  "variantsRefreshed": "{added, plural, =0{لا خيارات جديدة.} =1{أُضيف خيار واحد.} =2{أُضيف خياران.} few{أُضيفت {added} خيارات.} other{أُضيف {added} خيارًا.}} {removed, plural, =0{} =1{خيار واحد لم يعد يُباع.} =2{خياران لم يعودا يُباعان.} few{{removed} خيارات لم تعد تُباع.} other{{removed} خيارًا لم يعد يُباع.}} {withImage, plural, =0{لا ينشر البائع صورة لأي خيار.} =1{صار لخيار واحد صورة خاصة به.} =2{صار لخيارين صورتان خاصتان بهما.} few{صار لـ {withImage} خيارات صور خاصة بها.} other{صار لـ {withImage} خيارًا صور خاصة بها.}}",
+  "@variantsRefreshed": {
+    "placeholders": {
+      "added": { "type": "int" },
+      "removed": { "type": "int" },
+      "withImage": { "type": "int" }
+    }
+  },
+  "variantsUnchanged": "يعرض المصدر الخيارات نفسها التي كانت لديه.",
   "noProductVariants": "لم يُدرج المزوّد أي خيارات لهذا المنتج.",
   "variantPosition": "الخيار {position} من {total}",
   "@variantPosition": {
@@ -660,6 +671,7 @@
   "draftCategoryRequired": "اختر تصنيفاً لهذه المسودة.",
   "createDraftAction": "أنشئ المسودة",
   "draftCreated": "أُنشئت المسودة. تابع في المحرّر.",
+  "openExistingDraft": "افتح المسودة الموجودة",
   "draftSourceTitleFallback": "منتج مصدر بلا عنوان",
   "draftSlugPreview": "المعرّف العام: {value}",
   "@draftSlugPreview": {
@@ -1546,6 +1558,7 @@
   "settingsProviderAuthorizationFailed": "تعذّر فتح صفحة التفويض.",
   "settingsProviderCodeLabel": "رمز التفويض",
   "settingsProviderCodeHelp": "افتح صفحة التفويض بحساب التشغيل، ثم الصق الرمز من شريط العنوان.",
+  "settingsProviderCodeFromLink": "أعاد تحويل التفويض هذا الرمز. تحقّق من أنه يخص حساب التشغيل، ثم اتصل.",
   "settingsProviderConnect": "اتصال",
   "settingsProviderReconnect": "إعادة الاتصال",
   "settingsProviderConnectedNow": "تم اتصال المزوّد.",
@@ -1564,6 +1577,14 @@
   "aiNothingReturned": "لم يُعِد المساعد شيئًا يمكن تطبيقه.",
   "aiTagsDropped": "{count, plural, =1{أُسقط وسم مقترح واحد لأنه خارج مفردات وسوم الكتالوج.} =2{أُسقط وسمان مقترحان لأنهما خارج مفردات وسوم الكتالوج.} few{أُسقطت {count} وسوم مقترحة لأنها خارج مفردات وسوم الكتالوج.} other{أُسقط {count} وسمًا مقترحًا لأنه خارج مفردات وسوم الكتالوج.}}",
   "@aiTagsDropped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSpecsDropped": "{count, plural, =1{أُسقطت مواصفة مقترحة واحدة لأنها لا تطابق حقلًا في القالب أو خياراته.} =2{أُسقطت مواصفتان مقترحتان لأنهما لا تطابقان حقلًا في القالب أو خياراته.} few{أُسقطت {count} مواصفات مقترحة لأنها لا تطابق حقول القالب أو خياراته.} other{أُسقطت {count} مواصفة مقترحة لأنها لا تطابق حقول القالب أو خياراته.}}",
+  "@aiSpecsDropped": {
     "placeholders": {
       "count": {
         "type": "int"

@@ -5,6 +5,9 @@
 /// the rejection note only exist inside Curator Studio.
 library;
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/domain/app_failure.dart';
 import '../../../core/domain/media_crop.dart';
 import '../../../core/domain/money.dart';
 import '../../../core/transport/contract_validation.dart';
@@ -914,6 +917,109 @@ class ProductTag {
   return (ids: ids, unknown: unknown);
 }
 
+/// The template answers [suggestions] gives, keyed by field, and what was
+/// dropped.
+///
+/// The assistant answers by `field_key` because it cannot know a field's
+/// identifier, and the form is keyed by identifier — so this is the
+/// translation between them. It is also the only thing standing between a
+/// model's output and a specification, which is a published claim about what a
+/// shopper will receive, so it is deliberately strict:
+///
+///  * a key naming no field of this template is dropped;
+///  * a select answer that is not one of the field's canonical options is
+///    dropped rather than coerced, because `save_product_draft` refuses it and
+///    a near-miss is a different claim;
+///  * a number that does not parse, and a boolean that is neither, are
+///    dropped;
+///  * an empty answer is dropped, since [isUsableSpecValue] would read it as
+///    unanswered anyway.
+///
+/// A dropped answer is counted, never silently discarded: the editor reports
+/// the tally so a template the model keeps failing to answer is visible rather
+/// than merely unfilled.
+({Map<String, Object?> values, int unknown}) resolveSuggestedSpecs(
+  Iterable<TemplateField> fields,
+  Object? suggestions,
+) {
+  if (suggestions is! List<Object?>) {
+    return (values: const <String, Object?>{}, unknown: 0);
+  }
+  final byKey = <String, TemplateField>{
+    for (final field in fields)
+      if (field.fieldKey.trim().isNotEmpty)
+        field.fieldKey.trim().toLowerCase(): field,
+  };
+  final values = <String, Object?>{};
+  var unknown = 0;
+  for (final suggestion in suggestions.take(120)) {
+    if (suggestion is! Map<String, Object?>) {
+      unknown += 1;
+      continue;
+    }
+    final key = _text(suggestion['field_key'])?.toLowerCase();
+    final field = key == null ? null : byKey[key];
+    if (field == null) {
+      unknown += 1;
+      continue;
+    }
+    final value = _specValue(field, suggestion['value']);
+    if (value == null || !isUsableSpecValue(value)) {
+      unknown += 1;
+      continue;
+    }
+    values[field.id] = value;
+  }
+  return (values: values, unknown: unknown);
+}
+
+/// Coerces one suggested answer into what [field] accepts, or nothing.
+Object? _specValue(TemplateField field, Object? value) {
+  switch (field.type) {
+    case TemplateFieldType.text:
+      return _text(value);
+    case TemplateFieldType.number:
+      if (value is num) return value;
+      final text = _text(value);
+      // The unit travels beside the field, so "48 dB" answers a `dB` field
+      // with the number and nothing else.
+      return text == null ? null : num.tryParse(text.replaceAll(',', '.'));
+    case TemplateFieldType.boolean:
+      if (value is bool) return value;
+      return switch (_text(value)?.toLowerCase()) {
+        'true' || 'yes' => true,
+        'false' || 'no' => false,
+        _ => null,
+      };
+    case TemplateFieldType.singleSelect:
+      return _canonicalOption(field, value);
+    case TemplateFieldType.multiSelect:
+      final items = value is List<Object?> ? value : <Object?>[value];
+      final chosen = <String>[
+        for (final item in items.take(40)) ?_canonicalOption(field, item),
+      ];
+      return chosen.isEmpty ? null : chosen;
+    case TemplateFieldType.unknown:
+      // A field type this build cannot edit is one it must not answer either.
+      return null;
+  }
+}
+
+/// The canonical option [value] names, compared case-insensitively.
+///
+/// The translated label is accepted as well as the canonical value, because a
+/// model shown an Arabic label will answer with it, and the column stores the
+/// canonical value either way.
+String? _canonicalOption(TemplateField field, Object? value) {
+  final text = _text(value)?.toLowerCase();
+  if (text == null) return null;
+  for (final option in field.options) {
+    if (option.toLowerCase() == text) return option;
+    if (field.optionLabel(option).trim().toLowerCase() == text) return option;
+  }
+  return null;
+}
+
 /// Catalogue copy for one language other than Arabic.
 ///
 /// Arabic is authored in the product's own fields; `save_product_draft`
@@ -1077,6 +1183,161 @@ class CuratorWorkload {
   int get needsAttention =>
       count(ProductWorkflowStatus.rejected) +
       count(ProductWorkflowStatus.draft);
+}
+
+/// What one re-read of a product's options actually changed.
+///
+/// Counts rather than a bare success, because the two outcomes a curator most
+/// needs to tell apart look identical otherwise: options arrived, or the
+/// seller still publishes none of the per-option photographs the page wants.
+/// [withImage] is the one that answers the second question.
+class VariantRefresh {
+  /// Creates a refresh outcome.
+  const VariantRefresh({
+    required this.added,
+    required this.updated,
+    required this.removed,
+    required this.withImage,
+    this.detail,
+  });
+
+  /// Reads the `ali-refresh-variants` reply, tolerating an absent count.
+  factory VariantRefresh.fromJson(Object? value) {
+    final json = value is Map<Object?, Object?>
+        ? value
+        : const <Object?, Object?>{};
+    int count(String key) => (json[key] as num?)?.toInt() ?? 0;
+    final detail = json['detail'];
+    return VariantRefresh(
+      added: count('added'),
+      updated: count('updated'),
+      removed: count('removed'),
+      withImage: count('with_image'),
+      detail: detail is String && detail.trim().isNotEmpty ? detail : null,
+    );
+  }
+
+  /// Options the provider lists that Lookta did not hold.
+  final int added;
+
+  /// Options that already existed and were restated.
+  final int updated;
+
+  /// Options the seller has withdrawn.
+  final int removed;
+
+  /// Options that now carry a photograph of their own.
+  final int withImage;
+
+  /// The server's own note, when it declined to change anything.
+  final String? detail;
+
+  /// Whether the product's stored options differ because of this.
+  bool get changedAnything => added > 0 || updated > 0 || removed > 0;
+}
+
+/// One attribute the provider published, as the frozen snapshot recorded it.
+///
+/// Source evidence, never a specification: `product_specs.field_id` points at
+/// a governed template field, and a provider's own attribute name is not one.
+/// These exist so the assistant can be shown what the seller actually said
+/// when it is asked to answer the template — and so a curator can check it.
+class SourceProperty {
+  /// Creates a source attribute.
+  const SourceProperty({required this.name, required this.value});
+
+  /// The provider's own attribute name, such as `Brand Name`.
+  final String name;
+
+  /// The provider's own value for it.
+  final String value;
+}
+
+/// Reads the provider's attribute list out of a stored snapshot payload.
+///
+/// The payload is the whole `aliexpress.ds.product.get` reply, wrapped in its
+/// `<method>_response` envelope and with the provider's habit of naming every
+/// array after its singular element type — `{ae_item_property: [...]}` — and
+/// that spelling has changed before. So the list is found by searching for the
+/// key rather than by walking a fixed path, and whichever value under it is an
+/// array is taken. A payload that says nothing yields nothing, which is the
+/// ordinary case for a product imported while the Dropshipping grant lapsed.
+List<SourceProperty> sourcePropertiesFrom(Object? payload) {
+  final container = _findKey(payload, 'ae_item_properties', 0);
+  final entries = _asList(container);
+  final properties = <SourceProperty>[];
+  for (final entry in entries.take(60)) {
+    if (entry is! Map<String, Object?>) continue;
+    final name = _text(entry['attr_name']);
+    final value = _text(entry['attr_value']);
+    if (name != null && value != null) {
+      properties.add(
+        SourceProperty(
+          name: name.length > 120 ? name.substring(0, 120) : name,
+          value: value.length > 400 ? value.substring(0, 400) : value,
+        ),
+      );
+    }
+  }
+  return List.unmodifiable(properties);
+}
+
+/// The first value stored under [key], at any depth, or null.
+Object? _findKey(Object? node, String key, int depth) {
+  if (depth > 6) return null;
+  if (node is Map<String, Object?>) {
+    if (node.containsKey(key)) return node[key];
+    for (final child in node.values) {
+      final found = _findKey(child, key, depth + 1);
+      if (found != null) return found;
+    }
+  } else if (node is List<Object?>) {
+    for (final child in node.take(40)) {
+      final found = _findKey(child, key, depth + 1);
+      if (found != null) return found;
+    }
+  }
+  return null;
+}
+
+/// Unwraps the provider's one-key list wrappers.
+List<Object?> _asList(Object? value) {
+  if (value is List<Object?>) return value;
+  if (value is Map<String, Object?>) {
+    for (final child in value.values) {
+      if (child is List<Object?>) return child;
+    }
+  }
+  return const <Object?>[];
+}
+
+String? _text(Object? value) {
+  if (value is num) return value.toString();
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+/// The product a rejected import collided with, when the curator owns it.
+///
+/// `create_product_draft` refuses a second import of the same AliExpress
+/// product and puts the existing product's identifier in the error's `detail`
+/// — but only when the caller owns it, because the editor route refuses
+/// anybody else's product and a link into a refusal is worse than none. So an
+/// answer here means "offer to open it", and null means "say why and stop".
+String? alreadyImportedProductId(Object error) {
+  if (error is! AppFailure) {
+    return null;
+  }
+  final cause = error.cause;
+  if (cause is! PostgrestException ||
+      cause.hint != 'product_already_imported_by_caller') {
+    return null;
+  }
+  final detail = cause.details;
+  return detail is String && ContractValidation.isUuid(detail.trim())
+      ? detail.trim()
+      : null;
 }
 
 /// Builds a valid, unique public slug for a new draft.

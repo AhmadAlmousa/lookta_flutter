@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:croppy/croppy.dart';
 import 'package:flutter/material.dart';
@@ -99,6 +101,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   var _aiBusy = false;
   String? _aiNotice;
   String? _serverDetail;
+
+  /// What the last options re-read did, or why it did nothing.
+  String? _variantNotice;
 
   /// Preview addresses for generated images, keyed by storage path.
   ///
@@ -456,14 +461,75 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     }
   }
 
+  /// Re-reads the product's options from the provider.
+  ///
+  /// The one action in this editor that writes before the curator saves, and
+  /// it is deliberate: options are source evidence, not editorial copy, so
+  /// there is nothing here for a curator to review and amend — the provider
+  /// either lists an option or it does not. Everything else on this form is
+  /// left alone, so an unsaved description survives the refresh.
+  ///
+  /// Reloading afterwards rather than patching form state, because the server
+  /// reconciles by the provider's own key and the identifiers it kept are the
+  /// ones `price_variant_id` points at.
+  Future<void> _refreshVariants() async {
+    final repository = ref.read(curatorRepositoryProvider);
+    if (repository == null || _busy) return;
+    final l10n = context.l10n;
+    setState(() {
+      _busy = true;
+      _variantNotice = null;
+    });
+    String notice;
+    try {
+      final result = await repository.refreshVariants(_product.id);
+      notice = result.changedAnything
+          ? l10n.variantsRefreshed(
+              result.added,
+              result.removed,
+              result.withImage,
+            )
+          : result.detail ?? l10n.variantsUnchanged;
+      if (result.changedAnything) {
+        ref.invalidate(ownedProductProvider(_product.id));
+      }
+    } on AiException catch (failure) {
+      notice = failure.message;
+    } on AppFailure catch (failure) {
+      notice = failure.message;
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _variantNotice = notice;
+      });
+    }
+  }
+
   /// Asks for a whole editorial draft from the source facts already on screen.
   ///
   /// Only the provider's own evidence travels — the identifier, the address,
-  /// the imported title and the imported option labels — so the model is
-  /// rewriting what Lookta already holds rather than inventing a product.
+  /// the imported title, the imported option labels, and the attributes the
+  /// seller published — so the model is rewriting what Lookta already holds
+  /// rather than inventing a product.
+  ///
+  /// It writes both languages and the template's own fields in one pass. The
+  /// source arrives in English and the catalogue is written in Arabic, so
+  /// drafting Arabic alone meant the English side was later produced by
+  /// translating *back* from that draft: two model calls to reach an English
+  /// worse than the seller's own words, because the second pass never saw
+  /// them. The template fields are answered here for the same reason — the
+  /// attributes that answer them are in the payload the import already froze,
+  /// and asking a curator to retype what the provider published is the step
+  /// that gets skipped.
+  ///
+  /// Nothing is saved. Every value lands in form state for the curator to read
+  /// and correct, and reaches the catalogue only through the save they were
+  /// going to make anyway.
   Future<void> _draftFromSource() {
     final l10n = context.l10n;
     final product = _product;
+    final fields = widget.data.templateFields;
     return _runAi((ai) async {
       final response = await ai.assist(
         action: 'draft_product',
@@ -478,6 +544,24 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             for (final variant in _variants)
               if (variant.label.trim().isNotEmpty) variant.label.trim(),
           ],
+          'source_properties': <Map<String, Object?>>[
+            for (final property in widget.data.sourceProperties)
+              <String, Object?>{'name': property.name, 'value': property.value},
+          ],
+          // The template is described rather than named, because the model has
+          // to answer with canonical option values and cannot know them
+          // otherwise. `label` travels only as a hint to what the field means.
+          'template_fields': <Map<String, Object?>>[
+            for (final field in fields)
+              <String, Object?>{
+                'field_key': field.fieldKey,
+                'label': field.label,
+                'type': field.type.wireName,
+                'is_required': field.isRequired,
+                'unit': ?field.unit,
+                if (field.options.isNotEmpty) 'options': field.options,
+              },
+          ],
         },
       );
       final result = response.result;
@@ -491,6 +575,16 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         widget.data.tags,
         aiTextList(result, 'tags'),
       );
+      final english = _translations['en'];
+      final englishCopy = <String, Object?>{
+        'title': aiText(result, 'title_en'),
+        'description': aiText(result, 'description_en'),
+        'editorial_reason': aiTextList(result, 'highlights_en').join('\n'),
+        'pros': aiTextList(result, 'pros_en'),
+        'cons': aiTextList(result, 'cons_en'),
+        'use_cases': aiTextList(result, 'use_cases_en'),
+      };
+      final specs = resolveSuggestedSpecs(fields, result['specs']);
       final applied =
           title != null ||
           description != null ||
@@ -498,7 +592,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           pros.isNotEmpty ||
           cons.isNotEmpty ||
           useCases.isNotEmpty ||
-          tags.ids.isNotEmpty;
+          tags.ids.isNotEmpty ||
+          specs.values.isNotEmpty ||
+          englishCopy.values.any(_isWritten);
       if (applied) {
         _title.text = title ?? _title.text;
         _description.text = description ?? _description.text;
@@ -510,10 +606,15 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
         _applyLines(_cons, cons);
         _applyLines(_useCases, useCases);
         _tagIds.addAll(tags.ids);
+        if (english != null) {
+          _applyCopy(english.copy, englishCopy);
+        }
+        _specs.addAll(specs.values);
       }
       return <String>[
         applied ? l10n.aiDraftApplied : l10n.aiNothingReturned,
         if (tags.unknown > 0) l10n.aiTagsDropped(tags.unknown),
+        if (specs.unknown > 0) l10n.aiSpecsDropped(specs.unknown),
       ].join(' ');
     });
   }
@@ -922,6 +1023,8 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
                 setState(() => _variants = movedVariant(_variants, from, to)),
             onRemove: (id) =>
                 setState(() => _variants = removedVariant(_variants, id)),
+            onRefresh: _editable && !_busy ? _refreshVariants : null,
+            refreshNotice: _variantNotice,
           ),
           const SizedBox(height: 26),
           _SourceEvidence(product: product),
@@ -1540,6 +1643,8 @@ class _Variants extends StatelessWidget {
     required this.onPriceVariant,
     required this.onMove,
     required this.onRemove,
+    this.onRefresh,
+    this.refreshNotice,
   });
 
   final List<CuratorVariant> variants;
@@ -1550,6 +1655,12 @@ class _Variants extends StatelessWidget {
   final ValueChanged<String> onPriceVariant;
   final void Function(int from, int to) onMove;
   final ValueChanged<String> onRemove;
+
+  /// Re-reads the options from the provider, when this caller may.
+  final Future<void> Function()? onRefresh;
+
+  /// What the last re-read did, or why it did nothing.
+  final String? refreshNotice;
 
   /// Whether the options actually disagree about price.
   ///
@@ -1618,6 +1729,32 @@ class _Variants extends StatelessWidget {
                 onMove: onMove,
                 onRemove: onRemove,
               ),
+          // Offered whether or not options exist. A product imported while the
+          // Dropshipping grant was lapsed has none at all and no other way to
+          // get them; one whose options arrived without photographs may gain
+          // them once the seller publishes some.
+          if (onRefresh case final refresh?) ...[
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => unawaited(refresh()),
+              icon: const Icon(Icons.sync_outlined, size: 18),
+              label: Text(context.l10n.refreshVariants),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              context.l10n.refreshVariantsHelp,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            ),
+          ],
+          if (refreshNotice case final notice?) ...[
+            const SizedBox(height: 10),
+            SelectableText(
+              notice,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
         ],
       ),
     );
@@ -2444,6 +2581,17 @@ void _applyCopy(_CopyFields fields, Map<String, Object?> content) {
   _applyLines(fields.cons, aiTextList(content, 'cons'));
   _applyLines(fields.useCases, aiTextList(content, 'use_cases'));
 }
+
+/// Whether an assistant actually answered with something for a copy field.
+///
+/// Used only to decide whether the reply is worth reporting as applied: an
+/// absent key and an empty string both mean the model declined the field,
+/// which is a legitimate answer and not a result.
+bool _isWritten(Object? value) => switch (value) {
+  final String text => text.trim().isNotEmpty,
+  final List<Object?> items => items.isNotEmpty,
+  _ => false,
+};
 
 /// Replaces a line-per-entry field, unless there is nothing to put in it.
 void _applyLines(TextEditingController controller, List<String> lines) {

@@ -45,8 +45,23 @@ export const presetProviderNames: readonly string[] = [
 /// parsing a guess. `contracts/schemas/ai_assist_response.schema.json` records
 /// the same list for the Dart side.
 export const outputShapes: Record<string, string> = {
+  // Both languages in one pass, and the template's own fields with them.
+  //
+  // The source arrives in English and the catalogue is written in Arabic, so
+  // asking for Arabic alone meant every product was later round-tripped —
+  // English source, Arabic draft, English translated back *from* that draft.
+  // Two model calls to arrive at a worse English than the provider's own
+  // words, because the second pass never saw them. One call sees the source
+  // once and writes each language from it.
+  //
+  // `specs` answers the template fields named in the input, keyed by
+  // `field_key`, and only where the source actually says so — a specification
+  // is a claim about what a shopper will receive, so an unanswered field must
+  // come back absent rather than guessed. A `single_select` or `multi_select`
+  // value must be one of the canonical options given for that field; anything
+  // else is dropped by the client rather than stored.
   draft_product:
-    '{"title_ar": string, "description_ar": string, "highlights": string[], "pros": string[], "cons": string[], "use_cases": string[], "tags": string[]}',
+    '{"title_ar": string, "description_ar": string, "highlights": string[], "pros": string[], "cons": string[], "use_cases": string[], "tags": string[], "title_en": string, "description_en": string, "highlights_en": string[], "pros_en": string[], "cons_en": string[], "use_cases_en": string[], "specs": [{"field_key": string, "value": string|number|boolean|string[]}]}',
   improve_field: '{"value": string}',
   generate_pros_cons: '{"pros": string[], "cons": string[]}',
   generate_use_cases: '{"use_cases": string[]}',
@@ -145,6 +160,15 @@ async function attemptText(
     "You are Lookta's editorial assistant for a curated AliExpress catalogue.",
     "Arabic is the catalogue's primary language.",
     "Never invent a product fact that is not present in the input.",
+    // Said here as well as in the shape, because this is the rule the shape
+    // cannot express: an absent key is a correct answer, and a plausible
+    // invention is not. Everything written here becomes a claim about what a
+    // shopper will receive.
+    "Where the input does not establish a value, omit the key entirely",
+    "rather than guessing, rounding, or repeating the product title.",
+    "When the input names template fields, answer only those you can support",
+    "from the source facts given, using each field's canonical options when",
+    "it declares them.",
     `Honour these constraints exactly: ${
       JSON.stringify(payload.constraints ?? {})
     }`,

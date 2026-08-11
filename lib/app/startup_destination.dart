@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/navigation/internal_destination.dart';
+import 'app_config.dart';
 
 /// Holds the validated route selected before the application shell starts.
 final initialAppLocationProvider =
@@ -16,8 +17,11 @@ class InitialAppLocationController extends Notifier<String> {
 
   @override
   String build() {
-    final platformDestination = validInternalDestination(
+    // A cold start from a link hands us the intent's whole URI, so this is one
+    // of the two doors an App Link or a `lookta://` address comes through.
+    final platformDestination = inboundDestination(
       WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+      siteUrl: ref.watch(appConfigProvider).siteUrl,
     );
     _hasPlatformRoute =
         platformDestination != null && platformDestination != '/';

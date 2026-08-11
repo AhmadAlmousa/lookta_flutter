@@ -2869,6 +2869,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      replace_product_variants: {
+        Args: { p_actor_id: string; p_product_id: string; p_variants: Json };
+        Returns: Json;
+      };
       resolve_media_health: {
         Args: { p_actor_id: string; p_media_ids: string[] };
         Returns: Json;
@@ -3163,6 +3167,12 @@ export type Database = {
       };
       write_provider_grant: {
         Args: {
+          // Nullable, against the generator. `write_provider_grant` takes a
+          // grant whose expiry the provider did not state — AliExpress omits
+          // both fields for a non-expiring token — and the columns behind
+          // these are nullable. The generator renders a nullable argument
+          // without `| null`, which types away a case `connectGrant` really
+          // passes. Restore these three after every regeneration.
           p_access_expires_at: string | null;
           p_connected_account?: string | null;
           p_provider_kind: string;

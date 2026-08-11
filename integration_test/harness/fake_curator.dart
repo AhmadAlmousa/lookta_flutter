@@ -2,6 +2,7 @@ import 'package:lookta/core/domain/app_failure.dart';
 import 'package:lookta/features/curator/data/curator_repository.dart';
 import 'package:lookta/features/curator/domain/campaign_models.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
+import 'package:lookta/features/operations/data/ai_repository.dart';
 
 /// The editorial workflow a curator owns, held in memory as wire rows.
 ///
@@ -213,6 +214,36 @@ class FakeCuratorRepository implements CuratorRepository {
         if (row['product_id'] == productId)
           row['field_id']! as String: row['canonical_value'],
     };
+  }
+
+  /// `ali_product_snapshots.source_payload`, keyed by product.
+  ///
+  /// Empty by default, which is the honest default: a product imported while
+  /// the Dropshipping grant was lapsed has no snapshot, and the editor has to
+  /// open perfectly well without one.
+  final Map<String, Object?> sourcePayloads = <String, Object?>{};
+
+  @override
+  Future<List<SourceProperty>> fetchSourceProperties(String productId) async =>
+      sourcePropertiesFrom(sourcePayloads[productId]);
+
+  /// What a re-read of the provider's options will answer, per product.
+  ///
+  /// Absent by default so a journey that never asks is unaffected, and the
+  /// refusal is the honest default for a workspace with no provider grant.
+  final Map<String, VariantRefresh> variantRefreshes =
+      <String, VariantRefresh>{};
+
+  @override
+  Future<VariantRefresh> refreshVariants(String productId) async {
+    final refresh = variantRefreshes[productId];
+    if (refresh == null) {
+      throw const AiException(
+        'The Dropshipping grant is not connected. Reconnect it on '
+        '/admin/settings and try again.',
+      );
+    }
+    return refresh;
   }
 
   @override

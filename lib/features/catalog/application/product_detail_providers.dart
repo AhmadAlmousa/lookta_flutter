@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/app_config.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/foundation/idempotency_key.dart';
+import '../../../core/navigation/external_link.dart';
 import '../../../core/observability/performance_tracer.dart';
 import '../../../core/transport/affiliate_link_contract.dart';
 import '../../auth/application/auth_controller.dart';
@@ -301,13 +301,9 @@ class OutboundController extends AsyncNotifier<void> {
         countryCode: country,
         currencyCode: currency,
       );
-      // `externalApplication` is what makes this leave Lookta: the shopper is
-      // going to a seller's page to spend money, and doing that inside an
-      // embedded view would hide the address bar they need to see.
-      final opened = await launchUrl(
-        destination,
-        mode: LaunchMode.externalApplication,
-      );
+      // This is what makes the tap leave Lookta, and land in the AliExpress
+      // app rather than a browser wherever that app is installed.
+      final opened = await openExternally(destination);
       if (!opened) {
         // A refusal without an exception is the platform saying it found
         // nothing to hand the link to. Reporting it as success left the button

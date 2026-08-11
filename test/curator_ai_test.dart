@@ -398,6 +398,7 @@ class _Harness extends StatelessWidget {
     selectedTagIds: const <String>{},
     translations: translations,
     variants: const <CuratorVariant>[],
+    sourceProperties: const <SourceProperty>[],
   );
 
   @override

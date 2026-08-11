@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/theme/lookta_tokens.dart';
+import '../../../../core/navigation/external_link.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_image.dart';
 import '../../domain/product_detail.dart';
@@ -362,9 +362,7 @@ class _ExternalVideoPill extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         OutlinedButton.icon(
-          onPressed: target == null
-              ? null
-              : () => launchUrl(target, mode: LaunchMode.externalApplication),
+          onPressed: target == null ? null : () => openExternally(target),
           icon: const Icon(Icons.play_circle_outline_rounded),
           label: Text(context.l10n.externalVideo),
         ),

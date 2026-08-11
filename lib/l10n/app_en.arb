@@ -689,6 +689,17 @@
   "hiddenImageLabel": "Hidden",
   "productVariantsBody": "Options are imported from the provider listing, so they cannot be written here. Put them in the order a shopper should read them, or remove one that does not belong. Nothing changes until you save the draft.",
   "productVariantsReadOnlyBody": "The options as they stand. They can be changed again only while the product is a draft.",
+  "refreshVariants": "Re-read options from the source",
+  "refreshVariantsHelp": "Fetches the options AliExpress lists right now, with their prices and per-option photographs. Your own text is not touched.",
+  "variantsRefreshed": "{added, plural, =0{No new options.} =1{One option added.} other{{added} options added.}} {removed, plural, =0{}=1{One option is no longer sold.} other{{removed} options are no longer sold.}} {withImage, plural, =0{The seller publishes no photograph for any option.} =1{One option now has its own photograph.} other{{withImage} options now have their own photographs.}}",
+  "@variantsRefreshed": {
+    "placeholders": {
+      "added": { "type": "int" },
+      "removed": { "type": "int" },
+      "withImage": { "type": "int" }
+    }
+  },
+  "variantsUnchanged": "The source lists the same options it already had.",
   "noProductVariants": "The provider listed no options for this product.",
   "variantPosition": "Option {position} of {total}",
   "@variantPosition": {
@@ -749,6 +760,7 @@
   "draftCategoryRequired": "Choose a category for this draft.",
   "createDraftAction": "Create draft",
   "draftCreated": "Draft created. Continue in the editor.",
+  "openExistingDraft": "Open the existing draft",
   "draftSourceTitleFallback": "Untitled source product",
   "draftSlugPreview": "Public slug: {value}",
   "@draftSlugPreview": {
@@ -1635,6 +1647,7 @@
   "settingsProviderAuthorizationFailed": "The authorization page could not be opened.",
   "settingsProviderCodeLabel": "Authorization code",
   "settingsProviderCodeHelp": "Open the authorization page as the operations account, then paste the code from the address bar.",
+  "settingsProviderCodeFromLink": "The authorization redirect brought this code back. Check it belongs to the operations account, then connect.",
   "settingsProviderConnect": "Connect",
   "settingsProviderReconnect": "Reconnect",
   "settingsProviderConnectedNow": "Provider connected.",
@@ -1653,6 +1666,14 @@
   "aiNothingReturned": "The assistant returned nothing that could be applied.",
   "aiTagsDropped": "{count, plural, =1{One suggested tag is outside the catalogue tag vocabulary and was dropped.} other{{count} suggested tags are outside the catalogue tag vocabulary and were dropped.}}",
   "@aiTagsDropped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSpecsDropped": "{count, plural, =1{One suggested specification did not match a template field or its options and was dropped.} other{{count} suggested specifications did not match a template field or its options and were dropped.}}",
+  "@aiSpecsDropped": {
     "placeholders": {
       "count": {
         "type": "int"

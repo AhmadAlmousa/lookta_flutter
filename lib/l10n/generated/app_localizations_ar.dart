@@ -1363,6 +1363,48 @@ class AppLocalizationsAr extends AppLocalizations {
       'الخيارات كما هي الآن. لا يمكن تعديلها إلا بينما المنتج مسودة.';
 
   @override
+  String get refreshVariants => 'إعادة قراءة الخيارات من المصدر';
+
+  @override
+  String get refreshVariantsHelp =>
+      'يجلب الخيارات التي يعرضها علي إكسبرس الآن، بأسعارها وصور كل خيار. لا يمس النصوص التي كتبتها.';
+
+  @override
+  String variantsRefreshed(int added, int removed, int withImage) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: 'أُضيف $added خيارًا.',
+      few: 'أُضيفت $added خيارات.',
+      two: 'أُضيف خياران.',
+      one: 'أُضيف خيار واحد.',
+      zero: 'لا خيارات جديدة.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      removed,
+      locale: localeName,
+      other: '$removed خيارًا لم يعد يُباع.',
+      few: '$removed خيارات لم تعد تُباع.',
+      two: 'خياران لم يعودا يُباعان.',
+      one: 'خيار واحد لم يعد يُباع.',
+      zero: '',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      withImage,
+      locale: localeName,
+      other: 'صار لـ $withImage خيارًا صور خاصة بها.',
+      few: 'صار لـ $withImage خيارات صور خاصة بها.',
+      two: 'صار لخيارين صورتان خاصتان بهما.',
+      one: 'صار لخيار واحد صورة خاصة به.',
+      zero: 'لا ينشر البائع صورة لأي خيار.',
+    );
+    return '$_temp0 $_temp1 $_temp2';
+  }
+
+  @override
+  String get variantsUnchanged => 'يعرض المصدر الخيارات نفسها التي كانت لديه.';
+
+  @override
   String get noProductVariants => 'لم يُدرج المزوّد أي خيارات لهذا المنتج.';
 
   @override
@@ -1500,6 +1542,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get draftCreated => 'أُنشئت المسودة. تابع في المحرّر.';
+
+  @override
+  String get openExistingDraft => 'افتح المسودة الموجودة';
 
   @override
   String get draftSourceTitleFallback => 'منتج مصدر بلا عنوان';
@@ -3073,6 +3118,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'افتح صفحة التفويض بحساب التشغيل، ثم الصق الرمز من شريط العنوان.';
 
   @override
+  String get settingsProviderCodeFromLink =>
+      'أعاد تحويل التفويض هذا الرمز. تحقّق من أنه يخص حساب التشغيل، ثم اتصل.';
+
+  @override
   String get settingsProviderConnect => 'اتصال';
 
   @override
@@ -3131,6 +3180,23 @@ class AppLocalizationsAr extends AppLocalizations {
       few: 'أُسقطت $count وسوم مقترحة لأنها خارج مفردات وسوم الكتالوج.',
       two: 'أُسقط وسمان مقترحان لأنهما خارج مفردات وسوم الكتالوج.',
       one: 'أُسقط وسم مقترح واحد لأنه خارج مفردات وسوم الكتالوج.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSpecsDropped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'أُسقطت $count مواصفة مقترحة لأنها لا تطابق حقول القالب أو خياراته.',
+      few:
+          'أُسقطت $count مواصفات مقترحة لأنها لا تطابق حقول القالب أو خياراته.',
+      two:
+          'أُسقطت مواصفتان مقترحتان لأنهما لا تطابقان حقلًا في القالب أو خياراته.',
+      one:
+          'أُسقطت مواصفة مقترحة واحدة لأنها لا تطابق حقلًا في القالب أو خياراته.',
     );
     return '$_temp0';
   }

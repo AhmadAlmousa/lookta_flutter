@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/core/domain/app_failure.dart';
 import 'package:lookta/features/curator/data/curator_repository.dart';
 import 'package:lookta/features/curator/domain/curator_models.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   group('draftSlug', () {
@@ -300,6 +301,82 @@ void _sourceDriftTests() {
 
     test('the flag is carried through when it is set', () {
       expect(CuratorProduct.fromRow(row(drifted: true)).hasSourceDrift, isTrue);
+    });
+  });
+
+  /// A refused re-import has to offer the draft it collided with.
+  ///
+  /// `create_product_draft` used to let Postgres answer, and Postgres said
+  /// `duplicate key value violates unique constraint "products_slug_key"`. The
+  /// function now names the situation and puts the existing product in the
+  /// error's `detail` — but only when the caller owns it, because the editor
+  /// route refuses anybody else's product and a link into a refusal is worse
+  /// than no link at all.
+  group('alreadyImportedProductId', () {
+    AppFailure failure({String? hint, Object? details}) => AppFailure(
+      code: AppFailureCode.validation,
+      message: 'You have already imported this product.',
+      cause: PostgrestException(
+        message: 'You have already imported this product.',
+        code: '23505',
+        details: details,
+        hint: hint,
+      ),
+    );
+
+    const existing = '8f14e45f-ceea-467a-9c2b-6a4a1dd0c1f0';
+
+    test('offers the draft when the curator owns it', () {
+      expect(
+        alreadyImportedProductId(
+          failure(
+            hint: 'product_already_imported_by_caller',
+            details: existing,
+          ),
+        ),
+        existing,
+      );
+    });
+
+    test('offers nothing when another curator owns it', () {
+      expect(
+        alreadyImportedProductId(failure(hint: 'product_already_imported')),
+        isNull,
+      );
+    });
+
+    test('offers nothing for any other refusal', () {
+      expect(alreadyImportedProductId(failure()), isNull);
+      expect(alreadyImportedProductId(Exception('boom')), isNull);
+      expect(
+        alreadyImportedProductId(
+          const AppFailure(
+            code: AppFailureCode.validation,
+            message: 'no cause at all',
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    /// The detail is server text reaching a route, so it is checked rather
+    /// than trusted: anything that is not an identifier cannot become one.
+    test('refuses a detail that is not an identifier', () {
+      expect(
+        alreadyImportedProductId(
+          failure(
+            hint: 'product_already_imported_by_caller',
+            details: '../../admin/users',
+          ),
+        ),
+        isNull,
+      );
+      expect(
+        alreadyImportedProductId(
+          failure(hint: 'product_already_imported_by_caller', details: 42),
+        ),
+        isNull,
+      );
     });
   });
 }

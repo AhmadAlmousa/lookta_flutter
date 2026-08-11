@@ -460,6 +460,19 @@ String? _canonicalRedirect(Ref ref, GoRouterState state) {
   if (path == '/auth/callback') {
     return validInternalDestination(state.uri.queryParameters['next']) ?? '/';
   }
+  // The AliExpress authorization redirect. It is not a page: it carries one
+  // query parameter to the only screen that can spend it, and the settings
+  // page prefills its code field from `ali_code` rather than exchanging it —
+  // see `_ProviderRowState`, which explains why arriving cannot be consent.
+  if (path == aliCallbackPath) {
+    final code = state.uri.queryParameters['code']?.trim();
+    return code == null || code.isEmpty
+        ? '/admin/settings'
+        : Uri(
+            path: '/admin/settings',
+            queryParameters: {'ali_code': code},
+          ).toString();
+  }
   if (path == '/Likes') {
     return '/likes';
   }

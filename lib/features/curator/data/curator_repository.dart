@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/domain/app_failure.dart';
+import '../../operations/data/ai_repository.dart';
 import '../domain/campaign_models.dart';
 import '../domain/curator_models.dart';
 
@@ -135,6 +136,51 @@ class CuratorRepository {
         for (final row in rows)
           row['field_id']! as String: row['canonical_value'],
       };
+    });
+  }
+
+  /// Re-reads this product's options from the provider and stores what it says.
+  ///
+  /// The only way a product can gain options it was imported without — which
+  /// is every product imported while the Dropshipping grant was lapsed, since
+  /// `create_product_draft` writes `product_variants` once and never returns.
+  /// Nothing is sent but the product: `ali-refresh-variants` reads the
+  /// provider itself, so the labels, prices and per-option photographs that
+  /// arrive are the provider's own and never a client's.
+  ///
+  /// Answers what changed, so "refreshed" can be told apart from "the seller
+  /// still publishes no photographs for these options".
+  Future<VariantRefresh> refreshVariants(String productId) async {
+    final data = await invokeAssistedFunction(
+      _client,
+      'ali-refresh-variants',
+      <String, Object?>{'product_id': productId},
+    );
+    return VariantRefresh.fromJson(data);
+  }
+
+  /// The provider's own attributes, from the snapshot frozen at import.
+  ///
+  /// Read for the assistant rather than for display: answering a template
+  /// field is a claim about what a shopper will receive, so the model has to
+  /// be given what the seller actually published instead of inferring
+  /// specifications from a product title. The source evidence panel shows the
+  /// identifier and the address; this is the rest of it.
+  ///
+  /// An empty list is an ordinary answer, not a failure: a product imported
+  /// while the Dropshipping grant was lapsed has no snapshot at all.
+  Future<List<SourceProperty>> fetchSourceProperties(String productId) {
+    return _guard(() async {
+      final row = await _client
+          .from('ali_product_snapshots')
+          .select('source_payload')
+          .eq('product_id', productId)
+          .order('accepted_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      return row == null
+          ? const <SourceProperty>[]
+          : sourcePropertiesFrom(row['source_payload']);
     });
   }
 
