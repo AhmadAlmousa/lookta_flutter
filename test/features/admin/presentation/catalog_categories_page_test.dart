@@ -86,18 +86,19 @@ void main() {
       await tester.pumpAndSettle();
 
       check(repository.created.single.name).equals('Warm Brass Lamps');
-      check(repository.created.single.slug).equals('warm-brass-lamps');
+      // The English name is the address, not the primary one: it is the one
+      // already written in the alphabet a URL is made of.
+      check(repository.created.single.slug).equals('warm-brass-lamps-en');
       check(repository.translated.single.categoryId).equals('new-category-id');
       check(repository.translated.single.name).equals('Warm Brass Lamps EN');
     });
 
-    testWidgets('the slug is offered when creating as well as editing', (
+    testWidgets('creating derives the slug; editing still offers the field', (
       tester,
     ) async {
-      // It used to be hidden on create, which is how a duplicate address
-      // became invisible: an Arabic name romanizes to a slug the
-      // administrator never saw, and a collision with an existing one was
-      // reported only as a refusal about values that looked correct.
+      // A new category has no shared URL to preserve, so the address is
+      // derived and shown rather than asked for. An existing one does, and
+      // changing it is a deliberate act that needs the field.
       await tester.pumpWidget(
         _Harness(
           repository: _FakeAdminRepository(),
@@ -108,7 +109,15 @@ void main() {
 
       await tester.tap(find.text('Add category'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextField, 'Slug'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Slug'), findsNothing);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Name (English)'),
+        'Warm Brass Lamps',
+      );
+      await tester.pump();
+      expect(find.text('Public slug: warm-brass-lamps'), findsOneWidget);
+
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
@@ -122,7 +131,8 @@ void main() {
     ) async {
       // The bug this covers: every Arabic name reduced to the same fallback,
       // so the first category saved and the second collided on the unique
-      // index. Two Arabic names must produce two addresses.
+      // index. A category with no English name yet still has to get an
+      // address of its own.
       final repository = _FakeAdminRepository();
       await tester.pumpWidget(
         _Harness(repository: repository, categories: const [_home]),
@@ -134,24 +144,23 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'المطبخ');
       await tester.pump();
 
-      final slug = tester
-          .widget<TextField>(find.widgetWithText(TextField, 'Slug'))
-          .controller!
-          .text;
-      check(slug).not((it) => it.equals(_home.slug));
-      check(slug).not((it) => it.equals('item'));
-
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
-      check(repository.created.single.slug).equals(slug);
+
+      final slug = repository.created.single.slug;
+      check(slug).not((it) => it.equals(_home.slug));
+      check(slug).not((it) => it.equals('item'));
     });
 
-    testWidgets('a slug already taken blocks Save and says so', (tester) async {
+    testWidgets('a name whose address is taken is given a distinct one', (
+      tester,
+    ) async {
+      // Nothing to refuse when creating: the address is derived, and a name
+      // that reduces onto an existing slug is settled before the write rather
+      // than reported afterwards as a collision the administrator never saw.
+      final repository = _FakeAdminRepository();
       await tester.pumpWidget(
-        _Harness(
-          repository: _FakeAdminRepository(),
-          categories: const [_lighting],
-        ),
+        _Harness(repository: repository, categories: const [_lighting]),
       );
       await tester.pumpAndSettle();
 
@@ -159,8 +168,33 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Lamps');
       await tester.enterText(
-        find.widgetWithText(TextField, 'Slug'),
+        find.widgetWithText(TextField, 'Name (English)'),
         _lighting.slug,
+      );
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+
+      check(repository.created.single.slug).equals('${_lighting.slug}-2');
+    });
+
+    testWidgets('editing onto a taken slug blocks Save and says so', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _Harness(
+          repository: _FakeAdminRepository(),
+          categories: const [_lighting, _kitchen],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.edit_outlined).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Slug'),
+        _kitchen.slug,
       );
       await tester.pump();
 

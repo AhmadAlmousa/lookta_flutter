@@ -358,6 +358,28 @@ class CuratorRepository {
     });
   }
 
+  /// Moves the product to [categoryId], carrying its specification structure.
+  ///
+  /// Sent on its own rather than folded into the editor's ordinary save. The
+  /// server resolves the active template from the category the product is
+  /// moving *to* and drops every stored value belonging to the old one, so a
+  /// patch carrying both a new category and the answers written against the
+  /// old template would be refused as specifications that match no field.
+  ///
+  /// The caller reloads afterwards: the fields the editor is showing are the
+  /// previous category's, and the revision this returns has already moved.
+  Future<CuratorProduct> reclassifyProduct({
+    required String productId,
+    required int expectedRevision,
+    required String categoryId,
+  }) {
+    return saveDraft(
+      productId: productId,
+      expectedRevision: expectedRevision,
+      patch: <String, Object?>{'category_id': categoryId},
+    );
+  }
+
   /// Submits the draft for administrator review.
   Future<CuratorProduct> submitProduct({
     required String productId,

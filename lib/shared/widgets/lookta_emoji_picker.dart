@@ -7,7 +7,10 @@
 /// exactly one grapheme or nothing.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:unicode_emojis/unicode_emojis.dart';
 
 import '../../app/theme/lookta_tokens.dart';
 import '../../l10n/l10n.dart';
@@ -151,116 +154,151 @@ class _EmojiPickerSheetState extends State<_EmojiPickerSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final groups = [
-      for (final group in emojiGroups)
-        (
-          name: group.name,
-          options: group.options
-              .where((option) => option.matches(_query))
-              .toList(growable: false),
-        ),
-    ].where((group) => group.options.isNotEmpty).toList(growable: false);
+      for (final group in offeredEmojiGroups(context.l10n.emojiSuggested))
+        if (group.options.where((option) => option.matches(_query))
+            case final options when options.isNotEmpty)
+          EmojiGroup(group.name, options.toList(growable: false)),
+    ];
 
-    return SafeArea(
-      child: Padding(
-        // The viewInsets padding keeps the grid above the on-screen keyboard,
-        // which otherwise covers the results of the search that opened it.
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
-          bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.emojiPickerTitle,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                if (widget.selected?.isNotEmpty ?? false)
-                  TextButton.icon(
-                    onPressed: () => Navigator.of(context).pop(''),
-                    icon: const Icon(Icons.backspace_outlined, size: 18),
-                    label: Text(context.l10n.emojiRemove),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _search,
-              autofocus: true,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                labelText: context.l10n.emojiSearchLabel,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: MaterialLocalizations.of(
-                          context,
-                        ).deleteButtonTooltip,
-                        onPressed: () {
-                          _search.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
-              ),
-              onChanged: (value) =>
-                  setState(() => _query = value.trim().toLowerCase()),
-            ),
-            const SizedBox(height: 14),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.5,
-              ),
-              child: groups.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 32),
+    // The keyboard is the whole reason this measures anything. The sheet used
+    // to size its grid at half the *screen*, which is most of what is left
+    // once a keyboard covers the bottom third — so opening the search that
+    // this picker autofocuses overflowed the column by the difference. The
+    // budget is what the keyboard leaves behind, and the grid below is
+    // `Flexible` so the column can always give way rather than overflow.
+    final insets = MediaQuery.viewInsetsOf(context).bottom;
+    final padding = MediaQuery.paddingOf(context);
+    final available =
+        MediaQuery.sizeOf(context).height - insets - padding.vertical;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: insets),
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: math.max(available * 0.9, 200),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
                       child: Text(
-                        context.l10n.emojiNoResults,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: context.lookta.mutedInk,
-                        ),
+                        context.l10n.emojiPickerTitle,
+                        style: theme.textTheme.titleLarge,
                       ),
-                    )
-                  : ListView(
-                      shrinkWrap: true,
-                      children: [
-                        for (final group in groups) ...[
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(2, 10, 2, 8),
-                            child: Text(
-                              group.name.toUpperCase(),
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                letterSpacing: 1.2,
-                                fontWeight: FontWeight.w800,
-                                color: context.lookta.mutedInk,
-                              ),
-                            ),
-                          ),
-                          Wrap(
-                            spacing: 4,
-                            runSpacing: 4,
-                            children: [
-                              for (final option in group.options)
-                                _EmojiCell(
-                                  option: option,
-                                  selected: option.emoji == widget.selected,
-                                ),
-                            ],
-                          ),
-                        ],
-                      ],
                     ),
-            ),
-          ],
+                    if (widget.selected?.isNotEmpty ?? false)
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).pop(''),
+                        icon: const Icon(Icons.backspace_outlined, size: 18),
+                        label: Text(context.l10n.emojiRemove),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: TextField(
+                  controller: _search,
+                  autofocus: true,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.emojiSearchLabel,
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.close),
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).deleteButtonTooltip,
+                            onPressed: () {
+                              _search.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
+                  ),
+                  onChanged: (value) =>
+                      setState(() => _query = value.trim().toLowerCase()),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Flexible(
+                child: groups.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
+                        child: Text(
+                          context.l10n.emojiNoResults,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: context.lookta.mutedInk,
+                          ),
+                        ),
+                      )
+                    : _EmojiGrid(groups: groups, selected: widget.selected),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Every matching group, lazily built so two thousand cells cost one screen.
+///
+/// Slivers rather than a `ListView` of `Wrap`s: a `Wrap` lays out all of its
+/// children whichever ones are on screen, which is affordable for a curated
+/// hundred and is not for the whole Unicode set.
+class _EmojiGrid extends StatelessWidget {
+  const _EmojiGrid({required this.groups, required this.selected});
+
+  final List<EmojiGroup> groups;
+  final String? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return CustomScrollView(
+      slivers: [
+        for (final group in groups) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 10, 22, 8),
+              child: Text(
+                group.name.toUpperCase(),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w800,
+                  color: context.lookta.mutedInk,
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 52,
+                mainAxisSpacing: 4,
+                crossAxisSpacing: 4,
+              ),
+              itemCount: group.options.length,
+              itemBuilder: (context, index) => _EmojiCell(
+                option: group.options[index],
+                selected: group.options[index].emoji == selected,
+              ),
+            ),
+          ),
+        ],
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+      ],
     );
   }
 }
@@ -284,8 +322,6 @@ class _EmojiCell extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: () => Navigator.of(context).pop(option.emoji),
         child: Container(
-          width: 46,
-          height: 46,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
@@ -303,12 +339,74 @@ class _EmojiCell extends StatelessWidget {
   }
 }
 
-/// The offered emoji, grouped for browsing and keyworded for searching.
+/// Everything the picker offers: the shortlist first, then all of Unicode.
 ///
-/// Deliberately a curated set rather than the whole Unicode emoji block. These
-/// mark editorial categories and sections in a shopping catalogue, and a
-/// complete list would bury the twenty that are ever wanted under two thousand
-/// that are not — while costing a megabyte of table to scroll past.
+/// [suggestedName] titles the shortlist, which is [emojiGroups] flattened into
+/// one group at the top. It stays first because it is the only part of this
+/// list written for a shopping catalogue: its keywords answer "sale",
+/// "shipping" and "delivery", which no Unicode name does. Everything below it
+/// is the complete set, grouped and ordered the way Unicode groups and orders
+/// it, so a symbol that is simply not in the shortlist can still be found.
+///
+/// The Unicode half is built once and reused: it is two thousand entries, and
+/// rebuilding it on every keystroke of the search field would be the most
+/// expensive thing this widget does.
+List<EmojiGroup> offeredEmojiGroups(String suggestedName) => [
+  EmojiGroup(suggestedName, [
+    for (final group in emojiGroups) ...group.options,
+  ]),
+  ..._unicodeGroups ??= _buildUnicodeGroups(),
+];
+
+List<EmojiGroup>? _unicodeGroups;
+
+/// Reads `package:unicode_emojis` into the picker's own shape.
+///
+/// Skin-tone variations are left out. They multiply the set several times over
+/// for a distinction that means nothing on the only thing these mark — a
+/// category badge — and the base glyph is what an editor is choosing.
+///
+/// An emoji superseded by another is dropped too: offering both spellings of
+/// one symbol asks the editor a question that has no consequence.
+List<EmojiGroup> _buildUnicodeGroups() {
+  final byCategory = <Category, List<EmojiOption>>{};
+  final all = [...UnicodeEmojis.allEmojis]
+    ..sort((first, second) => first.sortOrder.compareTo(second.sortOrder));
+  for (final emoji in all) {
+    if (emoji.obsoletedBy != null) continue;
+    byCategory
+        .putIfAbsent(emoji.category, () => <EmojiOption>[])
+        .add(EmojiOption(emoji.emoji, _keywordsOf(emoji)));
+  }
+  return [
+    for (final category in Category.values)
+      if (byCategory[category] case final options?)
+        EmojiGroup(category.description, options),
+  ];
+}
+
+/// The words that should find one Unicode emoji, deduplicated.
+///
+/// The official name, every `:short_name:` spelling and the subcategory all
+/// go in, because they disagree usefully: "grinning face", "smiley" and
+/// "face-smiling" are three ways the same emoji gets looked for. Punctuation
+/// becomes spaces so a hyphenated subcategory still matches a typed word.
+String _keywordsOf(Emoji emoji) {
+  final words = <String>{};
+  for (final source in [emoji.name, emoji.subcategory, ...emoji.shortNames]) {
+    for (final word in source.toLowerCase().split(RegExp('[^a-z0-9]+'))) {
+      if (word.isNotEmpty) words.add(word);
+    }
+  }
+  return words.join(' ');
+}
+
+/// The shortlist: the symbols a shopping catalogue actually reaches for.
+///
+/// Kept as its own table beside the complete Unicode set rather than replaced
+/// by it, because the editorial keywords here are the ones this catalogue
+/// searches by — "sale", "shipping", "premium" — and Unicode carries none of
+/// them. [offeredEmojiGroups] puts these first for that reason.
 const emojiGroups = <EmojiGroup>[
   EmojiGroup('Shopping', [
     EmojiOption('🛍️', 'shopping bag buy store retail'),

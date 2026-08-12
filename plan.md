@@ -1061,6 +1061,38 @@ release configuration, rollback, and runbooks.
    editor anatomy, is at
    `https://claude.ai/code/artifact/0d5cf47e-a6ce-4786-a547-2464338b3fa3`.
 
+37. **Evaluated and declined, 12 August 2026 — `nitro_http` is fast at
+   something Lookta does not spend its time on.** A libcurl engine over Nitro
+   FFI, owning its own transport instead of sitting on `dart:io` sockets:
+   HTTP/3, TLS pinning, mTLS, RFC 9111 disk caching, and a claimed 1.75×
+   requests per second on Android. Real engineering, and the wrong axis for
+   this application.
+
+   **What Lookta's client actually waits on.** Almost every request is a
+   Supabase PostgREST read or an RPC, and the time in one is server work —
+   `home_sections_locale` composing a page, `admin_stats` aggregating, a
+   Postgres plan — not socket setup. The requests that genuinely take seconds
+   are the Edge Functions that call AliExpress and the AI providers, where the
+   client is waiting on a third party over a link it does not own. A faster
+   local transport moves none of it. The measured wins in that benchmark are
+   per-request overhead at high concurrency, which is a server's problem
+   shape, not a shopping app's.
+
+   **What it would cost.** `supabase_flutter` speaks through `package:http`
+   via its own internal clients; there is no seam to hand a different
+   transport to without either forking it or wrapping every call site, so the
+   drop-in `NitroHttpCompatClient` is drop-in for code we do not control. It
+   has no web support, and `web/` is a first-class catalogue here. It adds
+   1.5–3 MB per ABI to an app whose only heavy payload is images. And it is
+   `0.0.3`, published days ago by an unverified uploader: a transport is the
+   one dependency where an unfixed bug is total, and this one owns TLS.
+
+   **Where the client's real cost is**, if performance is the question:
+   images. `cached_network_image` over provider CDNs, gallery decode, and the
+   product grid — none of which a transport touches. Revisit only if Lookta
+   ever needs HTTP/3 or certificate pinning as a *requirement*, which is the
+   thing this package offers that nothing else in the ecosystem does.
+
 ### Missing backend contracts
 
 The following specification contracts have no implementation yet:
@@ -1362,6 +1394,75 @@ failure; it now opens the screen that reads the table it counts.
 ## Verification log
 
 ### Latest verification
+
+**12 August 2026 — six reported defects, and the one thing three of them
+shared**
+
+Field reports rather than a phase. Three of the six turned out to be the same
+mistake made in three places: a surface asking a person for something it could
+work out, or could not act on.
+
+- **A new category no longer asks for its own address.** The slug field is
+  gone from the create dialog and derived from the English name — the one
+  already written in the alphabet a URL is made of — with `uniqueSlug`
+  settling a collision before the write instead of the unique index refusing
+  it afterwards. It stays on the edit dialog, where an existing public URL is
+  a thing to preserve deliberately. The derived address is shown under the
+  English name rather than hidden.
+- **The emoji picker offers all of Unicode.** `package:unicode_emojis`
+  (MIT, pure data, no UI) supplies ~1,900 base emoji in nine categories built
+  once and cached; Lookta's curated shortlist stays first, as "Suggested",
+  because its editorial keywords — "sale", "shipping", "premium" — are ones
+  no Unicode name carries. Skin-tone variations and superseded spellings are
+  left out: they multiply the set for a distinction a category badge cannot
+  express.
+- **The picker's overflow was a measurement, not a layout.** The grid was
+  sized at half the *screen* while the keyboard the search field autofocuses
+  covered the bottom third. It now budgets what the keyboard leaves behind
+  and the grid is `Flexible`, so the column gives way rather than overflows;
+  the flat `Wrap` inside a `ListView` became sliver grids, because a `Wrap`
+  lays out every child and two thousand is not a hundred. Covered by a test
+  that pumps a 320px keyboard onto a 640px screen.
+- **Assisted field drafting takes more than one URL.** The field was
+  `TextInputType.url`, whose keyboard has no return key — its action is Go,
+  which submitted instead of starting line two, in a field whose entire input
+  format is one URL per line.
+- **A product can be moved to the category it belonged in** (`save_product_draft`
+  now reads `category_id`). The active template is resolved from the category
+  the product moves *to*, so the delete already standing in that function
+  drops every answer belonging to the template it is leaving: the
+  specification structure moves with the product. Who may do it needed no new
+  rule — `can_edit_product` already says a curator may change their own draft
+  or a returned one and an administrator may change anything. The editor sends
+  the move on its own, after saving, because a patch carrying both a new
+  category and answers written against the old template is refused by the very
+  check that makes specifications trustworthy.
+- **A template activated after the import no longer refuses the submission.**
+  The reported sequence: the editor is open on a product whose category has no
+  live template, an administrator activates one, and Submit saves — which
+  adopts the new template — then submits, and is refused for specifications
+  the editor had never shown anybody while the panel above still said there
+  was no template. The save now stands on its own when the template moves
+  under it, and the reload it forces shows what is being asked.
+- **AliExpress opens in its own task.** `url_launcher` calls
+  `Activity.startActivity` with no flags, so the AliExpress activity was
+  pushed onto Lookta's back stack: one Recents entry, Lookta's name on the
+  task, and back returning to the catalogue. Lookta's own
+  `android:taskAffinity=""` meant nothing separated them either. A method
+  channel adds `FLAG_ACTIVITY_NEW_TASK` (never `MULTIPLE_TASK` — a second
+  link joins the AliExpress task rather than stacking one per product) and
+  keeps `REQUIRE_NON_BROWSER` for the first attempt, with `url_launcher` still
+  the fallback and the only path on every other platform.
+- **Verified live**, in rolled-back transactions against the linked project:
+  a product moved to a second category adopted that category's template,
+  dropped the answer recorded against the outgoing one, and advanced its
+  revision; a malformed `category_id` was refused as `22023` rather than
+  reaching the cast.
+- `dart analyze`: passed. `dart format`: no changes. `flutter test`: 953
+  passed. `supabase db push`: `20260819090000` applied.
+
+**Not changed: `nitro_http`.** Evaluated at the same time and not adopted —
+see the decision below.
 
 **11 August 2026 — both clients draw the same authored layout (decision 36,
 phase 6 of six — complete)**

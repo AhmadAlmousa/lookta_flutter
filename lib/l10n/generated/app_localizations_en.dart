@@ -1544,6 +1544,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get draftCategoryRequired => 'Choose a category for this draft.';
 
   @override
+  String get reclassifyHelp =>
+      'The category decides which specification template this product answers.';
+
+  @override
+  String get reclassifyTitle => 'Move to another category?';
+
+  @override
+  String get reclassifyBody =>
+      'Unsaved changes are saved first. The specifications recorded against this categorys template are cleared, and the new categorys template takes their place. Everything else — the copy, the gallery, the options and the history — stays.';
+
+  @override
+  String get reclassifyConfirm => 'Move product';
+
+  @override
+  String get productReclassified =>
+      'Product moved. Check the specifications the new category asks for.';
+
+  @override
+  String get templateChangedOnSave =>
+      'Saved. This category now has a specification template — fill in what it asks for, then submit.';
+
+  @override
   String get createDraftAction => 'Create draft';
 
   @override
@@ -3157,6 +3179,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emojiPickerTitle => 'Choose an emoji';
+
+  @override
+  String get emojiSuggested => 'Suggested';
 
   @override
   String get emojiSearchLabel => 'Search emoji';

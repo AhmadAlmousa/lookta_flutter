@@ -1553,6 +1553,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get draftCategoryRequired => 'اختر تصنيفاً لهذه المسودة.';
 
   @override
+  String get reclassifyHelp =>
+      'التصنيف هو ما يحدد قالب المواصفات الذي يجيب عنه هذا المنتج.';
+
+  @override
+  String get reclassifyTitle => 'نقل إلى تصنيف آخر؟';
+
+  @override
+  String get reclassifyBody =>
+      'تُحفظ التغييرات غير المحفوظة أولاً. تُمسح المواصفات المسجَّلة وفق قالب هذا التصنيف ويحل محلها قالب التصنيف الجديد. ويبقى كل ما عدا ذلك: النصوص والصور والخيارات والسجل.';
+
+  @override
+  String get reclassifyConfirm => 'نقل المنتج';
+
+  @override
+  String get productReclassified =>
+      'نُقل المنتج. راجع المواصفات التي يطلبها التصنيف الجديد.';
+
+  @override
+  String get templateChangedOnSave =>
+      'تم الحفظ. صار لهذا التصنيف قالب مواصفات — املأ ما يطلبه ثم أرسل المنتج.';
+
+  @override
   String get createDraftAction => 'أنشئ المسودة';
 
   @override
@@ -3144,6 +3166,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emojiPickerTitle => 'اختر رمزًا تعبيريًا';
+
+  @override
+  String get emojiSuggested => 'مقترحة';
 
   @override
   String get emojiSearchLabel => 'ابحث عن رمز';

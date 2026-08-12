@@ -2684,6 +2684,42 @@ abstract class AppLocalizations {
   /// **'Choose a category for this draft.'**
   String get draftCategoryRequired;
 
+  /// No description provided for @reclassifyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The category decides which specification template this product answers.'**
+  String get reclassifyHelp;
+
+  /// No description provided for @reclassifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another category?'**
+  String get reclassifyTitle;
+
+  /// No description provided for @reclassifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes are saved first. The specifications recorded against this category\'s template are cleared, and the new category\'s template takes their place. Everything else — the copy, the gallery, the options and the history — stays.'**
+  String get reclassifyBody;
+
+  /// No description provided for @reclassifyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Move product'**
+  String get reclassifyConfirm;
+
+  /// No description provided for @productReclassified.
+  ///
+  /// In en, this message translates to:
+  /// **'Product moved. Check the specifications the new category asks for.'**
+  String get productReclassified;
+
+  /// No description provided for @templateChangedOnSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. This category now has a specification template — fill in what it asks for, then submit.'**
+  String get templateChangedOnSave;
+
   /// No description provided for @createDraftAction.
   ///
   /// In en, this message translates to:
@@ -5467,6 +5503,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose an emoji'**
   String get emojiPickerTitle;
+
+  /// No description provided for @emojiSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get emojiSuggested;
 
   /// No description provided for @emojiSearchLabel.
   ///

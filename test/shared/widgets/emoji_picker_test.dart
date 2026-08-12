@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 import 'package:lookta/shared/widgets/lookta_emoji_picker.dart';
+import 'package:unicode_emojis/unicode_emojis.dart';
 
 void main() {
   group('EmojiField', () {
@@ -52,8 +53,48 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('🚚'), findsOneWidget);
+      expect(find.text('🚚'), findsWidgets);
       expect(find.text('🛍️'), findsNothing);
+    });
+
+    testWidgets('an emoji outside the shortlist is still offered', (
+      tester,
+    ) async {
+      // The shortlist is a head start, not the catalogue of what exists: a
+      // symbol nobody thought to curate has to be reachable anyway.
+      await tester.pumpWidget(const _Harness(value: null));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(EmojiField));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Search emoji'),
+        'unicorn',
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('🦄'), findsOneWidget);
+    });
+
+    testWidgets('the sheet fits in what the keyboard leaves behind', (
+      tester,
+    ) async {
+      // The reported failure: the grid was sized at half the screen, the
+      // keyboard took a third of it, and the search field this picker
+      // autofocuses pushed the column past the bottom of the sheet.
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const _Harness(value: null, keyboardHeight: 320));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(EmojiField));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose an emoji'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a search matching nothing says so', (tester) async {
@@ -136,13 +177,54 @@ void main() {
       }
     });
   });
+
+  group('offeredEmojiGroups', () {
+    test('the shortlist leads, and the whole Unicode set follows', () {
+      final groups = offeredEmojiGroups('Suggested');
+
+      expect(groups.first.name, 'Suggested');
+      expect(
+        groups.first.options.length,
+        emojiGroups.fold<int>(
+          0,
+          (total, group) => total + group.options.length,
+        ),
+      );
+      // Every Unicode category, not a selection of them.
+      expect(groups.length, Category.values.length + 1);
+      expect(
+        groups
+            .skip(1)
+            .fold<int>(0, (total, group) => total + group.options.length),
+        greaterThan(1500),
+      );
+    });
+
+    test('generated keywords stay in the shape the search expects', () {
+      for (final group in offeredEmojiGroups('Suggested').skip(1)) {
+        expect(group.options, isNotEmpty, reason: group.name);
+        for (final option in group.options) {
+          expect(option.emoji, isNotEmpty);
+          expect(option.keywords, option.keywords.toLowerCase());
+          expect(option.keywords.trim(), option.keywords);
+        }
+      }
+    });
+  });
 }
 
 class _Harness extends StatelessWidget {
-  const _Harness({required this.value, this.onChanged});
+  const _Harness({
+    required this.value,
+    this.onChanged,
+    this.keyboardHeight = 0,
+  });
 
   final String? value;
   final ValueChanged<String?>? onChanged;
+
+  /// Height of a simulated on-screen keyboard, as `viewInsets.bottom`.
+  final double keyboardHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +233,12 @@ class _Harness extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(viewInsets: EdgeInsets.only(bottom: keyboardHeight)),
+        child: child!,
+      ),
       home: Scaffold(
         body: EmojiField(
           value: value,

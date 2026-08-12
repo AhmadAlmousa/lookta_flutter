@@ -1,4 +1,9 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+/// Android side of [openExternally]; see `MainActivity.kt`.
+const _androidChannel = MethodChannel('dev.lookta/external_link');
 
 /// Hands [target] to another application, preferring one that is not a browser.
 ///
@@ -17,10 +22,23 @@ import 'package:url_launcher/url_launcher.dart';
 /// [LaunchMode.externalNonBrowserApplication] throws rather than returning
 /// false when nothing answers.
 ///
+/// On Android both attempts go through [_openInOwnTask] rather than
+/// `url_launcher`, which starts the other app's activity with no flags and so
+/// pushes it onto Lookta's own back stack: AliExpress then opens *inside*
+/// Lookta, sharing its Recents entry, and the back gesture returns to the
+/// catalogue instead of to AliExpress. Handing it `FLAG_ACTIVITY_NEW_TASK`
+/// gives it the separate instance a shopper leaving to spend money expects.
+/// `url_launcher` remains the fallback there and the only path everywhere
+/// else, where a launch is already external by definition.
+///
 /// Never opens in an in-app view. The shopper is leaving to spend money, and
 /// an embedded browser hides the address bar they need in order to see who
 /// they are paying.
 Future<bool> openExternally(Uri target) async {
+  if (await _openInOwnTask(target, requireApp: true) ||
+      await _openInOwnTask(target, requireApp: false)) {
+    return true;
+  }
   try {
     if (await launchUrl(
       target,
@@ -33,4 +51,26 @@ Future<bool> openExternally(Uri target) async {
     // for an affiliate redirect. Not a failure yet.
   }
   return launchUrl(target, mode: LaunchMode.externalApplication);
+}
+
+/// Starts [target] in its own Android task, or answers false to say it did not.
+///
+/// False on every other platform and on any channel failure, so the caller
+/// falls through to `url_launcher` rather than losing the link: an outbound
+/// click that opens nothing is worse than one that opens in the wrong task.
+Future<bool> _openInOwnTask(Uri target, {required bool requireApp}) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    return false;
+  }
+  try {
+    final opened = await _androidChannel.invokeMethod<bool>('openInOwnTask', {
+      'url': target.toString(),
+      'requireApp': requireApp,
+    });
+    return opened ?? false;
+  } on PlatformException {
+    return false;
+  } on MissingPluginException {
+    return false;
+  }
 }

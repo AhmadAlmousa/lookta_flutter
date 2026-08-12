@@ -374,6 +374,7 @@ declare
   current_product public.products;
   saved public.products;
   active_template uuid;
+  target_category uuid;
 begin
   perform private.assert_curator();
 
@@ -412,14 +413,43 @@ begin
       );
   end if;
 
+  -- Reclassification. A product filed under the wrong category is not one to
+  -- import again: its copy, its gallery, its options, its owner and its whole
+  -- revision history still apply, and only the category and what hangs off it
+  -- move. Who may do it needs no rule of its own — `can_edit_product` above
+  -- already says a curator may change their own draft or a returned one, and
+  -- an administrator may change any product at any status.
+  --
+  -- Compared as text rather than cast, like the tag identifiers below: a
+  -- malformed value becomes a caller-facing refusal here instead of an opaque
+  -- `22P02` from the cast itself.
+  if p_patch ? 'category_id' then
+    if jsonb_typeof(p_patch -> 'category_id') <> 'string'
+        or not exists (
+          select 1
+          from public.categories category
+          where category.id::text = p_patch ->> 'category_id'
+        ) then
+      raise exception using
+        errcode = '22023',
+        message = 'The chosen category does not exist.';
+    end if;
+    target_category := (p_patch ->> 'category_id')::uuid;
+  else
+    target_category := current_product.category_id;
+  end if;
+
   -- An editable draft always follows its category's current active template.
   -- Re-resolving it here is what lets a draft created before the category had
   -- a template ever be submitted, and it keeps a draft from being reviewed
-  -- against fields the catalogue has since archived.
+  -- against fields the catalogue has since archived. Reading it from the
+  -- *target* category is what makes reclassification carry the specification
+  -- structure with it rather than leaving the product answering the questions
+  -- its old category asked.
   select id
   into active_template
   from public.templates
-  where category_id = current_product.category_id
+  where category_id = target_category
     and is_active
     and archived_at is null;
 
@@ -860,6 +890,7 @@ begin
 
   update public.products
   set
+    category_id = target_category,
     template_id = active_template,
     title_ar = case
       when p_patch ? 'title_ar' then trim(p_patch ->> 'title_ar')

@@ -466,30 +466,39 @@ class _CategoryDialogState extends State<_CategoryDialog> {
               controller: _nameEnglish,
               decoration: InputDecoration(
                 labelText: context.l10n.categoryNameEnglish,
+                // The address a new category will get, shown rather than
+                // offered. It is derived from this field, so it belongs under
+                // it: an administrator can still see the collision that
+                // `uniqueSlug` resolved without being asked to author one.
+                helperText: _isNew
+                    ? context.l10n.draftSlugPreview(_suggestedSlug())
+                    : null,
               ),
-              // The English name makes a far better address than a romanized
-              // Arabic one, so it takes over the suggestion while the slug is
-              // still being derived.
+              // The English name is the address: a romanized Arabic name makes
+              // a far worse public URL than the English one already being
+              // typed beside it.
               onChanged: (_) => setState(() {
                 if (_isNew && !_slugEdited) _slug.text = _suggestedSlug();
               }),
             ),
-            const SizedBox(height: 12),
-            // Shown when creating too. It was hidden here, which is how a
-            // duplicate address became invisible: every Arabic name produced
-            // the same generated slug, and the only report of the collision
-            // was a refusal naming values the administrator never saw.
-            TextField(
-              controller: _slug,
-              decoration: InputDecoration(
-                labelText: context.l10n.fieldSlug,
-                helperText: context.l10n.slugHelp,
-                errorText: _takenSlugs.contains(_slug.text.trim())
-                    ? context.l10n.slugTaken
-                    : null,
+            // Only offered once the category exists. A new category has no
+            // shared URL to preserve, so the address is derived and the
+            // question is not worth asking; an existing one does, and changing
+            // it is a deliberate act that needs the field.
+            if (!_isNew) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _slug,
+                decoration: InputDecoration(
+                  labelText: context.l10n.fieldSlug,
+                  helperText: context.l10n.slugHelp,
+                  errorText: _takenSlugs.contains(_slug.text.trim())
+                      ? context.l10n.slugTaken
+                      : null,
+                ),
+                onChanged: (_) => setState(() => _slugEdited = true),
               ),
-              onChanged: (_) => setState(() => _slugEdited = true),
-            ),
+            ],
             const Divider(height: 28),
             EmojiField(
               value: _emoji,
@@ -537,18 +546,15 @@ class _CategoryDialogState extends State<_CategoryDialog> {
 
   /// The address a name would get, made unique against its siblings.
   ///
-  /// The primary name is the source whenever it can produce a Latin slug of
-  /// its own. Only a name with no Latin characters at all — the ordinary case
-  /// here, since the catalogue is written in Arabic — defers to the English
-  /// name, which makes a far better public address than a romanization does.
-  /// `uniqueSlug` then settles the case where two names reduce to the same
-  /// thing, which is what the unique index used to refuse after the fact.
+  /// The English name is the source, because it is the one written in the
+  /// alphabet a URL is made of. The primary name is only a fallback for a
+  /// category that has no English name yet, and `slugify` romanizes it rather
+  /// than dropping it so two Arabic names do not collapse onto one address.
+  /// `uniqueSlug` then settles the case where two names still reduce to the
+  /// same thing, which is what the unique index used to refuse after the fact.
   String _suggestedSlug() {
-    final name = _name.text;
     final english = _nameEnglish.text.trim();
-    final source = RegExp('[a-z0-9]').hasMatch(name.toLowerCase())
-        ? name
-        : (english.isEmpty ? name : english);
+    final source = english.isEmpty ? _name.text : english;
     return uniqueSlug(slugify(source), _takenSlugs);
   }
 

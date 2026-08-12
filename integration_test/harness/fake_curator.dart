@@ -397,7 +397,17 @@ class FakeCuratorRepository implements CuratorRepository {
     required Map<String, Object?> patch,
   }) async {
     final product = _editable(productId, expectedRevision);
-    final template = _activeTemplate(product['category_id']! as String);
+    // Reclassification. The template is resolved from the category the
+    // product is moving *to*, which is what makes the specification structure
+    // move with it: the removal below then drops every value belonging to the
+    // template it is leaving. There is no `categories` table here, so the
+    // server's refusal for a category that does not exist is the one part of
+    // this the fake cannot model.
+    final category = switch (patch['category_id']) {
+      final String chosen when chosen.isNotEmpty => chosen,
+      _ => product['category_id']! as String,
+    };
+    final template = _activeTemplate(category);
     // An editable draft always follows its category's current active template,
     // so a value belonging to a field the catalogue has archived is dropped
     // before the patch is even read.
@@ -429,6 +439,7 @@ class FakeCuratorRepository implements CuratorRepository {
         product[key] = key == 'title_ar' ? '${patch[key]}'.trim() : patch[key];
       }
     }
+    product['category_id'] = category;
     product['template_id'] = template;
     // `rejection_note` and `rejected_at` deliberately survive the edit. See
     // migration 20260727210000: clearing them here left `status = 'rejected'`
@@ -438,6 +449,17 @@ class FakeCuratorRepository implements CuratorRepository {
     _advance(product);
     return CuratorProduct.fromRow(product);
   }
+
+  @override
+  Future<CuratorProduct> reclassifyProduct({
+    required String productId,
+    required int expectedRevision,
+    required String categoryId,
+  }) => saveDraft(
+    productId: productId,
+    expectedRevision: expectedRevision,
+    patch: <String, Object?>{'category_id': categoryId},
+  );
 
   @override
   Future<CuratorProduct> submitProduct({

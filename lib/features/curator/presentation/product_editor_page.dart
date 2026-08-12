@@ -21,6 +21,9 @@ import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../account/application/account_providers.dart';
 import '../../admin/application/admin_providers.dart';
 import '../../admin/domain/catalog_governance_models.dart';
+import '../../admin/presentation/admin_widgets.dart';
+import '../../catalog/application/discovery_providers.dart';
+import '../../catalog/domain/discovery_models.dart';
 import '../../operations/application/ai_provider.dart';
 import '../application/curator_providers.dart';
 import '../data/curator_repository.dart';
@@ -677,29 +680,34 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     });
   }
 
-  /// Runs one server action, reporting whether it actually succeeded.
+  /// Runs one server action, answering with the record it produced.
   ///
-  /// The boolean exists because submitting has to leave the editor and a
-  /// refused submission must not: every early return here — a form that does
-  /// not validate, no repository, a rejected write — is a reason to stay on
-  /// the page with the message that explains why.
-  Future<bool> _run(
+  /// Null means it did not run or did not land: every early return here — a
+  /// form that does not validate, no repository, a rejected write — is a
+  /// reason to stay on the page with the message that explains why, and
+  /// submitting is the one action that has to leave.
+  ///
+  /// The record itself comes back so a caller can act on what the server
+  /// actually returned, and [successMessage] is resolved from it rather than
+  /// fixed up front: a submission that stopped at its own save has to say so.
+  Future<CuratorProduct?> _run(
     Future<CuratorProduct> Function(CuratorRepository repository) action, {
-    required String successMessage,
+    required String Function(CuratorProduct saved) successMessage,
   }) async {
     if (!(_formKey.currentState?.validate() ?? false)) {
-      return false;
+      return null;
     }
     final repository = ref.read(curatorRepositoryProvider);
     if (repository == null) {
-      return false;
+      return null;
     }
     setState(() {
       _busy = true;
       _serverDetail = null;
     });
+    final CuratorProduct saved;
     try {
-      await action(repository);
+      saved = await action(repository);
     } on AppFailure catch (failure) {
       if (mounted) {
         setState(() => _serverDetail = failure.message);
@@ -712,7 +720,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       if (failure.code == AppFailureCode.conflict) {
         ref.invalidate(ownedProductProvider(_product.id));
       }
-      return false;
+      return null;
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -721,12 +729,12 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
     if (mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(successMessage)));
+      ).showSnackBar(SnackBar(content: Text(successMessage(saved))));
     }
     ref
       ..invalidate(ownedProductProvider(_product.id))
       ..invalidate(ownedProductsProvider);
-    return true;
+    return saved;
   }
 
   Future<void> _save() => _run(
@@ -735,8 +743,38 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       expectedRevision: _product.editorRevision,
       patch: _patch,
     ),
-    successMessage: context.l10n.draftSaved,
+    successMessage: (_) => context.l10n.draftSaved,
   );
+
+  /// Moves the product to [categoryId], with its specification structure.
+  ///
+  /// Saves first. Reclassifying bumps the revision, and the editor reseeds
+  /// its whole form from the revision the server returns — so anything typed
+  /// and not yet saved would be discarded by the very reload that shows the
+  /// new template. The save carries the specifications the *current* template
+  /// asked for, which is the last moment they are still answerable: the
+  /// server drops them as the template moves, and that is the point.
+  Future<void> _reclassify(String categoryId) async {
+    final confirmed = await confirmAction(
+      context,
+      title: context.l10n.reclassifyTitle,
+      body: context.l10n.reclassifyBody,
+      confirmLabel: context.l10n.reclassifyConfirm,
+    );
+    if (!confirmed || !mounted) return;
+    await _run((repository) async {
+      final saved = await repository.saveDraft(
+        productId: _product.id,
+        expectedRevision: _product.editorRevision,
+        patch: _patch,
+      );
+      return repository.reclassifyProduct(
+        productId: saved.id,
+        expectedRevision: saved.editorRevision,
+        categoryId: categoryId,
+      );
+    }, successMessage: (_) => context.l10n.productReclassified);
+  }
 
   /// Submits, asking first when the draft carries quality warnings.
   ///
@@ -784,19 +822,38 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   /// so staying on the editor offered a page whose Save button had quietly
   /// stopped working. It closes only on success: every refusal keeps the
   /// curator on the draft, beside the message explaining what to fix.
+  ///
+  /// The save can also move the template underneath the submission, which is
+  /// the second thing this guards. A product imported before its category had
+  /// a live template carries no template at all; the moment an administrator
+  /// activates one, the next save adopts it — and the specifications this
+  /// form just sent were computed from a field list that was empty, so the
+  /// submission behind it was refused for specifications the editor had never
+  /// shown anybody. When the template moves, the save stands and the
+  /// submission waits for the reload that shows what is now being asked.
   Future<void> _submit() async {
-    final submitted = await _run((repository) async {
-      final saved = await repository.saveDraft(
-        productId: _product.id,
-        expectedRevision: _product.editorRevision,
-        patch: _patch,
-      );
-      return repository.submitProduct(
-        productId: saved.id,
-        expectedRevision: saved.editorRevision,
-      );
-    }, successMessage: context.l10n.submittedForReview);
-    if (!submitted || !mounted) return;
+    var templateMoved = false;
+    final result = await _run(
+      (repository) async {
+        final saved = await repository.saveDraft(
+          productId: _product.id,
+          expectedRevision: _product.editorRevision,
+          patch: _patch,
+        );
+        templateMoved = saved.templateId != _product.templateId;
+        if (templateMoved) {
+          return saved;
+        }
+        return repository.submitProduct(
+          productId: saved.id,
+          expectedRevision: saved.editorRevision,
+        );
+      },
+      successMessage: (_) => templateMoved
+          ? context.l10n.templateChangedOnSave
+          : context.l10n.submittedForReview,
+    );
+    if (result == null || templateMoved || !mounted) return;
     if (context.canPop()) {
       context.pop();
     } else {
@@ -939,6 +996,15 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             Text(
               context.l10n.specifications,
               style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 12),
+            // The category leads the specifications because it *is* them: the
+            // template a product answers is whichever one its category has
+            // live, so moving the product is what changes the questions below.
+            _Classification(
+              categoryId: product.categoryId,
+              enabled: !_busy,
+              onChanged: _reclassify,
             ),
             const SizedBox(height: 6),
             if (widget.data.templateFields.isEmpty)
@@ -2074,6 +2140,57 @@ class _VariantRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Which category the product is filed under, as a change that can be made.
+///
+/// The list is the one the import form offers, so a product can be moved to
+/// anywhere it could have been filed in the first place. Choosing is the whole
+/// interaction: [onChanged] confirms and writes, because reclassifying clears
+/// the specifications answered against the outgoing template and is not
+/// something to leave sitting unsaved in a form.
+///
+/// While the categories are still loading the current one is shown alone, so
+/// the field never renders empty over a product that certainly has a category.
+class _Classification extends ConsumerWidget {
+  const _Classification({
+    required this.categoryId,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String categoryId;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categories =
+        ref.watch(homeDiscoveryProvider).asData?.value.categories ??
+        const <DiscoveryCategory>[];
+    final known = categories.any((category) => category.id == categoryId);
+    return DropdownButtonFormField<String>(
+      isExpanded: true,
+      initialValue: known ? categoryId : null,
+      decoration: InputDecoration(
+        labelText: context.l10n.draftCategoryLabel,
+        helperText: context.l10n.reclassifyHelp,
+        prefixIcon: const Icon(Icons.category_outlined),
+      ),
+      items: [
+        for (final category in categories)
+          DropdownMenuItem(
+            value: category.id,
+            child: Text(category.name, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: !enabled
+          ? null
+          : (value) {
+              if (value != null && value != categoryId) onChanged(value);
+            },
     );
   }
 }

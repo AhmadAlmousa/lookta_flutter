@@ -324,9 +324,15 @@ class _DraftsState extends ConsumerState<_Drafts> {
           const SizedBox(height: 16),
           TextField(
             controller: _urls,
-            minLines: 1,
-            maxLines: 4,
-            keyboardType: TextInputType.url,
+            minLines: 2,
+            maxLines: 6,
+            // One URL per line is the whole input format, and a URL keyboard
+            // has no return key: its action is Go, which submitted the field
+            // instead of starting the second line. Multiline restores the
+            // newline; the address is pasted rather than typed anyway, so the
+            // URL-specific keys were never worth the line break they cost.
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.newline,
             decoration: InputDecoration(
               labelText: context.l10n.aiDraftUrlsLabel,
               helperText: context.l10n.aiDraftUrlsHelp,
