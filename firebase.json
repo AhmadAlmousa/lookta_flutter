@@ -1,1 +1,1 @@
-{}
+{"flutter":{"platforms":{"android":{"default":{"projectId":"lookta-1fbf3","appId":"1:933827373777:android:a2d5749fa51144020c73f0","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"lookta-1fbf3","configurations":{"android":"1:933827373777:android:a2d5749fa51144020c73f0","web":"1:933827373777:web:4ca9ba7086567d8d0c73f0"}}}}}}
