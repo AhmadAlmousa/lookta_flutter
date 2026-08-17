@@ -1395,6 +1395,28 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**17 August 2026 — the expressive boards' screen structure, not only their
+colours**
+
+Codex had already moved the theme onto Material 3 Expressive without touching
+any screen's skeleton. This pass closes the other half: the *arrangement* the
+Claude Design boards specify, screen by screen, against the same tokens.
+
+- **Home starts at its content.** The wordmark-plus-icons app-bar row and the
+  520-pixel editorial hero are gone. In their place is one pinned group — the
+  search pill carrying the notification bell and an account monogram, and the
+  category band directly under it — followed immediately by the feed. The
+  categories are chips whose selected corner morphs from a stadium into a soft
+  square (`LooktaExpressiveChip`), not the 126-pixel circular emoji rail, and
+  "All" reads as selected because home *is* the unfiltered edit. The edit
+  itself keeps its picture but is now the leading card of a 200-pixel snapping
+  rail rather than half a screenful of image, so the first viewport carries the
+  edit and the beginning of the feed together. A curator or administrator gets
+  the boards' creation FAB, bottom-start, revealing New product, Discover, and
+  My products; a shopper has nothing to create on home and gets no FAB.
+  `LooktaSection` grew a `rail` density — `titleMedium` beside its action —
+  because a feed of bands should not read as a stack of page headings.
+
 **12 August 2026 — six reported defects, and the one thing three of them
 shared**
 

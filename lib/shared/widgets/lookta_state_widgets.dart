@@ -3,6 +3,19 @@ import 'package:flutter/material.dart';
 import '../../app/theme/lookta_tokens.dart';
 import '../../l10n/l10n.dart';
 
+/// How prominently a [LooktaSection] states its heading.
+enum LooktaSectionDensity {
+  /// Page-level heading for a section that stands on its own.
+  editorial,
+
+  /// Rail-level heading for one band inside a scrolling feed.
+  ///
+  /// The expressive boards title a feed band with a `titleMedium` label beside
+  /// its action rather than with a page heading, so several bands can follow
+  /// each other without each one reading as a new screen.
+  rail,
+}
+
 /// Reusable editorial section with an optional action.
 class LooktaSection extends StatelessWidget {
   /// Creates a titled page section.
@@ -12,6 +25,7 @@ class LooktaSection extends StatelessWidget {
     this.body,
     this.actionLabel,
     this.onAction,
+    this.density = LooktaSectionDensity.editorial,
     super.key,
   });
 
@@ -27,11 +41,16 @@ class LooktaSection extends StatelessWidget {
   /// Optional action callback.
   final VoidCallback? onAction;
 
+  /// How prominently the heading is stated.
+  final LooktaSectionDensity density;
+
   /// Section content.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final rail = density == LooktaSectionDensity.rail;
     return Semantics(
       container: true,
       child: Column(
@@ -48,15 +67,17 @@ class LooktaSection extends StatelessWidget {
                       header: true,
                       child: Text(
                         title,
-                        style: Theme.of(context).textTheme.headlineSmall,
+                        style: rail
+                            ? textTheme.titleMedium
+                            : textTheme.headlineSmall,
                       ),
                     ),
                     if (body case final body?) ...[
                       const SizedBox(height: 6),
                       Text(
                         body,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: context.lookta.mutedInk,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -67,7 +88,7 @@ class LooktaSection extends StatelessWidget {
                 TextButton(onPressed: onAction, child: Text(label)),
             ],
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: rail ? 12 : 18),
           child,
         ],
       ),
@@ -111,13 +132,15 @@ class LooktaEmptyState extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(28),
         decoration: BoxDecoration(
-          color: context.lookta.mutedSurface,
-          border: Border.all(color: context.lookta.border),
-          borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+          color: Theme.of(context).colorScheme.surfaceContainer,
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
+          borderRadius: BorderRadius.circular(context.shapes.medium),
         ),
         child: Column(
           children: [
-            Icon(icon, size: 42, color: context.lookta.coral),
+            Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 14),
             Text(
               title,
@@ -174,20 +197,23 @@ class LooktaInlineError extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: Color.alphaBlend(
-            context.lookta.danger.withValues(alpha: 0.1),
-            context.lookta.surface,
+            Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
+            Theme.of(context).colorScheme.surfaceContainerLow,
           ),
           border: Border.all(
-            color: context.lookta.danger.withValues(alpha: 0.48),
+            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.48),
           ),
-          borderRadius: BorderRadius.circular(context.lookta.controlRadius),
+          borderRadius: BorderRadius.circular(context.shapes.large),
         ),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 12,
           runSpacing: 12,
           children: [
-            Icon(Icons.error_outline_rounded, color: context.lookta.danger),
+            Icon(
+              Icons.error_outline_rounded,
+              color: Theme.of(context).colorScheme.error,
+            ),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
               child: Column(
@@ -202,7 +228,7 @@ class LooktaInlineError extends StatelessWidget {
                   if (runIdentifier case final identifier?)
                     SelectableText(
                       identifier,
-                      style: context.lookta.operationalTextStyle,
+                      style: context.operationalTextStyle,
                     ),
                 ],
               ),
@@ -315,7 +341,7 @@ class _LooktaSkeletonState extends State<LooktaSkeleton>
               ? double.infinity
               : widget.height,
           decoration: BoxDecoration(
-            color: context.lookta.mutedSurface,
+            color: Theme.of(context).colorScheme.surfaceContainer,
             borderRadius: widget.borderRadius,
           ),
         ),
@@ -333,9 +359,9 @@ class LooktaProductCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: context.lookta.surface,
-        border: Border.all(color: context.lookta.border),
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(context.shapes.medium),
       ),
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,

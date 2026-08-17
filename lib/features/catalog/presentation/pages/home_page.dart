@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/theme/lookta_breakpoints.dart';
 import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/lookta_expressive.dart';
 import '../../../../shared/widgets/lookta_image.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
-import '../../../../shared/widgets/lookta_wordmark.dart';
+import '../../../account/application/account_providers.dart';
 import '../../../admin/presentation/homepage_edit_entry.dart';
 import '../../../engagement/presentation/notification_bell.dart';
 import '../../application/discovery_providers.dart';
+import '../../domain/catalog_item.dart';
 import '../../domain/discovery_models.dart';
 import '../widgets/home_grid.dart';
 import '../widgets/product_grid.dart';
 
 /// Arabic-first editorial landing page.
+///
+/// The feed starts at its content: the way into Search, the account, and the
+/// category band are one pinned group at the top rather than an app bar stacked
+/// over a hero, which is what the expressive boards specify for this screen.
 class HomePage extends ConsumerWidget {
   /// Creates the landing page.
   const HomePage({super.key});
@@ -25,41 +29,199 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final discovery = ref.watch(homeDiscoveryProvider);
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final content = LooktaPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _HomeHeader(),
-          const SizedBox(height: 24),
-          const _SearchUtility(),
-          const SizedBox(height: 20),
-          const _EditorialHero(),
-          const SizedBox(height: 42),
-          discovery.when(
-            data: (value) => _HomeDiscoveryContent(discovery: value),
-            error: (error, stackTrace) => LooktaInlineError(
-              message: context.l10n.catalogLoadFailed,
-              onRetry: () => ref.invalidate(homeDiscoveryProvider),
-            ),
-            loading: () => const _HomeSkeleton(),
+    final profile = ref.watch(accountProfileProvider).asData?.value;
+    final categories = discovery.asData?.value.categories ?? const [];
+    final canCreate = profile != null && profile.isActive && profile.canCurate;
+    // The shopper shell already paints the page ground and owns the bottom
+    // navigation; this scaffold exists only to place the create menu.
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButton: canCreate ? const _HomeCreateMenu() : null,
+      // The pinned group is the topmost thing on the screen, so the status-bar
+      // inset is taken here rather than inside the scrolling content below it.
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () async => ref.refresh(homeDiscoveryProvider.future),
+          child: CustomScrollView(
+            key: const PageStorageKey<String>('home-scroll'),
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _HomeSearchHeaderDelegate(
+                  categories: categories,
+                  accountLabel: profile?.displayName ?? '',
+                  textScaler: MediaQuery.textScalerOf(context),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: LooktaPage(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
+                  child: LooktaEntrance(
+                    child: discovery.when(
+                      data: (value) => _HomeDiscoveryContent(discovery: value),
+                      error: (error, stackTrace) => LooktaInlineError(
+                        message: context.l10n.catalogLoadFailed,
+                        onRetry: () => ref.invalidate(homeDiscoveryProvider),
+                      ),
+                      loading: () => const _HomeSkeleton(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
-    final animated = disableAnimations
-        ? content
-        : content
-              .animate()
-              .fadeIn(duration: 420.ms)
-              .slideY(begin: 0.02, end: 0, curve: Curves.easeOutCubic);
-    return RefreshIndicator(
-      onRefresh: () async => ref.refresh(homeDiscoveryProvider.future),
-      child: SingleChildScrollView(
-        key: const PageStorageKey<String>('home-scroll'),
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: animated,
+  }
+}
+
+/// Pinned group carrying the way into Search, the account, and the categories.
+class _HomeSearchHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _HomeSearchHeaderDelegate({
+    required this.categories,
+    required this.accountLabel,
+    required this.textScaler,
+  });
+
+  final List<DiscoveryCategory> categories;
+  final String accountLabel;
+  final TextScaler textScaler;
+
+  /// Search pill measure, grown for a reader who enlarged their type.
+  double get _pillHeight => textScaler.scale(56).clamp(56.0, 88.0);
+
+  /// Category band measure, or nothing at all when there are no categories.
+  double get _chipHeight =>
+      categories.isEmpty ? 0 : textScaler.scale(36).clamp(36.0, 68.0);
+
+  @override
+  double get minExtent => maxExtent;
+
+  @override
+  double get maxExtent =>
+      4 + _pillHeight + (_chipHeight == 0 ? 0 : 12 + _chipHeight) + 12;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1180),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: _pillHeight,
+                  child: LooktaSearchPill(
+                    hintText: context.l10n.searchHint,
+                    onTap: () => context.push('/search'),
+                    trailing: [
+                      const NotificationBell(),
+                      LooktaAccountAvatar(
+                        label: accountLabel,
+                        tooltip: context.l10n.profile,
+                        onPressed: () => context.go('/profile'),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_chipHeight > 0) ...[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: _chipHeight,
+                    child: _CategoryChips(categories: categories),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _HomeSearchHeaderDelegate oldDelegate) =>
+      oldDelegate.accountLabel != accountLabel ||
+      oldDelegate.textScaler != textScaler ||
+      oldDelegate.categories.length != categories.length ||
+      !oldDelegate.categories.indexed.every(
+        (entry) => categories[entry.$1].slug == entry.$2.slug,
+      );
+}
+
+/// Horizontal category band, All first because home is the unfiltered edit.
+class _CategoryChips extends StatelessWidget {
+  const _CategoryChips({required this.categories});
+
+  final List<DiscoveryCategory> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      key: const ValueKey('home-category-chips'),
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.zero,
+      itemCount: categories.length + 1,
+      separatorBuilder: (context, index) => const SizedBox(width: 8),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return LooktaExpressiveChip(
+            label: context.l10n.all,
+            selected: true,
+            onPressed: () => context.go('/browse'),
+          );
+        }
+        final category = categories[index - 1];
+        return LooktaExpressiveChip(
+          label: category.name,
+          selected: false,
+          onPressed: () => context.push('/category/${category.slug}'),
+        );
+      },
+    );
+  }
+}
+
+/// The creation menu, shown only to an account the backend lets curate.
+///
+/// Role UI is never authorization: every destination behind this re-checks the
+/// caller, so a stale profile can open a screen but cannot write anything.
+class _HomeCreateMenu extends StatelessWidget {
+  const _HomeCreateMenu();
+
+  @override
+  Widget build(BuildContext context) {
+    return LooktaFabMenu(
+      tooltip: context.l10n.newProduct,
+      actions: [
+        LooktaFabAction(
+          label: context.l10n.newProduct,
+          icon: Icons.link_rounded,
+          onPressed: () => context.push('/curator/new'),
+        ),
+        LooktaFabAction(
+          label: context.l10n.discoverProducts,
+          icon: Icons.travel_explore_outlined,
+          onPressed: () => context.go('/curator/discover'),
+        ),
+        LooktaFabAction(
+          label: context.l10n.myProducts,
+          icon: Icons.inventory_2_outlined,
+          onPressed: () => context.go('/curator/products'),
+        ),
+      ],
     );
   }
 }
@@ -75,27 +237,32 @@ class _HomeDiscoveryContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LooktaSection(
-          title: context.l10n.browseByMood,
-          body: context.l10n.browseByMoodBody,
-          child: _CategoryRail(categories: discovery.categories),
+          density: LooktaSectionDensity.rail,
+          title: context.l10n.todayEdit,
+          actionLabel: context.l10n.viewAll,
+          onAction: () => context.go('/browse'),
+          child: _TodayEditRail(
+            companions: discovery.trending.take(4).toList(),
+          ),
         ),
         // Admin-only, and rendered above the composition it edits so the
         // action sits beside the thing it acts on.
         const HomepageEditEntry(),
         if (discovery.sections.isNotEmpty) ...[
-          const SizedBox(height: 42),
+          const SizedBox(height: 32),
           // The whole composition, not one section per iteration: a block's
           // width is decided against its neighbours in the same row, so the
           // grid has to see them together.
           HomeGrid(sections: discovery.sections),
         ],
         const _FollowingRail(),
-        const SizedBox(height: 42),
+        const SizedBox(height: 32),
         _PromotionAccent(
           onPressed: () => context.push('/campaign/summer-calm'),
         ),
-        const SizedBox(height: 42),
+        const SizedBox(height: 32),
         LooktaSection(
+          density: LooktaSectionDensity.rail,
           title: context.l10n.trendingNow,
           body: context.l10n.trendingExplanation,
           actionLabel: context.l10n.viewAll,
@@ -133,8 +300,9 @@ class _FollowingRail extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 42),
+        const SizedBox(height: 32),
         LooktaSection(
+          density: LooktaSectionDensity.rail,
           title: context.l10n.followingFeedTitle,
           child: ProductRail(products: products),
         ),
@@ -143,194 +311,57 @@ class _FollowingRail extends ConsumerWidget {
   }
 }
 
-class _HomeHeader extends StatelessWidget {
-  const _HomeHeader();
+/// The edit's own card, snapping beside the pieces that follow it.
+///
+/// One band rather than a full-bleed hero: the expressive boards give the top
+/// of home a single scroll-snapping row, so the first screenful carries the
+/// edit *and* the beginning of the feed instead of only a picture.
+class _TodayEditRail extends StatelessWidget {
+  const _TodayEditRail({required this.companions});
+
+  final List<CatalogItem> companions;
 
   @override
   Widget build(BuildContext context) {
-    final isWide =
-        MediaQuery.sizeOf(context).width >= LooktaBreakpoints.wideNavigation &&
-        MediaQuery.textScalerOf(context).scale(1) < 1.8;
-    if (isWide) {
-      return const SizedBox.shrink();
-    }
-    return Row(
-      children: [
-        const Expanded(child: LooktaWordmark()),
-        IconButton(
-          tooltip: context.l10n.search,
-          onPressed: () => context.push('/search'),
-          icon: const Icon(Icons.search_rounded),
-        ),
-        const NotificationBell(),
-        IconButton(
-          tooltip: context.l10n.profile,
-          onPressed: () => context.go('/profile'),
-          icon: const Icon(Icons.person_outline_rounded),
-        ),
-      ],
-    );
-  }
-}
-
-class _SearchUtility extends StatelessWidget {
-  const _SearchUtility();
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final search = Semantics(
-          button: true,
-          label: context.l10n.search,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(22),
-            onTap: () => context.push('/search'),
-            child: Ink(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              decoration: BoxDecoration(
-                color: context.lookta.surface,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: context.lookta.border),
-                boxShadow: context.lookta.softShadow,
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.search_rounded, color: context.lookta.coral),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      context.l10n.searchHint,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: context.lookta.mutedInk,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.arrow_forward_rounded, size: 19),
-                ],
-              ),
-            ),
-          ),
-        );
-        final filters = IconButton.filledTonal(
-          tooltip: context.l10n.filters,
-          onPressed: () => context.push('/search?filters=open'),
-          icon: const Icon(Icons.tune_rounded),
-        );
-        if (constraints.maxWidth < 520) {
-          return Row(
-            children: [
-              Expanded(child: search),
-              const SizedBox(width: 10),
-              filters,
-            ],
-          );
-        }
-        return Row(
-          children: [
-            Expanded(child: search),
-            const SizedBox(width: 12),
-            FilledButton.tonalIcon(
-              onPressed: () => context.push('/search?filters=open'),
-              icon: const Icon(Icons.tune_rounded),
-              label: Text(context.l10n.filters),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _CategoryRail extends StatelessWidget {
-  const _CategoryRail({required this.categories});
-
-  final List<DiscoveryCategory> categories;
-
-  @override
-  Widget build(BuildContext context) {
-    if (categories.isEmpty) {
-      return LooktaEmptyState(
-        icon: Icons.category_outlined,
-        title: context.l10n.categoriesEmptyTitle,
-        body: context.l10n.categoriesEmptyBody,
-      );
-    }
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final height = 200 + (scale - 1) * 150;
     return SizedBox(
-      height: 126,
+      height: height,
       child: ListView.separated(
+        key: const ValueKey('today-edit-rail'),
         scrollDirection: Axis.horizontal,
-        itemCount: categories.length + 1,
+        physics: const PageScrollPhysics(),
+        itemCount: companions.length + 1,
         separatorBuilder: (context, index) => const SizedBox(width: 12),
-        itemBuilder: (context, index) {
-          final category = index == 0 ? null : categories[index - 1];
-          final label = category?.name ?? context.l10n.all;
-          return Semantics(
-            button: true,
-            label: label,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(24),
-              onTap: () => category == null
-                  ? context.go('/browse')
-                  : context.push('/category/${category.slug}'),
-              child: SizedBox(
-                width: 104,
-                child: Column(
-                  children: [
-                    Container(
-                      width: 74,
-                      height: 74,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: index == 0
-                            ? context.lookta.coral
-                            : context.lookta.mutedSurface,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: context.lookta.border),
-                      ),
-                      child: Text(
-                        category?.emoji ?? '∞',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(color: index == 0 ? Colors.white : null),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
-                  ],
-                ),
+        itemBuilder: (context, index) => index == 0
+            ? const _TodayEditCard()
+            : _TodayEditCompanion(
+                product: companions[index - 1],
+                index: index - 1,
               ),
-            ),
-          );
-        },
       ),
     );
   }
 }
 
-class _EditorialHero extends StatelessWidget {
-  const _EditorialHero();
+class _TodayEditCard extends StatelessWidget {
+  const _TodayEditCard();
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 760;
-        final textScale = MediaQuery.textScalerOf(context).scale(1);
-        final extraHeight = ((textScale - 1).clamp(0, 2) * 150).toDouble();
-        final useFullTextWidth = textScale >= 1.35;
-        return Container(
-          height: (wide ? 510.0 : 520.0) + extraHeight,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(36),
-            boxShadow: context.lookta.deepShadow,
-          ),
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(context.shapes.extraLarge);
+    return SizedBox(
+      width: 300,
+      child: Material(
+        color: scheme.primaryContainer,
+        elevation: 1,
+        shadowColor: scheme.shadow,
+        surfaceTintColor: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.go('/browse'),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -338,67 +369,132 @@ class _EditorialHero extends StatelessWidget {
                 'assets/images/lookta_folio_hero.png',
                 semanticLabel: context.l10n.todayEditBody,
                 fit: BoxFit.cover,
-                alignment: wide ? Alignment.center : const Alignment(0.57, 0.1),
+                alignment: const Alignment(0.4, 0.1),
               ),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                    colors: [
-                      Color(0xD91B1813),
-                      Color(0x521B1813),
-                      Color(0x001B1813),
-                    ],
-                    stops: [0, 0.58, 1],
+                    begin: AlignmentDirectional.bottomStart,
+                    end: AlignmentDirectional.topEnd,
+                    colors: [Color(0xE6000000), Color(0x40000000)],
                   ),
                 ),
               ),
               PositionedDirectional(
-                start: wide ? 44 : 24,
-                top: wide ? 46 : 28,
-                end: wide && !useFullTextWidth
-                    ? constraints.maxWidth * 0.43
-                    : 24,
+                start: 16,
+                end: 16,
+                bottom: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      context.l10n.heroEyebrow,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: context.lookta.lime,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
                       context.l10n.heroTitle,
-                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: const Color(0xFFFFFAF1),
-                        fontSize: wide ? 60 : 43,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 4),
                     Text(
-                      context.l10n.heroBody,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      context.l10n.todayEditBody,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: const Color(0xFFEDE4D8),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton.icon(
-                      onPressed: () => context.go('/browse'),
-                      icon: const Icon(Icons.auto_awesome_outlined),
-                      label: Text(context.l10n.exploreEdit),
                     ),
                   ],
                 ),
               ),
+              PositionedDirectional(
+                top: 14,
+                end: 14,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.onPrimaryContainer,
+                    borderRadius: BorderRadius.circular(context.shapes.small),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    child: Text(
+                      context.l10n.heroEyebrow,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: scheme.primaryContainer,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+/// One narrow companion tile beside the edit's own card.
+class _TodayEditCompanion extends StatelessWidget {
+  const _TodayEditCompanion({required this.product, required this.index});
+
+  final CatalogItem product;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final title = product.title(languageCode);
+    final image = product.imageUrl;
+    // The tile is a colour field when there is no picture, so the three
+    // container roles rotate rather than repeating one flat grey down the rail.
+    final (background, foreground) = switch (index % 3) {
+      0 => (scheme.secondaryContainer, scheme.onSecondaryContainer),
+      1 => (scheme.surfaceContainerHigh, scheme.onSurface),
+      _ => (scheme.tertiaryContainer, scheme.onTertiaryContainer),
+    };
+    return SizedBox(
+      width: 132,
+      child: Material(
+        color: background,
+        borderRadius: BorderRadius.circular(context.shapes.extraLarge),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push('/product/${product.slug}'),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (image != null)
+                LooktaImage.network(
+                  image,
+                  semanticLabel: title,
+                  crop: product.imageCrop,
+                ),
+              PositionedDirectional(
+                start: 14,
+                end: 14,
+                bottom: 14,
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: image == null ? foreground : const Color(0xFFFFFAF1),
+                    shadows: image == null
+                        ? null
+                        : const [Shadow(blurRadius: 10)],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -410,21 +506,14 @@ class _PromotionAccent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            context.lookta.coral,
-            Color.alphaBlend(
-              context.lookta.lime.withValues(alpha: 0.32),
-              context.lookta.coral,
-            ),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        boxShadow: context.lookta.deepShadow,
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(context.shapes.extraLarge),
+        boxShadow: context.elevation.level1,
       ),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -440,21 +529,21 @@ class _PromotionAccent extends StatelessWidget {
                 Text(
                   context.l10n.promotionEyebrow,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: const Color(0xFFFFFAF1),
+                    color: scheme.onPrimaryContainer,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   context.l10n.promotionTitle,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: const Color(0xFFFFFAF1),
+                    color: scheme.onPrimaryContainer,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   context.l10n.promotionBody,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFFFFF1E8),
+                    color: scheme.onPrimaryContainer,
                   ),
                 ),
               ],
@@ -478,12 +567,12 @@ class _HomeSkeleton extends StatelessWidget {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LooktaSkeleton(width: 220, height: 32),
-        SizedBox(height: 18),
-        LooktaSkeleton(expand: true, height: 126),
-        SizedBox(height: 42),
-        LooktaSkeleton(width: 250, height: 32),
-        SizedBox(height: 18),
+        LooktaSkeleton(width: 180, height: 24),
+        SizedBox(height: 12),
+        LooktaSkeleton(expand: true, height: 200),
+        SizedBox(height: 32),
+        LooktaSkeleton(width: 220, height: 24),
+        SizedBox(height: 12),
         ProductGridSkeleton(),
       ],
     );
