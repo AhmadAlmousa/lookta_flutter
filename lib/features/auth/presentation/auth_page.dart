@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_page.dart';
@@ -77,7 +76,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 Text(
                   _body(context),
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: context.lookta.mutedInk,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 26),
@@ -275,7 +274,7 @@ class _StableMessage extends StatelessWidget {
         color:
             (isError
                     ? Theme.of(context).colorScheme.error
-                    : context.lookta.lime)
+                    : Theme.of(context).colorScheme.tertiary)
                 .withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(14),
       ),

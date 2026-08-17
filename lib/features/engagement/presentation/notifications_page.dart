@@ -145,25 +145,30 @@ class _NotificationTile extends StatelessWidget {
       // as words, not as colour.
       label: unread ? context.l10n.unreadNotifications(1) : null,
       child: Material(
-        color: context.lookta.surface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+          borderRadius: BorderRadius.circular(context.shapes.medium),
           child: Container(
             constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+              borderRadius: BorderRadius.circular(context.shapes.medium),
               border: Border.all(
-                color: unread ? context.lookta.coral : context.lookta.border,
+                color: unread
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.outlineVariant,
                 width: unread ? 1.6 : 1,
               ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(_kindIcon(notification.kind), color: context.lookta.coral),
+                Icon(
+                  _kindIcon(notification.kind),
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -182,7 +187,11 @@ class _NotificationTile extends StatelessWidget {
                       Text(
                         relativeTime(context, notification.createdAt),
                         style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(color: context.lookta.mutedInk),
+                            ?.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
                       ),
                     ],
                   ),
@@ -193,7 +202,7 @@ class _NotificationTile extends StatelessWidget {
                     height: 10,
                     margin: const EdgeInsetsDirectional.only(start: 10, top: 6),
                     decoration: BoxDecoration(
-                      color: context.lookta.coral,
+                      color: Theme.of(context).colorScheme.primary,
                       shape: BoxShape.circle,
                     ),
                   ),

@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_breakpoints.dart';
 import '../../../l10n/l10n.dart';
-import 'wide_header.dart';
+import '../../../shared/widgets/lookta_expressive.dart';
 
 /// Persistent four-destination shopper navigation.
 class ShopperShell extends StatelessWidget {
@@ -15,10 +15,6 @@ class ShopperShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   /// Answers the back gesture at the bottom of the app.
-  ///
-  /// Nothing above this handled it, so the only remaining moves are inside the
-  /// shell: any destination other than Home falls back to Home, and Home
-  /// itself asks before leaving rather than closing under the reader.
   Future<void> _handleBack(BuildContext context) async {
     if (navigationShell.currentIndex != 0) {
       navigationShell.goBranch(0);
@@ -47,21 +43,25 @@ class ShopperShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final destinations = [
-      _Destination(context.l10n.home, Icons.home_outlined, Icons.home_rounded),
+      _Destination(
+        context.l10n.home,
+        Icons.auto_awesome_outlined,
+        Icons.auto_awesome_rounded,
+      ),
       _Destination(
         context.l10n.explore,
-        Icons.explore_outlined,
-        Icons.explore_rounded,
+        Icons.search_rounded,
+        Icons.search_rounded,
       ),
       _Destination(
         context.l10n.likes,
-        Icons.bookmark_border_rounded,
-        Icons.bookmark_rounded,
+        Icons.favorite_border_rounded,
+        Icons.favorite_rounded,
       ),
       _Destination(
         context.l10n.profile,
-        Icons.person_outline_rounded,
-        Icons.person_rounded,
+        Icons.account_circle_outlined,
+        Icons.account_circle_rounded,
       ),
     ];
     return PopScope(
@@ -73,16 +73,37 @@ class ShopperShell extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final textScale = MediaQuery.textScalerOf(context).scale(1);
-          if (constraints.maxWidth >= LooktaBreakpoints.wideNavigation &&
-              textScale < 1.8) {
+          final useRail =
+              constraints.maxWidth >= LooktaBreakpoints.navigationRail &&
+              textScale < 1.8;
+          if (useRail) {
+            final extended =
+                constraints.maxWidth >= LooktaBreakpoints.expandedNavigation &&
+                textScale < 1.35;
             return Scaffold(
-              body: Column(
+              body: Row(
                 children: [
-                  WideHeader(
+                  NavigationRail(
+                    key: const ValueKey('adaptive-shopper-navigation-rail'),
+                    extended: extended,
+                    minWidth: 96,
+                    minExtendedWidth: 220,
+                    groupAlignment: -0.72,
                     selectedIndex: navigationShell.currentIndex,
                     onDestinationSelected: _select,
+                    labelType: extended
+                        ? NavigationRailLabelType.none
+                        : NavigationRailLabelType.all,
+                    destinations: [
+                      for (final destination in destinations)
+                        NavigationRailDestination(
+                          icon: Icon(destination.icon),
+                          selectedIcon: Icon(destination.selectedIcon),
+                          label: Text(destination.label),
+                        ),
+                    ],
                   ),
-                  const Divider(),
+                  const VerticalDivider(),
                   Expanded(child: navigationShell),
                 ],
               ),
@@ -90,16 +111,16 @@ class ShopperShell extends StatelessWidget {
           }
           return Scaffold(
             body: navigationShell,
-            bottomNavigationBar: NavigationBar(
+            bottomNavigationBar: LooktaExpressiveNavigationBar(
               key: const ValueKey('compact-shopper-navigation'),
-              height: (76 * textScale).clamp(76, 112),
+              height: (80 * textScale).clamp(80, 112),
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _select,
               destinations: [
                 for (final destination in destinations)
-                  NavigationDestination(
-                    icon: Icon(destination.icon),
-                    selectedIcon: Icon(destination.selectedIcon),
+                  LooktaNavigationDestination(
+                    icon: destination.icon,
+                    selectedIcon: destination.selectedIcon,
                     label: destination.label,
                   ),
               ],

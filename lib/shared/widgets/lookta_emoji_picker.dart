@@ -12,7 +12,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:unicode_emojis/unicode_emojis.dart';
 
-import '../../app/theme/lookta_tokens.dart';
 import '../../l10n/l10n.dart';
 
 /// One offered emoji and the words that should find it.
@@ -98,7 +97,9 @@ class EmojiField extends StatelessWidget {
             Text(
               hasValue ? chosen : '—',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: hasValue ? null : context.lookta.mutedInk,
+                color: hasValue
+                    ? null
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(width: 12),
@@ -106,7 +107,7 @@ class EmojiField extends StatelessWidget {
               Text(
                 context.l10n.emojiNone,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.lookta.mutedInk,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
           ],
@@ -237,7 +238,9 @@ class _EmojiPickerSheetState extends State<_EmojiPickerSheet> {
                         child: Text(
                           context.l10n.emojiNoResults,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: context.lookta.mutedInk,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       )
@@ -276,7 +279,7 @@ class _EmojiGrid extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w800,
-                  color: context.lookta.mutedInk,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -326,10 +329,13 @@ class _EmojiCell extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: selected
-                ? context.lookta.coral.withValues(alpha: 0.16)
+                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.16)
                 : null,
             border: selected
-                ? Border.all(color: context.lookta.coral, width: 2)
+                ? Border.all(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 2,
+                  )
                 : null,
           ),
           child: Text(option.emoji, style: const TextStyle(fontSize: 24)),

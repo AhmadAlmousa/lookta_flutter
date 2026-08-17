@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_emoji_picker.dart';
@@ -47,7 +46,7 @@ class CatalogCategoriesPage extends ConsumerWidget {
                   Text(
                     context.l10n.dragToReorderHint,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: context.lookta.mutedInk,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -160,7 +159,10 @@ class _CategoryRow extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.drag_indicator, color: context.lookta.mutedInk),
+              Icon(
+                Icons.drag_indicator,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 8),
               Text(
                 category.emoji ?? '•',
@@ -198,7 +200,10 @@ class _CategoryRow extends ConsumerWidget {
             ),
             IconButton(
               tooltip: context.l10n.delete,
-              icon: Icon(Icons.delete_outline, color: context.lookta.danger),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               onPressed: () => _delete(context, ref),
             ),
           ],
@@ -303,7 +308,7 @@ class _CategoryInUseDialog extends StatelessWidget {
                     Icon(
                       Icons.link_rounded,
                       size: 18,
-                      color: context.lookta.mutedInk,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 10),
                     Expanded(child: Text(reason)),
@@ -316,9 +321,9 @@ class _CategoryInUseDialog extends StatelessWidget {
             // everything filed under it.
             Text(
               l10n.categoryHideInstead,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

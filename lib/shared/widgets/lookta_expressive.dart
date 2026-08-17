@@ -228,6 +228,108 @@ class LooktaExpressiveChip extends StatelessWidget {
   }
 }
 
+/// Enclosed choice band whose selected segment morphs into a soft square.
+///
+/// The boards use this for a choice that is always visible and always small —
+/// the workspace's three roles — where a menu would hide two of the three
+/// answers behind the one already showing.
+class LooktaSegmentedPill<T> extends StatelessWidget {
+  /// Creates an enclosed segmented control.
+  const LooktaSegmentedPill({
+    required this.segments,
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  });
+
+  /// Ordered choices, each a value and its localized label.
+  final List<LooktaTab<T>> segments;
+
+  /// Currently selected value.
+  final T selected;
+
+  /// Selects a value.
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final height = MediaQuery.textScalerOf(context).scale(44).clamp(44.0, 76.0);
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(1000),
+      ),
+      child: Row(
+        children: [
+          for (final (index, segment) in segments.indexed) ...[
+            if (index > 0) const SizedBox(width: 4),
+            Expanded(
+              child: _PillSegment<T>(
+                segment: segment,
+                selected: segment.value == selected,
+                onPressed: () => onSelected(segment.value),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PillSegment<T> extends StatelessWidget {
+  const _PillSegment({
+    required this.segment,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final LooktaTab<T> segment;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final motion = context.motion;
+    final radius = BorderRadius.circular(selected ? 12 : 1000);
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: AnimatedContainer(
+        duration: motion.effective(context, motion.medium),
+        curve: motion.spatial,
+        decoration: BoxDecoration(
+          color: selected ? scheme.secondaryContainer : null,
+          borderRadius: radius,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                segment.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: selected
+                      ? scheme.onSecondaryContainer
+                      : scheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Full-width pill that opens Search, carrying account actions on its trail.
 ///
 /// The expressive boards fold the app bar into this one control: it is both the

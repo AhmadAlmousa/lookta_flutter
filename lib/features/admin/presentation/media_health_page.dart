@@ -68,17 +68,17 @@ class _MediaHealthPageState extends ConsumerState<MediaHealthPage> {
                   _Figure(
                     label: context.l10n.mediaHealthy,
                     value: scan.healthy,
-                    accent: context.lookta.success,
+                    accent: context.semantics.success,
                   ),
                   _Figure(
                     label: context.l10n.mediaMissing,
                     value: scan.missing,
-                    accent: context.lookta.danger,
+                    accent: Theme.of(context).colorScheme.error,
                   ),
                   _Figure(
                     label: context.l10n.mediaNeedsReview,
                     value: scan.needsReview,
-                    accent: context.lookta.warning,
+                    accent: context.semantics.warning,
                   ),
                 ],
               ),
@@ -93,7 +93,7 @@ class _MediaHealthPageState extends ConsumerState<MediaHealthPage> {
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: context.lookta.danger,
+                        backgroundColor: Theme.of(context).colorScheme.error,
                       ),
                       onPressed: _busy ? null : _startCleanup,
                       icon: const Icon(Icons.cleaning_services_outlined),
@@ -238,7 +238,7 @@ class _CleanupReport extends StatelessWidget {
               context.l10n.mediaCleanupUnpublished(
                 result.unpublishedProductIds.length,
               ),
-              style: TextStyle(color: context.lookta.warning),
+              style: TextStyle(color: context.semantics.warning),
             ),
             for (final productId in result.unpublishedProductIds)
               TextButton(
@@ -266,9 +266,9 @@ class _ResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = switch (item.health) {
-      MediaHealth.healthy => context.lookta.success,
-      MediaHealth.missing => context.lookta.danger,
-      MediaHealth.needsReview => context.lookta.warning,
+      MediaHealth.healthy => context.semantics.success,
+      MediaHealth.missing => Theme.of(context).colorScheme.error,
+      MediaHealth.needsReview => context.semantics.warning,
     };
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -349,9 +349,9 @@ class _Figure extends StatelessWidget {
         ),
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );

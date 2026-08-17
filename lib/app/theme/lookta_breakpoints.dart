@@ -2,6 +2,9 @@ import 'package:flutter/widgets.dart';
 
 /// Shared width thresholds for Lookta's adaptive layouts.
 abstract final class LooktaBreakpoints {
+  /// Width at which compact navigation can become a rail.
+  static const double navigationRail = 600;
+
   /// Width at which compact layouts can add a third editorial column.
   static const double medium = 680;
 
@@ -13,6 +16,9 @@ abstract final class LooktaBreakpoints {
 
   /// Width at which editorial grids can add a fourth column.
   static const double wide = 1080;
+
+  /// Width at which a navigation rail can expose labels inline.
+  static const double expandedNavigation = 1200;
 
   /// Returns an editorial grid count for [availableWidth].
   ///

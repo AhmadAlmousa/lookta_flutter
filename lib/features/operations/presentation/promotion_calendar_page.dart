@@ -74,9 +74,9 @@ class _CalendarBody extends StatelessWidget {
         if (_scopeLine(context) case final line?) ...[
           Text(
             line,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 12),
         ],
@@ -158,7 +158,10 @@ class _EntryCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(_icon(entry.kind), color: context.lookta.mutedInk),
+                  Icon(
+                    _icon(entry.kind),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -167,7 +170,9 @@ class _EntryCard extends StatelessWidget {
                         Text(
                           _kindLabel(context, entry.kind),
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: context.lookta.mutedInk,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         Text(entry.title, style: theme.textTheme.titleMedium),
@@ -175,7 +180,9 @@ class _EntryCard extends StatelessWidget {
                           Text(
                             subtitle,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: context.lookta.mutedInk,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
                             ),
                           ),
                       ],
@@ -189,7 +196,7 @@ class _EntryCard extends StatelessWidget {
               Text(
                 _windowLine(context),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: context.lookta.mutedInk,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               if (entry.code case final code?) ...[
@@ -279,10 +286,10 @@ class _Countdown extends StatelessWidget {
       ExpiryBand.later => l10n.promotionDaysLeft(entry.daysRemaining(now) ?? 0),
     };
     final color = switch (band) {
-      ExpiryBand.expired => context.lookta.danger,
-      ExpiryBand.soon => context.lookta.warning,
-      ExpiryBand.later => context.lookta.success,
-      ExpiryBand.undated => context.lookta.mutedInk,
+      ExpiryBand.expired => Theme.of(context).colorScheme.error,
+      ExpiryBand.soon => context.semantics.warning,
+      ExpiryBand.later => context.semantics.success,
+      ExpiryBand.undated => Theme.of(context).colorScheme.onSurfaceVariant,
     };
     return Text(
       label,
@@ -310,7 +317,7 @@ class _CouponCode extends StatelessWidget {
         Text(
           context.l10n.promotionCodeLabel,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: context.lookta.mutedInk,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(width: 8),
@@ -337,14 +344,18 @@ class _Note extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.info_outline, size: 18, color: context.lookta.mutedInk),
+        Icon(
+          Icons.info_outline,
+          size: 18,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],

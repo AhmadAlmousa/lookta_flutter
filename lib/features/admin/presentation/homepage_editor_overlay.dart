@@ -226,7 +226,7 @@ class _EditBar extends StatelessWidget {
     final l10n = context.l10n;
     final incomplete = state.incompleteBlocks.length;
     return Material(
-      color: context.lookta.mutedSurface,
+      color: Theme.of(context).colorScheme.surfaceContainer,
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -245,13 +245,13 @@ class _EditBar extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: context.lookta.coral,
+                      color: Theme.of(context).colorScheme.primary,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       l10n.editModeTitle.toUpperCase(),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: context.lookta.paper,
+                        color: Theme.of(context).colorScheme.surface,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.1,
                       ),
@@ -301,7 +301,7 @@ class _EditBar extends StatelessWidget {
                   Text(
                     l10n.editModeViewport,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: context.lookta.mutedInk,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   for (final entry in [
@@ -325,7 +325,7 @@ class _EditBar extends StatelessWidget {
                     Text(
                       l10n.editModeUnsaved(1),
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: context.lookta.warning,
+                        color: context.semantics.warning,
                       ),
                     ),
                 ],
@@ -339,7 +339,7 @@ class _EditBar extends StatelessWidget {
                   Text(
                     l10n.marketLabel,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: context.lookta.mutedInk,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   // A market is a different draft, not a filter on this one, so
@@ -372,7 +372,7 @@ class _EditBar extends StatelessWidget {
                 Text(
                   l10n.blockIncompleteBody(incomplete),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: context.lookta.warning,
+                    color: context.semantics.warning,
                   ),
                 ),
               ],
@@ -382,9 +382,9 @@ class _EditBar extends StatelessWidget {
                   failure,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: context.lookta.danger),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                 ),
               ],
             ],
@@ -517,7 +517,9 @@ class _InsertBarState extends State<_InsertBar> {
             children: [
               Expanded(
                 child: Divider(
-                  color: active ? context.lookta.coral : context.lookta.border,
+                  color: active
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outlineVariant,
                   thickness: active ? 3 : 1,
                 ),
               ),
@@ -535,7 +537,9 @@ class _InsertBarState extends State<_InsertBar> {
               const SizedBox(width: 8),
               Expanded(
                 child: Divider(
-                  color: active ? context.lookta.coral : context.lookta.border,
+                  color: active
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outlineVariant,
                   thickness: active ? 3 : 1,
                 ),
               ),
@@ -603,13 +607,13 @@ class _EditableBlock extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border.all(
                     color: block.isComplete
-                        ? context.lookta.coral.withValues(alpha: 0.55)
-                        : context.lookta.warning,
+                        ? Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.55)
+                        : context.semantics.warning,
                     width: 2,
                   ),
-                  borderRadius: BorderRadius.circular(
-                    context.lookta.cardRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(context.shapes.medium),
                 ),
               ),
             ),
@@ -688,8 +692,8 @@ class _BlockPlaceholder extends StatelessWidget {
       alignment: AlignmentDirectional.bottomStart,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: context.lookta.mutedSurface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
       ),
       child: Text(
         block.title.trim().isEmpty
@@ -697,9 +701,9 @@ class _BlockPlaceholder extends StatelessWidget {
             : block.title,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: Theme.of(
-          context,
-        ).textTheme.titleSmall?.copyWith(color: context.lookta.mutedInk),
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -754,7 +758,9 @@ class _BlockChrome extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Material(
-      color: context.lookta.surface.withValues(alpha: 0.94),
+      color: Theme.of(
+        context,
+      ).colorScheme.surfaceContainerLow.withValues(alpha: 0.94),
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -776,7 +782,7 @@ class _BlockChrome extends StatelessWidget {
                   height: 40,
                   child: Icon(
                     Icons.drag_indicator,
-                    color: context.lookta.mutedInk,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -789,7 +795,7 @@ class _BlockChrome extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: context.lookta.mutedInk,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -801,7 +807,7 @@ class _BlockChrome extends StatelessWidget {
                   child: Icon(
                     Icons.error_outline_rounded,
                     size: 18,
-                    color: context.lookta.warning,
+                    color: context.semantics.warning,
                   ),
                 ),
               ),
@@ -823,7 +829,7 @@ class _BlockChrome extends StatelessWidget {
               icon: Icon(
                 Icons.delete_outline,
                 size: 18,
-                color: context.lookta.danger,
+                color: Theme.of(context).colorScheme.error,
               ),
               visualDensity: VisualDensity.compact,
               constraints: const BoxConstraints.tightFor(width: 40, height: 40),
@@ -848,16 +854,16 @@ class _DragFeedback extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: context.lookta.coral,
+          color: Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(10),
-          boxShadow: context.lookta.deepShadow,
+          boxShadow: context.elevation.level1,
         ),
         child: Text(
           block.title.trim().isEmpty
               ? _sourceLabel(context, block.source)
               : block.title,
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: context.lookta.paper,
+            color: Theme.of(context).colorScheme.surface,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -916,14 +922,14 @@ class _ResizeGripState extends State<_ResizeGrip> {
             width: 26,
             height: 26,
             decoration: BoxDecoration(
-              color: context.lookta.coral,
+              color: Theme.of(context).colorScheme.primary,
               borderRadius: BorderRadius.circular(7),
-              boxShadow: context.lookta.softShadow,
+              boxShadow: context.elevation.level2,
             ),
             child: Icon(
               Icons.open_in_full_rounded,
               size: 14,
-              color: context.lookta.paper,
+              color: Theme.of(context).colorScheme.surface,
             ),
           ),
         ),

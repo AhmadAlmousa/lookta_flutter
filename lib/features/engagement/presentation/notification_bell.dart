@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../application/engagement_providers.dart';
@@ -39,7 +38,7 @@ class NotificationBell extends ConsumerWidget {
                   width: 9,
                   height: 9,
                   decoration: BoxDecoration(
-                    color: context.lookta.coral,
+                    color: Theme.of(context).colorScheme.primary,
                     shape: BoxShape.circle,
                   ),
                 ),

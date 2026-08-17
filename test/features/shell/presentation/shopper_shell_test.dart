@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
 import 'package:lookta/app/lookta_app.dart';
+import 'package:lookta/app/theme/lookta_theme.dart';
+import 'package:lookta/app/theme/theme_controller.dart';
 import 'package:lookta/core/database/app_database.dart';
 
 void main() {
-  testWidgets('shopper navigation switches from phone bar to mirrored header', (
+  testWidgets('shopper navigation adapts from phone bar to expanded rail', (
     tester,
   ) async {
     final database = AppDatabase(NativeDatabase.memory());
@@ -29,6 +31,9 @@ void main() {
             ),
           ),
           appDatabaseProvider.overrideWithValue(database),
+          editorialContentSchemesProvider.overrideWith(
+            (ref) => LooktaTheme.fallbackSchemes,
+          ),
         ],
         child: const LooktaApp(),
       ),
@@ -39,7 +44,10 @@ void main() {
       find.byKey(const ValueKey('compact-shopper-navigation')),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('wide-shopper-header')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('adaptive-shopper-navigation-rail')),
+      findsNothing,
+    );
 
     await tester.binding.setSurfaceSize(const Size(1200, 900));
     await tester.pumpAndSettle();
@@ -48,10 +56,11 @@ void main() {
       find.byKey(const ValueKey('compact-shopper-navigation')),
       findsNothing,
     );
-    expect(find.byKey(const ValueKey('wide-shopper-header')), findsOneWidget);
-    final wordmark = tester.getCenter(find.text('لُقطة').first);
-    final profile = tester.getCenter(find.text('الحساب').first);
-    expect(wordmark.dx, greaterThan(profile.dx));
+    final railFinder = find.byKey(
+      const ValueKey('adaptive-shopper-navigation-rail'),
+    );
+    expect(railFinder, findsOneWidget);
+    expect(tester.widget<NavigationRail>(railFinder).extended, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     expect(FocusManager.instance.primaryFocus?.hasFocus, isTrue);

@@ -39,9 +39,9 @@ class ProductRoleActions extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 26),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.mutedSurface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,9 +55,9 @@ class ProductRoleActions extends ConsumerWidget {
           const SizedBox(height: 4),
           Text(
             context.l10n.roleActionsBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 14),
           Wrap(
@@ -139,7 +139,9 @@ class _DeleteButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return TextButton.icon(
-      style: TextButton.styleFrom(foregroundColor: context.lookta.danger),
+      style: TextButton.styleFrom(
+        foregroundColor: Theme.of(context).colorScheme.error,
+      ),
       onPressed: () async {
         final repository = ref.read(adminRepositoryProvider);
         if (repository == null) {

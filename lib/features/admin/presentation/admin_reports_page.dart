@@ -175,15 +175,15 @@ class _Status extends StatelessWidget {
                       ? l10n.reportsActive
                       : l10n.reportsPaused,
                   accent: value.isActive
-                      ? context.lookta.success
-                      : context.lookta.mutedInk,
+                      ? context.semantics.success
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 AdminMetric(
                   label: l10n.reportsNextSend,
                   value: value.nextSendAt == null
                       ? l10n.reportsNotScheduled
                       : LatinDigits.dateTime(locale, value.nextSendAt!),
-                  accent: context.lookta.coral,
+                  accent: Theme.of(context).colorScheme.primary,
                 ),
                 AdminMetric(
                   label: l10n.reportsLastSend,
@@ -193,8 +193,8 @@ class _Status extends StatelessWidget {
                       ? l10n.reportsNeverSent
                       : LatinDigits.dateTime(locale, value.lastSentAt!),
                   accent: value.hasSent
-                      ? context.lookta.coral
-                      : context.lookta.mutedInk,
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -202,7 +202,7 @@ class _Status extends StatelessWidget {
             Text(
               l10n.reportsTimezone(value.timezone),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: context.lookta.mutedInk,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -314,9 +314,9 @@ class _Schedule extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.danger),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ],
           const SizedBox(height: 16),
@@ -385,9 +385,9 @@ class _Contents extends StatelessWidget {
           // carried none would be the worse surprise.
           Text(
             l10n.reportsContentsGap,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

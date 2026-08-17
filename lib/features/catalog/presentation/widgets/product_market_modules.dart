@@ -73,7 +73,7 @@ class _DeliveryDetails extends StatelessWidget {
         if (market.hasFreeShipping)
           Text(
             l10n.deliveryFreeShipping,
-            style: TextStyle(color: context.lookta.success),
+            style: TextStyle(color: context.semantics.success),
           )
         else if (market.shipping case final shipping?)
           LooktaCurrencyText(
@@ -85,9 +85,9 @@ class _DeliveryDetails extends StatelessWidget {
         // rather than assuming it was fetched this second.
         Text(
           l10n.observedAt(_observedAt(context)),
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -190,9 +190,9 @@ class _OfferRow extends StatelessWidget {
           if (offer.endsAt case final endsAt?)
             Text(
               l10n.offerEnds(LatinDigits.date(locale, endsAt.toLocal())),
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
         ],
       ),
@@ -219,11 +219,11 @@ class ProductPriceMovement extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: Color.alphaBlend(
-          context.lookta.success.withValues(alpha: 0.12),
-          context.lookta.surface,
+          context.semantics.success.withValues(alpha: 0.12),
+          Theme.of(context).colorScheme.surfaceContainerLow,
         ),
         border: Border.all(
-          color: context.lookta.success.withValues(alpha: 0.4),
+          color: context.semantics.success.withValues(alpha: 0.4),
         ),
         borderRadius: BorderRadius.circular(16),
       ),
@@ -263,14 +263,14 @@ class _MarketCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.surface,
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: context.lookta.mutedInk),
+          Icon(icon, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

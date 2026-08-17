@@ -86,7 +86,10 @@ class _CollectionRow extends ConsumerWidget {
             ),
             IconButton(
               tooltip: context.l10n.delete,
-              icon: Icon(Icons.delete_outline, color: context.lookta.danger),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               onPressed: () => _delete(context, ref),
             ),
           ],
@@ -237,7 +240,7 @@ class _CollectionEditorPageState extends ConsumerState<CollectionEditorPage> {
                                         member.status,
                                       ),
                                       style: TextStyle(
-                                        color: context.lookta.warning,
+                                        color: context.semantics.warning,
                                       ),
                                     ),
                               trailing: IconButton(

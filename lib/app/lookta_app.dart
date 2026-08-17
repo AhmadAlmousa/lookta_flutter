@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -15,6 +16,7 @@ import '../l10n/generated/app_localizations.dart';
 import 'app_config.dart';
 import 'app_startup.dart';
 import 'router/app_router.dart';
+import 'settings/app_settings.dart';
 import 'startup_destination.dart';
 import 'theme/lookta_theme.dart';
 import 'theme/theme_controller.dart';
@@ -33,6 +35,7 @@ class _LooktaAppState extends ConsumerState<LooktaApp>
   late final IncomingShareCoordinator _shareCoordinator;
   bool _shareReady = false;
   var _initialDestinationCleared = false;
+  bool? _wallpaperColorsAvailable;
 
   @override
   void initState() {
@@ -119,25 +122,65 @@ class _LooktaAppState extends ConsumerState<LooktaApp>
     ref.watch(deviceNotificationsProvider);
     final locale = ref.watch(localeControllerProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
+    final themeColorSource = ref.watch(themeColorSourceControllerProvider);
+    final contentSchemes = ref.watch(editorialContentSchemesProvider);
     _clearInitialDestination();
 
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      title: 'Lookta',
-      theme: LooktaTheme.light,
-      darkTheme: LooktaTheme.dark,
-      themeMode: themeMode,
-      locale: locale,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      onNavigationNotification: _handlesBack,
-      routerConfig: router,
+    return DynamicColorBuilder(
+      builder: (lightDynamic, darkDynamic) {
+        final wallpaperAvailable = lightDynamic != null && darkDynamic != null;
+        _reportWallpaperColorAvailability(wallpaperAvailable);
+        final useWallpaper =
+            themeColorSource == ThemeColorSource.wallpaper &&
+            wallpaperAvailable;
+        final schemes = useWallpaper
+            ? LooktaColorSchemes(
+                light: lightDynamic.harmonized(),
+                dark: darkDynamic.harmonized(),
+              )
+            : contentSchemes;
+        return MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          title: 'Lookta',
+          theme: LooktaTheme.build(
+            colorScheme: schemes.light,
+            languageCode: locale.languageCode,
+          ),
+          darkTheme: LooktaTheme.build(
+            colorScheme: schemes.dark,
+            languageCode: locale.languageCode,
+          ),
+          themeMode: themeMode,
+          themeAnimationStyle: const AnimationStyle(
+            duration: Duration(milliseconds: 500),
+            reverseDuration: Duration(milliseconds: 500),
+            curve: Cubic(0.2, 0, 0, 1),
+            reverseCurve: Cubic(0.3, 0, 1, 1),
+          ),
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          onNavigationNotification: _handlesBack,
+          routerConfig: router,
+        );
+      },
     );
+  }
+
+  void _reportWallpaperColorAvailability(bool available) {
+    if (_wallpaperColorsAvailable == available) return;
+    _wallpaperColorsAvailable = available;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(wallpaperColorAvailabilityProvider.notifier)
+          .setAvailable(available);
+    });
   }
 
   /// Tells Android that Lookta answers the back gesture, everywhere.

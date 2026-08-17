@@ -11,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/lookta_breakpoints.dart';
-import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_image.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
@@ -151,8 +150,10 @@ class _BlockArtwork extends StatelessWidget {
         if (style.surface == BlockSurface.accentWash)
           DecoratedBox(
             decoration: BoxDecoration(
-              color: (style.accent.resolve(context) ?? context.lookta.coral)
-                  .withValues(alpha: 0.14),
+              color:
+                  (style.accent.resolve(context) ??
+                          Theme.of(context).colorScheme.primary)
+                      .withValues(alpha: 0.14),
             ),
           ),
         if (section.imageUrl case final url?)
@@ -234,10 +235,10 @@ class _BlockArtwork extends StatelessWidget {
 
 Color _surfaceColor(BuildContext context, BlockStyle style) =>
     switch (style.surface) {
-      BlockSurface.paper => context.lookta.paper,
-      BlockSurface.card => context.lookta.surface,
+      BlockSurface.paper => Theme.of(context).colorScheme.surface,
+      BlockSurface.card => Theme.of(context).colorScheme.surfaceContainerLow,
       BlockSurface.accentWash || BlockSurface.image => Colors.transparent,
-      BlockSurface.sunk => context.lookta.mutedSurface,
+      BlockSurface.sunk => Theme.of(context).colorScheme.surfaceContainer,
     };
 
 /// A block's title, and its supporting copy where there is room for it.
@@ -252,10 +253,12 @@ class _BlockTitle extends StatelessWidget {
     final style = section.style;
     final overImage = style.textPlacement.isOverImage;
     // White only where the overlay guarantees a dark ground beneath it.
-    final ink = overImage ? Colors.white : context.lookta.ink;
+    final ink = overImage
+        ? Colors.white
+        : Theme.of(context).colorScheme.onSurface;
     final muted = overImage
         ? Colors.white.withValues(alpha: 0.86)
-        : context.lookta.mutedInk;
+        : Theme.of(context).colorScheme.onSurfaceVariant;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,7 +301,8 @@ class _BlockMarquee extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent =
-        section.style.accent.resolve(context) ?? context.lookta.coral;
+        section.style.accent.resolve(context) ??
+        Theme.of(context).colorScheme.primary;
     final tappable = _hasDestination(section);
     return Semantics(
       button: tappable,
@@ -431,10 +435,25 @@ class _ProductList extends StatelessWidget {
 /// the height arithmetic below.
 class ProductRail extends ConsumerWidget {
   /// Creates a rail.
-  const ProductRail({required this.products, super.key});
+  const ProductRail({
+    required this.products,
+    this.placement = 'home_rail',
+    this.gridPlacement = 'home_section',
+    this.campaignId,
+    super.key,
+  });
 
   /// Cards in reading order.
   final List<CatalogItem> products;
+
+  /// Surface a card is entered from while the rail is a rail.
+  final String placement;
+
+  /// Surface a card is entered from once the rail becomes a grid.
+  final String gridPlacement;
+
+  /// Campaign attribution this surface carries, when it has one.
+  final String? campaignId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -447,7 +466,11 @@ class ProductRail extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= LooktaBreakpoints.expanded) {
-          return ProductGrid(products: products, placement: 'home_section');
+          return ProductGrid(
+            products: products,
+            placement: gridPlacement,
+            campaignId: campaignId,
+          );
         }
         // The rail's height is computed rather than fixed because a card's
         // height follows its own text at the reader's chosen scale; a constant
@@ -472,7 +495,8 @@ class ProductRail extends ConsumerWidget {
               width: itemWidth,
               child: ProductCard(
                 product: products[index],
-                placement: 'home_rail',
+                placement: placement,
+                campaignId: campaignId,
                 market: badges[products[index].id],
               ),
             ),

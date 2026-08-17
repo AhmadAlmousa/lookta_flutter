@@ -250,12 +250,12 @@ String _statusLabel(BuildContext context, SystemHealthStatus status) =>
 
 Color _statusAccent(BuildContext context, SystemHealthStatus status) =>
     switch (status) {
-      SystemHealthStatus.ok => context.lookta.success,
-      SystemHealthStatus.warning => context.lookta.warning,
-      SystemHealthStatus.failed => context.lookta.danger,
+      SystemHealthStatus.ok => context.semantics.success,
+      SystemHealthStatus.warning => context.semantics.warning,
+      SystemHealthStatus.failed => Theme.of(context).colorScheme.error,
       // Distinct from all three, including ok: an unmeasured check is not a
       // soft finding, it is the absence of one.
-      SystemHealthStatus.unmeasurable => context.lookta.coral,
+      SystemHealthStatus.unmeasurable => Theme.of(context).colorScheme.primary,
     };
 
 IconData _statusIcon(SystemHealthStatus status) => switch (status) {

@@ -298,9 +298,9 @@ class _Funnel extends ConsumerWidget {
               const SizedBox(height: 14),
               Text(
                 context.l10n.earningsAttributionUnavailable,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ],
@@ -381,8 +381,8 @@ class _PullOrdersButtonState extends ConsumerState<_PullOrdersButton> {
               text,
               style: TextStyle(
                 color: _outcomeFailed
-                    ? context.lookta.danger
-                    : context.lookta.success,
+                    ? Theme.of(context).colorScheme.error
+                    : context.semantics.success,
               ),
             ),
           ],
@@ -406,9 +406,9 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk);
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -460,7 +460,7 @@ class _MoneyFigure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.headlineSmall?.copyWith(
-      color: accent ? context.lookta.coral : null,
+      color: accent ? Theme.of(context).colorScheme.primary : null,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,17 +471,17 @@ class _MoneyFigure extends StatelessWidget {
           // which is not the same as having settled at zero.
           Text(
             context.l10n.earningsAwaitingOrders,
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           )
         else
           for (final amount in amounts) Text(_moneyLabel(amount), style: style),
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -504,9 +504,9 @@ class _TextFigure extends StatelessWidget {
         Text(value, style: Theme.of(context).textTheme.headlineSmall),
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );

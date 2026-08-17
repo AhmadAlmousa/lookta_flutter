@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_expressive.dart';
+import '../../account/application/account_providers.dart';
+import '../../engagement/presentation/notification_bell.dart';
 
 /// Width below which the rail collapses into a drawer.
 ///
@@ -127,40 +131,34 @@ class RoleWorkspacePage extends StatelessWidget {
     final destinations = role == WorkspaceRole.curator
         ? _curatorDestinations
         : _adminDestinations;
+    final compact = MediaQuery.sizeOf(context).width < _railBreakpoint;
     return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(
-          onPressed: () => handleWorkspaceBack(
-            context,
-            role: role,
-            activeDestination: activeDestination,
-          ),
-        ),
-        title: Text(
-          role == WorkspaceRole.curator
-              ? context.l10n.curatorStudio
-              : context.l10n.adminConsole,
-        ),
-        actions: [
-          IconButton(
-            onPressed: () => context.go('/'),
-            icon: const Icon(Icons.home_outlined),
-            tooltip: context.l10n.backHome,
-          ),
-          if (MediaQuery.sizeOf(context).width < _railBreakpoint)
-            Builder(
-              builder: (context) => IconButton(
-                onPressed: Scaffold.of(context).openEndDrawer,
-                icon: const Icon(Icons.menu_rounded),
-                tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+      // On a phone the expressive boards replace the app bar with a header
+      // block inside the page: a two-line title, the account's actions beside
+      // it, and the three roles stated in full underneath rather than hidden
+      // behind whichever one is already showing.
+      appBar: compact
+          ? null
+          : AppBar(
+              leading: BackButton(
+                onPressed: () => handleWorkspaceBack(
+                  context,
+                  role: role,
+                  activeDestination: activeDestination,
+                ),
               ),
+              title: _WorkspaceRoleSwitcher(role: role),
+              actions: [
+                IconButton(
+                  onPressed: () => context.go('/'),
+                  icon: const Icon(Icons.home_outlined),
+                  tooltip: context.l10n.backHome,
+                ),
+              ],
             ),
-        ],
-      ),
-      // The drawer only exists where the rail cannot fit: the app bar's
-      // leading slot is the back button at every width, so the opener is an
-      // action beside Home rather than the usual hamburger.
-      endDrawer: MediaQuery.sizeOf(context).width < _railBreakpoint
+      // The drawer only exists where the rail cannot fit, and is opened from a
+      // named control in the header rather than a hamburger.
+      endDrawer: compact
           ? Drawer(
               width: _narrowRailWidth,
               child: SafeArea(
@@ -175,23 +173,51 @@ class RoleWorkspacePage extends StatelessWidget {
       body: LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth < _railBreakpoint) {
-            return child;
+            return SafeArea(
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _WorkspaceHeader(
+                    role: role,
+                    activeDestination: activeDestination,
+                  ),
+                  Expanded(child: child),
+                ],
+              ),
+            );
           }
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                width: constraints.maxWidth >= _wideRailBreakpoint
-                    ? _wideRailWidth
-                    : _narrowRailWidth,
-                child: Material(
-                  color: Theme.of(context).cardTheme.color,
-                  child: SafeArea(
-                    top: false,
-                    child: _DestinationList(
-                      role: role,
-                      destinations: destinations,
-                      activeDestination: activeDestination,
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: 12,
+                  bottom: 12,
+                ),
+                child: SizedBox(
+                  width: constraints.maxWidth >= _wideRailBreakpoint
+                      ? _wideRailWidth
+                      : _narrowRailWidth,
+                  child: Material(
+                    key: const ValueKey('workspace-expressive-rail'),
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
+                    elevation: 1,
+                    shadowColor: Theme.of(context).colorScheme.shadow,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadiusDirectional.only(
+                        topEnd: Radius.circular(context.shapes.extraLarge),
+                        bottomEnd: Radius.circular(context.shapes.extraLarge),
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: SafeArea(
+                      top: false,
+                      child: _DestinationList(
+                        role: role,
+                        destinations: destinations,
+                        activeDestination: activeDestination,
+                      ),
                     ),
                   ),
                 ),
@@ -208,13 +234,179 @@ class RoleWorkspacePage extends StatelessWidget {
 /// Available operational workspaces.
 enum WorkspaceRole { curator, administrator }
 
+/// The phone workspace's own header: who is here, where, and as which role.
+class _WorkspaceHeader extends ConsumerWidget {
+  const _WorkspaceHeader({required this.role, required this.activeDestination});
+
+  final WorkspaceRole role;
+  final String activeDestination;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(accountProfileProvider).asData?.value;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 8, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              BackButton(
+                onPressed: () => handleWorkspaceBack(
+                  context,
+                  role: role,
+                  activeDestination: activeDestination,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (profile != null)
+                      Text(
+                        profile.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        role == WorkspaceRole.curator
+                            ? context.l10n.curatorStudio
+                            : context.l10n.adminConsole,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const NotificationBell(),
+              Builder(
+                builder: (context) => IconButton(
+                  onPressed: Scaffold.of(context).openEndDrawer,
+                  icon: const Icon(Icons.dashboard_outlined),
+                  tooltip: context.l10n.accountTools,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: LooktaSegmentedPill<_WorkspaceSeat>(
+              key: const ValueKey('workspace-role-switcher'),
+              selected: role == WorkspaceRole.curator
+                  ? _WorkspaceSeat.curator
+                  : _WorkspaceSeat.administrator,
+              onSelected: (seat) => context.go(switch (seat) {
+                _WorkspaceSeat.shopper => '/',
+                _WorkspaceSeat.curator => '/curator',
+                _WorkspaceSeat.administrator => '/admin',
+              }),
+              segments: [
+                LooktaTab(
+                  value: _WorkspaceSeat.shopper,
+                  label: context.l10n.roleShopper,
+                ),
+                LooktaTab(
+                  value: _WorkspaceSeat.curator,
+                  label: context.l10n.roleCurator,
+                ),
+                LooktaTab(
+                  value: _WorkspaceSeat.administrator,
+                  label: context.l10n.roleAdministrator,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The three seats the role control moves between, shopper included.
+enum _WorkspaceSeat { shopper, curator, administrator }
+
+class _WorkspaceRoleSwitcher extends StatelessWidget {
+  const _WorkspaceRoleSwitcher({required this.role});
+
+  final WorkspaceRole role;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeLabel = role == WorkspaceRole.curator
+        ? context.l10n.curatorStudio
+        : context.l10n.adminConsole;
+    return MenuAnchor(
+      builder: (context, controller, child) => TextButton.icon(
+        key: const ValueKey('workspace-role-switcher'),
+        onPressed: controller.isOpen ? controller.close : controller.open,
+        icon: Icon(
+          role == WorkspaceRole.curator
+              ? Icons.edit_note_rounded
+              : Icons.admin_panel_settings_rounded,
+        ),
+        label: Text(activeLabel),
+        iconAlignment: IconAlignment.end,
+      ),
+      menuChildren: [
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.shopping_bag_rounded),
+          onPressed: () => context.go('/'),
+          child: Text(context.l10n.shopperRole),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.edit_note_rounded),
+          trailingIcon: role == WorkspaceRole.curator
+              ? const Icon(Icons.check_rounded)
+              : null,
+          onPressed: () => context.go('/curator'),
+          child: Text(context.l10n.curatorStudio),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.admin_panel_settings_rounded),
+          trailingIcon: role == WorkspaceRole.administrator
+              ? const Icon(Icons.check_rounded)
+              : null,
+          onPressed: () => context.go('/admin'),
+          child: Text(context.l10n.adminConsole),
+        ),
+      ],
+    );
+  }
+}
+
+/// How prominently a [WorkspaceMetricCard] states its figure.
+enum WorkspaceMetricEmphasis {
+  /// One figure among several, in a neutral container.
+  ordinary,
+
+  /// The figure the panel is about, on the primary container.
+  lead,
+
+  /// A figure worth noticing beside the lead, on the tertiary container.
+  accent,
+}
+
 /// Single workload figure shown on an operational dashboard.
+///
+/// The expressive boards state a panel's headline figure large and on a filled
+/// container, with the supporting counts smaller beside it, so a glance lands
+/// on the number the panel exists for rather than on a row of equals.
 class WorkspaceMetricCard extends StatelessWidget {
   /// Creates a metric card.
   const WorkspaceMetricCard({
     required this.label,
     required this.value,
-    required this.accent,
+    this.emphasis = WorkspaceMetricEmphasis.ordinary,
+    this.note,
     super.key,
   });
 
@@ -224,36 +416,120 @@ class WorkspaceMetricCard extends StatelessWidget {
   /// The figure itself.
   final String value;
 
-  /// Accent stripe colour, always paired with [label].
-  final Color accent;
+  /// How prominently the figure is stated.
+  final WorkspaceMetricEmphasis emphasis;
+
+  /// Optional qualifier printed under a lead figure.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 260,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: context.lookta.deepShadow,
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final lead = emphasis == WorkspaceMetricEmphasis.lead;
+    final (background, foreground) = switch (emphasis) {
+      WorkspaceMetricEmphasis.lead => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 32,
-            height: 5,
-            decoration: BoxDecoration(
-              color: accent,
-              borderRadius: BorderRadius.circular(99),
-            ),
+      WorkspaceMetricEmphasis.accent => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+      ),
+      WorkspaceMetricEmphasis.ordinary => (
+        scheme.surfaceContainerHigh,
+        scheme.onSurface,
+      ),
+    };
+    return Semantics(
+      container: true,
+      label: '$label: $value',
+      child: Container(
+        padding: EdgeInsets.all(lead ? 18 : 16),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(
+            lead ? context.shapes.extraLarge : context.shapes.largeIncreased,
           ),
-          const SizedBox(height: 20),
-          Text(value, style: Theme.of(context).textTheme.headlineLarge),
-          const SizedBox(height: 6),
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
-        ],
+        ),
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (lead) ...[
+                Text(
+                  label,
+                  style: textTheme.bodyMedium?.copyWith(color: foreground),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  value,
+                  style: textTheme.displaySmall?.copyWith(color: foreground),
+                ),
+                if (note case final note?) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    note,
+                    style: textTheme.labelLarge?.copyWith(color: foreground),
+                  ),
+                ],
+              ] else ...[
+                Text(
+                  value,
+                  style: textTheme.headlineSmall?.copyWith(color: foreground),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: emphasis == WorkspaceMetricEmphasis.accent
+                        ? foreground
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// Two-per-row board of workload figures, lead figure across the top.
+class WorkspaceMetricBoard extends StatelessWidget {
+  /// Creates a metric board.
+  const WorkspaceMetricBoard({required this.cards, this.lead, super.key});
+
+  /// The figure the panel is about, shown across the full measure.
+  final Widget? lead;
+
+  /// Supporting figures, laid two per row on a phone.
+  final List<Widget> cards;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 720 ? 3 : 2;
+        const spacing = 12.0;
+        final width =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (lead case final lead?) ...[lead, const SizedBox(height: 12)],
+            Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: [
+                for (final card in cards) SizedBox(width: width, child: card),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -290,42 +566,58 @@ class _DestinationList extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
               child: Text(
-                destination.group.toUpperCase(),
+                destination.group,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w800,
-                  color: context.lookta.mutedInk,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
           Padding(
             padding: const EdgeInsets.only(bottom: 5),
-            child: ListTile(
-              selected: activeDestination == destination.path,
-              selectedTileColor: context.lookta.coral.withValues(alpha: 0.12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+            child: AnimatedContainer(
+              duration: context.motion.medium,
+              curve: context.motion.spatial,
+              decoration: BoxDecoration(
+                color: activeDestination == destination.path
+                    ? Theme.of(context).colorScheme.secondaryContainer
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(
+                  activeDestination == destination.path
+                      ? context.shapes.large
+                      : context.shapes.extraExtraLarge,
+                ),
               ),
-              // Tightened so the label gets the width instead of the gutters.
-              horizontalTitleGap: 12,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-              leading: Icon(destination.icon),
-              // Labels stay visible at every width: the destinations are too
-              // numerous and too similar for icons alone to identify them. A
-              // long one wraps rather than ellipsing, because half a
-              // destination name is not a destination name.
-              title: Text(destination.label, softWrap: true),
-              onTap: () {
-                // In the drawer the list sits above the content it is about to
-                // change, so it has to get out of the way itself.
-                if (Scaffold.maybeOf(context)?.isEndDrawerOpen ?? false) {
-                  Navigator.of(context).pop();
-                }
-                final path = destination.path == 'dashboard'
-                    ? prefix
-                    : '$prefix/${destination.path}';
-                context.go(path);
-              },
+              child: Material(
+                type: MaterialType.transparency,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(context.shapes.large),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  selected: activeDestination == destination.path,
+                  selectedColor: Theme.of(
+                    context,
+                  ).colorScheme.onSecondaryContainer,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(context.shapes.large),
+                  ),
+                  horizontalTitleGap: 12,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                  leading: Icon(destination.icon),
+                  title: Text(destination.label, softWrap: true),
+                  onTap: () {
+                    // In the drawer the list sits above the content it is about to
+                    // change, so it has to get out of the way itself.
+                    if (Scaffold.maybeOf(context)?.isEndDrawerOpen ?? false) {
+                      Navigator.of(context).pop();
+                    }
+                    final path = destination.path == 'dashboard'
+                        ? prefix
+                        : '$prefix/${destination.path}';
+                    context.go(path);
+                  },
+                ),
+              ),
             ),
           ),
         ],

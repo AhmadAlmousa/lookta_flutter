@@ -15,6 +15,7 @@ import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_content_widgets.dart';
+import '../../../shared/widgets/lookta_expressive.dart';
 import '../../../shared/widgets/lookta_image.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
@@ -42,33 +43,56 @@ class ProductEditorPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final editorData = ref.watch(ownedProductProvider(productId));
+    final product = editorData.asData?.value.product;
     return Scaffold(
       appBar: AppBar(
         leading: const WorkspaceBackButton(fallback: '/curator/products'),
-        title: Text(context.l10n.editProduct),
-      ),
-      body: SingleChildScrollView(
-        child: LooktaPage(
-          maxWidth: 860,
-          child: switch (editorData) {
-            // Re-keying on the revision reseeds the form whenever the server
-            // record moves, which is exactly what a conflict reload needs.
-            AsyncData(:final value) => _EditorForm(
-              key: ValueKey(
-                '${value.product.id}#${value.product.editorRevision}',
-              ),
-              data: value,
+        // The product's own name, and its status beside it: the boards title
+        // an editor with the thing being edited rather than with the verb.
+        title: Text(
+          product?.titleAr.trim().isNotEmpty ?? false
+              ? product!.titleAr
+              : context.l10n.editProduct,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          if (product != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: Center(child: StatusPill(status: product.status)),
             ),
-            AsyncError(:final error) => LooktaInlineError(
+        ],
+      ),
+      body: switch (editorData) {
+        // Re-keying on the revision reseeds the form whenever the server
+        // record moves, which is exactly what a conflict reload needs.
+        AsyncData(:final value) => LooktaEntrance(
+          child: _EditorForm(
+            key: ValueKey(
+              '${value.product.id}#${value.product.editorRevision}',
+            ),
+            data: value,
+          ),
+        ),
+        AsyncError(:final error) => SingleChildScrollView(
+          child: LooktaPage(
+            maxWidth: 860,
+            child: LooktaInlineError(
               message: error is AppFailure
                   ? curatorFailureMessage(context, error)
                   : context.l10n.editProductLoadFailed,
               onRetry: () => ref.invalidate(ownedProductProvider(productId)),
             ),
-            _ => const LooktaSkeleton(expand: true, height: 320),
-          },
+          ),
         ),
-      ),
+        _ => const SingleChildScrollView(
+          child: LooktaPage(
+            maxWidth: 860,
+            child: LooktaSkeleton(expand: true, height: 320),
+          ),
+        ),
+      },
     );
   }
 }
@@ -84,6 +108,10 @@ class _EditorForm extends ConsumerStatefulWidget {
 
 class _EditorFormState extends ConsumerState<_EditorForm> {
   final _formKey = GlobalKey<FormState>();
+  final _editorialSectionKey = GlobalKey();
+  final _mediaSectionKey = GlobalKey();
+  final _optionsSectionKey = GlobalKey();
+  final _evidenceSectionKey = GlobalKey();
   final _specs = <String, Object?>{};
   final _tagIds = <String>{};
   final _translations = <String, _TranslationFields>{};
@@ -102,6 +130,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
   var _copyIsWritten = false;
   var _busy = false;
   var _aiBusy = false;
+  var _activeSection = _EditorSection.editorial;
   String? _aiNotice;
   String? _serverDetail;
 
@@ -863,6 +892,41 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
 
   @override
   Widget build(BuildContext context) {
+    final blockers = _blockers;
+    // The dock floats over the form rather than sitting under it, so the two
+    // actions that end the editing session stay in reach at any scroll
+    // position — the same arrangement the boards give the product page.
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: SingleChildScrollView(
+            child: LooktaPage(
+              maxWidth: 860,
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 140),
+              child: _formBody(context),
+            ),
+          ),
+        ),
+        if (_editable)
+          PositionedDirectional(
+            start: 16,
+            end: 16,
+            bottom: 24,
+            child: SafeArea(
+              top: false,
+              child: _EditorActionDock(
+                busy: _busy,
+                canSubmit: blockers.isEmpty,
+                onSave: _save,
+                onSubmit: _confirmThenSubmit,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _formBody(BuildContext context) {
     final product = _product;
     final blockers = _blockers;
     final warnings = _warnings;
@@ -871,22 +935,37 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  product.titleAr,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+          LooktaExpressiveTabs<_EditorSection>(
+            selected: _activeSection,
+            onSelected: _jumpToSection,
+            tabs: [
+              LooktaTab(
+                value: _EditorSection.editorial,
+                label: context.l10n.editorialContent,
+                icon: Icons.edit_note_rounded,
               ),
-              StatusPill(status: product.status),
+              LooktaTab(
+                value: _EditorSection.media,
+                label: context.l10n.productImages,
+                icon: Icons.photo_library_rounded,
+              ),
+              LooktaTab(
+                value: _EditorSection.options,
+                label: context.l10n.optionsTitle,
+                icon: Icons.tune_rounded,
+              ),
+              LooktaTab(
+                value: _EditorSection.evidence,
+                label: context.l10n.sourceEvidence,
+                icon: Icons.fact_check_rounded,
+              ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 28),
           if (product.rejectionNote case final note?
               when note.trim().isNotEmpty) ...[
             _Callout(
-              accent: context.lookta.danger,
+              accent: Theme.of(context).colorScheme.error,
               title: context.l10n.administratorFeedback,
               body: note,
             ),
@@ -897,13 +976,14 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           // curator opens a product they may no longer change.
           if (!_editable) ...[
             _Callout(
-              accent: context.lookta.mutedInk,
+              accent: Theme.of(context).colorScheme.onSurfaceVariant,
               title: context.l10n.editorLockedTitle,
               body: context.l10n.editorLockedBody,
             ),
             const SizedBox(height: 18),
           ],
           if (_editable) ...[
+            SizedBox(key: _editorialSectionKey),
             // Editorial content leads, because it is the only part of this
             // page a curator writes rather than arranges: the images and
             // options arrived with the import, and the source evidence is
@@ -988,9 +1068,9 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             ),
             Text(
               context.l10n.curatorRatingHelp,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 28),
             Text(
@@ -1011,7 +1091,7 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
               Text(
                 context.l10n.noTemplateFields,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.lookta.mutedInk,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               )
             else
@@ -1045,62 +1125,70 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
           // Outside the editable branch: a curator who may no longer change a
           // product still opens it to look at these.
           const SizedBox(height: 26),
-          _Gallery(
-            media: _media,
-            editable: _editable && !_busy,
-            onMove: (from, to) =>
-                setState(() => _media = movedMedia(_media, from, to)),
-            onHero: (key) => setState(() => _media = promotedHero(_media, key)),
-            onToggleHidden: (key) =>
-                setState(() => _media = toggledMediaVisibility(_media, key)),
-            onCrop: _cropImage,
-            onAdd: (url) => setState(() => _media = addedMedia(_media, url)),
-            generatedUrls: _generatedUrls,
-            onEditImage:
-                _editable &&
-                    !_busy &&
-                    !_aiBusy &&
-                    ref.read(imageEditRepositoryProvider) != null
-                ? _editImage
-                : null,
+          KeyedSubtree(
+            key: _mediaSectionKey,
+            child: _Gallery(
+              media: _media,
+              editable: _editable && !_busy,
+              onMove: (from, to) =>
+                  setState(() => _media = movedMedia(_media, from, to)),
+              onHero: (key) =>
+                  setState(() => _media = promotedHero(_media, key)),
+              onToggleHidden: (key) =>
+                  setState(() => _media = toggledMediaVisibility(_media, key)),
+              onCrop: _cropImage,
+              onAdd: (url) => setState(() => _media = addedMedia(_media, url)),
+              generatedUrls: _generatedUrls,
+              onEditImage:
+                  _editable &&
+                      !_busy &&
+                      !_aiBusy &&
+                      ref.read(imageEditRepositoryProvider) != null
+                  ? _editImage
+                  : null,
+            ),
           ),
           const SizedBox(height: 26),
-          _Variants(
-            variants: _variants,
-            editable: _editable && !_busy,
-            priceDisplay: _priceDisplay,
-            priceVariantId: _priceVariantId,
-            onPriceDisplay: (mode) => setState(() {
-              _priceDisplay = mode;
-              // Pinning is meaningless without something pinned, so choosing
-              // that mode with no option chosen falls to the first priced one
-              // rather than leaving a state the server would resolve silently.
-              if (mode == PriceDisplayMode.variant && _priceVariantId == null) {
-                _priceVariantId = _variants
-                    .firstWhere(
-                      (item) => item.price != null,
-                      orElse: () => _variants.first,
-                    )
-                    .id;
-              }
-            }),
-            onPriceVariant: (id) => setState(() => _priceVariantId = id),
-            onMove: (from, to) =>
-                setState(() => _variants = movedVariant(_variants, from, to)),
-            onRemove: (id) =>
-                setState(() => _variants = removedVariant(_variants, id)),
-            onRefresh: _editable && !_busy ? _refreshVariants : null,
-            refreshNotice: _variantNotice,
+          KeyedSubtree(
+            key: _optionsSectionKey,
+            child: _Variants(
+              variants: _variants,
+              editable: _editable && !_busy,
+              priceDisplay: _priceDisplay,
+              priceVariantId: _priceVariantId,
+              onPriceDisplay: (mode) => setState(() {
+                _priceDisplay = mode;
+                if (mode == PriceDisplayMode.variant &&
+                    _priceVariantId == null) {
+                  _priceVariantId = _variants
+                      .firstWhere(
+                        (item) => item.price != null,
+                        orElse: () => _variants.first,
+                      )
+                      .id;
+                }
+              }),
+              onPriceVariant: (id) => setState(() => _priceVariantId = id),
+              onMove: (from, to) =>
+                  setState(() => _variants = movedVariant(_variants, from, to)),
+              onRemove: (id) =>
+                  setState(() => _variants = removedVariant(_variants, id)),
+              onRefresh: _editable && !_busy ? _refreshVariants : null,
+              refreshNotice: _variantNotice,
+            ),
           ),
           const SizedBox(height: 26),
-          _SourceEvidence(product: product),
+          KeyedSubtree(
+            key: _evidenceSectionKey,
+            child: _SourceEvidence(product: product),
+          ),
           const SizedBox(height: 26),
           _RevisionHistory(productId: product.id),
           const SizedBox(height: 24),
           if (_editable) ...[
             if (blockers.isNotEmpty)
               _Callout(
-                accent: context.lookta.warning,
+                accent: context.semantics.warning,
                 title: context.l10n.submissionBlockedTitle,
                 body: blockers
                     .map((why) => submissionBlockerMessage(context, why))
@@ -1110,37 +1198,109 @@ class _EditorFormState extends ConsumerState<_EditorForm> {
             // blocker reads as a second obstacle rather than as advice.
             else if (warnings.isNotEmpty)
               _Callout(
-                accent: context.lookta.mutedInk,
+                accent: Theme.of(context).colorScheme.onSurfaceVariant,
                 title: context.l10n.submissionWarningsTitle,
                 body: warnings
                     .map((why) => submissionWarningMessage(context, why))
                     .join('\n'),
               ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                FilledButton.icon(
-                  onPressed: _busy ? null : _save,
-                  icon: const Icon(Icons.save_outlined),
-                  label: Text(context.l10n.saveDraftAction),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _busy || blockers.isNotEmpty
-                      ? null
-                      : _confirmThenSubmit,
-                  icon: const Icon(Icons.outbox_outlined),
-                  label: Text(context.l10n.submitForReview),
-                ),
-              ],
-            ),
           ],
           if (_serverDetail case final detail?) ...[
             const SizedBox(height: 18),
             LooktaOperationalText(detail),
           ],
         ],
+      ),
+    );
+  }
+
+  void _jumpToSection(_EditorSection section) {
+    setState(() => _activeSection = section);
+    final key = switch (section) {
+      _EditorSection.editorial => _editorialSectionKey,
+      _EditorSection.media => _mediaSectionKey,
+      _EditorSection.options => _optionsSectionKey,
+      _EditorSection.evidence => _evidenceSectionKey,
+    };
+    final targetContext = key.currentContext;
+    if (targetContext == null) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        targetContext,
+        alignment: 0.08,
+        duration: context.motion.effective(context, context.motion.long),
+        curve: context.motion.spatial,
+      ),
+    );
+  }
+}
+
+enum _EditorSection { editorial, media, options, evidence }
+
+/// The two actions that end an editing session, floating over the form.
+class _EditorActionDock extends StatelessWidget {
+  const _EditorActionDock({
+    required this.busy,
+    required this.canSubmit,
+    required this.onSave,
+    required this.onSubmit,
+  });
+
+  final bool busy;
+  final bool canSubmit;
+  final VoidCallback onSave;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      key: const ValueKey('product-editor-action-dock'),
+      color: scheme.surfaceContainerHigh,
+      elevation: 3,
+      shadowColor: scheme.shadow,
+      surfaceTintColor: Colors.transparent,
+      borderRadius: BorderRadius.circular(context.shapes.extraLarge),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Align(
+          alignment: Alignment.center,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 860),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final save = OutlinedButton(
+                  onPressed: busy ? null : onSave,
+                  child: Text(context.l10n.saveDraftAction),
+                );
+                final submit = FilledButton(
+                  onPressed: busy || !canSubmit ? null : onSubmit,
+                  child: Text(context.l10n.submitForReview),
+                );
+                // Enlarged type turns the row into a stack rather than
+                // clipping either label: both actions carry consequences a
+                // curator has to be able to read.
+                if (constraints.maxWidth < 360 ||
+                    MediaQuery.textScalerOf(context).scale(1) >= 1.35) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [submit, const SizedBox(height: 8), save],
+                  );
+                }
+                return Row(
+                  children: [
+                    save,
+                    const SizedBox(width: 8),
+                    Expanded(child: submit),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1158,9 +1318,9 @@ class _SourceEvidence extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.mutedSurface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1172,9 +1332,9 @@ class _SourceEvidence extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             context.l10n.sourceEvidenceBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 14),
           LooktaOperationalText(
@@ -1220,9 +1380,9 @@ class _AiAssist extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.mutedSurface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1234,9 +1394,9 @@ class _AiAssist extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             context.l10n.aiAssistBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 14),
           Wrap(
@@ -1292,9 +1452,9 @@ class _RevisionHistory extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.mutedSurface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1306,9 +1466,9 @@ class _RevisionHistory extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             context.l10n.revisionHistoryBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 14),
           switch (revisions) {
@@ -1411,9 +1571,9 @@ class _Gallery extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.mutedSurface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1427,17 +1587,17 @@ class _Gallery extends StatelessWidget {
             editable
                 ? context.l10n.productImagesBody
                 : context.l10n.productImagesReadOnlyBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           if (editable && media.length > 1) ...[
             const SizedBox(height: 10),
             Text(
               context.l10n.dragImagesToReorder,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
           const SizedBox(height: 14),
@@ -1618,9 +1778,9 @@ class _MediaRow extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             context.l10n.generatedImageCaution,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ],
@@ -1653,7 +1813,7 @@ class _MediaRow extends StatelessWidget {
                   message: context.l10n.dragImageHandle,
                   child: Icon(
                     Icons.drag_indicator,
-                    color: context.lookta.mutedInk,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -1740,7 +1900,7 @@ class _MediaControls extends StatelessWidget {
         // state rather than being the only thing that carries it.
         _MediaAction(
           icon: item.isHero ? Icons.star_rounded : Icons.star_outline_rounded,
-          color: item.isHero ? context.lookta.warning : null,
+          color: item.isHero ? context.semantics.warning : null,
           tooltip: item.isHero
               ? context.l10n.heroImage
               : context.l10n.makeHeroImage,
@@ -1872,9 +2032,9 @@ class _Variants extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.mutedSurface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1888,9 +2048,9 @@ class _Variants extends StatelessWidget {
             editable
                 ? context.l10n.productVariantsBody
                 : context.l10n.productVariantsReadOnlyBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 14),
           if (_pricesDiffer) ...[
@@ -1934,9 +2094,9 @@ class _Variants extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               context.l10n.refreshVariantsHelp,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
           if (refreshNotice case final notice?) ...[
@@ -1989,9 +2149,9 @@ class _PriceDisplayChoice extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           l10n.priceDisplayBody,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 10),
         SegmentedButton<PriceDisplayMode>(
@@ -2100,7 +2260,7 @@ class _VariantRow extends StatelessWidget {
                       ? place
                       : '$place · ${context.l10n.optionUnavailable}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: context.lookta.mutedInk,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (item.price case final price?)
@@ -2229,9 +2389,9 @@ class _Tags extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           context.l10n.productTagsBody,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 12),
         if (tags.isEmpty)
@@ -2344,9 +2504,9 @@ class _Translations extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           context.l10n.otherLanguagesBody,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         for (final entry in languages.entries)
           _TranslationSection(
@@ -2608,9 +2768,9 @@ class _SpecificationField extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           context.l10n.unsupportedFieldType,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     ),
@@ -2641,9 +2801,9 @@ class _MultiSelectField extends StatelessWidget {
         if (field.isRequired)
           Text(
             context.l10n.requiredField,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         const SizedBox(height: 8),
         Wrap(
@@ -2749,7 +2909,7 @@ class _Callout extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(context.lookta.controlRadius),
+        borderRadius: BorderRadius.circular(context.shapes.large),
         border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
       child: Column(

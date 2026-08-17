@@ -267,7 +267,7 @@ class _ProductFilters extends ConsumerWidget {
                     child: Text(
                       l10n.analyticsMinGrowthWarning,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.lookta.mutedInk,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -458,7 +458,9 @@ class _ProductRow extends StatelessWidget {
                           Text(
                             category,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: context.lookta.mutedInk,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
                             ),
                           ),
                       ],
@@ -515,7 +517,9 @@ class _Growth extends StatelessWidget {
       return Text(
         '${rising ? '+' : ''}${growth.toStringAsFixed(1)}%',
         style: theme.textTheme.titleSmall?.copyWith(
-          color: rising ? context.lookta.success : context.lookta.danger,
+          color: rising
+              ? context.semantics.success
+              : Theme.of(context).colorScheme.error,
           fontWeight: FontWeight.w700,
         ),
       );
@@ -523,7 +527,7 @@ class _Growth extends StatelessWidget {
     return Text(
       context.l10n.analyticsNotMeasured,
       style: theme.textTheme.bodySmall?.copyWith(
-        color: context.lookta.mutedInk,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }
@@ -749,7 +753,7 @@ class _OpportunityCard extends StatelessWidget {
                   totalComponents,
                 ),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: context.lookta.mutedInk,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 12),
@@ -846,7 +850,7 @@ class _OpportunityExplanationState
           Text(
             l10n.aiAdvisory,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: context.lookta.mutedInk,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 8),
@@ -949,7 +953,7 @@ class _ExplanationList extends StatelessWidget {
           Text(
             title,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: context.lookta.mutedInk,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           for (final item in items) SelectableText('• $item'),
@@ -978,14 +982,16 @@ class _ComponentChip extends StatelessWidget {
           Text(
             _componentLabel(context, component.name),
             style: theme.textTheme.labelSmall?.copyWith(
-              color: context.lookta.mutedInk,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           Text(
             component.value?.toStringAsFixed(0) ??
                 context.l10n.analyticsNotMeasured,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: measured ? null : context.lookta.mutedInk,
+              color: measured
+                  ? null
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -1201,7 +1207,7 @@ class _FunnelStage extends StatelessWidget {
               Text(
                 step,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: context.lookta.mutedInk,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -1244,7 +1250,7 @@ class _StageBar extends StatelessWidget {
       child: Container(
         height: 12,
         width: double.infinity,
-        color: context.lookta.mutedSurface,
+        color: Theme.of(context).colorScheme.surfaceContainer,
         child: FractionallySizedBox(
           alignment: AlignmentDirectional.centerStart,
           widthFactor: fraction.clamp(0, 1),
@@ -1468,9 +1474,9 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }
@@ -1492,14 +1498,14 @@ class _MoneyFigure extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: context.lookta.mutedInk,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         if (amounts.isEmpty)
           Text(
             context.l10n.analyticsNotMeasured,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: context.lookta.mutedInk,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           )
         else
@@ -1556,5 +1562,6 @@ String _moneyLabel(CurrencyAmount amount) => amount.currencyCode.isEmpty
 ///
 /// A muted figure is one nobody has measured, and reads differently from a
 /// measured figure that happens to be small.
-Color _accent(BuildContext context, {required bool measured}) =>
-    measured ? context.lookta.coral : context.lookta.mutedInk;
+Color _accent(BuildContext context, {required bool measured}) => measured
+    ? Theme.of(context).colorScheme.primary
+    : Theme.of(context).colorScheme.onSurfaceVariant;

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/lookta_tokens.dart';
 import '../../l10n/l10n.dart';
 
 /// Compact bilingual Lookta wordmark.
@@ -23,14 +22,14 @@ class LooktaWordmark extends StatelessWidget {
             width: compact ? 30 : 38,
             height: compact ? 30 : 38,
             decoration: BoxDecoration(
-              color: context.lookta.ink,
+              color: Theme.of(context).colorScheme.onSurface,
               borderRadius: BorderRadius.circular(compact ? 10 : 13),
             ),
             alignment: Alignment.center,
             child: Text(
               'ل',
               style: TextStyle(
-                color: context.lookta.paper,
+                color: Theme.of(context).colorScheme.surface,
                 fontSize: compact ? 17 : 22,
                 height: 1,
                 fontWeight: FontWeight.w700,

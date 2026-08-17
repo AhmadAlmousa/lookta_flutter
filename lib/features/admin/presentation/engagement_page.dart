@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
@@ -74,7 +73,7 @@ class _Totals extends StatelessWidget {
           _Figure(
             label: context.l10n.statClicks,
             value: '${stats.clicks}',
-            accent: context.lookta.coral,
+            accent: Theme.of(context).colorScheme.primary,
           ),
           _Figure(label: context.l10n.statShares, value: '${stats.shares}'),
           _Figure(label: context.l10n.statReach, value: '${stats.reach}'),
@@ -123,7 +122,11 @@ class _TopProducts extends StatelessWidget {
                           '${context.l10n.statSaves} ${product.saves} · '
                           '${context.l10n.statClicks} ${product.clicks}',
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: context.lookta.mutedInk),
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
                         ),
                       ],
                     ),
@@ -155,9 +158,9 @@ class _Figure extends StatelessWidget {
         ),
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );

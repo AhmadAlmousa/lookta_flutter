@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/lookta_expressive.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../application/discovery_providers.dart';
@@ -66,22 +67,25 @@ class _BrowsePageState extends ConsumerState<BrowsePage> {
               const SizedBox(height: 10),
               Text(
                 context.l10n.browseBody,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 20),
-              TextField(
-                readOnly: true,
-                onTap: () => context.push('/search'),
-                decoration: InputDecoration(
+              SizedBox(
+                height: MediaQuery.textScalerOf(
+                  context,
+                ).scale(56).clamp(56.0, 88.0),
+                child: LooktaSearchPill(
                   hintText: context.l10n.searchHint,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: IconButton(
-                    tooltip: context.l10n.filters,
-                    onPressed: () => context.push('/search?filters=open'),
-                    icon: const Icon(Icons.tune_rounded),
-                  ),
+                  onTap: () => context.push('/search'),
+                  trailing: [
+                    IconButton(
+                      tooltip: context.l10n.filters,
+                      onPressed: () => context.push('/search?filters=open'),
+                      icon: const Icon(Icons.tune_rounded),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 30),
@@ -120,36 +124,27 @@ class _ExploreContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          context.l10n.categories,
-          style: Theme.of(context).textTheme.headlineSmall,
+        LooktaSection(
+          density: LooktaSectionDensity.rail,
+          title: context.l10n.categories,
+          child: _CategoryTiles(categories: discovery.categories),
         ),
-        const SizedBox(height: 16),
-        _CategoryTiles(categories: discovery.categories),
-        const SizedBox(height: 42),
-        Text(
-          context.l10n.trendingNow,
-          style: Theme.of(context).textTheme.headlineSmall,
+        const SizedBox(height: 32),
+        LooktaSection(
+          density: LooktaSectionDensity.rail,
+          title: context.l10n.trendingNow,
+          body: context.l10n.trendingExplanation,
+          child: discovery.trending.isEmpty
+              ? LooktaEmptyState(
+                  icon: Icons.trending_up_rounded,
+                  title: context.l10n.trendingEmptyTitle,
+                  body: context.l10n.trendingEmptyBody,
+                )
+              : ProductGrid(
+                  products: discovery.trending,
+                  placement: 'browse_trending',
+                ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          context.l10n.trendingExplanation,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
-        ),
-        const SizedBox(height: 18),
-        if (discovery.trending.isEmpty)
-          LooktaEmptyState(
-            icon: Icons.trending_up_rounded,
-            title: context.l10n.trendingEmptyTitle,
-            body: context.l10n.trendingEmptyBody,
-          )
-        else
-          ProductGrid(
-            products: discovery.trending,
-            placement: 'browse_trending',
-          ),
       ],
     );
   }
@@ -194,10 +189,12 @@ class _CategoryTiles extends StatelessWidget {
                 child: Ink(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: context.lookta.surface,
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: context.lookta.border),
-                    boxShadow: context.lookta.softShadow,
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                    boxShadow: context.elevation.level2,
                   ),
                   child: Row(
                     children: [
@@ -221,7 +218,11 @@ class _CategoryTiles extends StatelessWidget {
                             Text(
                               context.l10n.productCount(category.productCount),
                               style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(color: context.lookta.mutedInk),
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
                             ),
                           ],
                         ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/domain/result.dart';
 import '../../../l10n/l10n.dart';
@@ -268,9 +267,9 @@ class _PasswordForm extends StatelessWidget {
               ),
               child: Text(
                 message,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.lookta.ink),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
             const SizedBox(height: 16),

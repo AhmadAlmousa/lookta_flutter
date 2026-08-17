@@ -162,6 +162,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get darkTheme => 'Dark';
 
   @override
+  String get colorSource => 'Color source';
+
+  @override
+  String get colorSourceBody =>
+      'Choose colors from your wallpaper or Lookta’s current editorial image.';
+
+  @override
+  String get wallpaperColors => 'Wallpaper';
+
+  @override
+  String get contentColors => 'Lookta content';
+
+  @override
+  String get wallpaperColorsUnavailable =>
+      'Wallpaper colors are not available on this device, so Lookta content colors are being used.';
+
+  @override
   String get buyOnAliExpress => 'View on AliExpress';
 
   @override
@@ -182,6 +199,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shipping is checked before you leave Lookta.';
 
   @override
+  String get productOverviewTab => 'Overview';
+
+  @override
+  String get productShippingTab => 'Shipping';
+
+  @override
+  String get productTrustTab => 'Trust';
+
+  @override
   String get browseTitle => 'Objects with a point of view';
 
   @override
@@ -195,6 +221,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminConsole => 'Administrator Console';
+
+  @override
+  String get shopperRole => 'Shopper';
 
   @override
   String get exitAppTitle => 'Leave Lookta?';

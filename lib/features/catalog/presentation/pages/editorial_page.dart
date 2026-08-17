@@ -202,7 +202,7 @@ class _EditorialHeader extends StatelessWidget {
         Text(
           _kindLabel(context, destination.key.kind),
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: context.lookta.coral,
+            color: Theme.of(context).colorScheme.primary,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -218,9 +218,9 @@ class _EditorialHeader extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             destination.description,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ],
@@ -230,7 +230,7 @@ class _EditorialHeader extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(32),
-          boxShadow: context.lookta.deepShadow,
+          boxShadow: context.elevation.level1,
         ),
         child: LooktaImage.asset(
           'assets/images/lookta_folio_hero.png',
@@ -271,10 +271,10 @@ class _CuratorHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(26),
       decoration: BoxDecoration(
-        color: context.lookta.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: context.lookta.border),
-        boxShadow: context.lookta.deepShadow,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        boxShadow: context.elevation.level1,
       ),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -283,7 +283,7 @@ class _CuratorHeader extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 42,
-            backgroundColor: context.lookta.lime,
+            backgroundColor: Theme.of(context).colorScheme.tertiary,
             backgroundImage: destination.avatarUrl == null
                 ? null
                 : NetworkImage(destination.avatarUrl!),
@@ -303,9 +303,9 @@ class _CuratorHeader extends StatelessWidget {
               children: [
                 Text(
                   context.l10n.publicCurator,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(color: context.lookta.coral),
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -354,9 +354,9 @@ class _DestinationControls extends StatelessWidget {
       children: [
         Text(
           context.l10n.productCount(destination.totalCount),
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         if (destination.key.kind == EditorialKind.category)
           OutlinedButton.icon(

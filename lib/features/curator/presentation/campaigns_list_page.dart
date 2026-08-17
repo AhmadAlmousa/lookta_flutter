@@ -46,9 +46,9 @@ class CampaignsListPage extends ConsumerWidget {
               const SizedBox(height: 10),
               Text(
                 context.l10n.campaignsBody,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 24),
               switch (campaigns) {
@@ -159,9 +159,9 @@ class _CampaignTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.surface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

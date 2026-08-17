@@ -1,169 +1,224 @@
 import 'package:flutter/material.dart';
 
-/// Lookta-specific visual values that are not represented by Material tokens.
+/// Material 3 Expressive motion tokens shared across the application.
 @immutable
-class LooktaTokens extends ThemeExtension<LooktaTokens> {
-  /// Creates a complete set of Lookta visual tokens.
-  const LooktaTokens({
-    required this.paper,
-    required this.surface,
-    required this.mutedSurface,
-    required this.ink,
-    required this.coral,
-    required this.lime,
+class LooktaMotion extends ThemeExtension<LooktaMotion> {
+  /// Creates the complete expressive motion scheme.
+  const LooktaMotion({
+    this.short = const Duration(milliseconds: 200),
+    this.medium = const Duration(milliseconds: 350),
+    this.long = const Duration(milliseconds: 500),
+    this.standard = const Cubic(0.2, 0, 0, 1),
+    this.decelerate = const Cubic(0, 0, 0, 1),
+    this.accelerate = const Cubic(0.3, 0, 1, 1),
+    this.spatial = const Cubic(0.42, 1.67, 0.21, 0.9),
+  });
+
+  /// Short effect transition.
+  final Duration short;
+
+  /// Standard component transition.
+  final Duration medium;
+
+  /// Large spatial transition.
+  final Duration long;
+
+  /// Standard effects curve.
+  final Curve standard;
+
+  /// Entrance curve.
+  final Curve decelerate;
+
+  /// Exit curve.
+  final Curve accelerate;
+
+  /// Spring-like curve for shape and size changes.
+  final Curve spatial;
+
+  /// Returns [duration], or no duration when reduced motion is requested.
+  Duration effective(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+
+  @override
+  LooktaMotion copyWith({
+    Duration? short,
+    Duration? medium,
+    Duration? long,
+    Curve? standard,
+    Curve? decelerate,
+    Curve? accelerate,
+    Curve? spatial,
+  }) {
+    return LooktaMotion(
+      short: short ?? this.short,
+      medium: medium ?? this.medium,
+      long: long ?? this.long,
+      standard: standard ?? this.standard,
+      decelerate: decelerate ?? this.decelerate,
+      accelerate: accelerate ?? this.accelerate,
+      spatial: spatial ?? this.spatial,
+    );
+  }
+
+  @override
+  LooktaMotion lerp(covariant LooktaMotion? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
+
+/// Semantic corner sizes from the Material 3 Expressive shape scale.
+@immutable
+class LooktaShapes extends ThemeExtension<LooktaShapes> {
+  /// Creates the expressive shape scale.
+  const LooktaShapes({
+    this.extraSmall = 4,
+    this.small = 8,
+    this.medium = 12,
+    this.large = 16,
+    this.largeIncreased = 20,
+    this.extraLarge = 28,
+    this.extraLargeIncreased = 32,
+    this.extraExtraLarge = 48,
+  });
+
+  /// Extra-small corner.
+  final double extraSmall;
+
+  /// Small corner used by chips.
+  final double small;
+
+  /// Medium corner used by cards.
+  final double medium;
+
+  /// Large corner used by selected controls.
+  final double large;
+
+  /// Increased large corner.
+  final double largeIncreased;
+
+  /// Extra-large corner used by sheets and dialogs.
+  final double extraLarge;
+
+  /// Increased extra-large corner.
+  final double extraLargeIncreased;
+
+  /// Hero corner.
+  final double extraExtraLarge;
+
+  /// Fully rounded stadium shape.
+  RoundedRectangleBorder get full => const RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(1000)),
+  );
+
+  /// Standard card shape.
+  RoundedRectangleBorder get card =>
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(medium));
+
+  /// Dialog and sheet shape.
+  RoundedRectangleBorder get modal =>
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(extraLarge));
+
+  @override
+  LooktaShapes copyWith({
+    double? extraSmall,
+    double? small,
+    double? medium,
+    double? large,
+    double? largeIncreased,
+    double? extraLarge,
+    double? extraLargeIncreased,
+    double? extraExtraLarge,
+  }) {
+    return LooktaShapes(
+      extraSmall: extraSmall ?? this.extraSmall,
+      small: small ?? this.small,
+      medium: medium ?? this.medium,
+      large: large ?? this.large,
+      largeIncreased: largeIncreased ?? this.largeIncreased,
+      extraLarge: extraLarge ?? this.extraLarge,
+      extraLargeIncreased: extraLargeIncreased ?? this.extraLargeIncreased,
+      extraExtraLarge: extraExtraLarge ?? this.extraExtraLarge,
+    );
+  }
+
+  @override
+  LooktaShapes lerp(covariant LooktaShapes? other, double t) {
+    if (other == null) return this;
+    return LooktaShapes(
+      extraSmall: _lerp(extraSmall, other.extraSmall, t),
+      small: _lerp(small, other.small, t),
+      medium: _lerp(medium, other.medium, t),
+      large: _lerp(large, other.large, t),
+      largeIncreased: _lerp(largeIncreased, other.largeIncreased, t),
+      extraLarge: _lerp(extraLarge, other.extraLarge, t),
+      extraLargeIncreased: _lerp(
+        extraLargeIncreased,
+        other.extraLargeIncreased,
+        t,
+      ),
+      extraExtraLarge: _lerp(extraExtraLarge, other.extraExtraLarge, t),
+    );
+  }
+
+  double _lerp(double a, double b, double t) => a + (b - a) * t;
+}
+
+/// Application-specific semantic colors harmonized with the active palette.
+@immutable
+class LooktaSemanticColors extends ThemeExtension<LooktaSemanticColors> {
+  /// Creates the complete semantic color set.
+  const LooktaSemanticColors({
+    required this.success,
+    required this.warning,
     required this.positiveSignal,
     required this.orderSignal,
     required this.marketplaceRatingSignal,
     required this.curatorSignal,
-    required this.success,
-    required this.warning,
-    required this.danger,
-    required this.mutedInk,
-    required this.border,
-    required this.focusRing,
-    required this.deepShadow,
-    required this.softShadow,
-    required this.cardRadius,
-    required this.controlRadius,
-    required this.minimumTargetSize,
-    required this.operationalTextStyle,
   });
 
-  /// Warm editorial background.
-  final Color paper;
-
-  /// Primary raised surface.
-  final Color surface;
-
-  /// Secondary neutral surface.
-  final Color mutedSurface;
-
-  /// Primary high-contrast foreground.
-  final Color ink;
-
-  /// Main action accent.
-  final Color coral;
-
-  /// Small highlight accent.
-  final Color lime;
-
-  /// Foreground for AliExpress positive-feedback signals.
-  final Color positiveSignal;
-
-  /// Foreground for recent order-volume signals.
-  final Color orderSignal;
-
-  /// Foreground for the AliExpress shopper rating and its review count.
-  ///
-  /// A fourth hue rather than a reuse of [curatorSignal]: the two are both
-  /// zero-to-five ratings and share a page, so sharing a colour is what would
-  /// make them read as one measurement.
-  final Color marketplaceRatingSignal;
-
-  /// Foreground for Lookta Curator-rating signals.
-  final Color curatorSignal;
-
-  /// Foreground for successful states.
+  /// Successful operation or healthy state.
   final Color success;
 
-  /// Foreground for warning states.
+  /// Warning state requiring attention.
   final Color warning;
 
-  /// Foreground for dangerous or failed states.
-  final Color danger;
+  /// Positive marketplace feedback.
+  final Color positiveSignal;
 
-  /// Secondary foreground.
-  final Color mutedInk;
+  /// Recent order-volume signal.
+  final Color orderSignal;
 
-  /// Low-contrast border used to structure surfaces.
-  final Color border;
+  /// Marketplace rating signal.
+  final Color marketplaceRatingSignal;
 
-  /// Visible keyboard-focus indicator.
-  final Color focusRing;
-
-  /// Layered shadow for raised editorial cards.
-  final List<BoxShadow> deepShadow;
-
-  /// Subtle shadow for controls and sticky surfaces.
-  final List<BoxShadow> softShadow;
-
-  /// Shared rounded corner radius.
-  final double cardRadius;
-
-  /// Shared control corner radius.
-  final double controlRadius;
-
-  /// Minimum interactive target in logical pixels.
-  final double minimumTargetSize;
-
-  /// Compact tabular style for codes and operational metadata.
-  final TextStyle operationalTextStyle;
+  /// Lookta curator rating signal.
+  final Color curatorSignal;
 
   @override
-  LooktaTokens copyWith({
-    Color? paper,
-    Color? surface,
-    Color? mutedSurface,
-    Color? ink,
-    Color? coral,
-    Color? lime,
+  LooktaSemanticColors copyWith({
+    Color? success,
+    Color? warning,
     Color? positiveSignal,
     Color? orderSignal,
     Color? marketplaceRatingSignal,
     Color? curatorSignal,
-    Color? success,
-    Color? warning,
-    Color? danger,
-    Color? mutedInk,
-    Color? border,
-    Color? focusRing,
-    List<BoxShadow>? deepShadow,
-    List<BoxShadow>? softShadow,
-    double? cardRadius,
-    double? controlRadius,
-    double? minimumTargetSize,
-    TextStyle? operationalTextStyle,
   }) {
-    return LooktaTokens(
-      paper: paper ?? this.paper,
-      surface: surface ?? this.surface,
-      mutedSurface: mutedSurface ?? this.mutedSurface,
-      ink: ink ?? this.ink,
-      coral: coral ?? this.coral,
-      lime: lime ?? this.lime,
+    return LooktaSemanticColors(
+      success: success ?? this.success,
+      warning: warning ?? this.warning,
       positiveSignal: positiveSignal ?? this.positiveSignal,
       orderSignal: orderSignal ?? this.orderSignal,
       marketplaceRatingSignal:
           marketplaceRatingSignal ?? this.marketplaceRatingSignal,
       curatorSignal: curatorSignal ?? this.curatorSignal,
-      success: success ?? this.success,
-      warning: warning ?? this.warning,
-      danger: danger ?? this.danger,
-      mutedInk: mutedInk ?? this.mutedInk,
-      border: border ?? this.border,
-      focusRing: focusRing ?? this.focusRing,
-      deepShadow: deepShadow ?? this.deepShadow,
-      softShadow: softShadow ?? this.softShadow,
-      cardRadius: cardRadius ?? this.cardRadius,
-      controlRadius: controlRadius ?? this.controlRadius,
-      minimumTargetSize: minimumTargetSize ?? this.minimumTargetSize,
-      operationalTextStyle: operationalTextStyle ?? this.operationalTextStyle,
     );
   }
 
   @override
-  LooktaTokens lerp(covariant ThemeExtension<LooktaTokens>? other, double t) {
-    if (other is! LooktaTokens) {
-      return this;
-    }
-    return LooktaTokens(
-      paper: Color.lerp(paper, other.paper, t) ?? paper,
-      surface: Color.lerp(surface, other.surface, t) ?? surface,
-      mutedSurface:
-          Color.lerp(mutedSurface, other.mutedSurface, t) ?? mutedSurface,
-      ink: Color.lerp(ink, other.ink, t) ?? ink,
-      coral: Color.lerp(coral, other.coral, t) ?? coral,
-      lime: Color.lerp(lime, other.lime, t) ?? lime,
+  LooktaSemanticColors lerp(covariant LooktaSemanticColors? other, double t) {
+    if (other == null) return this;
+    return LooktaSemanticColors(
+      success: Color.lerp(success, other.success, t) ?? success,
+      warning: Color.lerp(warning, other.warning, t) ?? warning,
       positiveSignal:
           Color.lerp(positiveSignal, other.positiveSignal, t) ?? positiveSignal,
       orderSignal: Color.lerp(orderSignal, other.orderSignal, t) ?? orderSignal,
@@ -176,56 +231,103 @@ class LooktaTokens extends ThemeExtension<LooktaTokens> {
           marketplaceRatingSignal,
       curatorSignal:
           Color.lerp(curatorSignal, other.curatorSignal, t) ?? curatorSignal,
-      success: Color.lerp(success, other.success, t) ?? success,
-      warning: Color.lerp(warning, other.warning, t) ?? warning,
-      danger: Color.lerp(danger, other.danger, t) ?? danger,
-      mutedInk: Color.lerp(mutedInk, other.mutedInk, t) ?? mutedInk,
-      border: Color.lerp(border, other.border, t) ?? border,
-      focusRing: Color.lerp(focusRing, other.focusRing, t) ?? focusRing,
-      deepShadow: BoxShadow.lerpList(deepShadow, other.deepShadow, t) ?? [],
-      softShadow: BoxShadow.lerpList(softShadow, other.softShadow, t) ?? [],
-      cardRadius: cardRadius + (other.cardRadius - cardRadius) * t,
-      controlRadius: controlRadius + (other.controlRadius - controlRadius) * t,
-      minimumTargetSize:
-          minimumTargetSize + (other.minimumTargetSize - minimumTargetSize) * t,
-      operationalTextStyle:
-          TextStyle.lerp(operationalTextStyle, other.operationalTextStyle, t) ??
-          operationalTextStyle,
     );
   }
 }
 
-/// Convenient access to required Lookta visual tokens.
-extension LooktaThemeContext on BuildContext {
-  /// Returns the Lookta theme extension registered on the current theme.
-  LooktaTokens get lookta =>
-      Theme.of(this).extension<LooktaTokens>() ??
-      const LooktaTokens(
-        paper: Color(0xFFF5EFE4),
-        surface: Color(0xFFFFFBF4),
-        mutedSurface: Color(0xFFEDE4D7),
-        ink: Color(0xFF24221E),
-        coral: Color(0xFFE86E55),
-        lime: Color(0xFFBEDB63),
-        positiveSignal: Color(0xFF4E6428),
-        orderSignal: Color(0xFF2D618C),
-        marketplaceRatingSignal: Color(0xFF6A4A86),
-        curatorSignal: Color(0xFF9C4934),
-        success: Color(0xFF2D6A4F),
-        warning: Color(0xFF815600),
-        danger: Color(0xFFA33434),
-        mutedInk: Color(0xFF706A61),
-        border: Color(0x33706A61),
-        focusRing: Color(0xFF2D618C),
-        deepShadow: [],
-        softShadow: [],
-        cardRadius: 28,
-        controlRadius: 18,
-        minimumTargetSize: 48,
-        operationalTextStyle: TextStyle(
-          fontFamily: 'monospace',
-          fontSize: 12,
-          fontFeatures: [FontFeature.tabularFigures()],
-        ),
-      );
+/// Material elevation shadows matching the reference design boards.
+@immutable
+class LooktaElevation extends ThemeExtension<LooktaElevation> {
+  /// Creates the six Material elevation levels.
+  const LooktaElevation({
+    required this.level1,
+    required this.level2,
+    required this.level3,
+    required this.level4,
+    required this.level5,
+  });
+
+  /// Raised card shadow.
+  final List<BoxShadow> level1;
+
+  /// Hovered card or app-bar shadow.
+  final List<BoxShadow> level2;
+
+  /// FAB, dialog, menu, and floating-toolbar shadow.
+  final List<BoxShadow> level3;
+
+  /// Hovered floating component shadow.
+  final List<BoxShadow> level4;
+
+  /// Reserved maximum elevation.
+  final List<BoxShadow> level5;
+
+  @override
+  LooktaElevation copyWith({
+    List<BoxShadow>? level1,
+    List<BoxShadow>? level2,
+    List<BoxShadow>? level3,
+    List<BoxShadow>? level4,
+    List<BoxShadow>? level5,
+  }) {
+    return LooktaElevation(
+      level1: level1 ?? this.level1,
+      level2: level2 ?? this.level2,
+      level3: level3 ?? this.level3,
+      level4: level4 ?? this.level4,
+      level5: level5 ?? this.level5,
+    );
+  }
+
+  @override
+  LooktaElevation lerp(covariant LooktaElevation? other, double t) {
+    if (other == null) return this;
+    return LooktaElevation(
+      level1: BoxShadow.lerpList(level1, other.level1, t) ?? level1,
+      level2: BoxShadow.lerpList(level2, other.level2, t) ?? level2,
+      level3: BoxShadow.lerpList(level3, other.level3, t) ?? level3,
+      level4: BoxShadow.lerpList(level4, other.level4, t) ?? level4,
+      level5: BoxShadow.lerpList(level5, other.level5, t) ?? level5,
+    );
+  }
 }
+
+/// Convenient access to Lookta's expressive theme extensions.
+extension LooktaThemeContext on BuildContext {
+  /// Expressive motion tokens.
+  LooktaMotion get motion =>
+      Theme.of(this).extension<LooktaMotion>() ?? const LooktaMotion();
+
+  /// Expressive shape tokens.
+  LooktaShapes get shapes =>
+      Theme.of(this).extension<LooktaShapes>() ?? const LooktaShapes();
+
+  /// Harmonized application semantic colors.
+  LooktaSemanticColors get semantics =>
+      Theme.of(this).extension<LooktaSemanticColors>() ??
+      const LooktaSemanticColors(
+        success: Color(0xFF386A20),
+        warning: Color(0xFF7A5900),
+        positiveSignal: Color(0xFF386A20),
+        orderSignal: Color(0xFF3F608F),
+        marketplaceRatingSignal: Color(0xFF6B5778),
+        curatorSignal: Color(0xFF8C4A60),
+      );
+
+  /// Material elevation shadow pairs.
+  LooktaElevation get elevation =>
+      Theme.of(this).extension<LooktaElevation>() ??
+      const LooktaElevation(
+        level1: [],
+        level2: [],
+        level3: [],
+        level4: [],
+        level5: [],
+      );
+
+  /// Compact tabular style for operational metadata.
+  TextStyle get operationalTextStyle => Theme.of(this).textTheme.bodySmall!
+      .copyWith(fontFamily: 'monospace', fontFeatures: _tabularFigures);
+}
+
+const _tabularFigures = <FontFeature>[FontFeature.tabularFigures()];

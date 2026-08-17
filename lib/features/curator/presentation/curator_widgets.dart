@@ -4,6 +4,7 @@ import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
+import '../../operations/presentation/role_workspace_page.dart';
 import '../domain/campaign_models.dart';
 import '../domain/curator_models.dart';
 
@@ -24,12 +25,14 @@ String statusLabel(BuildContext context, ProductWorkflowStatus status) =>
 /// still readable to anyone who cannot distinguish the hues.
 Color statusAccent(BuildContext context, ProductWorkflowStatus status) =>
     switch (status) {
-      ProductWorkflowStatus.draft => context.lookta.mutedInk,
-      ProductWorkflowStatus.pending => context.lookta.warning,
-      ProductWorkflowStatus.approved => context.lookta.success,
-      ProductWorkflowStatus.rejected => context.lookta.danger,
-      ProductWorkflowStatus.unpublished ||
-      ProductWorkflowStatus.unknown => context.lookta.mutedInk,
+      ProductWorkflowStatus.draft => Theme.of(
+        context,
+      ).colorScheme.onSurfaceVariant,
+      ProductWorkflowStatus.pending => context.semantics.warning,
+      ProductWorkflowStatus.approved => context.semantics.success,
+      ProductWorkflowStatus.rejected => Theme.of(context).colorScheme.error,
+      ProductWorkflowStatus.unpublished || ProductWorkflowStatus.unknown =>
+        Theme.of(context).colorScheme.onSurfaceVariant,
     };
 
 /// Localized explanation of a workflow failure.
@@ -63,11 +66,11 @@ String campaignStatusLabel(BuildContext context, CampaignStatus status) =>
 /// Accent that separates a campaign status without relying on colour alone.
 Color campaignStatusAccent(BuildContext context, CampaignStatus status) =>
     switch (status) {
-      CampaignStatus.draft => context.lookta.mutedInk,
-      CampaignStatus.scheduled => context.lookta.warning,
-      CampaignStatus.published => context.lookta.success,
+      CampaignStatus.draft => Theme.of(context).colorScheme.onSurfaceVariant,
+      CampaignStatus.scheduled => context.semantics.warning,
+      CampaignStatus.published => context.semantics.success,
       CampaignStatus.archived ||
-      CampaignStatus.unknown => context.lookta.mutedInk,
+      CampaignStatus.unknown => Theme.of(context).colorScheme.onSurfaceVariant,
     };
 
 /// Compact, non-colour-only campaign status marker.
@@ -163,7 +166,7 @@ class PerformanceWindowChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = context.lookta.mutedInk;
+    final accent = Theme.of(context).colorScheme.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -192,7 +195,7 @@ class CuratorMoneyCard extends StatelessWidget {
   const CuratorMoneyCard({
     required this.label,
     required this.figures,
-    required this.accent,
+    this.emphasis = WorkspaceMetricEmphasis.ordinary,
     super.key,
   });
 
@@ -202,47 +205,61 @@ class CuratorMoneyCard extends StatelessWidget {
   /// One total per currency, empty until the first order settles.
   final List<CuratorMoney> figures;
 
-  /// Accent stripe colour, always paired with [label].
-  final Color accent;
+  /// How prominently the figures are stated, matching the metric cards.
+  final WorkspaceMetricEmphasis emphasis;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final (background, foreground) = switch (emphasis) {
+      WorkspaceMetricEmphasis.lead => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
+      WorkspaceMetricEmphasis.accent => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+      ),
+      WorkspaceMetricEmphasis.ordinary => (
+        scheme.surfaceContainerHigh,
+        scheme.onSurface,
+      ),
+    };
     return Container(
-      width: 260,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: theme.cardTheme.color,
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: context.lookta.deepShadow,
+        color: background,
+        borderRadius: BorderRadius.circular(context.shapes.largeIncreased),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 32,
-            height: 5,
-            decoration: BoxDecoration(
-              color: accent,
-              borderRadius: BorderRadius.circular(99),
-            ),
-          ),
-          const SizedBox(height: 20),
           if (figures.isEmpty)
             Text(
               context.l10n.curatorPerformancePending,
               style: theme.textTheme.titleMedium?.copyWith(
-                color: context.lookta.mutedInk,
+                color: scheme.onSurfaceVariant,
               ),
             )
           else
             for (final money in figures)
               Text(
                 '${money.currencyCode} ${money.amount}',
-                style: theme.textTheme.headlineSmall,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: foreground,
+                ),
               ),
-          const SizedBox(height: 6),
-          Text(label, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: emphasis == WorkspaceMetricEmphasis.ordinary
+                  ? scheme.onSurfaceVariant
+                  : foreground,
+            ),
+          ),
         ],
       ),
     );

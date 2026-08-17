@@ -95,59 +95,61 @@ class ProductCard extends ConsumerStatefulWidget {
 
 class _ProductCardState extends ConsumerState<ProductCard> {
   bool _pressed = false;
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
     final languageCode = Localizations.localeOf(context).languageCode;
     final likes = ref.watch(guestLikesProvider);
     final isLiked = likes.asData?.value.contains(widget.product.id) ?? false;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final radius = BorderRadius.circular(context.lookta.cardRadius);
+    final radius = BorderRadius.circular(
+      _pressed ? context.shapes.small : context.shapes.medium,
+    );
+    final duration = context.motion.effective(context, context.motion.medium);
 
     return Semantics(
       container: true,
       button: true,
       label: widget.product.title(languageCode),
       explicitChildNodes: true,
-      child: AnimatedScale(
-        scale: _pressed && !reduceMotion ? 0.985 : 1,
-        duration: reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 100),
-        child: AnimatedOpacity(
-          opacity: _pressed && !reduceMotion ? 0.94 : 1,
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 100),
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: AnimatedContainer(
+          duration: duration,
+          curve: context.motion.spatial,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: radius,
+            boxShadow: _hovered
+                ? context.elevation.level2
+                : context.elevation.level1,
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
           child: Material(
             color: Colors.transparent,
             child: InkWell(
               borderRadius: radius,
               onHighlightChanged: (value) => setState(() => _pressed = value),
               onTap: () => context.push(widget.destination),
-              child: Ink(
-                decoration: BoxDecoration(
-                  color: context.lookta.surface,
-                  borderRadius: radius,
-                  boxShadow: context.lookta.deepShadow,
-                  border: Border.all(color: context.lookta.border),
-                ),
-                child: widget.compact
-                    ? _HorizontalContent(
-                        product: widget.product,
-                        languageCode: languageCode,
-                        isLiked: isLiked,
-                        onLike: _toggleLike,
-                        market: widget.market,
-                      )
-                    : _VerticalContent(
-                        product: widget.product,
-                        languageCode: languageCode,
-                        isLiked: isLiked,
-                        onLike: _toggleLike,
-                        market: widget.market,
-                      ),
-              ),
+              child: widget.compact
+                  ? _HorizontalContent(
+                      product: widget.product,
+                      languageCode: languageCode,
+                      isLiked: isLiked,
+                      onLike: _toggleLike,
+                      market: widget.market,
+                    )
+                  : _VerticalContent(
+                      product: widget.product,
+                      languageCode: languageCode,
+                      isLiked: isLiked,
+                      onLike: _toggleLike,
+                      market: widget.market,
+                    ),
             ),
           ),
         ),
@@ -293,18 +295,14 @@ class _ProductImage extends StatelessWidget {
                 semanticLabel: product.title(languageCode),
                 fit: BoxFit.cover,
                 alignment: alignment,
-                borderRadius: BorderRadius.circular(
-                  context.lookta.cardRadius - 1,
-                ),
+                borderRadius: BorderRadius.circular(context.shapes.medium - 1),
               )
             : LooktaImage.network(
                 product.imageUrl!,
                 semanticLabel: product.title(languageCode),
                 fit: BoxFit.cover,
                 crop: product.imageCrop,
-                borderRadius: BorderRadius.circular(
-                  context.lookta.cardRadius - 1,
-                ),
+                borderRadius: BorderRadius.circular(context.shapes.medium - 1),
               ),
         PositionedDirectional(
           top: 4,
@@ -383,7 +381,7 @@ class _ProductCopy extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: context.lookta.coral,
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -392,7 +390,7 @@ class _ProductCopy extends StatelessWidget {
               Icon(
                 Icons.bookmark,
                 size: 18,
-                color: context.lookta.coral,
+                color: Theme.of(context).colorScheme.primary,
                 semanticLabel: l10n.saved,
               ),
           ],
@@ -411,7 +409,7 @@ class _ProductCopy extends StatelessWidget {
         LooktaCurrencyText(
           money: product.price,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: context.lookta.ink,
+            color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -503,8 +501,8 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = emphasized
-        ? context.lookta.success
-        : context.lookta.mutedInk;
+        ? context.semantics.success
+        : Theme.of(context).colorScheme.onSurfaceVariant;
     final style = Theme.of(context).textTheme.labelSmall;
     return Container(
       padding: const EdgeInsets.symmetric(

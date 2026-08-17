@@ -34,7 +34,7 @@ void main() {
     expect(find.text('أشياء تستحق أن تُلاحظ.'), findsOneWidget);
     expect(find.text('استكشف'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.search_rounded).first);
+    await tester.tap(find.byKey(const ValueKey('home-search-bar')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('catalog-search-field')), findsOneWidget);

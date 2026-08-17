@@ -93,8 +93,8 @@ class _Commission extends StatelessWidget {
                       ? l10n.shopCommissionNotStored
                       : '${rate.value!.toStringAsFixed(2)}%',
                   accent: rate.value == null
-                      ? context.lookta.mutedInk
-                      : context.lookta.coral,
+                      ? Theme.of(context).colorScheme.onSurfaceVariant
+                      : Theme.of(context).colorScheme.primary,
                 ),
             ],
           ),
@@ -106,7 +106,7 @@ class _Commission extends StatelessWidget {
           Text(
             l10n.shopCommissionExplanation,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: context.lookta.mutedInk,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 8),
@@ -115,7 +115,7 @@ class _Commission extends StatelessWidget {
           Text(
             l10n.shopCommissionWhyThree,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: context.lookta.mutedInk,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -154,14 +154,14 @@ class _Overview extends StatelessWidget {
               AdminMetric(
                 label: l10n.shopAnalyticsShops,
                 value: '${analytics.shopCount}',
-                accent: context.lookta.coral,
+                accent: Theme.of(context).colorScheme.primary,
               ),
               AdminMetric(
                 label: l10n.shopAnalyticsWithoutShop,
                 value: '${analytics.productsWithoutShop}',
                 accent: analytics.productsWithoutShop > 0
-                    ? context.lookta.warning
-                    : context.lookta.mutedInk,
+                    ? context.semantics.warning
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -201,12 +201,12 @@ class _ShopCard extends StatelessWidget {
                 AdminMetric(
                   label: l10n.shopProducts,
                   value: '${shop.productCount}',
-                  accent: context.lookta.coral,
+                  accent: Theme.of(context).colorScheme.primary,
                 ),
                 AdminMetric(
                   label: l10n.shopApproved,
                   value: '${shop.approvedCount}',
-                  accent: context.lookta.success,
+                  accent: context.semantics.success,
                 ),
                 // Null when nothing was measured, which is not the same as a
                 // shop measured at zero orders — and the label says which.
@@ -215,8 +215,8 @@ class _ShopCard extends StatelessWidget {
                   value:
                       shop.orders30d?.toString() ?? l10n.shopDemandNotMeasured,
                   accent: shop.hasDemand
-                      ? context.lookta.coral
-                      : context.lookta.mutedInk,
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 AdminMetric(
                   label: l10n.shopFeedback,
@@ -224,14 +224,14 @@ class _ShopCard extends StatelessWidget {
                       ? l10n.shopDemandNotMeasured
                       : '${shop.feedbackPercent!.toStringAsFixed(1)}%',
                   accent: shop.feedbackPercent == null
-                      ? context.lookta.mutedInk
-                      : context.lookta.success,
+                      ? Theme.of(context).colorScheme.onSurfaceVariant
+                      : context.semantics.success,
                 ),
                 if (shop.driftCount > 0)
                   AdminMetric(
                     label: l10n.shopDrift,
                     value: '${shop.driftCount}',
-                    accent: context.lookta.warning,
+                    accent: context.semantics.warning,
                   ),
               ],
             ),
@@ -278,14 +278,14 @@ class _MoneyFigure extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: context.lookta.mutedInk,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         if (amounts.isEmpty)
           Text(
             context.l10n.shopNoPrice,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: context.lookta.mutedInk,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           )
         else
@@ -311,9 +311,9 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }

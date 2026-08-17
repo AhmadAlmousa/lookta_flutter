@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../settings/app_settings.dart';
 import '../settings/app_settings_repository.dart';
+import 'lookta_theme.dart';
 
 /// Controls the active application locale.
 final localeControllerProvider = NotifierProvider<LocaleController, Locale>(
@@ -14,6 +15,23 @@ final localeControllerProvider = NotifierProvider<LocaleController, Locale>(
 /// Controls the active light, dark, or system theme.
 final themeModeControllerProvider =
     NotifierProvider<ThemeModeController, ThemeMode>(ThemeModeController.new);
+
+/// Controls whether colors come from the wallpaper or editorial content.
+final themeColorSourceControllerProvider =
+    NotifierProvider<ThemeColorSourceController, ThemeColorSource>(
+      ThemeColorSourceController.new,
+    );
+
+/// Reports whether the platform supplied wallpaper or accent colors.
+final wallpaperColorAvailabilityProvider =
+    NotifierProvider<WallpaperColorAvailabilityController, bool>(
+      WallpaperColorAvailabilityController.new,
+    );
+
+/// Provides the paired editorial-content schemes for the lifetime of the app.
+final editorialContentSchemesProvider = Provider<LooktaColorSchemes>(
+  (ref) => LooktaTheme.editorialContentSchemes(),
+);
 
 /// Controls the device display currency independently from live market data.
 final displayCurrencyControllerProvider =
@@ -69,6 +87,36 @@ class ThemeModeController extends Notifier<ThemeMode> {
   void _save() {
     final repository = ref.read(appSettingsRepositoryProvider);
     unawaited(repository.saveTheme(state));
+  }
+}
+
+/// Keeps the selected dynamic color source independent from widget lifecycle.
+class ThemeColorSourceController extends Notifier<ThemeColorSource> {
+  @override
+  ThemeColorSource build() => const AppSettings.defaults().themeColorSource;
+
+  /// Changes the preferred dynamic color source.
+  void select(ThemeColorSource source) {
+    state = source;
+    unawaited(
+      ref.read(appSettingsRepositoryProvider).saveThemeColorSource(source),
+    );
+  }
+
+  /// Applies restored state without writing it back to local storage.
+  void restore(ThemeColorSource source) {
+    state = source;
+  }
+}
+
+/// Tracks platform dynamic-color availability for preference controls.
+class WallpaperColorAvailabilityController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Updates availability after the platform palette has been resolved.
+  void setAvailable(bool available) {
+    state = available;
   }
 }
 

@@ -202,13 +202,15 @@ class _WatchlistCard extends ConsumerWidget {
     // rows inside it are tappable: ink painted on the nearest Material would
     // otherwise be hidden behind the card's own background.
     return Material(
-      color: context.lookta.surface,
-      borderRadius: BorderRadius.circular(context.lookta.cardRadius),
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(context.shapes.medium),
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-          border: Border.all(color: context.lookta.border),
+          borderRadius: BorderRadius.circular(context.shapes.medium),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,8 +229,8 @@ class _WatchlistCard extends ConsumerWidget {
                       : context.l10n.pausedStatus,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: watchlist.isActive
-                        ? context.lookta.mutedInk
-                        : context.lookta.coral,
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
+                        : Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -242,7 +244,7 @@ class _WatchlistCard extends ConsumerWidget {
                       relativeTime(context, watchlist.lastCheckedAt!),
                     ),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: context.lookta.mutedInk,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 14),

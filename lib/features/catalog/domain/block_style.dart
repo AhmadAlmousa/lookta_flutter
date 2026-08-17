@@ -36,12 +36,12 @@ enum BlockAccent {
 
   /// Resolves to the theme colour, which already clears 4.5:1 on both grounds.
   Color? resolve(BuildContext context) => switch (this) {
-    coral => context.lookta.coral,
-    lime => context.lookta.lime,
-    olive => context.lookta.positiveSignal,
-    blue => context.lookta.orderSignal,
-    plum => context.lookta.marketplaceRatingSignal,
-    terracotta => context.lookta.curatorSignal,
+    coral => Theme.of(context).colorScheme.primary,
+    lime => Theme.of(context).colorScheme.tertiary,
+    olive => context.semantics.positiveSignal,
+    blue => context.semantics.orderSignal,
+    plum => context.semantics.marketplaceRatingSignal,
+    terracotta => context.semantics.curatorSignal,
     none => null,
   };
 }
@@ -287,7 +287,7 @@ enum BlockCorner {
 
   /// Resolved against the theme's own radius rather than a constant.
   BorderRadius resolve(BuildContext context) => switch (this) {
-    theme => BorderRadius.circular(context.lookta.cardRadius),
+    theme => BorderRadius.circular(context.shapes.medium),
     square => BorderRadius.zero,
     round => BorderRadius.circular(999),
   };
@@ -302,7 +302,7 @@ enum BlockEmphasis {
       .firstWhere((emphasis) => emphasis.name == value, orElse: () => flat);
 
   List<BoxShadow> resolve(BuildContext context) =>
-      this == lifted ? context.lookta.deepShadow : const <BoxShadow>[];
+      this == lifted ? context.elevation.level1 : const <BoxShadow>[];
 }
 
 /// One block's authored style.

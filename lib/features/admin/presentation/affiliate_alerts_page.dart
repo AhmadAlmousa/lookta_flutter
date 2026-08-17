@@ -77,9 +77,9 @@ class _AlertRow extends StatelessWidget {
             ),
             Text(
               LatinDigits.dateTime(locale, alert.observedAt),
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -114,10 +114,12 @@ class _AlertRow extends StatelessWidget {
 
   static Color _accent(BuildContext context, AffiliateAlertType type) =>
       switch (type) {
-        AffiliateAlertType.price => context.lookta.coral,
-        AffiliateAlertType.commission => context.lookta.warning,
-        AffiliateAlertType.promotionExpiry => context.lookta.warning,
-        AffiliateAlertType.availability => context.lookta.danger,
-        AffiliateAlertType.unknown => context.lookta.mutedInk,
+        AffiliateAlertType.price => Theme.of(context).colorScheme.primary,
+        AffiliateAlertType.commission => context.semantics.warning,
+        AffiliateAlertType.promotionExpiry => context.semantics.warning,
+        AffiliateAlertType.availability => Theme.of(context).colorScheme.error,
+        AffiliateAlertType.unknown => Theme.of(
+          context,
+        ).colorScheme.onSurfaceVariant,
       };
 }

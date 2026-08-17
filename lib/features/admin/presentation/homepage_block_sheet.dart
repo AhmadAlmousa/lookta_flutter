@@ -212,7 +212,7 @@ class _BlockSheet extends StatelessWidget {
                           avatar: Icon(
                             Icons.error_outline_rounded,
                             size: 16,
-                            color: context.lookta.warning,
+                            color: context.semantics.warning,
                           ),
                           label: Text(context.l10n.blockIncomplete),
                           visualDensity: VisualDensity.compact,
@@ -299,7 +299,7 @@ class _BlockSheet extends StatelessWidget {
                     Text(
                       context.l10n.lookRail,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.lookta.mutedInk,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -405,7 +405,7 @@ class _Label extends StatelessWidget {
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
         letterSpacing: 1.1,
         fontWeight: FontWeight.w800,
-        color: context.lookta.mutedInk,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }

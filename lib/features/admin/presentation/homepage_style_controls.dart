@@ -9,7 +9,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../catalog/domain/block_style.dart';
 
@@ -124,9 +123,9 @@ class BlockStyleControls extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4, bottom: 8),
               child: Text(
                 l10n.styleOverlayLocked,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           _ChoiceRow<BlockTextPlacement>(
@@ -320,9 +319,11 @@ class _FocalGrid extends StatelessWidget {
                         margin: const EdgeInsets.all(2),
                         decoration: BoxDecoration(
                           color: selected == focal
-                              ? context.lookta.coral
-                              : context.lookta.mutedSurface,
-                          border: Border.all(color: context.lookta.border),
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.surfaceContainer,
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
@@ -371,7 +372,7 @@ class _Heading extends StatelessWidget {
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
         letterSpacing: 1.1,
         fontWeight: FontWeight.w800,
-        color: context.lookta.mutedInk,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }

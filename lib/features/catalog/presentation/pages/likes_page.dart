@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
@@ -36,7 +35,7 @@ class LikesPage extends ConsumerWidget {
               Text(
                 context.l10n.yourEdit,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: context.lookta.coral,
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -46,7 +45,7 @@ class LikesPage extends ConsumerWidget {
                   Icon(
                     Icons.bookmarks_rounded,
                     size: 34,
-                    color: context.lookta.coral,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -62,9 +61,9 @@ class LikesPage extends ConsumerWidget {
                 signedIn
                     ? context.l10n.accountLikesBody
                     : context.l10n.guestLikesBody,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 26),
               switch ((savedCatalog, likes)) {

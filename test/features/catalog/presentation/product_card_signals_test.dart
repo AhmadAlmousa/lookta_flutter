@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
-import 'package:lookta/app/theme/lookta_tokens.dart';
 import 'package:lookta/core/domain/curator_rating.dart';
 import 'package:lookta/features/catalog/domain/catalog_item.dart';
 import 'package:lookta/features/catalog/presentation/widgets/product_card.dart';
@@ -93,7 +92,7 @@ void main() {
       ),
     );
     final context = tester.element(find.byType(ProductCard));
-    expect(icon.color, context.lookta.coral);
+    expect(icon.color, Theme.of(context).colorScheme.primary);
   });
 }
 

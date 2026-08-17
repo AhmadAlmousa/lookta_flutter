@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../auth/application/auth_controller.dart';
@@ -79,7 +78,7 @@ class _UserRow extends ConsumerWidget {
                             ? '${user.role.wireName} · ${context.l10n.thisIsYou}'
                             : user.role.wireName,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: context.lookta.mutedInk,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -88,9 +87,9 @@ class _UserRow extends ConsumerWidget {
                 if (!user.isActive)
                   Chip(
                     label: Text(context.l10n.accountDisabled),
-                    backgroundColor: context.lookta.danger.withValues(
-                      alpha: 0.15,
-                    ),
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.error.withValues(alpha: 0.15),
                   ),
               ],
             ),

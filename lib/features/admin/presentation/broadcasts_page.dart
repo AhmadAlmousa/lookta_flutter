@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../application/admin_providers.dart';
 import '../domain/operations_models.dart';
@@ -127,7 +126,7 @@ class _BroadcastsPageState extends ConsumerState<BroadcastsPage> {
                 Text(
                   context.l10n.broadcastQueueNote,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: context.lookta.mutedInk,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 12),

@@ -127,17 +127,17 @@ class _Confidence extends ConsumerWidget {
             // and says nothing about whether the product is any good.
             Text(
               l10n.analyticsConfidenceMeaning,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             if (value.isStale) ...[
               const SizedBox(height: 8),
               Text(
                 l10n.analyticsConfidenceStale,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.lookta.warning),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: context.semantics.warning,
+                ),
               ),
             ],
           ],
@@ -177,14 +177,14 @@ class _ProductHeader extends StatelessWidget {
             Text(
               category,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: context.lookta.mutedInk,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           if (product.sourceShopName case final shop?)
             Text(
               shop,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: context.lookta.mutedInk,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           const SizedBox(height: 16),
@@ -262,7 +262,7 @@ class _Points extends StatelessWidget {
                     child: Text(
                       LatinDigits.dateTime(locale, point.observedAt),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: context.lookta.mutedInk,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -294,8 +294,9 @@ String _moneyLabel(CurrencyAmount amount) => amount.currencyCode.isEmpty
 
 /// The accent an [AdminMetric] carries, which says whether it is a
 /// measurement rather than an absence.
-Color _accent(BuildContext context, {required bool measured}) =>
-    measured ? context.lookta.coral : context.lookta.mutedInk;
+Color _accent(BuildContext context, {required bool measured}) => measured
+    ? Theme.of(context).colorScheme.primary
+    : Theme.of(context).colorScheme.onSurfaceVariant;
 
 /// Exports the product's price and demand history as CSV, newest reading
 /// first, matching the order [_Points] renders them on screen.

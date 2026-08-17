@@ -65,7 +65,8 @@ void main() {
     // The draft is the server's, created in one call, and the editor opened
     // on it rather than on a client-side sketch of it.
     check(app.curator.mutations).contains('create:$draftId');
-    expect(find.text(_sourceEvidence), findsOneWidget);
+    // The expressive section jump and the section itself share this label.
+    expect(find.text(_sourceEvidence), findsNWidgets(2));
 
     // What the provider said is on the row, unedited: this is the evidence
     // every later assertion is checking has survived.
@@ -172,10 +173,13 @@ const _pendingReview = 'بانتظار المراجعة';
 const _administratorFeedback = 'ملاحظات المشرف';
 
 /// Whether the editor is currently offering to submit.
+///
+/// The filled half of the floating dock: submitting is the action that ends
+/// the editing session, so it carries the emphasis and saving a draft does not.
 bool _submitEnabled(WidgetTester tester) =>
     tester
-        .widget<OutlinedButton>(
-          find.widgetWithText(OutlinedButton, _submitForReview),
+        .widget<FilledButton>(
+          find.widgetWithText(FilledButton, _submitForReview),
         )
         .onPressed !=
     null;

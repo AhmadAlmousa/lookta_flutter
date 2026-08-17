@@ -141,10 +141,13 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
       await tester.pumpAndSettle();
 
-      final tokens = LooktaTheme.light.extension<LooktaTokens>()!;
-      expect(_countdownColor(tester, 'c1'), tokens.danger);
-      expect(_countdownColor(tester, 'c2'), tokens.warning);
-      expect(_countdownColor(tester, 'c3'), tokens.success);
+      final semantics = LooktaTheme.light.extension<LooktaSemanticColors>()!;
+      expect(
+        _countdownColor(tester, 'c1'),
+        LooktaTheme.light.colorScheme.error,
+      );
+      expect(_countdownColor(tester, 'c2'), semantics.warning);
+      expect(_countdownColor(tester, 'c3'), semantics.success);
     });
 
     testWidgets('an undated entry is labelled rather than counted down', (

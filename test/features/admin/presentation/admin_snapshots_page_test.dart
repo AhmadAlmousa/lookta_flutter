@@ -64,7 +64,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final priceColour = LooktaTheme.light.extension<LooktaTokens>()!.success;
+      final priceColour = LooktaTheme.light
+          .extension<LooktaSemanticColors>()!
+          .success;
       final drop = tester.widget<Text>(
         find.text('Price: was 129.00 SAR → 99.00 SAR'),
       );
@@ -95,7 +97,9 @@ void main() {
         find.text('Price: was 99.00 SAR → 129.00 SAR'),
       );
       check(rise.style?.color).not(
-        (it) => it.equals(LooktaTheme.light.extension<LooktaTokens>()!.success),
+        (it) => it.equals(
+          LooktaTheme.light.extension<LooktaSemanticColors>()!.success,
+        ),
       );
     });
 

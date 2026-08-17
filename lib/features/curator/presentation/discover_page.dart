@@ -260,9 +260,9 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
             const SizedBox(height: 8),
             Text(
               context.l10n.discoverFeedsUnavailable,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 20),
             TextField(
@@ -459,8 +459,12 @@ class _ImportBar extends ConsumerWidget {
       elevation: 0,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: context.lookta.border)),
-          boxShadow: context.lookta.deepShadow,
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+          boxShadow: context.elevation.level1,
         ),
         child: SafeArea(
           top: false,

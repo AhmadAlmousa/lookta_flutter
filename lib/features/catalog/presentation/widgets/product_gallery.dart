@@ -11,6 +11,22 @@ import '../../domain/product_detail.dart';
 /// Videos are shown as explicit external links rather than an inline player:
 /// the media is hosted by AliExpress, and a play button would imply Lookta can
 /// stream it.
+/// How a [ProductGallery] occupies the space it is given.
+enum ProductGalleryShape {
+  /// Free-standing card in the reading column, at the gallery's own ratio.
+  ///
+  /// Position feedback sits below the picture, where a wide two-column layout
+  /// has room for it.
+  card,
+
+  /// Collapsing banner filling the box a sliver app bar gives it.
+  ///
+  /// The expressive boards open a phone product page on a banner that scrolls
+  /// away under the top bar, so the picture is sized by its container and the
+  /// position feedback moves onto the picture itself.
+  banner,
+}
+
 class ProductGallery extends StatefulWidget {
   /// Creates a gallery for [items].
   const ProductGallery({
@@ -18,6 +34,7 @@ class ProductGallery extends StatefulWidget {
     required this.semanticLabel,
     required this.heroTag,
     this.pagePosition,
+    this.shape = ProductGalleryShape.card,
     super.key,
   });
 
@@ -37,6 +54,9 @@ class ProductGallery extends StatefulWidget {
   /// the page's `setState` would rebuild the whole product on every frame of
   /// every swipe. Only the backdrop listens.
   final ValueNotifier<double>? pagePosition;
+
+  /// How the gallery occupies the space it is given.
+  final ProductGalleryShape shape;
 
   @override
   State<ProductGallery> createState() => _ProductGalleryState();
@@ -88,95 +108,141 @@ class _ProductGalleryState extends State<ProductGallery> {
 
   @override
   Widget build(BuildContext context) {
+    final banner = widget.shape == ProductGalleryShape.banner;
     if (widget.items.isEmpty) {
       return _GalleryFallback(
         semanticLabel: widget.semanticLabel,
         heroTag: widget.heroTag,
+        banner: banner,
       );
     }
 
     final l10n = context.l10n;
-    return Column(
-      key: const ValueKey('product-gallery'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final multiple = widget.items.length > 1;
+    final pager = Stack(
       children: [
-        AspectRatio(
-          aspectRatio: 0.92,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: PageView.builder(
-                  controller: _controller,
-                  onPageChanged: _onPageChanged,
-                  itemCount: widget.items.length,
-                  itemBuilder: (context, index) {
-                    final item = widget.items[index];
-                    final image = _GalleryImage(
-                      item: item,
-                      semanticLabel: widget.semanticLabel,
-                    );
-                    return index == 0
-                        ? Hero(tag: widget.heroTag, child: image)
-                        : image;
-                  },
-                ),
-              ),
-              if (widget.items.length > 1)
-                Positioned(
-                  top: 14,
-                  right: 14,
-                  child: _GalleryCounter(
-                    label: l10n.galleryPosition(
-                      _index + 1,
-                      widget.items.length,
-                    ),
-                  ),
-                ),
-              if (widget.items.length > 1) ...[
-                _GalleryStepButton(
-                  alignment: AlignmentDirectional.centerStart,
-                  icon: Icons.chevron_left_rounded,
-                  tooltip: l10n.galleryPrevious,
-                  onPressed: _index == 0 ? null : () => _step(-1),
-                ),
-                _GalleryStepButton(
-                  alignment: AlignmentDirectional.centerEnd,
-                  icon: Icons.chevron_right_rounded,
-                  tooltip: l10n.galleryNext,
-                  onPressed: _index == widget.items.length - 1
-                      ? null
-                      : () => _step(1),
-                ),
-              ],
-            ],
+        Positioned.fill(
+          child: PageView.builder(
+            controller: _controller,
+            onPageChanged: _onPageChanged,
+            itemCount: widget.items.length,
+            itemBuilder: (context, index) {
+              final item = widget.items[index];
+              final image = _GalleryImage(
+                item: item,
+                semanticLabel: widget.semanticLabel,
+                banner: banner,
+              );
+              return index == 0
+                  ? Hero(tag: widget.heroTag, child: image)
+                  : image;
+            },
           ),
         ),
-        if (widget.items.length > 1) ...[
-          const SizedBox(height: 14),
-          _GalleryDots(count: widget.items.length, activeIndex: _index),
-        ],
-        if (widget.items[_index].kind == ProductMediaKind.video) ...[
-          const SizedBox(height: 14),
-          _ExternalVideoPill(url: widget.items[_index].url),
+        if (multiple)
+          Positioned(
+            // Clear of the banner's own floating back and share controls.
+            top: banner ? 76 : 14,
+            right: 14,
+            child: _GalleryCounter(
+              label: l10n.galleryPosition(_index + 1, widget.items.length),
+            ),
+          ),
+        if (multiple) ...[
+          _GalleryStepButton(
+            alignment: AlignmentDirectional.centerStart,
+            icon: Icons.chevron_left_rounded,
+            tooltip: l10n.galleryPrevious,
+            onPressed: _index == 0 ? null : () => _step(-1),
+          ),
+          _GalleryStepButton(
+            alignment: AlignmentDirectional.centerEnd,
+            icon: Icons.chevron_right_rounded,
+            tooltip: l10n.galleryNext,
+            onPressed: _index == widget.items.length - 1
+                ? null
+                : () => _step(1),
+          ),
         ],
       ],
+    );
+
+    if (!banner) {
+      return Column(
+        key: const ValueKey('product-gallery'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(aspectRatio: 0.92, child: pager),
+          if (multiple) ...[
+            const SizedBox(height: 14),
+            _GalleryDots(count: widget.items.length, activeIndex: _index),
+          ],
+          if (widget.items[_index].kind == ProductMediaKind.video) ...[
+            const SizedBox(height: 14),
+            _ExternalVideoPill(url: widget.items[_index].url),
+          ],
+        ],
+      );
+    }
+
+    // The banner is sized by the app bar above it, so position feedback moves
+    // onto the picture rather than adding height the bar has not allowed for.
+    final video = widget.items[_index].kind == ProductMediaKind.video;
+    return Padding(
+      key: const ValueKey('product-gallery'),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            pager,
+            if (video)
+              PositionedDirectional(
+                start: 0,
+                end: 0,
+                bottom: multiple ? 44 : 16,
+                child: Center(
+                  child: _ExternalVideoPill(url: widget.items[_index].url),
+                ),
+              ),
+            if (multiple)
+              PositionedDirectional(
+                start: 0,
+                end: 0,
+                bottom: 16,
+                child: _GalleryDots(
+                  count: widget.items.length,
+                  activeIndex: _index,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
 
 class _GalleryImage extends StatelessWidget {
-  const _GalleryImage({required this.item, required this.semanticLabel});
+  const _GalleryImage({
+    required this.item,
+    required this.semanticLabel,
+    this.banner = false,
+  });
 
   final ProductMedia item;
   final String semanticLabel;
 
+  /// Whether the enclosing gallery already rounds and clips this picture.
+  final bool banner;
+
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(36);
+    final radius = BorderRadius.circular(banner ? 0 : 36);
     final image = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: context.lookta.deepShadow,
+        boxShadow: banner ? null : context.elevation.level1,
       ),
       child: LooktaImage.network(
         item.url!,
@@ -243,32 +309,48 @@ class _GalleryInspector extends StatelessWidget {
 }
 
 class _GalleryFallback extends StatelessWidget {
-  const _GalleryFallback({required this.semanticLabel, required this.heroTag});
+  const _GalleryFallback({
+    required this.semanticLabel,
+    required this.heroTag,
+    this.banner = false,
+  });
 
   final String semanticLabel;
   final String heroTag;
 
+  /// Whether the placeholder fills a banner rather than standing as a card.
+  final bool banner;
+
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(36);
+    final radius = banner
+        ? const BorderRadius.vertical(bottom: Radius.circular(28))
+        : BorderRadius.circular(36);
+    final picture = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: banner ? null : context.elevation.level1,
+      ),
+      child: LooktaImage.asset(
+        'assets/images/lookta_folio_hero.png',
+        semanticLabel: semanticLabel,
+        fit: BoxFit.cover,
+        borderRadius: radius,
+      ),
+    );
     return Hero(
       tag: heroTag,
-      child: AspectRatio(
-        key: const ValueKey('product-gallery'),
-        aspectRatio: 0.92,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            boxShadow: context.lookta.deepShadow,
-          ),
-          child: LooktaImage.asset(
-            'assets/images/lookta_folio_hero.png',
-            semanticLabel: semanticLabel,
-            fit: BoxFit.cover,
-            borderRadius: radius,
-          ),
-        ),
-      ),
+      child: banner
+          ? Padding(
+              key: const ValueKey('product-gallery'),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: picture,
+            )
+          : AspectRatio(
+              key: const ValueKey('product-gallery'),
+              aspectRatio: 0.92,
+              child: picture,
+            ),
     );
   }
 }
@@ -282,7 +364,9 @@ class _GalleryCounter extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.lookta.surface.withValues(alpha: 0.86),
+        color: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerLow.withValues(alpha: 0.86),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Padding(
@@ -340,7 +424,9 @@ class _GalleryDots extends StatelessWidget {
             height: 7,
             margin: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
-              color: isActive ? context.lookta.coral : context.lookta.border,
+              color: isActive
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.outlineVariant,
               borderRadius: BorderRadius.circular(999),
             ),
           );
@@ -369,9 +455,9 @@ class _ExternalVideoPill extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           context.l10n.externalVideoNote,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );

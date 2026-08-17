@@ -161,6 +161,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get darkTheme => 'داكن';
 
   @override
+  String get colorSource => 'مصدر الألوان';
+
+  @override
+  String get colorSourceBody =>
+      'اختر ألوان الخلفية أو ألوان الصورة التحريرية الحالية في لُقطة.';
+
+  @override
+  String get wallpaperColors => 'الخلفية';
+
+  @override
+  String get contentColors => 'محتوى لُقطة';
+
+  @override
+  String get wallpaperColorsUnavailable =>
+      'ألوان الخلفية غير متاحة على هذا الجهاز، لذلك تُستخدم ألوان محتوى لُقطة.';
+
+  @override
   String get buyOnAliExpress => 'عرض في AliExpress';
 
   @override
@@ -180,6 +197,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shippingCalculated => 'نتحقق من الشحن قبل مغادرتك لُقطة.';
 
   @override
+  String get productOverviewTab => 'نظرة عامة';
+
+  @override
+  String get productShippingTab => 'الشحن';
+
+  @override
+  String get productTrustTab => 'الموثوقية';
+
+  @override
   String get browseTitle => 'أشياء بوجهة نظر';
 
   @override
@@ -193,6 +219,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminConsole => 'لوحة الإدارة';
+
+  @override
+  String get shopperRole => 'التسوّق';
 
   @override
   String get exitAppTitle => 'الخروج من لُقطة؟';

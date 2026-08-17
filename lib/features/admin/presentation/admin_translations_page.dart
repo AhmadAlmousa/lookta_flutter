@@ -75,9 +75,9 @@ class _AdminTranslationsPageState extends ConsumerState<AdminTranslationsPage> {
             title: context.l10n.translationsFailedTitle,
             child: Text(
               message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: context.lookta.danger),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ),
         BulkReport(outcomes: _report),
@@ -191,9 +191,9 @@ class _RunCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk);
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     return AdminCard(
       title: l10n.bulkSelected(chosen),
       child: Column(
@@ -228,7 +228,7 @@ class _RunCard extends StatelessWidget {
               l10n.bulkCapped(AdminRepository.bulkLimit),
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.warning),
+              ).textTheme.bodySmall?.copyWith(color: context.semantics.warning),
             ),
           ],
           const SizedBox(height: 12),

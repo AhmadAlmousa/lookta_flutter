@@ -124,6 +124,7 @@ class _HomeSearchHeaderDelegate extends SliverPersistentHeaderDelegate {
                 SizedBox(
                   height: _pillHeight,
                   child: LooktaSearchPill(
+                    key: const ValueKey('home-search-bar'),
                     hintText: context.l10n.searchHint,
                     onTap: () => context.push('/search'),
                     trailing: [
@@ -330,7 +331,6 @@ class _TodayEditRail extends StatelessWidget {
       child: ListView.separated(
         key: const ValueKey('today-edit-rail'),
         scrollDirection: Axis.horizontal,
-        physics: const PageScrollPhysics(),
         itemCount: companions.length + 1,
         separatorBuilder: (context, index) => const SizedBox(width: 12),
         itemBuilder: (context, index) => index == 0

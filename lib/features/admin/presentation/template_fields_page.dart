@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/incoming_share/incoming_share_coordinator.dart';
 import '../../../core/transport/ai_contract.dart';
 import '../../../l10n/l10n.dart';
@@ -74,7 +73,11 @@ class TemplateFieldsPage extends ConsumerWidget {
                         Text(
                           context.l10n.dragToReorderHint,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: context.lookta.mutedInk),
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
                         ),
                         const SizedBox(height: 12),
                         _FieldList(templateId: templateId, fields: value),
@@ -162,7 +165,10 @@ class _FieldRow extends ConsumerWidget {
       child: ListTile(
         leading: ReorderableDragStartListener(
           index: dragIndex,
-          child: Icon(Icons.drag_indicator, color: context.lookta.mutedInk),
+          child: Icon(
+            Icons.drag_indicator,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         title: Text(field.defaultLabel),
         subtitle: Text(
@@ -189,7 +195,10 @@ class _FieldRow extends ConsumerWidget {
             ),
             IconButton(
               tooltip: context.l10n.delete,
-              icon: Icon(Icons.delete_outline, color: context.lookta.danger),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               onPressed: () => _delete(context, ref),
             ),
           ],
@@ -317,9 +326,9 @@ class _DraftsState extends ConsumerState<_Drafts> {
         children: [
           Text(
             context.l10n.aiAdvisory,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -370,9 +379,9 @@ class _DraftsState extends ConsumerState<_Drafts> {
             const SizedBox(height: 12),
             Text(
               message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
           if (_drafted && _proposals.isEmpty && _error == null) ...[

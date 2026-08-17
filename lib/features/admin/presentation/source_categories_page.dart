@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
@@ -73,7 +72,7 @@ class _MappingRow extends ConsumerWidget {
                     '${mapping.sourceCategoryId} · '
                     '${context.l10n.lastSeen(_day(mapping.lastSeenAt))}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: context.lookta.mutedInk,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

@@ -135,7 +135,9 @@ class _Identity extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: context.lookta.danger.withValues(alpha: 0.1),
+                color: Theme.of(
+                  context,
+                ).colorScheme.error.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text('${context.l10n.reviewLastFeedback}: $note'),
@@ -212,9 +214,9 @@ class _MissingContent extends StatelessWidget {
         children: [
           Text(
             context.l10n.reviewMissingBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -226,7 +228,7 @@ class _MissingContent extends StatelessWidget {
                   avatar: Icon(
                     Icons.report_gmailerrorred_outlined,
                     size: 18,
-                    color: context.lookta.warning,
+                    color: context.semantics.warning,
                   ),
                   label: Text(_label(context, item)),
                 ),
@@ -359,9 +361,9 @@ class _Signal extends StatelessWidget {
         Text(value, style: Theme.of(context).textTheme.titleLarge),
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -430,9 +432,9 @@ class _RatingState extends ConsumerState<_Rating> {
           if (summary.adminRatingOverride != null)
             Text(
               context.l10n.reviewOverriddenBadge,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(color: context.lookta.warning),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: context.semantics.warning,
+              ),
             ),
           const SizedBox(height: 12),
           Row(
@@ -541,9 +543,9 @@ class _AiCheckState extends ConsumerState<_AiCheck> {
         children: [
           Text(
             context.l10n.aiAdvisory,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 12),
           Row(
@@ -654,7 +656,7 @@ class _BlockNotice extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: context.lookta.danger.withValues(alpha: 0.1),
+        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -662,9 +664,9 @@ class _BlockNotice extends StatelessWidget {
         children: [
           Text(
             context.l10n.aiReviewBlockTitle,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(color: context.lookta.danger),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
           ),
           Text(context.l10n.aiReviewBlockBody),
         ],
@@ -686,17 +688,17 @@ class _Finding extends StatelessWidget {
     final (icon, colour, label) = switch (severity) {
       'error' => (
         Icons.error_outline,
-        context.lookta.danger,
+        Theme.of(context).colorScheme.error,
         context.l10n.aiSeverityError,
       ),
       'warning' => (
         Icons.warning_amber_rounded,
-        context.lookta.warning,
+        context.semantics.warning,
         context.l10n.aiSeverityWarning,
       ),
       _ => (
         Icons.info_outline,
-        context.lookta.mutedInk,
+        Theme.of(context).colorScheme.onSurfaceVariant,
         context.l10n.aiSeverityInfo,
       ),
     };
@@ -791,7 +793,10 @@ class _DecisionsState extends ConsumerState<_Decisions> {
               ),
               TextButton.icon(
                 onPressed: _busy ? null : _delete,
-                icon: Icon(Icons.delete_outline, color: context.lookta.danger),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 label: Text(context.l10n.reviewDelete),
               ),
             ],
@@ -944,14 +949,18 @@ class _SourceLink extends StatelessWidget {
         Icon(
           isUsable ? Icons.link : Icons.link_off,
           size: 18,
-          color: isUsable ? context.lookta.success : context.lookta.danger,
+          color: isUsable
+              ? context.semantics.success
+              : Theme.of(context).colorScheme.error,
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: target == null ? null : context.lookta.coral,
+              color: target == null
+                  ? null
+                  : Theme.of(context).colorScheme.primary,
               decoration: target == null ? null : TextDecoration.underline,
             ),
           ),
@@ -960,7 +969,7 @@ class _SourceLink extends StatelessWidget {
           Icon(
             Icons.open_in_new_rounded,
             size: 16,
-            color: context.lookta.coral,
+            color: Theme.of(context).colorScheme.primary,
           ),
       ],
     );
@@ -998,9 +1007,9 @@ class _Line extends StatelessWidget {
             width: 170,
             child: Text(
               label,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           // Operational identifiers are selectable so they can be pasted into

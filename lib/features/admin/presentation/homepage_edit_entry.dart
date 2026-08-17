@@ -9,7 +9,6 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../account/application/account_providers.dart';
 import '../../catalog/application/discovery_providers.dart';
@@ -113,7 +112,7 @@ class _EditorScaffold extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: context.lookta.paper,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         body: HomepageEditorOverlay(
           controller: controller,
           onExit: () async {

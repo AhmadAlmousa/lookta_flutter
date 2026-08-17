@@ -32,14 +32,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('lamp'), findsOneWidget);
+    // Twice, deliberately: the headline states what was asked, and the field
+    // below it holds the same text so it can be changed.
+    expect(find.text('lamp'), findsNWidgets(2));
     expect(find.text('1 result'), findsOneWidget);
-    // The count lives on the filter button's badge, and undoing the set is an
-    // icon beside the field — the strip that used to restate both is gone.
-    expect(find.text('1'), findsOneWidget);
+    // The count rides on the floating toolbar's Filters label, and undoing the
+    // set is an icon beside the field — the strip that restated both is gone.
+    expect(find.text('Filters · 1'), findsOneWidget);
     expect(find.byTooltip('Clear filters'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Filters'));
+    await tester.tap(find.text('Filters · 1'));
     await tester.pumpAndSettle();
 
     expect(find.text('Apply filters'), findsOneWidget);

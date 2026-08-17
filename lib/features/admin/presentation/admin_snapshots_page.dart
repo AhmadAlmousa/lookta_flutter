@@ -149,10 +149,10 @@ class _DriftHeader extends StatelessWidget {
             height: 56,
             child: product.heroUrl == null
                 ? ColoredBox(
-                    color: context.lookta.mutedSurface,
+                    color: Theme.of(context).colorScheme.surfaceContainer,
                     child: Icon(
                       Icons.image_not_supported_outlined,
-                      color: context.lookta.mutedInk,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   )
                 : LooktaImage.network(
@@ -179,7 +179,7 @@ class _DriftHeader extends StatelessWidget {
                           LatinDigits.dateTime(locale, detected),
                         ),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: context.lookta.mutedInk,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -213,7 +213,7 @@ class _ChangeLine extends StatelessWidget {
         ),
         style: change.isPriceDrop
             ? style?.copyWith(
-                color: context.lookta.success,
+                color: context.semantics.success,
                 fontWeight: FontWeight.w600,
               )
             : style,

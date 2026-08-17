@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
@@ -64,7 +63,10 @@ class _TagRow extends ConsumerWidget {
             ),
             IconButton(
               tooltip: context.l10n.delete,
-              icon: Icon(Icons.delete_outline, color: context.lookta.danger),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               onPressed: () => _delete(context, ref),
             ),
           ],

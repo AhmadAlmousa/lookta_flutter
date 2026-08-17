@@ -118,7 +118,10 @@ void main() {
       // money card names what it is still waiting for.
       expect(find.text('12'), findsOneWidget);
       expect(find.text('Awaiting orders'), findsNWidgets(4));
-      expect(find.text('الصوتيات · 4 clicks'), findsOneWidget);
+      // The ranking is a grouped list now, so the category and its clicks are
+      // two cells of one row rather than one concatenated line.
+      expect(find.text('الصوتيات'), findsOneWidget);
+      expect(find.text('4 clicks'), findsOneWidget);
     });
 
     testWidgets('two currencies render as two figures, never one sum', (

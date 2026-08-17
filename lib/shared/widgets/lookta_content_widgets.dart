@@ -5,6 +5,7 @@ import '../../app/theme/lookta_tokens.dart';
 import '../../core/domain/money.dart';
 import '../../core/foundation/gcc_currency.dart';
 import '../../l10n/l10n.dart';
+import 'lookta_expressive.dart';
 
 /// The source concept represented by a trust signal.
 enum LooktaTrustSignalKind {
@@ -44,27 +45,27 @@ class LooktaTrustSignal extends StatelessWidget {
   Widget build(BuildContext context) {
     final (color, icon) = switch (kind) {
       LooktaTrustSignalKind.positiveFeedback => (
-        context.lookta.positiveSignal,
+        context.semantics.positiveSignal,
         Icons.thumb_up_alt_outlined,
       ),
       LooktaTrustSignalKind.orderVolume => (
-        context.lookta.orderSignal,
+        context.semantics.orderSignal,
         Icons.shopping_bag_outlined,
       ),
       LooktaTrustSignalKind.marketplaceRating => (
-        context.lookta.marketplaceRatingSignal,
+        context.semantics.marketplaceRatingSignal,
         // A group of people, not a star. A star here would be read as the
         // page's rating, and the page's rating is the Curator's.
         Icons.groups_outlined,
       ),
       LooktaTrustSignalKind.curatorRating => (
-        context.lookta.curatorSignal,
+        context.semantics.curatorSignal,
         Icons.auto_awesome_outlined,
       ),
     };
     final background = Color.alphaBlend(
       color.withValues(alpha: 0.12),
-      context.lookta.surface,
+      Theme.of(context).colorScheme.surfaceContainerLow,
     );
     return Semantics(
       label: label,
@@ -272,22 +273,36 @@ class LooktaSaveButton extends StatelessWidget {
         style: IconButton.styleFrom(foregroundColor: Colors.white),
         icon: Icon(
           icon,
-          color: isSaved ? context.lookta.coral : Colors.white,
+          color: isSaved ? Theme.of(context).colorScheme.primary : Colors.white,
           shadows: onImageShadows,
         ),
       );
     }
     if (compact) {
-      return IconButton.filledTonal(
+      return LooktaMorphingIconButton(
+        selected: isSaved,
         tooltip: label,
         onPressed: onPressed == null ? null : activate,
-        icon: Icon(icon),
+        icon: Icons.bookmark_border_rounded,
+        selectedIcon: Icons.bookmark_rounded,
       );
     }
+    final scheme = Theme.of(context).colorScheme;
     return FilledButton.tonalIcon(
       onPressed: onPressed == null ? null : activate,
       icon: Icon(icon),
       label: Text(label),
+      style: FilledButton.styleFrom(
+        backgroundColor: isSaved
+            ? scheme.primaryContainer
+            : scheme.secondaryContainer,
+        foregroundColor: isSaved
+            ? scheme.onPrimaryContainer
+            : scheme.onSecondaryContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(isSaved ? 16 : 1000),
+        ),
+      ),
     );
   }
 }
@@ -311,6 +326,6 @@ class LooktaOperationalText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SelectableText(data, style: context.lookta.operationalTextStyle);
+    return SelectableText(data, style: context.operationalTextStyle);
   }
 }

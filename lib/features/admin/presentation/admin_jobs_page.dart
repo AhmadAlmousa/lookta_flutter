@@ -178,7 +178,7 @@ class _RunTile extends StatelessWidget {
                 child: Text(
                   context.l10n.jobNeedsAttention,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: context.lookta.danger,
+                    color: Theme.of(context).colorScheme.error,
                   ),
                 ),
               ),
@@ -209,9 +209,9 @@ class _RunTile extends StatelessWidget {
             if (run.isStalled)
               Text(
                 context.l10n.jobRunStalled,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.lookta.danger),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
           ],
         ),
@@ -236,9 +236,9 @@ class _RunTile extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: SelectableText(
                   sample,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: context.lookta.danger),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                 ),
               ),
           ],
@@ -389,9 +389,9 @@ class _CatalogueRow extends ConsumerWidget {
           if (job.rerun == JobRerun.cronOnly)
             Text(
               context.l10n.jobCronRecordsRunsCaveat,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           const SizedBox(height: 6),
           trigger ??
@@ -485,12 +485,13 @@ String statusText(BuildContext context, JobRunStatus status) =>
 
 Color _statusAccent(BuildContext context, JobRunStatus status) =>
     switch (status) {
-      JobRunStatus.succeeded => context.lookta.success,
-      JobRunStatus.failed => context.lookta.danger,
-      JobRunStatus.queued || JobRunStatus.running => context.lookta.coral,
+      JobRunStatus.succeeded => context.semantics.success,
+      JobRunStatus.failed => Theme.of(context).colorScheme.error,
+      JobRunStatus.queued ||
+      JobRunStatus.running => Theme.of(context).colorScheme.primary,
       // Never green: a status this build has never heard of must not read as
       // "nothing to do here".
-      JobRunStatus.unknown => context.lookta.danger,
+      JobRunStatus.unknown => Theme.of(context).colorScheme.error,
     };
 
 IconData _statusIcon(JobRunStatus status) => switch (status) {

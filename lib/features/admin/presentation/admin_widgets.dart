@@ -104,7 +104,7 @@ class AdminPage extends StatelessWidget {
               Text(
                 text,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.lookta.mutedInk,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -140,7 +140,7 @@ class AdminCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        boxShadow: context.lookta.deepShadow,
+        boxShadow: context.elevation.level1,
       ),
       child: Material(
         color: Theme.of(context).cardTheme.color,
@@ -187,7 +187,9 @@ Future<bool> confirmAction(
         ),
         FilledButton(
           style: isDestructive
-              ? FilledButton.styleFrom(backgroundColor: context.lookta.danger)
+              ? FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                )
               : null,
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(confirmLabel),
@@ -267,8 +269,8 @@ class BulkReport extends StatelessWidget {
                     outcome.succeeded ? Icons.check_circle : Icons.error,
                     size: 18,
                     color: outcome.succeeded
-                        ? context.lookta.success
-                        : context.lookta.danger,
+                        ? context.semantics.success
+                        : Theme.of(context).colorScheme.error,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -341,7 +343,7 @@ class AdminMetric extends StatelessWidget {
             border: emphasis
                 ? Border.all(color: accent.withValues(alpha: 0.7), width: 2)
                 : null,
-            boxShadow: context.lookta.deepShadow,
+            boxShadow: context.elevation.level1,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,8 +504,8 @@ class _JobTriggerButtonState extends ConsumerState<JobTriggerButton> {
             text,
             style: TextStyle(
               color: _outcomeFailed
-                  ? context.lookta.danger
-                  : context.lookta.success,
+                  ? Theme.of(context).colorScheme.error
+                  : context.semantics.success,
             ),
           ),
         ],

@@ -248,13 +248,13 @@ void main() {
         ),
       );
       final context = tester.element(find.byType(ProductEditorPage).first);
-      expect(hero.color, context.lookta.warning);
+      expect(hero.color, context.semantics.warning);
       // Already the hero, so there is nothing to press — but it must still
       // read as chosen rather than as unavailable.
       expect(hero.onPressed, isNull);
       expect(
         hero.style?.foregroundColor?.resolve({WidgetState.disabled}),
-        context.lookta.warning,
+        context.semantics.warning,
       );
 
       // The image that is not the hero offers the outlined star instead.

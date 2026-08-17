@@ -18,9 +18,9 @@ class ProductBreadcrumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(
-      context,
-    ).textTheme.labelLarge?.copyWith(color: context.lookta.mutedInk);
+    final muted = Theme.of(context).textTheme.labelLarge?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     return Row(
       children: [
         _Crumb(
@@ -255,7 +255,7 @@ class ProductProsAndCons extends StatelessWidget {
               ? Text(
                   l10n.consAbsent,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: context.lookta.mutedInk,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 )
               : Column(
@@ -305,9 +305,9 @@ class ProductVariants extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             l10n.optionsNote,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -353,9 +353,9 @@ class _VariantCard extends StatelessWidget {
           if (!variant.isAvailable)
             Text(
               context.l10n.optionUnavailable,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
         ],
       ),
@@ -397,7 +397,9 @@ class _SpecificationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: isAlternate ? context.lookta.mutedSurface : null,
+      color: isAlternate
+          ? Theme.of(context).colorScheme.surfaceContainer
+          : null,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,9 +408,9 @@ class _SpecificationRow extends StatelessWidget {
             flex: 4,
             child: Text(
               row.label,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -450,26 +452,52 @@ class ProductCuratorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _TitledBlock(
-      title: context.l10n.curatorSectionTitle,
+    final scheme = Theme.of(context).colorScheme;
+    // A tile rather than a titled block: whose judgement this is now sits
+    // directly under the product's own title, where a section heading above it
+    // would read as the start of a new part of the page.
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.largeIncreased),
+      ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: context.lookta.mutedSurface,
+            backgroundColor: scheme.primary,
+            foregroundColor: scheme.onPrimary,
             foregroundImage: curator.avatarUrl == null
                 ? null
                 : NetworkImage(curator.avatarUrl!),
-            child: Text(curator.displayName.characters.first),
+            child: Text(
+              curator.displayName.characters.first,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: scheme.onPrimary),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              curator.displayName,
-              style: Theme.of(context).textTheme.titleMedium,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  curator.displayName,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                Text(
+                  context.l10n.curatorSectionTitle,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          TextButton(
+          const SizedBox(width: 8),
+          OutlinedButton(
             onPressed: () => context.push('/creator/${curator.id}'),
             child: Text(context.l10n.viewCuratorProfile),
           ),
@@ -514,7 +542,7 @@ class _BulletRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: context.lookta.coral),
+          Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(label, style: Theme.of(context).textTheme.bodyLarge),

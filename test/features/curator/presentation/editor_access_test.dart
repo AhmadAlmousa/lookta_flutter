@@ -47,8 +47,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Images'), findsOneWidget);
-      expect(find.text('Source evidence'), findsOneWidget);
+      // Each label appears in the jump tabs and again as the section heading.
+      expect(find.text('Images'), findsNWidgets(2));
+      expect(find.text('Source evidence'), findsNWidgets(2));
     });
 
     testWidgets('an administrator can change an approved product', (

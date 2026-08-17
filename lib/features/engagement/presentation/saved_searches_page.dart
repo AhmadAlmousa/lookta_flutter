@@ -103,9 +103,9 @@ class _SavedSearchCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.surface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,10 +212,10 @@ class _MetaChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: emphasis
-            ? context.lookta.coral.withValues(alpha: 0.14)
-            : context.lookta.mutedSurface,
+            ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.14)
+            : Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: context.lookta.border),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Text(label, style: Theme.of(context).textTheme.labelMedium),
     );

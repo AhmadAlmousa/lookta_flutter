@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/foundation/latin_digits.dart';
 import '../../../l10n/l10n.dart';
@@ -80,9 +79,9 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                 // The schema keeps stored translations when a language is
                 // dropped; only the editors and preference lists change.
                 context.l10n.settingsLanguageRemovalNote,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
@@ -279,9 +278,9 @@ class _ProviderRowState extends ConsumerState<_ProviderRow> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final grant = widget.grant;
-    final muted = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk);
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),

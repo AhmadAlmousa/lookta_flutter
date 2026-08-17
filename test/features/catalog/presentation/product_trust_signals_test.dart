@@ -90,8 +90,8 @@ void main() {
 
     final context = tester.element(find.byType(ProductTrustSignals));
     expect(
-      context.lookta.marketplaceRatingSignal,
-      isNot(context.lookta.curatorSignal),
+      context.semantics.marketplaceRatingSignal,
+      isNot(context.semantics.curatorSignal),
     );
 
     // And both labels name whose rating each is, so the distinction survives

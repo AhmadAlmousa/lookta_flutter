@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/theme/lookta_tokens.dart';
-
 /// Applies Lookta's tactile paper background and readable width constraints.
 class LooktaPage extends StatelessWidget {
   /// Creates an editorial page surface.
@@ -28,7 +26,9 @@ class LooktaPage extends StatelessWidget {
       bottom: false,
       child: CustomPaint(
         painter: _PaperPainter(
-          color: context.lookta.mutedInk.withValues(alpha: 0.045),
+          color: Theme.of(
+            context,
+          ).colorScheme.onSurfaceVariant.withValues(alpha: 0.045),
         ),
         child: Align(
           alignment: Alignment.topCenter,

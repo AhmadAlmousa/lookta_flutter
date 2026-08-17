@@ -1417,6 +1417,70 @@ Claude Design boards specify, screen by screen, against the same tokens.
   `LooktaSection` grew a `rail` density — `titleMedium` beside its action —
   because a feed of bands should not read as a stack of page headings.
 
+- **The product page opens on the picture.** The gallery is now a collapsing
+  320-pixel banner under a top bar that starts transparent and turns solid
+  once the picture is gone, and the section tabs are pinned so they never
+  scroll out from under the thumb. `ProductGallery` grew a `banner` shape for
+  this — sized by its container, position feedback moved onto the picture —
+  and the phone body became a sliver list. Above the tabs the page now says
+  what the product *is*, in the boards' order: two badges, the title, the
+  price range where there is one, and the curator card, which moved up from
+  the foot of the page to sit directly under the title. Whose judgement this
+  is belongs with the claim, not after the evidence. The single price left the
+  identity block entirely: the floating action dock carries it, in view at
+  every scroll position, so it is stated once. The tabs no longer scroll to a
+  table of hard-coded offsets — they measure their anchors, because the live
+  shipping and offer modules make the page a different height depending on
+  what the provider answered.
+- **Search states what it found before it repeats what was asked.** The result
+  count sits above the query as its own headline, and the count that used to
+  be printed a second time above the grid is gone. Sort, Filters, and Save
+  search left the app bar and the field's suffix for the boards' floating
+  inverse-surface toolbar (`LooktaFloatingToolbar`) over the results, and Sort
+  gained its own sheet rather than being the first control inside Filters.
+  Explore's read-only search field became the same pill home uses.
+- **The workspace states its three roles instead of hiding two of them.** On a
+  phone the app bar is gone; the page opens on a header block carrying the
+  account name, the workspace name, the bell, and the destination list — and
+  underneath, `LooktaSegmentedPill` showing Shopper, Curator, Administrator at
+  once, in place of the dropdown that showed only whichever was already
+  active. The dashboards' figures follow the boards' composition too: a lead
+  figure on the primary container with the supporting counts smaller beside it
+  (`WorkspaceMetricBoard`), rather than a Wrap of equals with accent stripes.
+  Outbound taps lead the reach panel and settled commission leads the earnings
+  panel — the two figures those panels exist for. The click ranking became a
+  grouped card with hairlines instead of loose lines of text.
+- **The product editor's two exits float.** Save draft and Submit for review
+  left the middle of a long form for a dock over it, on the same shape as the
+  product page's. The app bar carries the product's own name and its status
+  pill, so the form no longer opens by repeating both.
+
+The related products under a product became a rail rather than a second grid,
+which is how the boards draw them — a sideways glance, not a second page of
+results. `ProductRail` had two placement strings baked in, so it now takes
+them, and the campaign that brought a shopper to a product travels through the
+rail exactly as it travelled through the grid.
+
+Not done, and deliberately, with the reason in each case:
+
+- **The workspace's three content tabs.** The boards tab a workspace into
+  Overview, Tools, and Queue. Lookta's workspace sections are *routes*, not
+  tabs, so the destination list stays the navigation surface and no tab strip
+  was invented to sit above it.
+- **The filled text-field shape.** The boards draw fields with 16-pixel top
+  corners, 4-pixel bottom, and an underline that thickens on focus; the
+  migrated theme uses a fully rounded outline. That is one line of
+  `inputDecorationTheme`, which belongs with the theme work rather than here.
+- **The trust indicators as a progress card.** The boards show positive
+  feedback as a filled card with a bar and the rest as stat tiles, and carry
+  three signals where Lookta carries four. The chips state all four with a
+  colour per kind and the marketplace rating fused to its sample size, which
+  is a deliberate anti-misleading rule this pass would not silently undo.
+- **The editor's media strip.** The boards show a row of 104-pixel tiles with
+  a dashed add square. Lookta's gallery is a keyboard- and screen-reader
+  operable list carrying hero, hide, crop, and reorder per image; the strip
+  cannot express any of them.
+
 **12 August 2026 — six reported defects, and the one thing three of them
 shared**
 

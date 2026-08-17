@@ -44,9 +44,9 @@ class CuratorDashboard extends ConsumerWidget {
               const SizedBox(height: 10),
               Text(
                 context.l10n.curatorWorkloadBody,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 22),
               Wrap(
@@ -118,9 +118,9 @@ class _SourceDrift extends ConsumerWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: context.lookta.warning.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-          border: Border.all(color: context.lookta.warning),
+          color: context.semantics.warning.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(context.shapes.medium),
+          border: Border.all(color: context.semantics.warning),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,29 +167,28 @@ class _Reach extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             context.l10n.curatorStatsBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: [
+          // Outbound taps lead: it is the only one of the three that is a
+          // shopper acting on the curator's judgement rather than passing it.
+          WorkspaceMetricBoard(
+            lead: WorkspaceMetricCard(
+              label: context.l10n.statClicks,
+              value: '${reach.clicks}',
+              emphasis: WorkspaceMetricEmphasis.lead,
+            ),
+            cards: [
               WorkspaceMetricCard(
                 label: context.l10n.statViews,
                 value: '${reach.views}',
-                accent: context.lookta.mutedInk,
               ),
               WorkspaceMetricCard(
                 label: context.l10n.statSaves,
                 value: '${reach.saves}',
-                accent: context.lookta.mutedInk,
-              ),
-              WorkspaceMetricCard(
-                label: context.l10n.statClicks,
-                value: '${reach.clicks}',
-                accent: context.lookta.coral,
+                emphasis: WorkspaceMetricEmphasis.accent,
               ),
             ],
           ),
@@ -237,9 +236,9 @@ class _Performance extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             context.l10n.curatorPerformanceBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 16),
           if (performance.isEmpty)
@@ -265,39 +264,35 @@ class _PerformanceFigures extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 16,
-      runSpacing: 16,
-      children: [
+    // Settled commission leads: it is the only figure here that is money the
+    // curator has actually been credited rather than a model of it.
+    return WorkspaceMetricBoard(
+      lead: CuratorMoneyCard(
+        label: context.l10n.statSettledCommission,
+        figures: performance.settledCommission,
+        emphasis: WorkspaceMetricEmphasis.lead,
+      ),
+      cards: [
         WorkspaceMetricCard(
           label: context.l10n.statClicks,
           value: '${performance.clicks}',
-          accent: context.lookta.coral,
+          emphasis: WorkspaceMetricEmphasis.accent,
         ),
         WorkspaceMetricCard(
           label: context.l10n.statAttributedOrders,
           value: '${performance.attributedOrders}',
-          accent: context.lookta.mutedInk,
         ),
         WorkspaceMetricCard(
           label: context.l10n.statConversionRate,
           value: conversionRateLabel(context, performance.conversionRate),
-          accent: context.lookta.mutedInk,
         ),
         CuratorMoneyCard(
           label: context.l10n.statAttributedValue,
           figures: performance.attributedGmv,
-          accent: context.lookta.mutedInk,
         ),
         CuratorMoneyCard(
           label: context.l10n.statEstimatedCommission,
           figures: performance.estimatedCommission,
-          accent: context.lookta.mutedInk,
-        ),
-        CuratorMoneyCard(
-          label: context.l10n.statSettledCommission,
-          figures: performance.settledCommission,
-          accent: context.lookta.coral,
         ),
       ],
     );
@@ -314,6 +309,7 @@ class _TopCategories extends StatelessWidget {
     if (categories.isEmpty) {
       return const SizedBox.shrink();
     }
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: Column(
@@ -323,16 +319,47 @@ class _TopCategories extends StatelessWidget {
             context.l10n.curatorPerformanceCategories,
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 8),
-          for (final category in categories)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                '${category.name} · '
-                '${context.l10n.categoryClicks(category.clicks)}',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+          const SizedBox(height: 12),
+          // One grouped card with hairlines rather than loose lines of text:
+          // the boards give a ranked list its own container so the ranking
+          // reads as a list rather than as a paragraph.
+          Container(
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(context.shapes.extraLarge),
             ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (index, category) in categories.indexed) ...[
+                  if (index > 0)
+                    Divider(height: 1, color: scheme.outlineVariant),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            category.name,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          context.l10n.categoryClicks(category.clicks),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(color: scheme.primary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -364,15 +391,17 @@ class _Workload extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
+        WorkspaceMetricBoard(
+          cards: [
             for (final status in CuratorDashboard._countedStatuses)
               WorkspaceMetricCard(
                 label: statusLabel(context, status),
                 value: '${workload.count(status)}',
-                accent: statusAccent(context, status),
+                // Returned work is the only status a curator has to act on,
+                // so it is the one the board colours differently.
+                emphasis: status == ProductWorkflowStatus.rejected
+                    ? WorkspaceMetricEmphasis.accent
+                    : WorkspaceMetricEmphasis.ordinary,
               ),
           ],
         ),

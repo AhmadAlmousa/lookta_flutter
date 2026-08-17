@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/domain/result.dart';
 import '../../../l10n/l10n.dart';
@@ -224,7 +223,7 @@ class _CloseAccountSectionState extends ConsumerState<_CloseAccountSection> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: context.lookta.danger,
+              backgroundColor: Theme.of(context).colorScheme.error,
             ),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(context.l10n.closeAccountAction),
@@ -265,7 +264,7 @@ class _CloseAccountSectionState extends ConsumerState<_CloseAccountSection> {
           child: OutlinedButton.icon(
             onPressed: _busy ? null : _close,
             style: OutlinedButton.styleFrom(
-              foregroundColor: context.lookta.danger,
+              foregroundColor: Theme.of(context).colorScheme.error,
             ),
             icon: const Icon(Icons.person_remove_outlined),
             label: Text(context.l10n.closeAccountAction),
@@ -296,9 +295,9 @@ class _Section extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           body,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 16),
         ...children,

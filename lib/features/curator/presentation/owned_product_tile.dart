@@ -25,9 +25,9 @@ class OwnedProductTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: context.lookta.surface,
-        borderRadius: BorderRadius.circular(context.lookta.cardRadius),
-        border: Border.all(color: context.lookta.border),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(context.shapes.medium),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +51,7 @@ class OwnedProductTile extends StatelessWidget {
           Text(
             context.l10n.productRevision(product.editorRevision),
             style: theme.textTheme.bodySmall?.copyWith(
-              color: context.lookta.mutedInk,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           if (product.rejectionNote case final note?
@@ -73,7 +73,7 @@ class OwnedProductTile extends StatelessWidget {
                   .map((why) => submissionBlockerMessage(context, why))
                   .join(' '),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: context.lookta.warning,
+                color: context.semantics.warning,
               ),
             ),
           ],
@@ -158,7 +158,9 @@ class _DeleteDraftButtonState extends ConsumerState<_DeleteDraftButton> {
     return TextButton.icon(
       onPressed: _busy ? null : _delete,
       icon: const Icon(Icons.delete_outline_rounded, size: 18),
-      style: TextButton.styleFrom(foregroundColor: context.lookta.danger),
+      style: TextButton.styleFrom(
+        foregroundColor: Theme.of(context).colorScheme.error,
+      ),
       label: Text(context.l10n.deleteDraft),
     );
   }
@@ -175,8 +177,8 @@ class _RejectionNote extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: context.lookta.danger.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(context.lookta.controlRadius),
+        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(context.shapes.large),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

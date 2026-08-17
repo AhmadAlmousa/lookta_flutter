@@ -302,7 +302,7 @@ class _StatusActions extends StatelessWidget {
               context.l10n.campaignScheduleRequiresDates,
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.warning),
+              ).textTheme.bodySmall?.copyWith(color: context.semantics.warning),
             ),
           ),
       ],
@@ -356,9 +356,9 @@ class _CampaignPerformance extends ConsumerWidget {
         const SizedBox(height: 12),
         Text(
           context.l10n.campaignPerformanceAttribution,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -372,29 +372,24 @@ class _CampaignFigures extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 16,
-      runSpacing: 16,
-      children: [
-        WorkspaceMetricCard(
-          label: context.l10n.statClicks,
-          value: '${performance.clicks}',
-          accent: context.lookta.coral,
-        ),
+    return WorkspaceMetricBoard(
+      lead: WorkspaceMetricCard(
+        label: context.l10n.statClicks,
+        value: '${performance.clicks}',
+        emphasis: WorkspaceMetricEmphasis.lead,
+      ),
+      cards: [
         WorkspaceMetricCard(
           label: context.l10n.statAttributedOrders,
           value: '${performance.attributedOrders}',
-          accent: context.lookta.mutedInk,
         ),
         WorkspaceMetricCard(
           label: context.l10n.statConversionRate,
           value: conversionRateLabel(context, performance.conversionRate),
-          accent: context.lookta.mutedInk,
         ),
         CuratorMoneyCard(
           label: context.l10n.statEstimatedCommission,
           figures: performance.estimatedCommission,
-          accent: context.lookta.mutedInk,
         ),
       ],
     );
@@ -492,9 +487,9 @@ class _CampaignItems extends ConsumerWidget {
           if (eligible.isEmpty)
             Text(
               context.l10n.campaignNoEligibleProducts,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             )
           else
             DropdownMenu<String>(

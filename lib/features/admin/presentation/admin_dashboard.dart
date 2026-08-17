@@ -227,7 +227,7 @@ class _Overview extends StatelessWidget {
                 AdminMetric(
                   label: context.l10n.statusAll,
                   value: '${overview.totalProducts}',
-                  accent: context.lookta.coral,
+                  accent: Theme.of(context).colorScheme.primary,
                   compact: compact,
                   onTap: () => context.go('/admin/products'),
                 ),
@@ -257,7 +257,7 @@ class _Overview extends StatelessWidget {
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(
                           Icons.priority_high_rounded,
-                          color: context.lookta.warning,
+                          color: context.semantics.warning,
                         ),
                         title: Text(label),
                         trailing: Text(
@@ -321,9 +321,9 @@ class _Figure extends StatelessWidget {
         Text('$value', style: Theme.of(context).textTheme.titleLarge),
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -368,12 +368,15 @@ class _ProviderGrantWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final expired = grant.needsReconnect;
-    final accent = expired ? context.lookta.danger : context.lookta.warning;
+    final accent = expired
+        ? Theme.of(context).colorScheme.error
+        : context.semantics.warning;
     final hours = grant.timeToReconnect?.inHours ?? 0;
     return Material(
       color: Color.alphaBlend(
         accent.withValues(alpha: 0.10),
-        Theme.of(context).cardTheme.color ?? context.lookta.surface,
+        Theme.of(context).cardTheme.color ??
+            Theme.of(context).colorScheme.surfaceContainerLow,
       ),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(

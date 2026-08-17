@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_image.dart';
 import '../../operations/data/ai_repository.dart';
@@ -305,17 +304,17 @@ class _Composer extends StatelessWidget {
             // costs a provider call.
             Text(
               l10n.imageStudioEditing(editing),
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 6),
             if (failure case final message?) ...[
               Text(
                 message,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.lookta.danger),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
               const SizedBox(height: 6),
             ],
@@ -354,9 +353,9 @@ class _Composer extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               l10n.generatedImageCaution,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: context.lookta.mutedInk),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

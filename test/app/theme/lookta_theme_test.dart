@@ -8,33 +8,38 @@ void main() {
     ('light', LooktaTheme.light),
     ('dark', LooktaTheme.dark),
   ]) {
-    testWidgets('$name Quiet Gallery roles meet text contrast', (tester) async {
-      late LooktaTokens tokens;
+    testWidgets('$name expressive roles meet text contrast', (tester) async {
+      late ColorScheme scheme;
+      late LooktaSemanticColors semantics;
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
           home: Builder(
             builder: (context) {
-              tokens = context.lookta;
+              scheme = Theme.of(context).colorScheme;
+              semantics = context.semantics;
               return const SizedBox();
             },
           ),
         ),
       );
 
-      expect(_contrast(tokens.ink, tokens.paper), greaterThanOrEqualTo(4.5));
       expect(
-        _contrast(tokens.mutedInk, tokens.paper),
+        _contrast(scheme.onSurface, scheme.surface),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrast(scheme.onSurfaceVariant, scheme.surface),
         greaterThanOrEqualTo(4.5),
       );
       for (final signal in [
-        tokens.positiveSignal,
-        tokens.orderSignal,
-        tokens.curatorSignal,
+        semantics.positiveSignal,
+        semantics.orderSignal,
+        semantics.curatorSignal,
       ]) {
         final background = Color.alphaBlend(
           signal.withValues(alpha: 0.12),
-          tokens.surface,
+          scheme.surfaceContainerLow,
         );
         expect(_contrast(signal, background), greaterThanOrEqualTo(4.5));
       }
@@ -44,15 +49,17 @@ void main() {
   testWidgets('light and dark themes expose every semantic state role', (
     tester,
   ) async {
-    late LooktaTokens light;
-    late LooktaTokens dark;
+    late LooktaSemanticColors light;
+    late LooktaSemanticColors dark;
+    late LooktaShapes shapes;
     await tester.pumpWidget(
       MaterialApp(
         theme: LooktaTheme.light,
         darkTheme: LooktaTheme.dark,
         home: Builder(
           builder: (context) {
-            light = context.lookta;
+            light = context.semantics;
+            shapes = context.shapes;
             return const SizedBox();
           },
         ),
@@ -63,7 +70,7 @@ void main() {
         theme: LooktaTheme.dark,
         home: Builder(
           builder: (context) {
-            dark = context.lookta;
+            dark = context.semantics;
             return const SizedBox();
           },
         ),
@@ -71,11 +78,11 @@ void main() {
     );
 
     expect(light.success, isNot(light.warning));
-    expect(light.warning, isNot(light.danger));
+    expect(light.warning, isNot(LooktaTheme.light.colorScheme.error));
     expect(dark.success, isNot(dark.warning));
-    expect(dark.warning, isNot(dark.danger));
-    expect(light.minimumTargetSize, greaterThanOrEqualTo(44));
-    expect(dark.minimumTargetSize, greaterThanOrEqualTo(44));
+    expect(dark.warning, isNot(LooktaTheme.dark.colorScheme.error));
+    expect(shapes.extraLarge, 28);
+    expect(shapes.extraExtraLarge, 48);
   });
 }
 

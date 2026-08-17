@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../app/theme/lookta_tokens.dart';
 import '../../core/domain/media_crop.dart';
 import '../../l10n/l10n.dart';
 import 'lookta_state_widgets.dart';
@@ -130,11 +129,11 @@ class _ImageUnavailable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: context.lookta.mutedSurface,
+      color: Theme.of(context).colorScheme.surfaceContainer,
       child: Center(
         child: Icon(
           Icons.image_not_supported_outlined,
-          color: context.lookta.mutedInk,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           semanticLabel: context.l10n.imageUnavailable,
         ),
       ),

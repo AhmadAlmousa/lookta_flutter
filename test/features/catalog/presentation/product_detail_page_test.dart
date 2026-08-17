@@ -35,17 +35,27 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byKey(const ValueKey('product-sticky-action')), findsOneWidget);
 
-    // Scaffold offers a bottom bar the full screen height, so a bar that takes
-    // all of it lands at the top and hides the page behind its own blur.
+    // The expressive action dock floats 16 pixels above the viewport edge and
+    // stays compact instead of turning into a full-height bottom surface.
     final action = tester.getRect(
       find.byKey(const ValueKey('product-sticky-action')),
     );
-    expect(action.bottom, 844);
+    expect(844 - action.bottom, 16);
     expect(action.height, lessThan(422));
 
-    // Scoped to the identity column: the related rail renders its own cards,
-    // which legitimately repeat these labels.
-    final details = find.byKey(const ValueKey('product-details'));
+    // The phone layout is a lazy sliver list, so the sections below the fold
+    // are reached rather than assumed to be built.
+    await tester.dragUntilVisible(
+      find.byKey(const ValueKey('product-sections')),
+      find.byType(CustomScrollView),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+
+    // Scoped to the trust block, which the expressive boards put below the
+    // section tabs: the related rail renders its own cards, which legitimately
+    // repeat these labels.
+    final details = find.byKey(const ValueKey('product-trust-signals'));
     expect(
       find.descendant(
         of: details,

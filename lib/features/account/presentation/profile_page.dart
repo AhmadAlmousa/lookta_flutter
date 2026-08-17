@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/settings/app_settings.dart';
 import '../../../app/settings/market_preferences.dart';
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
@@ -27,6 +28,10 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeControllerProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
+    final themeColorSource = ref.watch(themeColorSourceControllerProvider);
+    final wallpaperColorsAvailable = ref.watch(
+      wallpaperColorAvailabilityProvider,
+    );
     final currency = ref.watch(displayCurrencyControllerProvider);
     final country = ref.watch(shippingCountryControllerProvider);
     final authState = ref.watch(authControllerProvider);
@@ -149,6 +154,47 @@ class ProfilePage extends ConsumerWidget {
                     .select(selection.first);
               },
             ),
+            const SizedBox(height: 20),
+            Text(
+              context.l10n.colorSource,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              wallpaperColorsAvailable
+                  ? context.l10n.colorSourceBody
+                  : context.l10n.wallpaperColorsUnavailable,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            SegmentedButton<ThemeColorSource>(
+              direction: segmentDirection,
+              segments: [
+                ButtonSegment(
+                  value: ThemeColorSource.wallpaper,
+                  enabled: wallpaperColorsAvailable,
+                  icon: const Icon(Icons.wallpaper_rounded),
+                  label: Text(context.l10n.wallpaperColors),
+                ),
+                ButtonSegment(
+                  value: ThemeColorSource.content,
+                  icon: const Icon(Icons.palette_outlined),
+                  label: Text(context.l10n.contentColors),
+                ),
+              ],
+              selected: {
+                wallpaperColorsAvailable
+                    ? themeColorSource
+                    : ThemeColorSource.content,
+              },
+              onSelectionChanged: (selection) {
+                ref
+                    .read(themeColorSourceControllerProvider.notifier)
+                    .select(selection.first);
+              },
+            ),
             const SizedBox(height: 42),
             _ProfileSavedProducts(signedIn: user != null),
           ],
@@ -251,10 +297,10 @@ class _AccountCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: context.lookta.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: context.lookta.border),
-        boxShadow: context.lookta.deepShadow,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        boxShadow: context.elevation.level1,
       ),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -266,7 +312,7 @@ class _AccountCard extends StatelessWidget {
             height: 54,
             child: profile.avatarUrl == null
                 ? CircleAvatar(
-                    backgroundColor: context.lookta.lime,
+                    backgroundColor: Theme.of(context).colorScheme.tertiary,
                     foregroundColor: const Color(0xFF1D2410),
                     child: Text(
                       profile.displayName.characters.first.toUpperCase(),
@@ -286,7 +332,7 @@ class _AccountCard extends StatelessWidget {
                 Text(
                   context.l10n.profileSignedInTitle,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: context.lookta.mutedInk,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -298,14 +344,14 @@ class _AccountCard extends StatelessWidget {
                 Text(
                   user.email,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: context.lookta.mutedInk,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   _roleLabel(context, profile.role),
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: context.lookta.curatorSignal,
+                    color: context.semantics.curatorSignal,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -432,17 +478,17 @@ class _GuestCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: context.lookta.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: context.lookta.border),
-        boxShadow: context.lookta.deepShadow,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        boxShadow: context.elevation.level1,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CircleAvatar(
             radius: 28,
-            backgroundColor: context.lookta.lime,
+            backgroundColor: Theme.of(context).colorScheme.tertiary,
             foregroundColor: const Color(0xFF1D2410),
             child: const Icon(Icons.person_outline_rounded, size: 30),
           ),
@@ -454,9 +500,9 @@ class _GuestCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             context.l10n.profileGuestBody,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(color: context.lookta.mutedInk),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 22),
           Wrap(
@@ -500,9 +546,9 @@ class _ProfileSavedProducts extends ConsumerWidget {
           signedIn
               ? context.l10n.accountLikesBody
               : context.l10n.guestLikesBody,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: context.lookta.mutedInk),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 18),
         switch ((likes, savedCatalog)) {
@@ -553,12 +599,12 @@ class _WorkspaceLink extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 260),
       child: ListTile(
-        tileColor: context.lookta.surface,
+        tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: context.lookta.border),
+          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
-        leading: Icon(icon, color: context.lookta.coral),
+        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
         title: Text(title),
         trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
         onTap: onTap,

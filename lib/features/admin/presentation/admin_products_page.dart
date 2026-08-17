@@ -263,9 +263,9 @@ class _BulkBar extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: Text(
                 context.l10n.bulkCapped(AdminRepository.bulkLimit),
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.lookta.warning),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: context.semantics.warning,
+                ),
               ),
             ),
           TextField(
@@ -342,12 +342,12 @@ class _ProductRow extends StatelessWidget {
             if (product.adminRatingOverride != null)
               Text(
                 context.l10n.reviewOverriddenBadge,
-                style: TextStyle(color: context.lookta.warning),
+                style: TextStyle(color: context.semantics.warning),
               ),
             if (product.hasDrift)
               Text(
                 context.l10n.driftBadge,
-                style: TextStyle(color: context.lookta.warning),
+                style: TextStyle(color: context.semantics.warning),
               ),
           ],
         ),
