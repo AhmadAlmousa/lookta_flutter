@@ -49,6 +49,15 @@ dev_dependencies:
   share_plus_platform_interface: ^7.2.0
   plugin_platform_interface: ^2.1.8
 
+# croppy 1.5.3 pins android_libcpp_shared 0.1.0, whose build hook can select
+# an installed NDK that is newer than Flutter's configured NDK. Version 0.2.1
+# follows Flutter's build configuration and skips NDKs without the target
+# libc++_shared.so. The hooks/toolchain overrides satisfy its updated API.
+dependency_overrides:
+  android_libcpp_shared: 0.2.1
+  hooks: 2.0.2
+  native_toolchain_c: 0.19.2
+
 flutter:
   generate: true
   uses-material-design: true
