@@ -85,17 +85,14 @@ class CampaignStatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = campaignStatusAccent(context, status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: accent.withValues(alpha: 0.4)),
+        color: accent.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(context.shapes.small),
       ),
       child: Text(
         campaignStatusLabel(context, status),
-        style: Theme.of(
-          context,
-        ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+        style: Theme.of(context).textTheme.labelMedium,
       ),
     );
   }
@@ -130,18 +127,18 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = statusAccent(context, status);
+    // The boards' badge geometry: a soft square on a solid tint, no outline,
+    // and the label at its own weight. The status colour stays, but the label
+    // is what carries the meaning — the colour never carries it alone.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: accent.withValues(alpha: 0.4)),
+        color: accent.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(context.shapes.small),
       ),
       child: Text(
         statusLabel(context, status),
-        style: Theme.of(
-          context,
-        ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+        style: Theme.of(context).textTheme.labelMedium,
       ),
     );
   }
@@ -166,19 +163,18 @@ class PerformanceWindowChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.onSurfaceVariant;
+    final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: accent.withValues(alpha: 0.35)),
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(context.shapes.small),
       ),
       child: Text(
         context.l10n.curatorPerformanceWindow,
         style: Theme.of(
           context,
-        ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+        ).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
       ),
     );
   }

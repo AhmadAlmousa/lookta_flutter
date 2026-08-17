@@ -21,13 +21,15 @@ class OwnedProductTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // A filled container with no outline, on the same measure as every other
+    // grouped surface in the console: an outlined card inside an outlined page
+    // drew two rectangles around one product.
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(context.shapes.medium),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.extraLarge),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

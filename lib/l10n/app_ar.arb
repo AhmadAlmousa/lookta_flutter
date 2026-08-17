@@ -410,6 +410,7 @@
   "countryBH": "البحرين",
   "countryKW": "الكويت",
   "accountTools": "أدوات الحساب",
+  "workspaces": "مساحات العمل",
   "notifications": "الإشعارات",
   "notificationsEmptyTitle": "لا يوجد ما تقرأه بعد",
   "notificationsEmptyBody": "تصلك هنا تحديثات المنتجات وعمليات البحث المحفوظة وقوائم المتابعة.",
@@ -528,7 +529,7 @@
   "editProductLoadFailed": "تعذّر فتح هذا المنتج.",
   "sourceEvidence": "أدلة المصدر",
   "sourceEvidenceBody": "تبقى بيانات المزوّد كما وردت تماماً. التحرير لا يستبدلها أبداً.",
-  "revisionHistory": "سجل المراجعات",
+  "revisionHistory": "سجل النسخ",
   "revisionHistoryBody": "يُسجَّل كل حفظ وإرسال هنا. لا توجد ميزة استعادة بعد.",
   "noRevisions": "لا توجد مراجعات مسجَّلة بعد.",
   "campaignsTitle": "الحملات",
@@ -616,9 +617,15 @@
   "variantsRefreshed": "{added, plural, =0{لا خيارات جديدة.} =1{أُضيف خيار واحد.} =2{أُضيف خياران.} few{أُضيفت {added} خيارات.} other{أُضيف {added} خيارًا.}} {removed, plural, =0{} =1{خيار واحد لم يعد يُباع.} =2{خياران لم يعودا يُباعان.} few{{removed} خيارات لم تعد تُباع.} other{{removed} خيارًا لم يعد يُباع.}} {withImage, plural, =0{لا ينشر البائع صورة لأي خيار.} =1{صار لخيار واحد صورة خاصة به.} =2{صار لخيارين صورتان خاصتان بهما.} few{صار لـ {withImage} خيارات صور خاصة بها.} other{صار لـ {withImage} خيارًا صور خاصة بها.}}",
   "@variantsRefreshed": {
     "placeholders": {
-      "added": { "type": "int" },
-      "removed": { "type": "int" },
-      "withImage": { "type": "int" }
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      },
+      "withImage": {
+        "type": "int"
+      }
     }
   },
   "variantsUnchanged": "يعرض المصدر الخيارات نفسها التي كانت لديه.",
@@ -1460,7 +1467,6 @@
   "showViewAll": "رابط «عرض الكل»",
   "marketLabel": "السوق",
   "marketDefault": "الافتراضي (كل الأسواق)",
-  "revisionHistory": "سجل النسخ",
   "revisionRestore": "استعادة",
   "revisionRestored": "نُسخت النسخة إلى المسودة. لم يُنشر شيء بعد.",
   "revisionPublishedAt": "نُشرت {date}",

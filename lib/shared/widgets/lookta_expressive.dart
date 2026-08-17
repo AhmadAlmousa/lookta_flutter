@@ -228,6 +228,193 @@ class LooktaExpressiveChip extends StatelessWidget {
   }
 }
 
+/// Small heading that names the group of rows or tiles beneath it.
+///
+/// The boards label a group with a quiet `titleSmall` line *above* its
+/// container rather than a heading inside it, which is what lets several
+/// groups follow each other without each one reading as a new page.
+class LooktaGroupLabel extends StatelessWidget {
+  /// Creates a group label.
+  const LooktaGroupLabel(this.label, {super.key});
+
+  /// Localized group name.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Semantics(
+        header: true,
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Related rows in one container, separated by hairlines.
+///
+/// One surface with dividers rather than a stack of separate cards: the boards
+/// use this for every list of settings, destinations, and figures, and a card
+/// per row turns a list of five things into five things to look at.
+class LooktaRowGroup extends StatelessWidget {
+  /// Creates a grouped list.
+  const LooktaRowGroup({required this.children, this.label, super.key});
+
+  /// Optional group name, rendered above the container.
+  final String? label;
+
+  /// Rows in reading order.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label case final label?) LooktaGroupLabel(label),
+        Material(
+          color: scheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(context.shapes.extraLarge),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, child) in children.indexed) ...[
+                if (index > 0) Divider(height: 1, color: scheme.outlineVariant),
+                child,
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One row of a [LooktaRowGroup].
+class LooktaRow extends StatelessWidget {
+  /// Creates a grouped row.
+  const LooktaRow({
+    required this.title,
+    this.icon,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    super.key,
+  });
+
+  /// Row label.
+  final String title;
+
+  /// Optional leading icon.
+  final IconData? icon;
+
+  /// Optional second line.
+  final String? subtitle;
+
+  /// Optional trailing control, badge, or figure.
+  final Widget? trailing;
+
+  /// Opens whatever the row stands for.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            if (icon case final icon?) ...[
+              Icon(icon, size: 22, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 14),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.bodyLarge),
+                  if (subtitle case final subtitle?)
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (trailing case final trailing?) ...[
+              const SizedBox(width: 12),
+              trailing,
+            ] else if (onTap != null) ...[
+              const SizedBox(width: 8),
+              // The plain glyph the consoles already use for "opens a record",
+              // so one list of rows does not disagree with the next.
+              Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact status badge, the shape the boards give a count beside a row.
+class LooktaBadge extends StatelessWidget {
+  /// Creates a badge.
+  const LooktaBadge({
+    required this.label,
+    this.background,
+    this.foreground,
+    super.key,
+  });
+
+  /// Badge text.
+  final String label;
+
+  /// Fill, defaulting to the secondary container.
+  final Color? background;
+
+  /// Text colour, defaulting to the secondary container's own.
+  final Color? foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background ?? scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(context.shapes.small),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: foreground ?? scheme.onSecondaryContainer,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Enclosed choice band whose selected segment morphs into a soft square.
 ///
 /// The boards use this for a choice that is always visible and always small —

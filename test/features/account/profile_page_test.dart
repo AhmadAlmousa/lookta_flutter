@@ -32,8 +32,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('You’re signed in'), findsOneWidget);
+    // The identity tile leads with who this is rather than with a line saying
+    // that somebody is signed in: the name, the address, and the role badge
+    // beneath them already say it.
+    expect(find.text('progware'), findsOneWidget);
     expect(find.text('progware@gmail.com'), findsOneWidget);
+    expect(find.text('Shopper'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Sign out'));
     await tester.pumpAndSettle();

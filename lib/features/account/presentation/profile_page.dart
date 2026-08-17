@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,7 @@ import '../../../app/settings/market_preferences.dart';
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_expressive.dart';
 import '../../../shared/widgets/lookta_image.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
@@ -69,22 +72,11 @@ class ProfilePage extends ConsumerWidget {
               _RoleDestinations(profile: value),
             ],
             if (user != null) ...[
-              const SizedBox(height: 34),
-              Text(
-                context.l10n.accountTools,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 28),
               const _AccountTools(),
-              const SizedBox(height: 18),
-              const _DeviceNotificationsSwitch(),
             ],
-            const SizedBox(height: 34),
-            Text(
-              context.l10n.preferences,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 28),
+            LooktaGroupLabel(context.l10n.preferences),
             _MarketPreferences(
               currency: currency,
               country: country,
@@ -95,12 +87,8 @@ class ProfilePage extends ConsumerWidget {
                   .read(shippingCountryControllerProvider.notifier)
                   .select(value),
             ),
-            const SizedBox(height: 30),
-            Text(
-              context.l10n.language,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 26),
+            LooktaGroupLabel(context.l10n.language),
             SegmentedButton<String>(
               direction: segmentDirection,
               segments: [
@@ -122,12 +110,8 @@ class ProfilePage extends ConsumerWidget {
                     .select(Locale(selection.first));
               },
             ),
-            const SizedBox(height: 30),
-            Text(
-              context.l10n.theme,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 26),
+            LooktaGroupLabel(context.l10n.theme),
             SegmentedButton<ThemeMode>(
               direction: segmentDirection,
               segments: [
@@ -154,12 +138,8 @@ class ProfilePage extends ConsumerWidget {
                     .select(selection.first);
               },
             ),
-            const SizedBox(height: 20),
-            Text(
-              context.l10n.colorSource,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 26),
+            LooktaGroupLabel(context.l10n.colorSource),
             Text(
               wallpaperColorsAvailable
                   ? context.l10n.colorSourceBody
@@ -293,29 +273,33 @@ class _AccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // The same identity tile the boards give the product page's curator: one
+    // flat container, the avatar on the primary role, the name and address
+    // stacked, and the role stated as a badge rather than as coloured bold
+    // text pretending to be a badge.
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        boxShadow: context.elevation.level1,
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(context.shapes.extraLarge),
       ),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 16,
-        runSpacing: 14,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 54,
-            height: 54,
+            width: 52,
+            height: 52,
             child: profile.avatarUrl == null
                 ? CircleAvatar(
-                    backgroundColor: Theme.of(context).colorScheme.tertiary,
-                    foregroundColor: const Color(0xFF1D2410),
+                    backgroundColor: scheme.primary,
+                    foregroundColor: scheme.onPrimary,
                     child: Text(
                       profile.displayName.characters.first.toUpperCase(),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: scheme.onPrimary,
+                      ),
                     ),
                   )
                 : LooktaImage.network(
@@ -324,49 +308,44 @@ class _AccountCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(99),
                   ),
           ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
+          const SizedBox(width: 14),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.l10n.profileSignedInTitle,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
                   profile.displayName,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-                const SizedBox(height: 4),
                 Text(
                   user.email,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  _roleLabel(context, profile.role),
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: context.semantics.curatorSignal,
-                    fontWeight: FontWeight.w800,
-                  ),
+                const SizedBox(height: 8),
+                LooktaBadge(
+                  label: _roleLabel(context, profile.role),
+                  background: scheme.tertiaryContainer,
+                  foreground: scheme.onTertiaryContainer,
                 ),
               ],
             ),
           ),
-          IconButton(
-            tooltip: context.l10n.accountSettings,
-            onPressed: () => context.push('/account'),
-            icon: const Icon(Icons.manage_accounts_outlined),
-          ),
-          IconButton(
-            tooltip: context.l10n.signOut,
-            onPressed: onSignOut,
-            icon: const Icon(Icons.logout_rounded),
+          const SizedBox(width: 8),
+          Column(
+            children: [
+              IconButton(
+                tooltip: context.l10n.accountSettings,
+                onPressed: () => context.push('/account'),
+                icon: const Icon(Icons.manage_accounts_outlined),
+              ),
+              IconButton(
+                tooltip: context.l10n.signOut,
+                onPressed: onSignOut,
+                icon: const Icon(Icons.logout_rounded),
+              ),
+            ],
           ),
         ],
       ),
@@ -381,27 +360,28 @@ class _AccountTools extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unread =
         ref.watch(unreadNotificationCountProvider).asData?.value ?? 0;
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+    // One grouped list rather than three separately outlined tiles in a Wrap,
+    // which left a ragged row at most widths and read as three cards.
+    return LooktaRowGroup(
+      label: context.l10n.accountTools,
       children: [
-        _WorkspaceLink(
+        LooktaRow(
           icon: Icons.notifications_none_rounded,
-          title: unread == 0
-              ? context.l10n.notifications
-              : '${context.l10n.notifications} · $unread',
+          title: context.l10n.notifications,
+          trailing: unread == 0 ? null : LooktaBadge(label: '$unread'),
           onTap: () => context.push('/notifications'),
         ),
-        _WorkspaceLink(
+        LooktaRow(
           icon: Icons.saved_search,
           title: context.l10n.savedSearches,
           onTap: () => context.push('/saved-searches'),
         ),
-        _WorkspaceLink(
+        LooktaRow(
           icon: Icons.visibility_outlined,
           title: context.l10n.watchlists,
           onTap: () => context.push('/watchlists'),
         ),
+        const _DeviceNotificationsSwitch(),
       ],
     );
   }
@@ -414,26 +394,29 @@ class _DeviceNotificationsSwitch extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(deviceNotificationsProvider);
-    return SwitchListTile.adaptive(
-      value: state.asData?.value ?? false,
-      onChanged: state.isLoading
-          ? null
-          : (value) async {
-              final enabled = await ref
-                  .read(deviceNotificationsProvider.notifier)
-                  .setEnabled(enabled: value);
-              if (value && !enabled && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(context.l10n.deviceNotificationsDenied),
-                  ),
-                );
-              }
-            },
-      title: Text(context.l10n.deviceNotifications),
-      subtitle: Text(context.l10n.deviceNotificationsBody),
-      secondary: const Icon(Icons.phone_iphone_rounded),
-      contentPadding: EdgeInsets.zero,
+    Future<void> toggle({required bool value}) async {
+      final enabled = await ref
+          .read(deviceNotificationsProvider.notifier)
+          .setEnabled(enabled: value);
+      if (value && !enabled && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.deviceNotificationsDenied)),
+        );
+      }
+    }
+
+    // A row of the same group, with the switch as its trailing control, so the
+    // opt-in sits with the notification destinations it governs.
+    return LooktaRow(
+      icon: Icons.phone_iphone_rounded,
+      title: context.l10n.deviceNotifications,
+      subtitle: context.l10n.deviceNotificationsBody,
+      trailing: Switch.adaptive(
+        value: state.asData?.value ?? false,
+        onChanged: state.isLoading
+            ? null
+            : (value) => unawaited(toggle(value: value)),
+      ),
     );
   }
 }
@@ -445,18 +428,17 @@ class _RoleDestinations extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+    return LooktaRowGroup(
+      label: context.l10n.workspaces,
       children: [
         if (profile.canCurate)
-          _WorkspaceLink(
+          LooktaRow(
             icon: Icons.auto_awesome_mosaic_outlined,
             title: context.l10n.curatorStudio,
             onTap: () => context.push('/curator'),
           ),
         if (profile.canAdminister)
-          _WorkspaceLink(
+          LooktaRow(
             icon: Icons.admin_panel_settings_outlined,
             title: context.l10n.adminConsole,
             onTap: () => context.push('/admin'),
@@ -579,36 +561,6 @@ class _ProfileSavedProducts extends ConsumerWidget {
           ),
         },
       ],
-    );
-  }
-}
-
-class _WorkspaceLink extends StatelessWidget {
-  const _WorkspaceLink({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 260),
-      child: ListTile(
-        tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-        title: Text(title),
-        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-        onTap: onTap,
-      ),
     );
   }
 }

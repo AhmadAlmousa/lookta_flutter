@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_expressive.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../curator/presentation/curator_widgets.dart';
@@ -87,17 +88,27 @@ class AdminPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.headlineLarge,
+            // Smaller than the workspace name that now sits above it on a
+            // phone: a module heading printed larger than the console it
+            // belongs to inverted the hierarchy on every screen.
+            LayoutBuilder(
+              builder: (context, constraints) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: constraints.maxWidth < 600
+                            ? Theme.of(context).textTheme.headlineSmall
+                            : Theme.of(context).textTheme.headlineLarge,
+                      ),
+                    ),
                   ),
-                ),
-                ?action,
-              ],
+                  ?action,
+                ],
+              ),
             ),
             if (description case final text?) ...[
               const SizedBox(height: 8),
@@ -133,32 +144,31 @@ class AdminCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The card is a Material rather than a decorated box so a ListTile inside
-    // it can still paint its own background and ink.
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: context.elevation.level1,
-      ),
-      child: Material(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(22),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (title case final text?) ...[
-                Text(text, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 14),
-              ],
-              child,
-            ],
+    // The boards name a group with a quiet line above its container rather
+    // than a heading inside it, and give the container a flat fill instead of
+    // a shadow: a console screen is a dozen of these, and a dozen lifted cards
+    // is a dozen things competing to be looked at first.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title case final text?) LooktaGroupLabel(text),
+          // A Material rather than a decorated box so a ListTile inside it can
+          // still paint its own background and ink.
+          Material(
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(context.shapes.extraLarge),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [child],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -320,66 +330,89 @@ class AdminMetric extends StatelessWidget {
 
   /// Whether to use the narrow measure a row of status counts needs.
   ///
-  /// Six 210px tiles stack into a vertical column on a phone, which turns a
+  /// Six wide tiles stack into a vertical column on a phone, which turns a
   /// glanceable row of counts into most of a screen's scrolling. The compact
-  /// measure fits four across instead, and drops the accent stripe — at this
-  /// size it was more of the tile than the number was.
+  /// measure fits twice as many across.
   final bool compact;
+
+  /// Smallest tile this metric will shrink to before dropping a column.
+  double get _targetWidth => compact ? 112 : 200;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: onTap != null,
-      label: '$label: $value',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(compact ? 18 : 22),
-        child: Container(
-          width: compact ? 118 : 210,
-          padding: EdgeInsets.all(compact ? 12 : 20),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardTheme.color,
-            borderRadius: BorderRadius.circular(compact ? 18 : 22),
-            border: emphasis
-                ? Border.all(color: accent.withValues(alpha: 0.7), width: 2)
-                : null,
-            boxShadow: context.elevation.level1,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!compact) ...[
-                Container(
-                  width: 32,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: accent,
-                    borderRadius: BorderRadius.circular(99),
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final radius = BorderRadius.circular(
+      compact ? context.shapes.large : context.shapes.largeIncreased,
+    );
+    // Every tile in a row computes the same measure from the same available
+    // width, so a `Wrap` of them fills each row instead of leaving the ragged
+    // gutter a fixed width left at every breakpoint but one. The assumed gap
+    // is the largest any caller uses: guessing high leaves a small space at
+    // the end of a row, where guessing low would drop a tile onto the next.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = compact ? 10.0 : 24.0;
+        final available = constraints.maxWidth;
+        final columns = available.isFinite
+            ? ((available + gap) / (_targetWidth + gap)).floor().clamp(1, 6)
+            : 1;
+        final width = available.isFinite
+            ? (available - gap * (columns - 1)) / columns
+            : _targetWidth;
+        return Semantics(
+          button: onTap != null,
+          label: '$label: $value',
+          child: SizedBox(
+            width: width,
+            child: Material(
+              // Emphasis is a filled container rather than an outline: the
+              // boards separate figures by the surface they sit on, and a
+              // two-pixel border read as an error state beside the others.
+              color: emphasis
+                  ? scheme.primaryContainer
+                  : scheme.surfaceContainerHigh,
+              borderRadius: radius,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: EdgeInsets.all(compact ? 12 : 16),
+                  child: ExcludeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.headlineSmall?.copyWith(
+                            color: emphasis
+                                ? scheme.onPrimaryContainer
+                                : accent,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: emphasis
+                                ? scheme.onPrimaryContainer
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 18),
-              ],
-              Text(
-                value,
-                style: compact
-                    ? Theme.of(
-                        context,
-                      ).textTheme.headlineSmall?.copyWith(color: accent)
-                    : Theme.of(context).textTheme.headlineLarge,
               ),
-              SizedBox(height: compact ? 2 : 6),
-              Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: compact
-                    ? Theme.of(context).textTheme.bodySmall
-                    : Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -529,28 +562,31 @@ class AdminBreakdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = counts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    return AdminCard(
-      title: title,
-      child: entries.isEmpty
-          ? Text(context.l10n.engagementNoBreakdown)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final entry in entries)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(entry.key)),
-                        Text(
-                          '${entry.value}',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+    if (entries.isEmpty) {
+      return AdminCard(
+        title: title,
+        child: Text(context.l10n.engagementNoBreakdown),
+      );
+    }
+    // A ranked list reads as a list: one surface with hairlines between the
+    // rows, rather than lines of text that happen to be stacked.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: LooktaRowGroup(
+        label: title,
+        children: [
+          for (final entry in entries)
+            LooktaRow(
+              title: entry.key,
+              trailing: Text(
+                '${entry.value}',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
             ),
+        ],
+      ),
     );
   }
 }

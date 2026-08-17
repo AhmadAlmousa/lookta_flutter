@@ -1604,6 +1604,12 @@ abstract class AppLocalizations {
   /// **'Account tools'**
   String get accountTools;
 
+  /// Group label above the curator and administrator console links on Profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspaces'**
+  String get workspaces;
+
   /// No description provided for @notifications.
   ///
   /// In en, this message translates to:

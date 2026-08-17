@@ -1395,6 +1395,52 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**17 August 2026 — one card vocabulary for the consoles and Profile**
+
+The boards' arrangement had landed on the five screens they draw, which left
+the surfaces they *don't* draw — Profile, Curator Studio, the administrator
+console — visibly out of step with everything around them. Reported as looking
+"ugly, out of shape", and the diagnosis was two concrete things rather than
+taste.
+
+**Five card vocabularies were coexisting.** `AdminCard` at radius 22 with an
+elevation-1 shadow on `surfaceContainerLow`; `AdminMetric` at 22/18 with a
+shadow *and* an accent stripe; a bare `Card` at radius 12 with elevation 1;
+Profile's `_WorkspaceLink` at 20 with an outline; its `_AccountCard` at 30 with
+an outline *and* a shadow. Five radii and three fills for one idea. They now
+share the boards' two: a flat `surfaceContainer` group at the extra-large
+corner, and role-coloured stat tiles. Accent stripes are gone — the boards
+separate figures by the surface they sit on, and at the compact measure the
+stripe was more of the tile than the number was. The status and campaign pills
+and the performance chip lost their outlines and their extra-bold weight for
+the boards' badge geometry; the status *colour* stays, still paired with the
+label, because the colour has never been allowed to carry the meaning alone.
+
+**Fixed-width tiles in a `Wrap` left a ragged gutter at every width but one.**
+`AdminMetric` was 210 pixels, or 118 compact, which at the console's 980-pixel
+measure meant four across and 130 pixels of dead space down the right of every
+figure row. It now measures itself: a `Wrap` hands each child the same maximum
+width, so every tile computes the same column count and the same measure, and
+the rows come out full without a single call site changing. The assumed gap is
+the largest any caller uses — guessing high leaves a small space at the end of
+a row, where guessing low would drop a tile onto the next.
+
+Three arrangement fixes came with it. A module heading was printed
+`headlineLarge` directly under the workspace name at `headlineSmall`, so the
+child was bigger than its parent on every console screen; it now matches the
+measure it is under. The governance gaps, the review queue, the engagement
+breakdown, the twenty-six-entry destination list, and Profile's account tools
+and workspace links were all loose rows or separately outlined tiles; each is
+now one surface with hairlines, which is how the boards draw a list. And
+Profile's identity block dropped the "You're signed in" eyebrow — the name, the
+address, and the role badge beneath them already say it.
+
+`cardTheme` itself moved to flat `surfaceContainer` at the extra-large corner.
+That is a theme change rather than a screen one, taken deliberately: a bare
+`Card` appears in exactly twenty-one files and every one of them is an
+operational console, so the line that had them disagreeing with the grouped
+surfaces beside them was cheaper to fix at the theme than in twenty-one places.
+
 **17 August 2026 — the expressive boards' screen structure, not only their
 colours**
 

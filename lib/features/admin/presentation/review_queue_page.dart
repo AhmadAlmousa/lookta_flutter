@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_expressive.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../application/admin_providers.dart';
 import '../domain/admin_models.dart';
@@ -29,7 +30,7 @@ class ReviewQueuePage extends ConsumerWidget {
                 title: context.l10n.reviewQueueEmptyTitle,
                 body: context.l10n.reviewQueueEmptyBody,
               )
-            : Column(
+            : LooktaRowGroup(
                 children: [
                   for (final product in value)
                     ReviewQueueTile(product: product),

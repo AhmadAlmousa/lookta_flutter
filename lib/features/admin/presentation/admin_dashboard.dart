@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/lookta_expressive.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../curator/domain/curator_models.dart';
 import '../../curator/presentation/curator_widgets.dart';
@@ -50,24 +51,31 @@ class AdminDashboard extends ConsumerWidget {
             builder: (context, value) => _Overview(overview: value),
           ),
           const SizedBox(height: 28),
-          Text(
-            context.l10n.reviewQueueTitle,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 12),
           AdminAsync<List<AdminProduct>>(
             value: queue,
             onRetry: () => ref.invalidate(reviewQueueProvider),
             builder: (context, value) => value.isEmpty
-                ? LooktaEmptyState(
-                    icon: Icons.inbox_outlined,
-                    title: context.l10n.reviewQueueEmptyTitle,
-                    body: context.l10n.reviewQueueEmptyBody,
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LooktaGroupLabel(context.l10n.reviewQueueTitle),
+                      LooktaEmptyState(
+                        icon: Icons.inbox_outlined,
+                        title: context.l10n.reviewQueueEmptyTitle,
+                        body: context.l10n.reviewQueueEmptyBody,
+                      ),
+                    ],
                   )
                 : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final product in value.take(8))
-                        ReviewQueueTile(product: product),
+                      LooktaRowGroup(
+                        label: context.l10n.reviewQueueTitle,
+                        children: [
+                          for (final product in value.take(8))
+                            ReviewQueueTile(product: product),
+                        ],
+                      ),
                       if (value.length > 8)
                         Align(
                           alignment: AlignmentDirectional.centerStart,
@@ -101,52 +109,40 @@ class _JobsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.l10n.jobsSectionTitle,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 12),
-        AdminCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              JobTriggerButton(
-                label: context.l10n.runAliSyncButton,
-                run: (repository) => repository.runAliSync(),
-                describeSuccess: (context, result) =>
-                    context.l10n.jobAliSyncOutcome(
-                      result.scannedCount,
-                      result.skippedCount,
-                      result.changedCount,
-                    ),
-              ),
-              const SizedBox(height: 16),
-              JobTriggerButton(
-                label: context.l10n.runAliOrdersButton,
-                run: (repository) => repository.runAliOrdersSync(),
-                describeSuccess: (context, result) =>
-                    context.l10n.jobAliOrdersOutcome(
-                      result.scannedCount,
-                      result.changedCount,
-                    ),
-              ),
-              const SizedBox(height: 16),
-              JobTriggerButton(
-                label: context.l10n.runRecomputeScoresButton,
-                run: (repository) => repository.recomputeScores(),
-                describeSuccess: (context, result) =>
-                    context.l10n.jobRecomputeScoresOutcome(
-                      result.scannedCount,
-                      result.changedCount,
-                    ),
-              ),
-            ],
+    return AdminCard(
+      title: context.l10n.jobsSectionTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          JobTriggerButton(
+            label: context.l10n.runAliSyncButton,
+            run: (repository) => repository.runAliSync(),
+            describeSuccess: (context, result) =>
+                context.l10n.jobAliSyncOutcome(
+                  result.scannedCount,
+                  result.skippedCount,
+                  result.changedCount,
+                ),
           ),
-        ),
-      ],
+          const SizedBox(height: 16),
+          JobTriggerButton(
+            label: context.l10n.runAliOrdersButton,
+            run: (repository) => repository.runAliOrdersSync(),
+            describeSuccess: (context, result) => context.l10n
+                .jobAliOrdersOutcome(result.scannedCount, result.changedCount),
+          ),
+          const SizedBox(height: 16),
+          JobTriggerButton(
+            label: context.l10n.runRecomputeScoresButton,
+            run: (repository) => repository.recomputeScores(),
+            describeSuccess: (context, result) =>
+                context.l10n.jobRecomputeScoresOutcome(
+                  result.scannedCount,
+                  result.changedCount,
+                ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -243,32 +239,35 @@ class _Overview extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 24),
-        AdminCard(
-          title: context.l10n.governanceGapsTitle,
-          child: gaps.isEmpty
-              ? Text(
-                  context.l10n.governanceGapsNone,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                )
-              : Column(
-                  children: [
-                    for (final (label, count, path) in gaps)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(
-                          Icons.priority_high_rounded,
-                          color: context.semantics.warning,
-                        ),
-                        title: Text(label),
-                        trailing: Text(
-                          '$count',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        onTap: () => context.go(path),
-                      ),
-                  ],
+        if (gaps.isEmpty)
+          AdminCard(
+            title: context.l10n.governanceGapsTitle,
+            child: Text(
+              context.l10n.governanceGapsNone,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          )
+        else ...[
+          LooktaRowGroup(
+            label: context.l10n.governanceGapsTitle,
+            children: [
+              for (final (label, count, path) in gaps)
+                LooktaRow(
+                  icon: Icons.priority_high_rounded,
+                  title: label,
+                  trailing: LooktaBadge(
+                    label: '$count',
+                    background: context.semantics.warning.withValues(
+                      alpha: 0.18,
+                    ),
+                    foreground: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  onTap: () => context.go(path),
                 ),
-        ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
         AdminCard(
           title: context.l10n.catalogueShapeTitle,
           child: Wrap(
@@ -341,20 +340,16 @@ class ReviewQueueTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final age = product.waitingFor;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        title: Text(product.titleAr),
-        subtitle: Text(
-          [
-            product.ownerName,
-            product.categoryName,
-            if (age != null) context.l10n.waitingForHours(age.inHours),
-          ].where((part) => part.isNotEmpty).join(' · '),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push('/admin/review/${product.id}'),
-      ),
+    // A row of the queue rather than a card of its own: eight submissions are
+    // one list to work through, not eight things to consider separately.
+    return LooktaRow(
+      title: product.titleAr,
+      subtitle: [
+        product.ownerName,
+        product.categoryName,
+        if (age != null) context.l10n.waitingForHours(age.inHours),
+      ].where((part) => part.isNotEmpty).join(' · '),
+      onTap: () => context.push('/admin/review/${product.id}'),
     );
   }
 }

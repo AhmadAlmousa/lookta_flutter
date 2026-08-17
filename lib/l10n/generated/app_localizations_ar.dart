@@ -886,6 +886,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountTools => 'أدوات الحساب';
 
   @override
+  String get workspaces => 'مساحات العمل';
+
+  @override
   String get notifications => 'الإشعارات';
 
   @override

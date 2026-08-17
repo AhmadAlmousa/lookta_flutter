@@ -890,6 +890,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountTools => 'Account tools';
 
   @override
+  String get workspaces => 'Workspaces';
+
+  @override
   String get notifications => 'Notifications';
 
   @override

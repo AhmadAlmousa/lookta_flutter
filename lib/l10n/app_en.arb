@@ -499,6 +499,10 @@
   "countryBH": "Bahrain",
   "countryKW": "Kuwait",
   "accountTools": "Account tools",
+  "workspaces": "Workspaces",
+  "@workspaces": {
+    "description": "Group label above the curator and administrator console links on Profile."
+  },
   "notifications": "Notifications",
   "notificationsEmptyTitle": "Nothing to read yet",
   "notificationsEmptyBody": "Product, saved-search, and watchlist updates arrive here.",
@@ -705,9 +709,15 @@
   "variantsRefreshed": "{added, plural, =0{No new options.} =1{One option added.} other{{added} options added.}} {removed, plural, =0{}=1{One option is no longer sold.} other{{removed} options are no longer sold.}} {withImage, plural, =0{The seller publishes no photograph for any option.} =1{One option now has its own photograph.} other{{withImage} options now have their own photographs.}}",
   "@variantsRefreshed": {
     "placeholders": {
-      "added": { "type": "int" },
-      "removed": { "type": "int" },
-      "withImage": { "type": "int" }
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      },
+      "withImage": {
+        "type": "int"
+      }
     }
   },
   "variantsUnchanged": "The source lists the same options it already had.",
@@ -1549,7 +1559,6 @@
   "showViewAll": "\"View all\" link",
   "marketLabel": "Market",
   "marketDefault": "Default (every market)",
-  "revisionHistory": "Revision history",
   "revisionRestore": "Restore",
   "revisionRestored": "Revision copied into the draft. Nothing is published yet.",
   "revisionPublishedAt": "Published {date}",

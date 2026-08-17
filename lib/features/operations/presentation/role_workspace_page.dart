@@ -547,81 +547,101 @@ class _DestinationList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final prefix = role == WorkspaceRole.curator ? '/curator' : '/admin';
     // The administrator list is long and its destinations sound alike, so it
-    // is grouped. The curator list carries no group names and renders flat.
-    final headings = <int>{};
-    var lastGroup = '';
-    for (final (index, destination) in destinations.indexed) {
-      if (destination.group.isNotEmpty && destination.group != lastGroup) {
-        headings.add(index);
-        lastGroup = destination.group;
-      }
+    // is grouped. The curator list carries no group names and renders as one
+    // group. Either way each group is a single surface with hairlines between
+    // its rows, as the boards draw the workspace's own tool list — twenty-six
+    // separately outlined tiles was the console's loudest screen.
+    final groups = <String, List<_WorkspaceDestination>>{};
+    for (final destination in destinations) {
+      groups.putIfAbsent(destination.group, () => []).add(destination);
     }
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        for (final (index, destination) in destinations.indexed) ...[
-          if (headings.contains(index))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
-              child: Text(
-                destination.group,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
+        for (final entry in groups.entries)
           Padding(
-            padding: const EdgeInsets.only(bottom: 5),
-            child: AnimatedContainer(
-              duration: context.motion.medium,
-              curve: context.motion.spatial,
-              decoration: BoxDecoration(
-                color: activeDestination == destination.path
-                    ? Theme.of(context).colorScheme.secondaryContainer
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(
-                  activeDestination == destination.path
-                      ? context.shapes.large
-                      : context.shapes.extraExtraLarge,
-                ),
-              ),
-              child: Material(
-                type: MaterialType.transparency,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(context.shapes.large),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  selected: activeDestination == destination.path,
-                  selectedColor: Theme.of(
-                    context,
-                  ).colorScheme.onSecondaryContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(context.shapes.large),
+            padding: const EdgeInsets.only(bottom: 20),
+            child: LooktaRowGroup(
+              label: entry.key.isEmpty ? null : entry.key,
+              children: [
+                for (final destination in entry.value)
+                  _DestinationRow(
+                    role: role,
+                    destination: destination,
+                    selected: activeDestination == destination.path,
                   ),
-                  horizontalTitleGap: 12,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                  leading: Icon(destination.icon),
-                  title: Text(destination.label, softWrap: true),
-                  onTap: () {
-                    // In the drawer the list sits above the content it is about to
-                    // change, so it has to get out of the way itself.
-                    if (Scaffold.maybeOf(context)?.isEndDrawerOpen ?? false) {
-                      Navigator.of(context).pop();
-                    }
-                    final path = destination.path == 'dashboard'
-                        ? prefix
-                        : '$prefix/${destination.path}';
-                    context.go(path);
-                  },
-                ),
-              ),
+              ],
             ),
           ),
-        ],
       ],
+    );
+  }
+}
+
+class _DestinationRow extends StatelessWidget {
+  const _DestinationRow({
+    required this.role,
+    required this.destination,
+    required this.selected,
+  });
+
+  final WorkspaceRole role;
+  final _WorkspaceDestination destination;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final prefix = role == WorkspaceRole.curator ? '/curator' : '/admin';
+    // Selection is the row's own fill inside the group, so the container keeps
+    // its shape and only the active row changes colour.
+    return AnimatedContainer(
+      duration: context.motion.effective(context, context.motion.short),
+      curve: context.motion.standard,
+      color: selected ? scheme.secondaryContainer : Colors.transparent,
+      child: Semantics(
+        selected: selected,
+        child: InkWell(
+          onTap: () {
+            // In the drawer the list sits above the content it is about to
+            // change, so it has to get out of the way itself.
+            if (Scaffold.maybeOf(context)?.isEndDrawerOpen ?? false) {
+              Navigator.of(context).pop();
+            }
+            final path = destination.path == 'dashboard'
+                ? prefix
+                : '$prefix/${destination.path}';
+            context.go(path);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Icon(
+                  destination.icon,
+                  size: 22,
+                  color: selected
+                      ? scheme.onSecondaryContainer
+                      : scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    destination.label,
+                    softWrap: true,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: selected
+                          ? scheme.onSecondaryContainer
+                          : scheme.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

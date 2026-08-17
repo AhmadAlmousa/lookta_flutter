@@ -66,7 +66,6 @@ abstract final class LooktaTheme {
     final selectedShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(_shapes.large),
     );
-    final cardShape = _shapes.card;
     final statefulControlShape =
         WidgetStateProperty.resolveWith<OutlinedBorder>(
           (states) =>
@@ -121,13 +120,20 @@ abstract final class LooktaTheme {
           color: colorScheme.onSurface,
         ),
       ),
+      // Flat and on the same corner as every grouped container the expressive
+      // boards draw. Only the operational consoles use a bare `Card`, and a
+      // console screen is a dozen of them: lifted, tighter-cornered cards on a
+      // lower surface made each one a separate object competing to be read
+      // first, beside the grouped surfaces around them.
       cardTheme: CardThemeData(
-        elevation: 1,
+        elevation: 0,
         margin: EdgeInsets.zero,
-        color: colorScheme.surfaceContainerLow,
+        color: colorScheme.surfaceContainer,
         surfaceTintColor: Colors.transparent,
         shadowColor: colorScheme.shadow,
-        shape: cardShape,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_shapes.extraLarge),
+        ),
       ),
       dividerTheme: DividerThemeData(
         color: colorScheme.outlineVariant,

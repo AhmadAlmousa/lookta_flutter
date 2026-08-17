@@ -149,3 +149,6 @@ app.*.symbols
 # Build artifacts kept out of history (debug APKs are ~96 MB).
 artifacts/
 node_modules/
+
+# Downloaded Claude Design board, kept for reference but not tracked.
+references/Material 3 expressive redesign/
