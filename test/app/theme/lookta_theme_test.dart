@@ -120,6 +120,19 @@ void main() {
     expect(light.textTheme.bodyLarge?.fontFamily, 'Roboto');
   });
 
+  test('text selection draws in the app palette in both brightnesses', () {
+    // Left unset, the caret, the drag handles and the selection highlight
+    // fall back to Flutter's defaults instead of the generated scheme.
+    for (final theme in [LooktaTheme.light, LooktaTheme.dark]) {
+      final selection = theme.textSelectionTheme;
+      final primary = theme.colorScheme.primary;
+
+      expect(selection.cursorColor, primary);
+      expect(selection.selectionHandleColor, primary);
+      expect(selection.selectionColor, primary.withValues(alpha: 0.30));
+    }
+  });
+
   test('theme extensions compare by value', () {
     // `ThemeData.==` compares extensions by value, so an extension left on
     // identity equality would defeat the caching above the moment any caller

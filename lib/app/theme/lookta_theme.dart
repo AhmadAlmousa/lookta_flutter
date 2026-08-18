@@ -132,6 +132,11 @@ abstract final class LooktaTheme {
       focusColor: colorScheme.primary.withValues(alpha: 0.10),
       hoverColor: colorScheme.onSurface.withValues(alpha: 0.08),
       splashColor: colorScheme.onSurface.withValues(alpha: 0.10),
+      textSelectionTheme: TextSelectionThemeData(
+        selectionColor: colorScheme.primary.withValues(alpha: 0.30),
+        selectionHandleColor: colorScheme.primary,
+        cursorColor: colorScheme.primary,
+      ),
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       pageTransitionsTheme: const PageTransitionsTheme(

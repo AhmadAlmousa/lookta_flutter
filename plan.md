@@ -5481,6 +5481,11 @@ text in 34 places, with explicit breakpoints at 1.35, 1.5, 1.6, 1.8, 2.0 and
 2.4. Its plan therefore measures first and caps only what is proven to break,
 because a blanket clamp would delete working accessibility support.
 
+Executed so far, one commit each: `selection-color` — the single `ThemeData`
+now carries a `textSelectionTheme`, so the caret, the drag handles and the
+selection highlight take the generated primary in both brightnesses instead
+of Flutter's defaults, and a theme test holds that.
+
 ## Delivery order
 
 Work in the phases below in order. A phase is complete only when its checks
