@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Material 3 Expressive motion tokens shared across the application.
@@ -233,6 +234,33 @@ class LooktaSemanticColors extends ThemeExtension<LooktaSemanticColors> {
           Color.lerp(curatorSignal, other.curatorSignal, t) ?? curatorSignal,
     );
   }
+
+  // Value equality is what keeps a rebuilt theme *equal* to the one it
+  // replaces. `ThemeData.==` compares its extensions by value, so an extension
+  // that falls back to identity makes every freshly built `ThemeData` unequal
+  // to the last one — which starts a `MaterialApp` theme animation on every
+  // root rebuild and rebuilds every widget that reads the theme, for its whole
+  // duration.
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LooktaSemanticColors &&
+          other.success == success &&
+          other.warning == warning &&
+          other.positiveSignal == positiveSignal &&
+          other.orderSignal == orderSignal &&
+          other.marketplaceRatingSignal == marketplaceRatingSignal &&
+          other.curatorSignal == curatorSignal;
+
+  @override
+  int get hashCode => Object.hash(
+    success,
+    warning,
+    positiveSignal,
+    orderSignal,
+    marketplaceRatingSignal,
+    curatorSignal,
+  );
 }
 
 /// Material elevation shadows matching the reference design boards.
@@ -290,6 +318,26 @@ class LooktaElevation extends ThemeExtension<LooktaElevation> {
       level5: BoxShadow.lerpList(level5, other.level5, t) ?? level5,
     );
   }
+
+  /// See the note on [LooktaSemanticColors.==].
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LooktaElevation &&
+          listEquals(other.level1, level1) &&
+          listEquals(other.level2, level2) &&
+          listEquals(other.level3, level3) &&
+          listEquals(other.level4, level4) &&
+          listEquals(other.level5, level5);
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAll(level1),
+    Object.hashAll(level2),
+    Object.hashAll(level3),
+    Object.hashAll(level4),
+    Object.hashAll(level5),
+  );
 }
 
 /// Convenient access to Lookta's expressive theme extensions.

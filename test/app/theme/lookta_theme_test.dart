@@ -84,6 +84,60 @@ void main() {
     expect(shapes.extraLarge, 28);
     expect(shapes.extraExtraLarge, 48);
   });
+
+  test('the same inputs return the same theme instance', () {
+    // `MaterialApp` animates between two themes it finds unequal, rebuilding
+    // every widget that reads the theme on every frame of that animation. This
+    // theme can never compare equal to a rebuilt copy of itself, because the
+    // button themes carry `WidgetStateProperty.resolveWith` closures and
+    // closures compare by identity. Returning the same instance is what keeps
+    // a root rebuild from costing half a second of full-tree rebuilds.
+    final scheme = LooktaTheme.fallbackSchemes.light;
+    final first = LooktaTheme.build(colorScheme: scheme, languageCode: 'en');
+    final second = LooktaTheme.build(colorScheme: scheme, languageCode: 'en');
+
+    expect(identical(first, second), isTrue);
+    expect(first, second);
+  });
+
+  test('a different palette or language is still a different theme', () {
+    final light = LooktaTheme.build(
+      colorScheme: LooktaTheme.fallbackSchemes.light,
+      languageCode: 'en',
+    );
+    final dark = LooktaTheme.build(
+      colorScheme: LooktaTheme.fallbackSchemes.dark,
+      languageCode: 'en',
+    );
+    final arabic = LooktaTheme.build(
+      colorScheme: LooktaTheme.fallbackSchemes.light,
+      languageCode: 'ar',
+    );
+
+    expect(light.brightness, Brightness.light);
+    expect(dark.brightness, Brightness.dark);
+    expect(arabic.textTheme.bodyLarge?.fontFamily, 'Noto Sans Arabic');
+    expect(light.textTheme.bodyLarge?.fontFamily, 'Roboto');
+  });
+
+  test('theme extensions compare by value', () {
+    // `ThemeData.==` compares extensions by value, so an extension left on
+    // identity equality would defeat the caching above the moment any caller
+    // rebuilt one.
+    final scheme = LooktaTheme.fallbackSchemes.light;
+    final theme = LooktaTheme.build(colorScheme: scheme, languageCode: 'en');
+    final semantics = theme.extension<LooktaSemanticColors>()!;
+    final elevation = theme.extension<LooktaElevation>()!;
+
+    expect(semantics, semantics.copyWith());
+    expect(semantics.hashCode, semantics.copyWith().hashCode);
+    expect(elevation, elevation.copyWith());
+    expect(elevation.hashCode, elevation.copyWith().hashCode);
+    expect(
+      semantics,
+      isNot(semantics.copyWith(success: const Color(0xFF00FF00))),
+    );
+  });
 }
 
 double _contrast(Color foreground, Color background) {

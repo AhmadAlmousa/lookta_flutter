@@ -47,8 +47,42 @@ abstract final class LooktaTheme {
   /// Returns paired content colors sampled from Lookta's editorial hero.
   static LooktaColorSchemes editorialContentSchemes() => fallbackSchemes;
 
+  /// Themes already built, keyed by the inputs that decide them.
+  ///
+  /// The root widget rebuilds whenever any app-wide provider settles, and each
+  /// rebuild asks for the light and the dark theme again. Returning the same
+  /// instance is not merely a saving on construction: `MaterialApp` animates
+  /// between two themes that are not equal, and a theme carrying
+  /// `WidgetStateProperty.resolveWith` closures can never *be* equal to a
+  /// freshly built one, because closures compare by identity. Without this,
+  /// every root rebuild started a 500ms animation that rebuilt every widget
+  /// reading the theme on every frame of it.
+  ///
+  /// Only a handful of combinations are ever live — two brightnesses, two
+  /// languages, and whichever palette the wallpaper supplies — but a wallpaper
+  /// change produces new ones, so the cache is dropped rather than grown past
+  /// a size that could only mean palettes are still arriving.
+  static final Map<(ColorScheme, String), ThemeData> _cache = {};
+
   /// Builds the complete expressive theme around [colorScheme].
   static ThemeData build({
+    required ColorScheme colorScheme,
+    required String languageCode,
+  }) {
+    final key = (colorScheme, languageCode);
+    if (_cache[key] case final cached?) {
+      return cached;
+    }
+    if (_cache.length >= 8) {
+      _cache.clear();
+    }
+    return _cache[key] = _build(
+      colorScheme: colorScheme,
+      languageCode: languageCode,
+    );
+  }
+
+  static ThemeData _build({
     required ColorScheme colorScheme,
     required String languageCode,
   }) {

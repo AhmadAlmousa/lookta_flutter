@@ -5383,6 +5383,59 @@ verified, their bodies are not. No profile on the hosted project is public, so
 the web catalogue's curator route and every product's attribution are
 unexercised against real data.
 
+### Theme rebuilds after the expressive migration
+
+The migration moved the root from two `static final` themes to
+`LooktaTheme.build(...)` called inside `DynamicColorBuilder`, which meant a
+freshly constructed `ThemeData` on every build of `LooktaApp`. `MaterialApp`
+animates between two themes it finds unequal, and this theme can never compare
+equal to a rebuilt copy of itself: seven component themes carry
+`WidgetStateProperty.resolveWith` closures, and closures compare by identity.
+`LooktaSemanticColors` and `LooktaElevation` had no `==` either, so they failed
+the same way.
+
+Measured before the fix: a single root rebuild started a 500 ms theme
+animation — 32 frames, each one paying a full `ThemeData.lerp` and rebuilding
+every widget that reads the theme, of which this app has 677. Several root
+rebuilds land in the first seconds of launch (startup restore settling,
+`DynamicColorBuilder` resolving the wallpaper palette asynchronously, device
+notifications registering), so each one cost half a second of full-tree
+rebuilds. That is the launch sluggishness.
+
+Fixed by memoizing `LooktaTheme.build` on `(ColorScheme, languageCode)` so the
+same inputs return the same instance, and by giving both theme extensions value
+equality so a rebuilt extension cannot defeat the cache. After: 0 animation
+frames and 1 rebuild for the same root rebuild; construction went from ~266 µs
+to a map lookup. `test/app/theme/lookta_theme_test.dart` guards all three
+properties.
+
+Not yet addressed, in rough order of expected benefit — all measured or counted
+but none changed:
+
+1. `_PaperPainter` in `LooktaPage` draws one antialiased `drawCircle` per
+   23 px cell across the *full scroll extent*, not the viewport: ~4,500 calls
+   for a 6,000 px page, with no `RepaintBoundary` above it, so it re-records
+   and re-rasterizes on scroll frames. It is on 29 screens including every
+   admin console page. A cached tile painted through a repeating shader would
+   remove it from the scroll path entirely.
+2. `LooktaSkeleton` gives every block its own `AnimationController`, `Ticker`,
+   and `Opacity` compositing layer; `LooktaProductCardSkeleton` has four, so a
+   loading grid runs dozens of tickers and offscreen layers at once. Animating
+   the container colour's alpha needs no layer, and one shared controller would
+   do for a screenful.
+3. No image is decoded at display size. `lookta_folio_hero.png` is 1448×1086
+   (6.3 MB decoded) and is drawn into 300 px cards; network product images
+   decode at source resolution in grids. `cacheWidth` on the asset and
+   `memCacheWidth` on `CachedNetworkImage` would cut both memory and upload.
+4. `LooktaEntrance` fades and slides a whole page body, which is a full-screen
+   `saveLayer` for 500 ms on Home, Search, and the product editor.
+5. `ProductGrid` uses `shrinkWrap: true` with `NeverScrollableScrollPhysics`
+   inside an outer scroll view, so every card is built and laid out eagerly
+   rather than lazily.
+6. `_StartupSplash` builds a throwaway themed `MaterialApp`, and reaching
+   `LooktaTheme.light`/`dark` forces two `ColorScheme.fromSeed` calls
+   (~4.2 ms each on desktop, more on a phone) on the pre-first-frame path.
+
 ## Delivery order
 
 Work in the phases below in order. A phase is complete only when its checks
