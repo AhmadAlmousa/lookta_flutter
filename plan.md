@@ -5409,30 +5409,48 @@ frames and 1 rebuild for the same root rebuild; construction went from ~266 µs
 to a map lookup. `test/app/theme/lookta_theme_test.dart` guards all three
 properties.
 
-Not yet addressed, in rough order of expected benefit — all measured or counted
-but none changed:
+The paper background and the loading skeletons were the next two, and both are
+now fixed.
 
-1. `_PaperPainter` in `LooktaPage` draws one antialiased `drawCircle` per
-   23 px cell across the *full scroll extent*, not the viewport: ~4,500 calls
-   for a 6,000 px page, with no `RepaintBoundary` above it, so it re-records
-   and re-rasterizes on scroll frames. It is on 29 screens including every
-   admin console page. A cached tile painted through a repeating shader would
-   remove it from the scroll path entirely.
-2. `LooktaSkeleton` gives every block its own `AnimationController`, `Ticker`,
-   and `Opacity` compositing layer; `LooktaProductCardSkeleton` has four, so a
-   loading grid runs dozens of tickers and offscreen layers at once. Animating
-   the container colour's alpha needs no layer, and one shared controller would
-   do for a screenful.
-3. No image is decoded at display size. `lookta_folio_hero.png` is 1448×1086
+`_PaperPainter` in `LooktaPage` drew one antialiased `drawCircle` per 23 px
+cell across the *full scroll extent* rather than the viewport — roughly 4,500
+calls for a 6,000 px page, re-recorded on every scroll frame, on 29 screens
+including every admin console page. A `RepaintBoundary` is the wrong answer
+here because the painter is inside the scrollable content, so isolating it
+would allocate a layer the height of the whole page. Instead the grid repeats
+exactly every 46 px in both axes (rows alternate their horizontal phase), so
+one 46×46 tile is rasterized at device resolution and drawn through an
+`ImageShader` with `TileMode.repeated`. The painter is now a single `drawRect`,
+and the tile is cached app-wide on `(colour, devicePixelRatio)` — both of which
+change only on a theme or display change. Verified against the original loop by
+rendering both and comparing pixels: at device pixel ratios 2 and 3 every lit
+pixel matches, and total ink differs by 1–3.4% from the tile resample.
+
+`LooktaSkeleton` gave every block its own `AnimationController`, `Ticker`, and
+`Opacity` compositing layer; `LooktaProductCardSkeleton` contains four, so a
+loading grid ran dozens of tickers and offscreen layers at once. Every block
+shows the same value, so they now share one process-wide ticker that runs only
+while something is listening, and the pulse animates the fill colour's alpha
+instead of wrapping the block in an `Opacity` — the same result with no layer.
+`LooktaSkeleton` is a `StatelessWidget` again; reduced motion and an offscreen
+`TickerMode` are honoured by listening to a held-still notifier instead, which
+also leaves the shared ticker stopped. Three product-card skeletons — twelve
+blocks — now cost one transient callback instead of twelve, guarded by a test
+in `test/shared/widgets/lookta_widgets_test.dart`.
+
+Still not addressed, in rough order of expected benefit — all measured or
+counted but none changed:
+
+1. No image is decoded at display size. `lookta_folio_hero.png` is 1448×1086
    (6.3 MB decoded) and is drawn into 300 px cards; network product images
    decode at source resolution in grids. `cacheWidth` on the asset and
    `memCacheWidth` on `CachedNetworkImage` would cut both memory and upload.
-4. `LooktaEntrance` fades and slides a whole page body, which is a full-screen
+2. `LooktaEntrance` fades and slides a whole page body, which is a full-screen
    `saveLayer` for 500 ms on Home, Search, and the product editor.
-5. `ProductGrid` uses `shrinkWrap: true` with `NeverScrollableScrollPhysics`
+3. `ProductGrid` uses `shrinkWrap: true` with `NeverScrollableScrollPhysics`
    inside an outer scroll view, so every card is built and laid out eagerly
    rather than lazily.
-6. `_StartupSplash` builds a throwaway themed `MaterialApp`, and reaching
+4. `_StartupSplash` builds a throwaway themed `MaterialApp`, and reaching
    `LooktaTheme.light`/`dark` forces two `ColorScheme.fromSeed` calls
    (~4.2 ms each on desktop, more on a phone) on the pre-first-frame path.
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
 import 'package:lookta/core/domain/money.dart';
@@ -121,6 +122,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LooktaSkeleton), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a wall of skeletons costs one ticker and no opacity layer', (
+    tester,
+  ) async {
+    final idleCallbacks = SchedulerBinding.instance.transientCallbackCount;
+    await tester.pumpWidget(
+      const _LocalizedHarness(
+        child: SizedBox(
+          width: 320,
+          height: 900,
+          child: Column(
+            children: [
+              Expanded(child: LooktaProductCardSkeleton()),
+              Expanded(child: LooktaProductCardSkeleton()),
+              Expanded(child: LooktaProductCardSkeleton()),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(LooktaSkeleton), findsNWidgets(12));
+    expect(
+      find.descendant(
+        of: find.byType(LooktaProductCardSkeleton).first,
+        matching: find.byType(Opacity),
+      ),
+      findsNothing,
+    );
+    expect(
+      SchedulerBinding.instance.transientCallbackCount - idleCallbacks,
+      1,
+      reason: 'every block shares one ticker',
+    );
+
+    Color fill() =>
+        (tester
+                    .widget<DecoratedBox>(
+                      find
+                          .descendant(
+                            of: find.byType(LooktaSkeleton).first,
+                            matching: find.byType(DecoratedBox),
+                          )
+                          .first,
+                    )
+                    .decoration
+                as BoxDecoration)
+            .color!;
+
+    final before = fill();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(fill().a, isNot(closeTo(before.a, 0.01)));
+
+    await tester.pumpWidget(const SizedBox());
+    expect(
+      SchedulerBinding.instance.transientCallbackCount,
+      idleCallbacks,
+      reason: 'the shared ticker stops once nothing is loading',
+    );
   });
 }
 

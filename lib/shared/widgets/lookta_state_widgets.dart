@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../app/theme/lookta_tokens.dart';
 import '../../l10n/l10n.dart';
@@ -259,8 +261,70 @@ class LooktaRetryButton extends StatelessWidget {
   }
 }
 
+/// Shared pulse for every skeleton on screen.
+///
+/// A loading grid holds dozens of skeleton blocks at once and they all show the
+/// same value, so one ticker feeds them all rather than each block owning an
+/// [AnimationController] and a [Ticker] of its own. It runs only while at least
+/// one block is listening.
+class _SkeletonPulse extends ChangeNotifier implements ValueListenable<double> {
+  _SkeletonPulse._();
+
+  /// Value shown where the pulse is held still.
+  static const double resting = 0.58;
+
+  static const double _dimmest = 0.42;
+  static const double _brightest = 0.78;
+  static const int _halfPeriodMicroseconds = 1100 * 1000;
+
+  static final _SkeletonPulse instance = _SkeletonPulse._();
+
+  late final Ticker _ticker = Ticker(_onTick);
+
+  double _value = resting;
+
+  @override
+  double get value => _value;
+
+  @override
+  void addListener(VoidCallback listener) {
+    super.addListener(listener);
+    if (!_ticker.isActive) {
+      _ticker.start();
+    }
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    super.removeListener(listener);
+    if (!hasListeners) {
+      _ticker.stop();
+      _value = resting;
+    }
+  }
+
+  void _onTick(Duration elapsed) {
+    final phase =
+        elapsed.inMicroseconds %
+        (_halfPeriodMicroseconds * 2) /
+        _halfPeriodMicroseconds;
+    final progress = phase <= 1 ? phase : 2 - phase;
+    _value = _dimmest + (_brightest - _dimmest) * progress;
+    notifyListeners();
+  }
+}
+
+/// Held-still stand-in for [_SkeletonPulse], used where motion is unwanted.
+///
+/// Listening to a notifier that never notifies keeps the animated and the
+/// static case on one code path, and leaves the shared ticker stopped when
+/// every visible block asks to be still.
+final ValueNotifier<double> _stillPulse = ValueNotifier<double>(
+  _SkeletonPulse.resting,
+);
+
 /// Gentle composition-preserving loading placeholder.
-class LooktaSkeleton extends StatefulWidget {
+class LooktaSkeleton extends StatelessWidget {
   /// Creates a skeleton block.
   const LooktaSkeleton({
     this.width,
@@ -283,67 +347,27 @@ class LooktaSkeleton extends StatefulWidget {
   final bool expand;
 
   @override
-  State<LooktaSkeleton> createState() => _LooktaSkeletonState();
-}
-
-class _LooktaSkeletonState extends State<LooktaSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  bool? _animationsDisabled;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-      lowerBound: 0.42,
-      upperBound: 0.78,
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final disabled = MediaQuery.disableAnimationsOf(context);
-    if (_animationsDisabled == disabled) {
-      return;
-    }
-    _animationsDisabled = disabled;
-    if (disabled) {
-      _controller
-        ..stop()
-        ..value = 0.58;
-    } else {
-      _controller.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final animate =
+        TickerMode.valuesOf(context).enabled &&
+        !MediaQuery.disableAnimationsOf(context);
+    final color = Theme.of(context).colorScheme.surfaceContainer;
     return Semantics(
       label: context.l10n.contentLoading,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) =>
-            Opacity(opacity: _controller.value, child: child),
-        child: Container(
-          width: widget.expand && widget.width == null
-              ? double.infinity
-              : widget.width,
-          height: widget.expand && widget.height == null
-              ? double.infinity
-              : widget.height,
+      child: ValueListenableBuilder<double>(
+        valueListenable: animate ? _SkeletonPulse.instance : _stillPulse,
+        // Fading the fill colour reads the same as fading the block, and
+        // unlike an [Opacity] it needs no compositing layer per block.
+        builder: (context, pulse, child) => DecoratedBox(
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            borderRadius: widget.borderRadius,
+            color: color.withValues(alpha: pulse),
+            borderRadius: borderRadius,
           ),
+          child: child,
+        ),
+        child: SizedBox(
+          width: expand && width == null ? double.infinity : width,
+          height: expand && height == null ? double.infinity : height,
         ),
       ),
     );
