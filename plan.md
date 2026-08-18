@@ -5454,6 +5454,33 @@ counted but none changed:
    `LooktaTheme.light`/`dark` forces two `ColorScheme.fromSeed` calls
    (~4.2 ms each on desktop, more on a phone) on the pre-first-frame path.
 
+## Interaction-detail review
+
+A `flutter-improve-design` pass scanned `lib/` against that skill's rule
+catalogue. Rules the app already satisfies: network images fade in behind a
+skeleton with a subtle failure state, every image has its box before the bytes
+arrive, numbers and dates go through the shared locale-aware formatters in
+`lib/core/foundation/latin_digits.dart`, tap targets are sized, and Home's
+scrolling content is inset below the status bar. The web, desktop and iOS
+rules do not apply: this app targets Android only, and the repository's `web/`
+folder is the separate Next.js site rather than a Flutter web target.
+
+Twenty-one rules it does not satisfy are written up as executable plans in
+`docs/improvements/design/`, one document per finding, each carrying its
+current-code excerpts, exact target code, and its own checks. They are
+independent of one another and of this phase order; execute them one at a
+time. Seventeen need no new dependency. The four that do are
+`show-app-version` and `in-app-changelog` (`package_info_plus`, plus
+`pub_semver` for the second) and `adaptive-sheet-route`
+(`stupid_simple_sheet`) — that last one is written to evaluate the package on
+one sheet first and revert if the Android result is not clearly better.
+
+One finding is deliberately not a straight fix. The catalogue wants an
+app-wide text-scale clamp, typically x1.1; this app instead *adapts* to large
+text in 34 places, with explicit breakpoints at 1.35, 1.5, 1.6, 1.8, 2.0 and
+2.4. Its plan therefore measures first and caps only what is proven to break,
+because a blanket clamp would delete working accessibility support.
+
 ## Delivery order
 
 Work in the phases below in order. A phase is complete only when its checks
