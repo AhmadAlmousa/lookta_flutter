@@ -77,7 +77,7 @@ void main() {
       await recorder.recordLocation(location);
     }
 
-    check(sent).isEmpty();
+    check(sent).isEmpty;
   });
 
   test('a guest visit carries the shared anonymous session', () async {
@@ -89,6 +89,6 @@ void main() {
   test('a signed-in visit carries no anonymous session', () async {
     await recorderFor(isSignedIn: true).recordLocation('/');
 
-    check(sent.single.anonymousSessionId).isNull();
+    check(sent.single.anonymousSessionId).isNull;
   });
 }

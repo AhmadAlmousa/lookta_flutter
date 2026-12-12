@@ -19,7 +19,7 @@ _CatalogItem _$CatalogItemFromJson(Map<String, dynamic> json) => _CatalogItem(
   positiveFeedback: (json['positiveFeedback'] as num?)?.toInt(),
   thirtyDayOrders: (json['thirtyDayOrders'] as num?)?.toInt(),
   curatorRating: _$JsonConverterFromJson<double, CuratorRating>(
-    json['curatorRating'],
+    (json['curatorRating'] as num?)?.toDouble(),
     const CuratorRatingJsonConverter().fromJson,
   ),
   categoryId: json['categoryId'] as String? ?? '',

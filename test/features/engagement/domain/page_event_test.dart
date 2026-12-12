@@ -154,28 +154,28 @@ void main() {
         check(
           resolvePageVisit(location),
           because: '$location must not be counted',
-        ).isNull();
+        ).isNull;
       }
     });
 
     test('a slug route carries no identifier', () {
       // `entity_id` is a uuid column, so a slug would be rejected outright.
-      check(resolvePageVisit('/product/a-lovely-lamp')!.entityId).isNull();
-      check(resolvePageVisit('/category/lighting')!.entityId).isNull();
-      check(resolvePageVisit('/collection/winter')!.entityId).isNull();
-      check(resolvePageVisit('/campaign/eid')!.entityId).isNull();
+      check(resolvePageVisit('/product/a-lovely-lamp')!.entityId).isNull;
+      check(resolvePageVisit('/category/lighting')!.entityId).isNull;
+      check(resolvePageVisit('/collection/winter')!.entityId).isNull;
+      check(resolvePageVisit('/campaign/eid')!.entityId).isNull;
     });
 
     test('the curator route carries its identifier', () {
       check(resolvePageVisit('/creator/$_curator')!.entityId).equals(_curator);
-      check(resolvePageVisit('/creator/not-a-uuid')!.entityId).isNull();
+      check(resolvePageVisit('/creator/not-a-uuid')!.entityId).isNull;
     });
 
     test('a query string is never read', () {
       final visit = resolvePageVisit('/search?q=winter%20coat');
 
       check(visit!.kind).equals(PageKind.search);
-      check(visit.entityId).isNull();
+      check(visit.entityId).isNull;
       check(visit.sessionKey).equals('search:');
     });
   });

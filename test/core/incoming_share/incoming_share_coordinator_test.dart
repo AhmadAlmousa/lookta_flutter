@@ -19,17 +19,17 @@ void main() {
         IncomingShareCoordinator.extractAliExpressUri(
           'https://user@aliexpress.com/item/1.html',
         ),
-      ).isNull();
+      ).isNull;
       check(
         IncomingShareCoordinator.extractAliExpressUri(
           'https://aliexpress.com:8443/item/1.html',
         ),
-      ).isNull();
+      ).isNull;
       check(
         IncomingShareCoordinator.extractAliExpressUri(
           'https://aliexpress.com.example.test/item/1.html',
         ),
-      ).isNull();
+      ).isNull;
     });
   });
 }

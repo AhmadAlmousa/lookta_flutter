@@ -11,7 +11,7 @@ void main() {
         translationCount: 1,
       );
 
-      check(warnings).isEmpty();
+      check(warnings).isEmpty;
     });
 
     test('each thin draft names its own reason', () {
@@ -35,7 +35,7 @@ void main() {
         translationCount: 1,
       );
 
-      check(warnings).not((it) => it.contains(SubmissionWarning.singleImage));
+      check(warnings).not(.it()..contains(SubmissionWarning.singleImage));
     });
   });
 }

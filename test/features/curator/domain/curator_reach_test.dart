@@ -15,7 +15,7 @@ void main() {
 
       // Three zeros read as a measurement of failure rather than an absence
       // of data, so the dashboard needs to tell the two apart.
-      check(reach.isEmpty).isTrue();
+      check(reach.isEmpty).isTrue;
     });
 
     test('per-product rows carry the slug the dashboard links with', () {
@@ -36,7 +36,7 @@ void main() {
         ],
       });
 
-      check(reach.isEmpty).isFalse();
+      check(reach.isEmpty).isFalse;
       check(reach.windowDays).equals(7);
       check(reach.products).length.equals(1);
       check(reach.products.first.slug).equals('quiet-lamp');
@@ -44,7 +44,7 @@ void main() {
     });
 
     test('an unreadable response reads as an empty window', () {
-      check(CuratorReach.fromJson(null).isEmpty).isTrue();
+      check(CuratorReach.fromJson(null).isEmpty).isTrue;
       check(CuratorReach.fromJson(<Object?>[]).views).equals(0);
     });
   });

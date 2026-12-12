@@ -69,7 +69,7 @@ void main() {
   test('answers to the outgoing template are dropped, not stranded', () async {
     // They are unanswerable by the new template and would still reach the
     // public specification read model, which joins every stored value.
-    check(await curator.fetchSpecs(product.id)).isNotEmpty();
+    check(await curator.fetchSpecs(product.id)).isNotEmpty;
 
     await curator.reclassifyProduct(
       productId: product.id,
@@ -77,7 +77,7 @@ void main() {
       categoryId: 'category-kettles',
     );
 
-    check(await curator.fetchSpecs(product.id)).isEmpty();
+    check(await curator.fetchSpecs(product.id)).isEmpty;
   });
 
   test('everything that is not the category survives the move', () async {
@@ -91,8 +91,8 @@ void main() {
     check(moved.descriptionAr).equals('وصف');
     check(moved.slug).equals('quiet-headphones-1005');
     check(moved.aliProductId).equals('1005');
-    check(await curator.fetchMedia(product.id)).isNotEmpty();
-    check(await curator.fetchRevisions(product.id)).isNotEmpty();
+    check(await curator.fetchMedia(product.id)).isNotEmpty;
+    check(await curator.fetchRevisions(product.id)).isNotEmpty;
   });
 
   test('a stale revision is refused, like any other write', () async {
@@ -112,8 +112,8 @@ void main() {
       categoryId: 'category-untemplated',
     );
 
-    check(moved.templateId).isNull();
-    check(await curator.fetchTemplateFields(moved.categoryId)).isEmpty();
-    check(await curator.fetchSpecs(product.id)).isEmpty();
+    check(moved.templateId).isNull;
+    check(await curator.fetchTemplateFields(moved.categoryId)).isEmpty;
+    check(await curator.fetchSpecs(product.id)).isEmpty;
   });
 }

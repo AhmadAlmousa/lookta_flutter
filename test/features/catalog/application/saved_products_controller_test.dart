@@ -38,7 +38,7 @@ void main() {
       check(second).deepEquals({productId});
       check(repository.mergeCalls).equals(1);
       check(repository.mergedIds).deepEquals({productId});
-      check(await database.readLikedProductIds()).isEmpty();
+      check(await database.readLikedProductIds()).isEmpty;
     },
   );
 
@@ -70,7 +70,7 @@ void main() {
         throwsA(isA<StateError>()),
       );
 
-      check(container.read(guestLikesProvider).requireValue).isEmpty();
+      check(container.read(guestLikesProvider).requireValue).isEmpty;
     },
   );
 
@@ -97,7 +97,7 @@ void main() {
 
       final products = await container.read(savedCatalogProvider.future);
 
-      check(products).single.has((item) => item.id, 'id').equals(product.id);
+      check(products).single.has('id', (item) => item.id).equals(product.id);
       check(repository.fetchProductCalls).equals(1);
     },
   );

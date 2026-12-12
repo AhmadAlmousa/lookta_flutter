@@ -64,11 +64,8 @@ void main() {
     check(
       claims,
       because: 'the app claims back before it is ever pressed',
-    ).isNotEmpty();
-    check(
-      claims.last,
-      because: 'the shopper shell asks before leaving',
-    ).isTrue();
+    ).isNotEmpty;
+    check(claims.last, because: 'the shopper shell asks before leaving').isTrue;
 
     // Switching branch rebuilds a nested navigator, which is the moment the
     // claim used to be dropped.
@@ -79,7 +76,7 @@ void main() {
     check(
       claims.last,
       because: 'a branch switch must not surrender back',
-    ).isTrue();
+    ).isTrue;
 
     // Home holds a continuously running animation, so this settles by frames
     // rather than by quiescence.
@@ -89,7 +86,7 @@ void main() {
     check(
       claims.last,
       because: 'returning home must not surrender back',
-    ).isTrue();
+    ).isTrue;
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump();

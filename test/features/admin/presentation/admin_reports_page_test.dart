@@ -40,7 +40,7 @@ void main() {
       // Never having subscribed is the ordinary first visit to the screen.
       check(
         ReportSubscription.readReply(<String, Object?>{'subscription': null}),
-      ).isNull();
+      ).isNull;
     });
 
     test('a monthly schedule carries no weekday', () {
@@ -51,7 +51,7 @@ void main() {
       check(subscription.frequency).equals(ReportFrequency.monthly);
       // Null rather than a stale day: the row does not use one, and keeping
       // a value would make it read as though it meant something.
-      check(subscription.weekday).isNull();
+      check(subscription.weekday).isNull;
     });
 
     test('a schedule that has never fired is not the same as inactive', () {
@@ -59,8 +59,8 @@ void main() {
         'subscription': _row(),
       })!;
 
-      check(never.hasSent).isFalse();
-      check(never.isActive).isTrue();
+      check(never.hasSent).isFalse;
+      check(never.isActive).isTrue;
     });
 
     test('an unknown delivery mode falls back to the column default', () {

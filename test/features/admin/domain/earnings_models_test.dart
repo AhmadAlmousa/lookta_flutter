@@ -127,7 +127,7 @@ void main() {
       final earnings = AffiliateEarnings.fromJson(_earnings());
 
       check(earnings.windowDays).equals(365);
-      check(earnings.isEmpty).isFalse();
+      check(earnings.isEmpty).isFalse;
       check(earnings.totals.orders).equals(4);
       check(earnings.totals.settledOrders).equals(1);
       check(earnings.totals.invalidOrders).equals(1);
@@ -140,13 +140,13 @@ void main() {
     test('an empty response is empty rather than an exception', () {
       final earnings = AffiliateEarnings.fromJson(null);
 
-      check(earnings.isEmpty).isTrue();
+      check(earnings.isEmpty).isTrue;
       check(earnings.windowDays).equals(365);
       check(earnings.totals.orders).equals(0);
-      check(earnings.totals.paidAmount).isEmpty();
-      check(earnings.monthly).isEmpty();
-      check(earnings.topProducts).isEmpty();
-      check(earnings.topCurators).isEmpty();
+      check(earnings.totals.paidAmount).isEmpty;
+      check(earnings.monthly).isEmpty;
+      check(earnings.topProducts).isEmpty;
+      check(earnings.topCurators).isEmpty;
     });
 
     test('an unknown server key is ignored, not fatal', () {
@@ -168,10 +168,10 @@ void main() {
         'totals': <String, Object?>{'orders': 2},
       });
 
-      check(earnings.totals.paidAmount).isEmpty();
-      check(earnings.totals.estimatedCommission).isEmpty();
-      check(earnings.totals.settledCommission).isEmpty();
-      check(earnings.isEmpty).isFalse();
+      check(earnings.totals.paidAmount).isEmpty;
+      check(earnings.totals.estimatedCommission).isEmpty;
+      check(earnings.totals.settledCommission).isEmpty;
+      check(earnings.isEmpty).isFalse;
     });
 
     test('a month with no commission keeps its order count', () {
@@ -183,7 +183,7 @@ void main() {
       });
 
       check(earnings.monthly.first.orders).equals(1);
-      check(earnings.monthly.first.commission).isEmpty();
+      check(earnings.monthly.first.commission).isEmpty;
     });
 
     test('a ranked row with no name keeps its identifier', () {
@@ -195,7 +195,7 @@ void main() {
       });
 
       check(earnings.topProducts.first.id).equals('product-9');
-      check(earnings.topProducts.first.name).isEmpty();
+      check(earnings.topProducts.first.name).isEmpty;
     });
   });
 
@@ -242,7 +242,7 @@ void main() {
         'amount': '5.00',
       });
 
-      check(amount.currencyCode).isEmpty();
+      check(amount.currencyCode).isEmpty;
       check(amount.amount).equals('5.00');
     });
 
@@ -274,8 +274,8 @@ void main() {
       check(funnel.windowDays).equals(365);
       check(funnel.impressions).equals(40);
       check(funnel.clickThroughRate).equals(0.2);
-      check(funnel.attributionAvailable).isFalse();
-      check(funnel.attributedCommission).isEmpty();
+      check(funnel.attributionAvailable).isFalse;
+      check(funnel.attributedCommission).isEmpty;
       check(funnel.estimatedPaidCommission.single.amount).equals('12.30');
       check(funnel.estimatedFinishedCommission.single.amount).equals('30.00');
     });
@@ -310,12 +310,12 @@ void main() {
       check(funnel.impressions).equals(40);
       check(funnel.affiliateClicks).equals(8);
       check(funnel.clickThroughRate).equals(0.2);
-      check(funnel.attributionAvailable).isTrue();
+      check(funnel.attributionAvailable).isTrue;
       check(funnel.attributedCommission.first.amount).equals('4.00');
       check(
         funnel.estimatedFinishedCommission.first.currencyCode,
       ).equals('SAR');
-      check(funnel.isEmpty).isFalse();
+      check(funnel.isEmpty).isFalse;
     });
 
     test('attribution is unavailable unless the server says otherwise', () {
@@ -324,16 +324,16 @@ void main() {
         'attributed_orders': 0,
       });
 
-      check(funnel.attributionAvailable).isFalse();
+      check(funnel.attributionAvailable).isFalse;
       check(funnel.attributedOrders).equals(0);
-      check(funnel.attributedCommission).isEmpty();
+      check(funnel.attributedCommission).isEmpty;
     });
 
     test('no impressions leaves the rate unmeasured rather than zero', () {
       final funnel = AffiliateFunnel.fromJson(const <String, Object?>{});
 
-      check(funnel.clickThroughRate).isNull();
-      check(funnel.isEmpty).isTrue();
+      check(funnel.clickThroughRate).isNull;
+      check(funnel.isEmpty).isTrue;
     });
   });
 }

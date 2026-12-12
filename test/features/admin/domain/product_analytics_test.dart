@@ -81,12 +81,12 @@ void main() {
             AnalyticsGap.fromCode(code),
           )
           ..isNotNull()
-          ..not((gap) => gap.equals(AnalyticsGap.unknown));
+          ..not(.it()..equals(AnalyticsGap.unknown));
       }
     });
 
     test('a measured figure has no reason, and an unseen code is unknown', () {
-      check(AnalyticsGap.fromCode(null)).isNull();
+      check(AnalyticsGap.fromCode(null)).isNull;
       check(
         AnalyticsGap.fromCode('a_code_from_a_later_server'),
       ).equals(AnalyticsGap.unknown);
@@ -108,10 +108,10 @@ void main() {
       final row = analytics.items.single;
       // The distinction the whole screen rests on: a null with a reason is
       // "nobody measured", and a zero would claim somebody did.
-      check(row.growthPercent).isNull();
-      check(row.hasGrowth).isFalse();
+      check(row.growthPercent).isNull;
+      check(row.hasGrowth).isFalse;
       check(row.growthGap).equals(AnalyticsGap.noObservations);
-      check(analytics.summary.growthAvailable).isFalse();
+      check(analytics.summary.growthAvailable).isFalse;
       check(analytics.summary.growthGap).equals(AnalyticsGap.noObservations);
     });
 
@@ -127,7 +127,7 @@ void main() {
       });
 
       check(analytics.items.single.growthPercent).equals(12.5);
-      check(analytics.items.single.growthGap).isNull();
+      check(analytics.items.single.growthGap).isNull;
       check(analytics.growthPeriod).equals(GrowthPeriod.week);
       check(analytics.sort).equals(ProductAnalyticsSort.growth);
     });
@@ -168,7 +168,7 @@ void main() {
 
       check(analytics.growthPeriod).equals(GrowthPeriod.month);
       check(analytics.sort).equals(ProductAnalyticsSort.orders30d);
-      check(analytics.isEmpty).isTrue();
+      check(analytics.isEmpty).isTrue;
     });
   });
 
@@ -227,10 +227,10 @@ void main() {
       // Two of six: the score is real, but it is not a score out of six, and
       // the screen has to be able to say so.
       check(row.measuredComponents).equals(2);
-      check(row.isFullyMeasured).isFalse();
+      check(row.isFullyMeasured).isFalse;
       // Commission has no source in this database at all, which is a
       // different absence from one a job will eventually fill.
-      check(row.commissionPercent).isNull();
+      check(row.commissionPercent).isNull;
       check(row.components[2].gap).equals(AnalyticsGap.noCommissionSource);
       check(row.components[1].gap).equals(AnalyticsGap.noObservations);
     });
@@ -250,7 +250,7 @@ void main() {
       });
 
       check(confidence.level).equals(ConfidenceLevel.none);
-      check(confidence.isStale).isTrue();
+      check(confidence.isStale).isTrue;
       check(confidence.snapshotCount).equals(0);
     });
   });
@@ -279,12 +279,12 @@ void main() {
         'points': const <Object?>[],
       });
 
-      check(history.isEmpty).isTrue();
+      check(history.isEmpty).isTrue;
       check(history.product.title).equals('Wireless headset');
       // Absent rather than equal to the current price: a low that is really
       // today's price would read as a fact about the price history.
-      check(history.product.lowestPrice).isEmpty();
-      check(history.product.highestPrice).isEmpty();
+      check(history.product.lowestPrice).isEmpty;
+      check(history.product.highestPrice).isEmpty;
     });
   });
 }

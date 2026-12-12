@@ -39,20 +39,20 @@ void main() {
     check(
       find.text('record'),
       because: 'the record page is showing',
-    ).has((it) => it.evaluate().length, 'matches').equals(1);
+    ).has('matches', (it) => it.evaluate().length).equals(1);
 
     check(
       because:
           'a stranded record page must answer back, not hand it to Android',
       await router.routerDelegate.popRoute(),
-    ).isTrue();
+    ).isTrue;
     await tester.pumpAndSettle();
 
     // Answering is not enough: it has to land on the list it belongs to.
     check(
       find.text('list'),
       because: 'back fell back to the parent list',
-    ).has((it) => it.evaluate().length, 'matches').equals(1);
+    ).has('matches', (it) => it.evaluate().length).equals(1);
   });
 
   testWidgets('a pushed record pops its real stack instead', (tester) async {
@@ -68,12 +68,12 @@ void main() {
     check(
       because: 'a real stack is popped rather than replaced',
       await router.routerDelegate.popRoute(),
-    ).isTrue();
+    ).isTrue;
     await tester.pumpAndSettle();
 
     check(
       find.text('list'),
-    ).has((it) => it.evaluate().length, 'matches').equals(1);
+    ).has('matches', (it) => it.evaluate().length).equals(1);
   });
 
   testWidgets('the scope stands in front of whatever a gate renders', (
@@ -104,11 +104,11 @@ void main() {
     check(
       because: 'back during a role check must not close the app',
       await router.routerDelegate.popRoute(),
-    ).isTrue();
+    ).isTrue;
     await tester.pumpAndSettle();
     check(
       find.text('list'),
-    ).has((it) => it.evaluate().length, 'matches').equals(1);
+    ).has('matches', (it) => it.evaluate().length).equals(1);
   });
 }
 

@@ -50,11 +50,11 @@ void main() {
           check(
             because: 'a non-Latin digit reached the interface: $value',
             _nonLatinDigit.hasMatch(value),
-          ).isFalse();
+          ).isFalse;
           check(
             because: 'an Arabic separator reached the interface: $value',
             _arabicSeparator.hasMatch(value),
-          ).isFalse();
+          ).isFalse;
         }
       });
     }
@@ -71,7 +71,7 @@ void main() {
         check(
           because: '$locale no longer needs converting; pick another guard',
           _nonLatinDigit.hasMatch(raw),
-        ).isTrue();
+        ).isTrue;
         check(LatinDigits.decimal(locale, 1234567)).equals('1,234,567');
       });
     }
@@ -109,6 +109,6 @@ void main() {
           'these format outside LatinDigits, so their digits follow the '
           'locale instead of the product decision',
       offenders,
-    ).isEmpty();
+    ).isEmpty;
   });
 }

@@ -17,7 +17,7 @@ void main() {
     addTearDown(container.dispose);
     addTearDown(repository.dispose);
 
-    check(await container.read(authControllerProvider.future)).isNull();
+    check(await container.read(authControllerProvider.future)).isNull;
 
     repository.emit(const AppUser(id: 'user-1', email: 'shopper@example.com'));
     await Future<void>.delayed(Duration.zero);
@@ -27,7 +27,7 @@ void main() {
 
     repository.emit(null);
     await Future<void>.delayed(Duration.zero);
-    check(container.read(authControllerProvider).value).isNull();
+    check(container.read(authControllerProvider).value).isNull;
   });
 
   test(
@@ -53,7 +53,7 @@ void main() {
           );
 
       check(outcome).equals(RegistrationOutcome.confirmationRequired);
-      check(container.read(authControllerProvider).hasError).isFalse();
+      check(container.read(authControllerProvider).hasError).isFalse;
     },
   );
 

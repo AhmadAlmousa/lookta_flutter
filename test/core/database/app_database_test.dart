@@ -22,7 +22,7 @@ void main() {
       ).deepEquals({'product-1'});
 
       await database.setLiked('product-1', liked: false);
-      check(await database.watchLikedProductIds().first).isEmpty();
+      check(await database.watchLikedProductIds().first).isEmpty;
     });
   });
 
@@ -75,7 +75,7 @@ void main() {
       await database.recordMutationFailure('mutation-1');
 
       check(await database.readCachedModel('fresh')).equals('{"id":"fresh"}');
-      check(await database.readCachedModel('expired')).isNull();
+      check(await database.readCachedModel('expired')).isNull;
       final events = await database.readPendingEvents();
       check(events).length.equals(1);
       check(events.single.attempts).equals(1);

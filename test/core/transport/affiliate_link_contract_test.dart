@@ -50,7 +50,7 @@ void main() {
 
       check(response.destinationUrl.host).equals('s.click.aliexpress.com');
       check(response.clickId).equals(_secondUuid);
-      check(response.generatedAt.isUtc).isTrue();
+      check(response.generatedAt.isUtc).isTrue;
     });
 
     test('rejects unknown fields and non-HTTPS destinations', () {

@@ -75,7 +75,7 @@ void main() {
       );
 
       check(drop.style?.color).equals(priceColour);
-      check(orders.style?.color).not((it) => it.equals(priceColour));
+      check(orders.style?.color).not(.it()..equals(priceColour));
     });
 
     testWidgets('a price that rose is not coloured as a drop', (tester) async {
@@ -97,7 +97,7 @@ void main() {
         find.text('Price: was 99.00 SAR → 129.00 SAR'),
       );
       check(rise.style?.color).not(
-        (it) => it.equals(
+        .it()..equals(
           LooktaTheme.light.extension<LooktaSemanticColors>()!.success,
         ),
       );
@@ -150,10 +150,8 @@ void main() {
       // The curator's edit-conflict token covers columns a curator writes.
       // None of these are, so bumping it would refuse their next save for a
       // change they never made.
-      check(accepted.acceptPatch.keys).not((keys) {
-        keys.contains('editor_revision');
-      });
-      check(repository.dismissed).isEmpty();
+      check(accepted.acceptPatch.keys).not(.it()..contains('editor_revision'));
+      check(repository.dismissed).isEmpty;
     });
 
     testWidgets('Dismiss clears the flag without copying any value', (
@@ -169,7 +167,7 @@ void main() {
       await tester.pumpAndSettle();
 
       check(repository.dismissed).deepEquals(<String>['product-1']);
-      check(repository.accepted).isEmpty();
+      check(repository.accepted).isEmpty;
       check(DriftedProduct.dismissPatch).deepEquals(<String, Object?>{
         'snapshot_has_drift': false,
         'ali_change_diff': null,

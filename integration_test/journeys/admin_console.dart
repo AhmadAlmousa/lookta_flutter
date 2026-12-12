@@ -131,7 +131,7 @@ void main() {
     await app.tap(find.text(app.l10n.cancel));
 
     check(app.admin.products).length.equals(before);
-    check(app.admin.mutations).isEmpty();
+    check(app.admin.mutations).isEmpty;
   });
 
   testWidgets('an approval from the review queue leaves an audit entry', (
@@ -162,7 +162,7 @@ void main() {
         values: const <String, Object?>{'role': 'shopper'},
       ),
     ).throws<Object>();
-    check(app.admin.mutations).isEmpty();
+    check(app.admin.mutations).isEmpty;
   });
 
   testWidgets('the promotion calendar names its scope for an administrator', (

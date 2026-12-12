@@ -97,7 +97,7 @@ void main() {
         "'=cmd|/c calc,,6.920000\r\n",
       );
       // The unmeasured order count is a blank cell, never a zero.
-      check(text).not((it) => it.contains(',0,'));
+      check(text).not(.it()..contains(',0,'));
     });
   });
 }

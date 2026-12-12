@@ -48,11 +48,11 @@ void main() {
       final run = JobRun.fromRow(_row(failedCount: 2));
 
       check(run.status).equals(JobRunStatus.succeeded);
-      check(run.needsAttention).isTrue();
+      check(run.needsAttention).isTrue;
     });
 
     test('a clean run needs no attention', () {
-      check(JobRun.fromRow(_row()).needsAttention).isFalse();
+      check(JobRun.fromRow(_row()).needsAttention).isFalse;
     });
 
     test('attention is exactly what the server filter selects', () {
@@ -80,8 +80,8 @@ void main() {
     test('a run that started and never finished is stalled', () {
       final run = JobRun.fromRow(_row(status: 'running', finishedAt: null));
 
-      check(run.isStalled).isTrue();
-      check(run.duration).isNull();
+      check(run.isStalled).isTrue;
+      check(run.duration).isNull;
     });
 
     test('a finished run reports its duration', () {
@@ -125,7 +125,7 @@ void main() {
     test('drops a blank sample, which is evidence of nothing', () {
       final run = JobRun.fromRow(_row(errorSamples: <Object?>['  ', null]));
 
-      check(run.errorSamples).isEmpty();
+      check(run.errorSamples).isEmpty;
     });
 
     test(
@@ -145,10 +145,10 @@ void main() {
     );
 
     test('an absent cursor state reads as null, not an empty map', () {
-      check(JobRun.fromRow(_row()).cursorState).isNull();
+      check(JobRun.fromRow(_row()).cursorState).isNull;
       check(
         JobRun.fromRow(_row(cursorState: <String, Object?>{})).cursorState,
-      ).isNull();
+      ).isNull;
     });
   });
 
@@ -188,7 +188,7 @@ void main() {
         check(
           because: '${job.wireName} is re-runnable, so it must be recorded',
           job.recordsRuns,
-        ).isTrue();
+        ).isTrue;
       }
     });
 
@@ -201,8 +201,8 @@ void main() {
               '${job.wireName} writes to job_runs through the '
               'dispatcher its cron line calls',
           job.recordsRuns,
-        ).isTrue();
-        check(job.isRerunnable).isFalse();
+        ).isTrue;
+        check(job.isRerunnable).isFalse;
       }
     });
 
@@ -210,7 +210,7 @@ void main() {
       check(
         ScheduledJob.fromWire('recompute_scores'),
       ).equals(ScheduledJob.recomputeScores);
-      check(ScheduledJob.fromWire('something-new')).isNull();
+      check(ScheduledJob.fromWire('something-new')).isNull;
     });
   });
 
@@ -218,8 +218,8 @@ void main() {
     test('opens narrowed to failures, because that is why it is opened', () {
       const filter = JobRunFilter();
 
-      check(filter.attentionOnly).isTrue();
-      check(filter.isNarrowed).isTrue();
+      check(filter.attentionOnly).isTrue;
+      check(filter.isNarrowed).isTrue;
     });
 
     test('clearing a field is distinct from leaving it alone', () {
@@ -230,13 +230,13 @@ void main() {
       check(
         filter.copyWith(status: JobRunStatus.failed).jobName,
       ).equals('ali-sync');
-      check(filter.copyWith(clearJobName: true).jobName).isNull();
+      check(filter.copyWith(clearJobName: true).jobName).isNull;
     });
 
     test('nothing narrowed is not narrowed', () {
       const filter = JobRunFilter(attentionOnly: false);
 
-      check(filter.isNarrowed).isFalse();
+      check(filter.isNarrowed).isFalse;
     });
   });
 }

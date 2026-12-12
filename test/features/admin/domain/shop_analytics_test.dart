@@ -67,7 +67,7 @@ void main() {
     test('carries all three rates as named absences, never as zero', () {
       final analytics = _analytics(shops: [_shop()]);
 
-      check(analytics.commission.available).isFalse();
+      check(analytics.commission.available).isFalse;
       check(analytics.commission.gap).equals(AnalyticsGap.notStored);
       check(analytics.commission.rates.map((r) => r.name).toList()).deepEquals([
         CommissionRateName.standard,
@@ -77,7 +77,7 @@ void main() {
       // The whole point of the screen: three rates that are null with a
       // reason. A zero would tell an operator the shop pays nothing.
       for (final rate in analytics.commission.rates) {
-        check(rate.value).isNull();
+        check(rate.value).isNull;
         check(rate.gap).equals(AnalyticsGap.notStored);
       }
     });
@@ -116,11 +116,11 @@ void main() {
       // Zero is a measurement and reads as one; null is the absence of one,
       // and the reason code says which absence it is.
       check(measured.orders30d).equals(0);
-      check(measured.hasDemand).isTrue();
-      check(measured.demandGap).isNull();
+      check(measured.hasDemand).isTrue;
+      check(measured.demandGap).isNull;
 
-      check(unmeasured.orders30d).isNull();
-      check(unmeasured.hasDemand).isFalse();
+      check(unmeasured.orders30d).isNull;
+      check(unmeasured.hasDemand).isFalse;
       check(unmeasured.demandGap).equals(AnalyticsGap.noOrderReadings);
     });
 
@@ -138,7 +138,7 @@ void main() {
         shops: [_shop(feedback: null, feedbackReason: 'no_observations')],
       ).shops.single;
 
-      check(shop.feedbackPercent).isNull();
+      check(shop.feedbackPercent).isNull;
       check(shop.feedbackGap).equals(AnalyticsGap.noObservations);
     });
   });
@@ -154,7 +154,7 @@ void main() {
     });
 
     test('an empty catalogue reports no shops', () {
-      check(_analytics().isEmpty).isTrue();
+      check(_analytics().isEmpty).isTrue;
     });
   });
 }

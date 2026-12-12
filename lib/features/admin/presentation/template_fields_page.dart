@@ -604,23 +604,18 @@ Future<void> _edit(
       allFields.map((existing) => existing.sortOrder),
     );
   }
-  await runAdminAction(
-    context,
-    ref,
-    () async {
-      final id = await repository.saveTemplateField(
-        fieldId: field?.id,
-        templateId: templateId,
-        patch: patch,
-      );
-      await repository.saveTemplateFieldTranslation(
-        id,
-        label: result.labelEnglish,
-        placeholder: result.placeholderEnglish,
-      );
-    },
-    refresh: () => ref.invalidate(adminTemplateFieldsProvider(templateId)),
-  );
+  await runAdminAction(context, ref, () async {
+    final id = await repository.saveTemplateField(
+      fieldId: field?.id,
+      templateId: templateId,
+      patch: patch,
+    );
+    await repository.saveTemplateFieldTranslation(
+      id,
+      label: result.labelEnglish,
+      placeholder: result.placeholderEnglish,
+    );
+  }, refresh: () => ref.invalidate(adminTemplateFieldsProvider(templateId)));
 }
 
 /// What one field dialog session produced.

@@ -53,7 +53,7 @@ void main() {
 
     // The new event delivers, then the flush drains the queued one.
     check(sent).deepEquals([_keyTwo, _keyOne]);
-    check(await database.readPendingEvents()).isEmpty();
+    check(await database.readPendingEvents()).isEmpty;
   });
 
   test('a queued event keeps its idempotency key across a replay', () async {
@@ -101,7 +101,7 @@ void main() {
 
     await repository.flush();
 
-    check(await database.readPendingEvents()).isEmpty();
+    check(await database.readPendingEvents()).isEmpty;
   });
 
   test('a build without a backend records nothing at all', () async {
@@ -109,6 +109,6 @@ void main() {
 
     await repository.record(_event(_keyOne));
 
-    check(await database.readPendingEvents()).isEmpty();
+    check(await database.readPendingEvents()).isEmpty;
   });
 }

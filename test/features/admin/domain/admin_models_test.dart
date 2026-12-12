@@ -68,7 +68,7 @@ void main() {
 
       check(overview.totalProducts).equals(0);
       check(overview.categoryCount).equals(0);
-      check(overview.oldestPendingAge).isNull();
+      check(overview.oldestPendingAge).isNull;
     });
   });
 
@@ -119,9 +119,9 @@ void main() {
       check(missing).contains('cons');
       check(missing).contains('use_cases');
       // Present content is never reported as missing.
-      check(missing).not((it) => it.contains('pros'));
-      check(missing).not((it) => it.contains('editorial_reason'));
-      check(missing).not((it) => it.contains('positive_feedback'));
+      check(missing).not(.it()..contains('pros'));
+      check(missing).not(.it()..contains('editorial_reason'));
+      check(missing).not(.it()..contains('positive_feedback'));
       check(detail.positiveFeedbackPercent).equals(96.4);
       check(detail.orders30d).equals(240);
     });
@@ -168,16 +168,14 @@ void main() {
         AdminProduct.fromRow(_productRow(id: '1', status: 'draft')),
       ]);
 
-      check(metrics.single.approvalRatio).isNull();
+      check(metrics.single.approvalRatio).isNull;
     });
   });
 
   group('AppUserRole', () {
     test('an unrecognized server role is shown but never assignable', () {
       check(AppUserRole.fromWire('auditor')).equals(AppUserRole.unknown);
-      check(
-        AppUserRole.assignable,
-      ).not((it) => it.contains(AppUserRole.unknown));
+      check(AppUserRole.assignable).not(.it()..contains(AppUserRole.unknown));
     });
   });
 
@@ -231,7 +229,7 @@ void main() {
         'approval_rate': null,
       });
 
-      check(metrics.approvalRatio).isNull();
+      check(metrics.approvalRatio).isNull;
       check(metrics.views).equals(0);
     });
 
@@ -269,15 +267,15 @@ void main() {
       check(stats.clicksByCountry).deepEquals(<String, int>{'SA': 3, 'AE': 1});
       check(stats.topProducts).length.equals(1);
       check(stats.topProducts.first.ownerName).equals('Nada');
-      check(stats.isEmpty).isFalse();
+      check(stats.isEmpty).isFalse;
     });
 
     test('an unreadable response reads as an empty window, not a crash', () {
       final stats = EngagementStats.fromJson('unexpected');
 
-      check(stats.isEmpty).isTrue();
+      check(stats.isEmpty).isTrue;
       check(stats.reach).equals(0);
-      check(stats.signedInShare).isNull();
+      check(stats.signedInShare).isNull;
     });
   });
 }

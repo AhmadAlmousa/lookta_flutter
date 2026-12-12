@@ -49,10 +49,10 @@ void main() {
       ]);
 
       final product = products.single;
-      check(product.price).isNull();
-      check(product.positiveFeedback).isNull();
-      check(product.thirtyDayOrders).isNull();
-      check(product.curatorRating).isNull();
+      check(product.price).isNull;
+      check(product.positiveFeedback).isNull;
+      check(product.thirtyDayOrders).isNull;
+      check(product.curatorRating).isNull;
     });
   });
 
@@ -86,7 +86,7 @@ void main() {
 
       final products = await repository.fetchApprovedProducts();
 
-      check(products).isEmpty();
+      check(products).isEmpty;
     });
   });
 }

@@ -25,7 +25,7 @@ void main() {
 
     await repository.record(_event(_keyOne));
 
-    check(await database.readPendingEvents()).isEmpty();
+    check(await database.readPendingEvents()).isEmpty;
   });
 
   test('a failed send is queued instead of being lost', () async {
@@ -57,7 +57,7 @@ void main() {
     await repository.record(_event(_keyTwo, kind: PageKind.browse));
 
     check(sent).deepEquals([_keyTwo, _keyOne]);
-    check(await database.readPendingEvents()).isEmpty();
+    check(await database.readPendingEvents()).isEmpty;
   });
 
   test('a replayed visit keeps its original idempotency key', () async {
@@ -94,7 +94,7 @@ void main() {
 
     await repository.flush();
 
-    check(sent).isEmpty();
+    check(sent).isEmpty;
     check(await database.readPendingEvents()).length.equals(1);
   });
 

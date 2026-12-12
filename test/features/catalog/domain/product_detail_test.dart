@@ -53,7 +53,7 @@ void main() {
       check(product.price?.currency).equals('SAR');
       check(product.curatorRating?.value).equals(4.5);
       check(product.shopName).equals('Quiet Home Store');
-      check(product.cons).isEmpty();
+      check(product.cons).isEmpty;
     });
 
     test('rejects a payload missing a required field', () {
@@ -67,8 +67,8 @@ void main() {
 
       final product = ProductDetail.fromJson(payload);
 
-      check(product.curator).isNull();
-      check(product.title).isNotEmpty();
+      check(product.curator).isNull;
+      check(product.title).isNotEmpty;
     });
 
     test('rejects a curator rating outside the zero-to-five scale', () {
@@ -112,7 +112,7 @@ void main() {
         ),
       );
 
-      check(product.gallery).isEmpty();
+      check(product.gallery).isEmpty;
       check(product.media).length.equals(2);
     });
   });
@@ -130,22 +130,20 @@ void main() {
         });
 
     test('treats a zero shipping quote as free shipping', () {
-      check(market().hasFreeShipping).isTrue();
+      check(market().hasFreeShipping).isTrue;
     });
 
     test('reports a price drop only past the five percent threshold', () {
       // A one percent movement is noise, not news.
       check(
         market(price: 99.0, snapshot: 100.0).hasMeaningfulPriceDrop,
-      ).isFalse();
-      check(
-        market(price: 94.0, snapshot: 100.0).hasMeaningfulPriceDrop,
-      ).isTrue();
+      ).isFalse;
+      check(market(price: 94.0, snapshot: 100.0).hasMeaningfulPriceDrop).isTrue;
     });
 
     test('claims no price drop when either side is unknown', () {
-      check(market(price: 94.0).hasMeaningfulPriceDrop).isFalse();
-      check(market(snapshot: 100.0).hasMeaningfulPriceDrop).isFalse();
+      check(market(price: 94.0).hasMeaningfulPriceDrop).isFalse;
+      check(market(snapshot: 100.0).hasMeaningfulPriceDrop).isFalse;
     });
 
     test('badges a card only when there is something to promise', () {
@@ -162,10 +160,10 @@ void main() {
         'delivery_min_days': deliveryMinDays,
       });
 
-      check(observation(shipping: 0).hasMarketBadge).isTrue();
-      check(observation(deliveryMinDays: 7).hasMarketBadge).isTrue();
+      check(observation(shipping: 0).hasMarketBadge).isTrue;
+      check(observation(deliveryMinDays: 7).hasMarketBadge).isTrue;
       // Nothing observed but the observation itself.
-      check(observation().hasMarketBadge).isFalse();
+      check(observation().hasMarketBadge).isFalse;
       // An item that does not ship here has no delivery to promise.
       check(
         observation(
@@ -173,7 +171,7 @@ void main() {
           deliveryMinDays: 7,
           available: false,
         ).hasMarketBadge,
-      ).isFalse();
+      ).isFalse;
     });
   });
 
@@ -188,8 +186,8 @@ void main() {
         'is_supported_country': true,
       });
 
-      check(unsupported.isSupportedCountry).isFalse();
-      check(supported.isSupportedCountry).isTrue();
+      check(unsupported.isSupportedCountry).isFalse;
+      check(supported.isSupportedCountry).isTrue;
     });
   });
 }
@@ -225,7 +223,7 @@ void _priceRangeTests() {
         'price_high': 75.94,
       });
 
-      check(detail.priceRange).isNull();
+      check(detail.priceRange).isNull;
     });
 
     test('an inverted pair is refused rather than rendered backwards', () {
@@ -235,11 +233,11 @@ void _priceRangeTests() {
         'price_high': 194.31,
       });
 
-      check(detail.priceRange).isNull();
+      check(detail.priceRange).isNull;
     });
 
     test('a product without options has no range', () {
-      check(ProductDetail.fromJson(_payload()).priceRange).isNull();
+      check(ProductDetail.fromJson(_payload()).priceRange).isNull;
     });
   });
 }

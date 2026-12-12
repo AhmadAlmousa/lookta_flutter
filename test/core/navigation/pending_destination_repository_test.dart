@@ -25,14 +25,14 @@ void main() {
       check(await repository.read()).equals('/product/quiet-lamp?source=share');
 
       await repository.clear();
-      check(await repository.read()).isNull();
+      check(await repository.read()).isNull;
     });
   });
 
   test('destination validation rejects authority and non-path inputs', () {
     check(validInternalDestination('/search?q=lamp')).equals('/search?q=lamp');
-    check(validInternalDestination('//outside.example')).isNull();
-    check(validInternalDestination('product/quiet-lamp')).isNull();
-    check(validInternalDestination('https://outside.example')).isNull();
+    check(validInternalDestination('//outside.example')).isNull;
+    check(validInternalDestination('product/quiet-lamp')).isNull;
+    check(validInternalDestination('https://outside.example')).isNull;
   });
 }
