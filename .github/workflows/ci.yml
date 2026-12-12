@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: 3.47.6
+  FLUTTER_VERSION: 3.50.3
   # web/package.json asks for >=22; 24 is the lowest active LTS that strips
   # TypeScript types without a flag, which `npm test` needs to run its
   # `node --test lib/*.test.ts` suite at all.
