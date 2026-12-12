@@ -70,14 +70,17 @@ catalog. Without them, the site uses the same editorial demonstration content.
 `supabase/migrations/` mirror the deployed `lookta` project migration history;
 do not squash or rename them.
 
-For a schema change:
+For a schema change, run these Supabase CLI 3.6.0 commands from the repository
+root. The diff uses migra because it reads the configured schema files, which
+include SQL data changes that pg-delta's declarative sync does not accept.
 
 ```shell
-npx -y supabase@latest start
-npx -y supabase@latest db reset --local
 # Edit supabase/schemas/*.sql.
-npx -y supabase@latest db diff -f descriptive_change_name
-npx -y supabase@latest migration up
+npx -y supabase@3.6.0 --workdir . stop
+npx -y supabase@3.6.0 --workdir . db diff --use-migra -f descriptive_change_name
+# Review the generated migration before applying it.
+npx -y supabase@3.6.0 --workdir . start
+npx -y supabase@3.6.0 --workdir . migration up
 ```
 
 Each Edge Function owns a `deno.json` and integrity lockfile. Dependencies are
@@ -124,13 +127,13 @@ npm run check
 npm run build
 ```
 
-After deploying a migration that adds or changes an RPC, regenerate the
-database types the Edge Functions compile against. The `--schema public` is
-required: without it the generator also emits `graphql_public`, which this file
-has never carried.
+After deploying a migration that adds or changes an RPC, regenerate the Edge
+Function database types from the repository root. The `--remote` flag selects
+the linked project, and `--schema public` limits output to the public schema.
 
 ```shell
-supabase gen types typescript --linked --schema public \
+npx -y supabase@3.6.0 --workdir . gen types typescript \
+  --schema public --remote \
   > supabase/functions/_shared/database.types.ts
 deno fmt supabase/functions/_shared/database.types.ts
 ```

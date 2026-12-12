@@ -107,8 +107,9 @@ flutter build appbundle --flavor production \
 ## 4. Remote and backend configuration
 
 - [ ] Every migration in `supabase/migrations/` is applied to the target
-      project, in order. `supabase migration list` against the project is the
-      check; CI proves only that they apply to an empty database.
+      project, in order. Run `supabase --workdir . migration list --remote`
+      from the repository root with CLI 3.x to check the linked project.
+      CI checks that the migrations apply to an empty local database.
 - [ ] Every Edge Function in `supabase/functions/` is deployed and `ACTIVE`,
       and each one's secret set exists in the project. A function deployed
       without its secret answers an error a client reports as a provider
