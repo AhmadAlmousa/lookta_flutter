@@ -1,6 +1,4 @@
-import { testables } from "./index.ts";
-
-const { probeUrl, mapBounded, hostOf } = testables;
+import { hostOf, mapBounded, probeUrl } from "./probe.ts";
 
 const originalFetch = globalThis.fetch;
 
