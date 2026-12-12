@@ -179,14 +179,14 @@ jobs:
       # ordering mistake cannot surface. This applies them to an empty
       # database in order, so it can.
       - name: Start Postgres
-        run: supabase db start
+        run: supabase --workdir . db start
 
       - name: Apply every migration in order, then seed
-        run: supabase db reset
+        run: supabase --workdir . db reset
 
       - name: Lint the resulting schema
-        run: supabase db lint
+        run: supabase --workdir . db lint
 
       - name: Stop the stack
         if: always()
-        run: supabase stop --no-backup
+        run: supabase --workdir . stop --no-backup
