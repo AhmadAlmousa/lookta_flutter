@@ -1,8 +1,4 @@
-import {
-  editImage,
-  imageFromContent,
-  imageFromMessage,
-} from "./ai_image.ts";
+import { editImage, imageFromContent, imageFromMessage } from "./ai_image.ts";
 import { presetProviderNames, providerBaseUrl } from "./ai_text.ts";
 import { HttpError } from "./http.ts";
 

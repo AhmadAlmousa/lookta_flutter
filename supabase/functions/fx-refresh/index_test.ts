@@ -1,4 +1,4 @@
-import { quotesFromUsd } from "./index.ts";
+import { quotesFromUsd } from "./quotes.ts";
 
 // Plain assertions keep this test inside the frozen dependency lock: adding an
 // assertion library would mean a new lockfile entry for six comparisons.

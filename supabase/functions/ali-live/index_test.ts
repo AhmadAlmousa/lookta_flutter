@@ -1,4 +1,4 @@
-import { normalizeMarket } from "./index.ts";
+import { normalizeMarket } from "./market.ts";
 
 // The `aliexpress.affiliate.productdetail.get` envelope, trimmed to the fields
 // `ali-live` reads. The record nests under `products.product[0]` on the live

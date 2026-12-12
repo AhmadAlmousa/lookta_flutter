@@ -3,7 +3,7 @@ import {
   diffFor,
   materialAlerts,
   normalizeLiveSnapshot,
-} from "./index.ts";
+} from "./snapshot.ts";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   const left = JSON.stringify(actual);

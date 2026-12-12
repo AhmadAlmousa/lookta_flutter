@@ -2,10 +2,7 @@ import { withSupabase } from "@supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "../_shared/database.types.ts";
-import {
-  findProviderValue,
-  signedAliExpressRequest,
-} from "../_shared/aliexpress.ts";
+import { signedAliExpressRequest } from "../_shared/aliexpress.ts";
 import { readLogistics } from "../_shared/ds_logistics.ts";
 import {
   errorResponse,
@@ -20,6 +17,8 @@ import {
   optionalString,
   requiredUuid,
 } from "../_shared/validation.ts";
+
+import { normalizeMarket } from "./market.ts";
 
 /// Currencies `aliexpress.affiliate.productdetail.get` can quote in.
 ///
@@ -70,85 +69,6 @@ const providerLanguages = new Set([
 const liveMethod = "aliexpress.affiliate.productdetail.get";
 
 const cacheLifetimeMs = 24 * 60 * 60 * 1_000;
-
-interface LiveMarket {
-  price_amount: number | null;
-  currency_code: string;
-  shipping_amount: number | null;
-  tax_rate: number | null;
-  delivery_min_days: number | null;
-  delivery_max_days: number | null;
-  ship_from_country: string | null;
-  is_available: boolean;
-}
-
-/// Parses a provider numeric field, which arrives as a string.
-function numberFrom(value: unknown): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value !== "string" || value.trim() === "") return null;
-  const parsed = Number(value.replace(/[^0-9.\-]/g, ""));
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-function stringFrom(value: unknown): string | null {
-  return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
-}
-
-/// Reads the product record out of a `productdetail.get` reply.
-///
-/// This method is the price, tax and eligibility source and stays exactly
-/// that. It carries no shipping cost, delivery estimate or dispatch country,
-/// so those still come back null here — the Dropshipping application fills
-/// them afterwards (decision 25). Deliberately *not* repointed at
-/// `ds.product.get`: decision 26 keeps money and eligibility on the affiliate
-/// side, and this parser is proven against the live gateway.
-export function normalizeMarket(
-  result: Record<string, unknown>,
-  quoteCurrency: string,
-): LiveMarket {
-  // A product filtered out by `country` is absent rather than flagged, so the
-  // presence of the record is what "still sold to this destination" means.
-  const found = findProviderValue(result, ["product_id"]) !== undefined;
-  if (!found) {
-    return {
-      price_amount: null,
-      currency_code: quoteCurrency,
-      shipping_amount: null,
-      tax_rate: null,
-      delivery_min_days: null,
-      delivery_max_days: null,
-      ship_from_country: null,
-      is_available: false,
-    };
-  }
-
-  // `target_sale_price` is the requested currency; `sale_price` is whatever
-  // the gateway defaulted to, so its currency field is read alongside it.
-  const targetPrice = numberFrom(
-    findProviderValue(result, ["target_sale_price"]),
-  );
-  const price = targetPrice ?? numberFrom(findProviderValue(result, [
-    "sale_price",
-  ]));
-  const currency = stringFrom(
-    findProviderValue(
-      result,
-      targetPrice === null
-        ? ["sale_price_currency"]
-        : ["target_sale_price_currency"],
-    ),
-  );
-  return {
-    price_amount: price,
-    currency_code: currency?.toUpperCase() ?? quoteCurrency,
-    shipping_amount: null,
-    tax_rate: numberFrom(findProviderValue(result, ["tax_rate"])),
-    delivery_min_days: null,
-    delivery_max_days: null,
-    ship_from_country: null,
-    is_available: true,
-  };
-}
 
 function convert(value: number | null, rate: number): number | null {
   return value === null ? null : Math.round(value * rate * 100) / 100;

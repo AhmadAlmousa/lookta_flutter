@@ -1,4 +1,4 @@
-import { normalizeCandidates, rankCandidates } from "./index.ts";
+import { normalizeCandidates, rankCandidates } from "./candidates.ts";
 
 // A trimmed `aliexpress.affiliate.product.query` reply. The envelope depth and
 // the `{ "product": [...] }` wrapper match `productdetail.get`, and the rates

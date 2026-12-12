@@ -1,4 +1,4 @@
-import { normalizeOrder } from "./index.ts";
+import { normalizeOrder } from "./order.ts";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   const left = JSON.stringify(actual);
