@@ -45,10 +45,15 @@ class FirebasePushMessaging implements PushMessaging {
     };
   }
 
+  // The replacements, register() and onRegistered, hand out a Firebase
+  // Installation ID. The push sender addresses registration tokens, so keep
+  // the token API until the backend accepts Installation IDs.
   @override
+  // ignore: deprecated_member_use
   Future<String?> token() => _messaging.getToken();
 
   @override
+  // ignore: deprecated_member_use
   Stream<String> tokenRefreshes() => _messaging.onTokenRefresh;
 
   @override
