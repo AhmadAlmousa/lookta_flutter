@@ -24,7 +24,7 @@ void main() {
       check(
         because: 'contracts/schemas is the source of truth for phase 0',
         schemas,
-      ).isNotEmpty();
+      ).isNotEmpty;
     });
 
     for (final schema in schemas) {
@@ -47,7 +47,7 @@ void main() {
         });
 
         test('carries a non-empty title', () {
-          check(document['title']).isA<String>().isNotEmpty();
+          check(document['title']).isA<String>().isNotEmpty;
         });
       });
     }

@@ -148,8 +148,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final slug = repository.created.single.slug;
-      check(slug).not((it) => it.equals(_home.slug));
-      check(slug).not((it) => it.equals('item'));
+      check(slug).not(.it()..equals(_home.slug));
+      check(slug).not(.it()..equals('item'));
     });
 
     testWidgets('a name whose address is taken is given a distinct one', (
@@ -206,7 +206,7 @@ void main() {
         tester
             .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
             .onPressed,
-      ).isNull();
+      ).isNull;
     });
 
     testWidgets('the parent dropdown defaults to "No parent" for a new one', (

@@ -172,8 +172,8 @@ void main() {
       (event) => event.type == ProductEventType.outboundBuyTap,
     );
     check(outbound).single
-      ..has((event) => event.placement, 'placement').equals('campaign')
-      ..has((event) => event.campaignId, 'campaignId').equals(_campaignId);
+      ..has('placement', (event) => event.placement).equals('campaign')
+      ..has('campaignId', (event) => event.campaignId).equals(_campaignId);
   });
 
   testWidgets('a deep link cannot invent a campaign attribution', (
@@ -197,8 +197,8 @@ void main() {
 
     // `affiliate-link` and the event RPC both take an identifier, so a slug
     // pasted into the URL is dropped rather than sent and rejected.
-    check(recorded).isNotEmpty();
-    check(recorded.every((event) => event.campaignId == null)).isTrue();
+    check(recorded).isNotEmpty;
+    check(recorded.every((event) => event.campaignId == null)).isTrue;
   });
 }
 

@@ -51,7 +51,7 @@ void main() {
     test('parses a scan page', () {
       final scan = MediaHealthScan.fromJson(_scan());
 
-      check(scan.hasMore).isTrue();
+      check(scan.hasMore).isTrue;
       check(scan.limit).equals(20);
       check(scan.checked).equals(1);
       check(scan.items).length.equals(1);
@@ -66,7 +66,7 @@ void main() {
         ),
       );
 
-      check(scan.items.single.httpStatus).isNull();
+      check(scan.items.single.httpStatus).isNull;
     });
 
     test('rejects an unexpected property', () {

@@ -36,8 +36,8 @@ void main() {
     check(state.query).equals('new');
     check(
       state.items,
-    ).single.has((item) => item.slug, 'slug').equals('coral-woven-pouch');
-    check(state.error).isNull();
+    ).single.has('slug', (item) => item.slug).equals('coral-woven-pouch');
+    check(state.error).isNull;
   });
 
   test('restores canonical query, filters, and scroll from Drift', () async {
@@ -68,7 +68,7 @@ void main() {
     check(state.query).equals('lamp');
     check(state.filters.categorySlug).equals('lighting');
     check(state.scrollOffset).equals(240);
-    check(state.initialized).isTrue();
+    check(state.initialized).isTrue;
   });
 }
 

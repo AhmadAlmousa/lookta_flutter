@@ -49,7 +49,7 @@ void main() {
     test('an Arabic title is not flagged', () {
       check(
         _candidate(titleAr: 'مصباح مكتبي بإضاءة دافئة').needsArabic,
-      ).isFalse();
+      ).isFalse;
     });
 
     test('the provider English title stored in title_ar is flagged', () {
@@ -58,39 +58,39 @@ void main() {
       // column holding no Arabic at all.
       check(
         _candidate(titleAr: 'LED Desk Lamp with Warm Light').needsArabic,
-      ).isTrue();
+      ).isTrue;
     });
 
     test('a title of digits or punctuation alone is flagged', () {
-      check(_candidate(titleAr: '2024 - 12.5W (x3)!').needsArabic).isTrue();
-      check(_candidate(titleAr: '   ').needsArabic).isTrue();
+      check(_candidate(titleAr: '2024 - 12.5W (x3)!').needsArabic).isTrue;
+      check(_candidate(titleAr: '   ').needsArabic).isTrue;
     });
 
     test('a mixed title is not flagged', () {
       // One Arabic word is enough: the copy exists and a person edited it.
-      check(_candidate(titleAr: 'مصباح LED 12W').needsArabic).isFalse();
+      check(_candidate(titleAr: 'مصباح LED 12W').needsArabic).isFalse;
     });
 
     test('Arabic-Indic digits alone are not mistaken for Arabic copy', () {
-      check(_candidate(titleAr: '١٢٣٤').needsArabic).isTrue();
+      check(_candidate(titleAr: '١٢٣٤').needsArabic).isTrue;
     });
   });
 
   group('missing English', () {
     test('no translation row at all needs English', () {
       final candidate = _candidate();
-      check(candidate.needsEnglish).isTrue();
-      check(candidate.needs(TranslationDirection.toEnglish)).isTrue();
+      check(candidate.needsEnglish).isTrue;
+      check(candidate.needs(TranslationDirection.toEnglish)).isTrue;
     });
 
     test('an English row is enough', () {
-      check(_candidate(languages: ['en']).needsEnglish).isFalse();
+      check(_candidate(languages: ['en']).needsEnglish).isFalse;
     });
 
     test('another language is not English', () {
       // Only `en` counts; the RPC refuses an `ar` row outright, so a stored
       // one would still leave the English side missing.
-      check(_candidate(languages: ['fr']).needsEnglish).isTrue();
+      check(_candidate(languages: ['fr']).needsEnglish).isTrue;
     });
 
     test('the read carries the revision the product was seen at', () {
@@ -113,7 +113,7 @@ void main() {
       check(rows.single['title']).equals('Desk lamp');
       // The Arabic side is the product's own columns, so a patch writing
       // English must not touch them.
-      check(patch.containsKey('title_ar')).isFalse();
+      check(patch.containsKey('title_ar')).isFalse;
     });
 
     test('Arabic lands in the product own columns', () {
@@ -128,7 +128,7 @@ void main() {
 
       check(patch['title_ar']).equals('مصباح مكتبي');
       check(patch['description_ar']).equals('مصباح دافئ');
-      check(patch.containsKey('translations')).isFalse();
+      check(patch.containsKey('translations')).isFalse;
     });
 
     test('a field the provider dropped keeps the copy already stored', () {
@@ -184,7 +184,7 @@ void main() {
         direction: TranslationDirection.toEnglish,
       );
 
-      check(outcomes.single.succeeded).isFalse();
+      check(outcomes.single.succeeded).isFalse;
       check(outcomes.single.title).equals('First');
       check(
         outcomes.single.reason,
@@ -203,9 +203,9 @@ void main() {
         direction: TranslationDirection.toEnglish,
       );
 
-      check(outcomes.first.succeeded).isFalse();
+      check(outcomes.first.succeeded).isFalse;
       check(outcomes.first.reason).equals('No key is configured.');
-      check(outcomes.last.succeeded).isTrue();
+      check(outcomes.last.succeeded).isTrue;
       // Nothing was written for the product whose translation never arrived.
       check(admin.saved).length.equals(1);
     });

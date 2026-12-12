@@ -133,7 +133,7 @@ void main() {
         check(
           because: '$wireName should resolve to a known key',
           SystemHealthCheckKey.fromWire(wireName),
-        ).not((key) => key.equals(SystemHealthCheckKey.unknown));
+        ).not(.it()..equals(SystemHealthCheckKey.unknown));
       }
     });
 
@@ -187,7 +187,7 @@ void main() {
         SystemHealthCheckKey.policyWithCheck,
       ]);
       check(report.checksIn(SystemHealthGroup.data)).length.equals(1);
-      check(report.checksIn(SystemHealthGroup.providers)).isEmpty();
+      check(report.checksIn(SystemHealthGroup.providers)).isEmpty;
     });
 
     test('an empty checks array still parses, so the page can call it out', () {
@@ -197,7 +197,7 @@ void main() {
         _report(checks: const <Object?>[]),
       );
 
-      check(report.checks).isEmpty();
+      check(report.checks).isEmpty;
     });
 
     test('rejects an unexpected top-level property', () {
@@ -219,7 +219,7 @@ void main() {
         _report(checks: <Object?>[_check(detail: null)]),
       );
 
-      check(report.checks.single.detail).isNull();
+      check(report.checks.single.detail).isNull;
     });
 
     test(
@@ -275,7 +275,7 @@ void main() {
       final detail = report.checks.single.detail!;
       check(detail.observed).equals(41);
       check(detail.failing).equals(41);
-      check(detail.truncated).isTrue();
+      check(detail.truncated).isTrue;
       check(detail.items.single.name).equals('ali_market_snapshots');
       check(detail.items.single.note).equals('stale');
     });
@@ -287,7 +287,7 @@ void main() {
           _report(checks: <Object?>[_check(detail: _detail(observed: null))]),
         );
 
-        check(report.checks.single.detail!.observed).isNull();
+        check(report.checks.single.detail!.observed).isNull;
       },
     );
 

@@ -34,11 +34,11 @@ void main() {
       // with nothing wrong with it.
       final home = slugify('المنزل');
       final kitchen = slugify('المطبخ');
-      check(home).not((it) => it.equals('item'));
-      check(kitchen).not((it) => it.equals('item'));
-      check(home).not((it) => it.equals(kitchen));
+      check(home).not(.it()..equals('item'));
+      check(kitchen).not(.it()..equals('item'));
+      check(home).not(.it()..equals(kitchen));
       for (final slug in [home, kitchen, slugify('عروض رمضان ٢٠٢٦')]) {
-        check(slugPattern.hasMatch(slug)).isTrue();
+        check(slugPattern.hasMatch(slug)).isTrue;
       }
     });
   });
@@ -52,7 +52,7 @@ void main() {
 
     test('still produces something the column accepts', () {
       final slug = uniqueSlug(slugify('؟؟؟'), const ['item']);
-      check(slugPattern.hasMatch(slug)).isTrue();
+      check(slugPattern.hasMatch(slug)).isTrue;
     });
   });
 
@@ -64,7 +64,7 @@ void main() {
         subcategories: 0,
         homepageSections: 0,
       );
-      check(none.isBlocking).isFalse();
+      check(none.isBlocking).isFalse;
       check(none.total).equals(0);
 
       const some = CategoryDependents(
@@ -73,7 +73,7 @@ void main() {
         subcategories: 0,
         homepageSections: 2,
       );
-      check(some.isBlocking).isTrue();
+      check(some.isBlocking).isTrue;
       check(some.total).equals(6);
     });
   });
@@ -172,7 +172,7 @@ void main() {
         'is_visible': true,
       });
 
-      check(category.translations).isEmpty();
+      check(category.translations).isEmpty;
     });
   });
 
@@ -212,14 +212,14 @@ void main() {
     test('refuses a direct and an indirect loop', () {
       // The schema only guards `parent_id <> id`, so the deeper loop is the
       // one this has to catch.
-      check(wouldCycle(categories, 'a', 'a')).isTrue();
-      check(wouldCycle(categories, 'a', 'c')).isTrue();
-      check(wouldCycle(categories, 'a', 'b')).isTrue();
+      check(wouldCycle(categories, 'a', 'a')).isTrue;
+      check(wouldCycle(categories, 'a', 'c')).isTrue;
+      check(wouldCycle(categories, 'a', 'b')).isTrue;
     });
 
     test('allows a move that does not close a loop', () {
-      check(wouldCycle(categories, 'c', 'a')).isFalse();
-      check(wouldCycle(categories, 'c', null)).isFalse();
+      check(wouldCycle(categories, 'c', 'a')).isFalse;
+      check(wouldCycle(categories, 'c', null)).isFalse;
     });
   });
 
@@ -236,10 +236,10 @@ void main() {
         });
 
     test('a type that needs a reference is incomplete without one', () {
-      check(section('category').isComplete).isFalse();
-      check(section('category', categoryId: 'c1').isComplete).isTrue();
+      check(section('category').isComplete).isFalse;
+      check(section('category', categoryId: 'c1').isComplete).isTrue;
       // A grid needs neither reference, so it is complete as configured.
-      check(section('product_grid').isComplete).isTrue();
+      check(section('product_grid').isComplete).isTrue;
     });
   });
 
@@ -281,20 +281,20 @@ void main() {
         },
       );
 
-      check(member('approved').isPubliclyVisible).isTrue();
-      check(member('unpublished').isPubliclyVisible).isFalse();
-      check(member('pending').isPubliclyVisible).isFalse();
+      check(member('approved').isPubliclyVisible).isTrue;
+      check(member('unpublished').isPubliclyVisible).isFalse;
+      check(member('pending').isPubliclyVisible).isFalse;
     });
   });
 
   group('isInternalPath', () {
     test('mirrors private.is_internal_path', () {
-      check(isInternalPath('/product/warm-lamp')).isTrue();
-      check(isInternalPath('/notifications?tab=all')).isTrue();
-      check(isInternalPath('https://evil.test')).isFalse();
-      check(isInternalPath('//evil.test')).isFalse();
-      check(isInternalPath('/a/../../etc')).isFalse();
-      check(isInternalPath('product/warm-lamp')).isFalse();
+      check(isInternalPath('/product/warm-lamp')).isTrue;
+      check(isInternalPath('/notifications?tab=all')).isTrue;
+      check(isInternalPath('https://evil.test')).isFalse;
+      check(isInternalPath('//evil.test')).isFalse;
+      check(isInternalPath('/a/../../etc')).isFalse;
+      check(isInternalPath('product/warm-lamp')).isFalse;
     });
   });
 
@@ -307,12 +307,12 @@ void main() {
     );
 
     test('refuses a combination the row check would refuse', () {
-      check(settings.isValid).isTrue();
-      check(settings.copyWith(supportedLanguages: ['en']).isValid).isFalse();
-      check(settings.copyWith(savedSearchDigestHours: 0).isValid).isFalse();
-      check(settings.copyWith(savedSearchDigestHours: 169).isValid).isFalse();
-      check(settings.copyWith(defaultTheme: 'sepia').isValid).isFalse();
-      check(settings.copyWith(supportedLanguages: []).isValid).isFalse();
+      check(settings.isValid).isTrue;
+      check(settings.copyWith(supportedLanguages: ['en']).isValid).isFalse;
+      check(settings.copyWith(savedSearchDigestHours: 0).isValid).isFalse;
+      check(settings.copyWith(savedSearchDigestHours: 169).isValid).isFalse;
+      check(settings.copyWith(defaultTheme: 'sepia').isValid).isFalse;
+      check(settings.copyWith(supportedLanguages: []).isValid).isFalse;
     });
 
     test('the patch carries only the columns app_settings accepts', () {

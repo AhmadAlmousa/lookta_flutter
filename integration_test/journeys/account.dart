@@ -82,7 +82,7 @@ void main() {
       find.widgetWithText(FilledButton, app.l10n.closeAccountAction),
     );
 
-    check(app.account.closed).isTrue();
+    check(app.account.closed).isTrue;
     check(app.location).equals('/');
     expect(find.text(app.l10n.closeAccountDeleted), findsOneWidget);
   });

@@ -57,7 +57,7 @@ void main() {
       check(performance.conversionRate).equals(0.05);
       check(performance.attributedGmv.single.amount).equals('410.25');
       check(performance.estimatedCommission.single.currencyCode).equals('SAR');
-      check(performance.settledCommission).isEmpty();
+      check(performance.settledCommission).isEmpty;
       check(performance.topCategories.single.categoryId).equals(_categoryId);
       check(performance.topCategories.single.clicks).equals(12);
     });
@@ -74,10 +74,10 @@ void main() {
         'top_categories': <Object?>[],
       });
 
-      check(performance.isEmpty).isTrue();
-      check(performance.hasAttribution).isFalse();
+      check(performance.isEmpty).isTrue;
+      check(performance.hasAttribution).isFalse;
       // A null rate is an absence of traffic, not a failure to convert it.
-      check(performance.conversionRate).isNull();
+      check(performance.conversionRate).isNull;
     });
 
     test('a missing money field reads as no figures, never as zero', () {
@@ -87,12 +87,12 @@ void main() {
       });
 
       check(performance.clicks).equals(9);
-      check(performance.attributedGmv).isEmpty();
-      check(performance.estimatedCommission).isEmpty();
-      check(performance.settledCommission).isEmpty();
+      check(performance.attributedGmv).isEmpty;
+      check(performance.estimatedCommission).isEmpty;
+      check(performance.settledCommission).isEmpty;
       // Clicks are measured even when nothing has settled, so the window is
       // not empty and the panel has something honest to show.
-      check(performance.isEmpty).isFalse();
+      check(performance.isEmpty).isFalse;
     });
 
     test('two currencies stay two figures rather than one sum', () {
@@ -147,9 +147,9 @@ void main() {
     });
 
     test('an unreadable response reads as an empty window', () {
-      check(CuratorPerformance.fromJson(null).isEmpty).isTrue();
+      check(CuratorPerformance.fromJson(null).isEmpty).isTrue;
       check(CuratorPerformance.fromJson(<Object?>[]).clicks).equals(0);
-      check(CuratorPerformance.fromJson(null).topCategories).isEmpty();
+      check(CuratorPerformance.fromJson(null).topCategories).isEmpty;
     });
 
     test('the strongest categories arrive ranked, with their clicks', () {
@@ -180,8 +180,8 @@ void main() {
       check(performance.clicks).equals(14);
       check(performance.attributedOrders).equals(0);
       check(performance.conversionRate).equals(0);
-      check(performance.attributedGmv).isEmpty();
-      check(performance.isEmpty).isFalse();
+      check(performance.attributedGmv).isEmpty;
+      check(performance.isEmpty).isFalse;
     });
 
     test('an untouched campaign is empty', () {
@@ -195,7 +195,7 @@ void main() {
         'conversion_rate': null,
       });
 
-      check(performance.isEmpty).isTrue();
+      check(performance.isEmpty).isTrue;
       check(performance.days).equals(30);
     });
 
@@ -210,10 +210,10 @@ void main() {
         'conversion_rate': 0,
       });
 
-      check(performance.isEmpty).isFalse();
+      check(performance.isEmpty).isFalse;
       check(performance.clicks).equals(14);
       check(performance.attributedOrders).equals(0);
-      check(performance.estimatedCommission).isEmpty();
+      check(performance.estimatedCommission).isEmpty;
     });
 
     test('two currencies of commission stay two figures', () {
@@ -231,7 +231,7 @@ void main() {
     });
 
     test('an unreadable response reads as an empty window', () {
-      check(CampaignPerformance.fromJson(null).isEmpty).isTrue();
+      check(CampaignPerformance.fromJson(null).isEmpty).isTrue;
       check(CampaignPerformance.fromJson('nonsense').days).equals(30);
     });
   });

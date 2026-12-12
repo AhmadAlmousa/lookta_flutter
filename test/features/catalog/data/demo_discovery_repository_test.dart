@@ -13,7 +13,7 @@ void main() {
       check(home.categories).length.equals(4);
       check(home.categories.first.name).equals('إضاءة');
       check(home.sections).length.equals(3);
-      check(home.sections.first.products).isNotEmpty();
+      check(home.sections.first.products).isNotEmpty;
       check(home.trending).length.equals(4);
     });
 
@@ -53,10 +53,10 @@ void main() {
       check(first.totalCount).equals(4);
       check(first.nextOffset).equals(2);
       check(second.items).length.equals(2);
-      check(second.nextOffset).isNull();
+      check(second.nextOffset).isNull;
       check(
         filtered.items,
-      ).single.has((item) => item.slug, 'slug').equals('mushroom-table-lamp');
+      ).single.has('slug', (item) => item.slug).equals('mushroom-table-lamp');
     });
 
     test('keeps hidden or unknown editorial identifiers unavailable', () async {
@@ -77,8 +77,8 @@ void main() {
 
       check(
         category,
-      ).isNotNull().has((value) => value.totalCount, 'count').equals(1);
-      check(missing).isNull();
+      ).isNotNull().has('count', (value) => value.totalCount).equals(1);
+      check(missing).isNull;
     });
   });
 }

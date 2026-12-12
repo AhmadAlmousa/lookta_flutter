@@ -26,9 +26,9 @@ void main() {
     test('rejects an external destination smuggled through returnTo', () {
       check(
         validInternalDestination('https://evil.example/curator/new'),
-      ).isNull();
-      check(validInternalDestination('//evil.example/curator')).isNull();
-      check(validInternalDestination('javascript:alert(1)')).isNull();
+      ).isNull;
+      check(validInternalDestination('//evil.example/curator')).isNull;
+      check(validInternalDestination('javascript:alert(1)')).isNull;
     });
   });
 }

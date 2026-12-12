@@ -8,7 +8,7 @@ void main() {
       const money = Money(minorUnits: 18905, currency: 'SAR');
 
       check(money.format('en')).contains('189.05');
-      check(money.format('ar')).isNotEmpty();
+      check(money.format('ar')).isNotEmpty;
     });
   });
 }

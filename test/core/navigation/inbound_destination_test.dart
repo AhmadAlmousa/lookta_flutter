@@ -62,12 +62,12 @@ void main() {
       check(
         inboundDestination(candidate, siteUrl: site),
         because: '$candidate must not resolve to an internal destination',
-      ).isNull();
+      ).isNull;
     }
   });
 
   test('no configured origin means no https address is unwrapped', () {
-    check(inboundDestination('$site/product/x')).isNull();
+    check(inboundDestination('$site/product/x')).isNull;
     // The private scheme still works, which is the point of having it.
     check(
       inboundDestination('lookta://auth/ali/callback?code=abc'),

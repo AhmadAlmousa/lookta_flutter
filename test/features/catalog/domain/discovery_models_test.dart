@@ -41,7 +41,7 @@ void main() {
         'rating': '100',
       });
 
-      check(filters.isEmpty).isTrue();
+      check(filters.isEmpty).isTrue;
       check(filters.sort).equals(CatalogSort.trending);
     });
   });

@@ -90,7 +90,7 @@ void main() {
     await app.settle();
     expect(find.textContaining(_blockerDescription), findsOneWidget);
     expect(find.textContaining(_blockerReason), findsOneWidget);
-    check(_submitEnabled(tester)).isFalse();
+    check(_submitEnabled(tester)).isFalse;
 
     await _write(tester, app, _descriptionLabel, 'وصف عربي حقيقي.');
     await _write(tester, app, _reasonLabel, 'اخترناه لأن جودته تفوق سعره.');
@@ -100,7 +100,7 @@ void main() {
     // stops saying the fields are missing and offers the control.
     expect(find.textContaining(_blockerDescription), findsNothing);
     expect(find.textContaining(_blockerReason), findsNothing);
-    check(_submitEnabled(tester)).isTrue();
+    check(_submitEnabled(tester)).isTrue;
 
     await _submit(tester, app);
 
@@ -141,7 +141,7 @@ void main() {
     ).length.equals(2);
     final product = app.curator.products.single;
     check(product['status']).equals('pending');
-    check(product['rejection_note']).isNull();
+    check(product['rejection_note']).isNull;
     check(product['description_ar']).equals(_repairedDescription);
 
     // The point of the whole journey: nothing the curator or the reviewer did

@@ -35,7 +35,7 @@ void main() {
         check(
           because: entry.key,
           source,
-        ).not((it) => it.equals(BlockSource.unknown));
+        ).not(.it()..equals(BlockSource.unknown));
         final expected = (entry.value! as List<Object?>).cast<String>().toList()
           ..sort();
         final actual =
@@ -52,7 +52,7 @@ void main() {
         check(
           because: 'the contract knows ${source.name}',
           sources.containsKey(source.name),
-        ).isTrue();
+        ).isTrue;
       }
     });
 
@@ -66,10 +66,10 @@ void main() {
         final looks = entry.value;
 
         if (source == BlockSource.unknown) {
-          check(looks).isEmpty();
+          check(looks).isEmpty;
           continue;
         }
-        check(because: '${source.name} offers something', looks).isNotEmpty();
+        check(because: '${source.name} offers something', looks).isNotEmpty;
         check(
           because: '${source.name} offers no duplicates',
           looks.toSet().length,
@@ -77,13 +77,13 @@ void main() {
 
         // A single product cannot be a rail or a grid of itself.
         if (source == BlockSource.product) {
-          check(looks).not((it) => it.contains(BlockLook.rail));
-          check(looks).not((it) => it.contains(BlockLook.grid));
+          check(looks).not(.it()..contains(BlockLook.rail));
+          check(looks).not(.it()..contains(BlockLook.grid));
         }
         // A query has no artwork of its own, so no tile and no banner.
         if (source == BlockSource.query) {
-          check(looks).not((it) => it.contains(BlockLook.tile));
-          check(looks).not((it) => it.contains(BlockLook.banner));
+          check(looks).not(.it()..contains(BlockLook.tile));
+          check(looks).not(.it()..contains(BlockLook.banner));
         }
         // Only a source that shows one thing large may be a spotlight.
         if (looks.contains(BlockLook.spotlight)) {
@@ -98,7 +98,7 @@ void main() {
         check(
           because: source.name,
           blockLooksBySource[source] ?? const <BlockLook>[],
-        ).isNotEmpty();
+        ).isNotEmpty;
       }
     });
   });
@@ -110,8 +110,8 @@ void main() {
         source: BlockSource.category,
         look: BlockLook.tile,
       );
-      check(block.isComplete).isFalse();
-      check(block.copyWith(categoryId: 'c1').isComplete).isTrue();
+      check(block.isComplete).isFalse;
+      check(block.copyWith(categoryId: 'c1').isComplete).isTrue;
     });
 
     test('changing source clears the target the old one used', () {
@@ -125,13 +125,11 @@ void main() {
         categoryId: 'c1',
       );
       final next = block.withSource(BlockSource.query);
-      check(next.categoryId).isNull();
+      check(next.categoryId).isNull;
       check(next.source).equals(BlockSource.query);
       // `tile` is not a look a query allows, so it moves to one that is.
       check(next.look).equals(BlockLook.rail);
-      check(
-        blockLooksBySource[BlockSource.query]!.contains(next.look),
-      ).isTrue();
+      check(blockLooksBySource[BlockSource.query]!.contains(next.look)).isTrue;
     });
 
     test('changing source keeps a look the new source also allows', () {
@@ -156,8 +154,8 @@ void main() {
       final json = block.toJson();
       // Position is the array's own order, so a client cannot send a list
       // whose order and numbering disagree.
-      check(json).not((it) => it.containsKey('sort_order'));
-      check(json).not((it) => it.containsKey('category_id'));
+      check(json).not(.it()..containsKey('sort_order'));
+      check(json).not(.it()..containsKey('category_id'));
       check(json['query_key']).equals('trending');
       check(json['default_title']).equals('رائج');
       final english =
@@ -174,7 +172,7 @@ void main() {
         queryKey: 'trending',
         titleEnglish: '   ',
       );
-      check(block.toJson()).not((it) => it.containsKey('translations'));
+      check(block.toJson()).not(.it()..containsKey('translations'));
     });
   });
 
@@ -254,8 +252,8 @@ void main() {
           queryKey: 'trending',
         ),
       ];
-      check(identical(reorderedBlocks(blocks, 0, 5), blocks)).isTrue();
-      check(identical(reorderedBlocks(blocks, -1, 0), blocks)).isTrue();
+      check(identical(reorderedBlocks(blocks, 0, 5), blocks)).isTrue;
+      check(identical(reorderedBlocks(blocks, -1, 0), blocks)).isTrue;
     });
 
     test('a drop after the dragged block accounts for its own removal', () {
@@ -293,17 +291,17 @@ void main() {
       controller.undo();
       controller.undo();
       controller.undo();
-      check(controller.value.blocks).isEmpty();
-      check(controller.value.canUndo).isFalse();
+      check(controller.value.blocks).isEmpty;
+      check(controller.value.canUndo).isFalse;
     });
 
     test('a fresh edit discards the redo branch', () {
       final controller = _controller();
       controller.insert(source: BlockSource.query, look: BlockLook.rail);
       controller.undo();
-      check(controller.value.canRedo).isTrue();
+      check(controller.value.canRedo).isTrue;
       controller.insert(source: BlockSource.category, look: BlockLook.tile);
-      check(controller.value.canRedo).isFalse();
+      check(controller.value.canRedo).isFalse;
     });
 
     test('an edit and its undo leave the editor genuinely clean', () {
@@ -311,24 +309,24 @@ void main() {
       // round trip does not leave the editor claiming unsaved work it does
       // not have.
       final controller = _controller();
-      check(controller.value.isDirty).isFalse();
+      check(controller.value.isDirty).isFalse;
       controller.insert(source: BlockSource.query, look: BlockLook.rail);
-      check(controller.value.isDirty).isTrue();
+      check(controller.value.isDirty).isTrue;
       controller.undo();
-      check(controller.value.isDirty).isFalse();
+      check(controller.value.isDirty).isFalse;
     });
 
     test('an incomplete block blocks publishing but never saving', () {
       final controller = _controller();
       controller.insert(source: BlockSource.category, look: BlockLook.tile);
       check(controller.value.incompleteBlocks).length.equals(1);
-      check(controller.value.canPublish).isFalse();
+      check(controller.value.canPublish).isFalse;
 
       controller.update(
         controller.value.blocks.first.id,
         (block) => block.copyWith(categoryId: 'c1'),
       );
-      check(controller.value.canPublish).isTrue();
+      check(controller.value.canPublish).isTrue;
     });
 
     test('a new block starts full width and tall enough to see', () {
@@ -379,16 +377,16 @@ void main() {
       controller.select(block.id);
       check(controller.value.selected).isNotNull();
       controller.remove(block.id);
-      check(controller.value.selectedId).isNull();
+      check(controller.value.selectedId).isNull;
     });
 
     test('discarding returns to the last saved canvas', () {
       final controller = _controller();
       controller.insert(source: BlockSource.query, look: BlockLook.rail);
       controller.discard();
-      check(controller.value.blocks).isEmpty();
-      check(controller.value.isDirty).isFalse();
-      check(controller.value.canUndo).isFalse();
+      check(controller.value.blocks).isEmpty;
+      check(controller.value.isDirty).isFalse;
+      check(controller.value.canUndo).isFalse;
     });
   });
 }

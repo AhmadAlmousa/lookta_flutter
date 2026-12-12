@@ -36,8 +36,8 @@ void main() {
     test('offers Kuwait as a destination but not as a currency', () {
       // KWD tracks an undisclosed basket, so no constant can convert it, but a
       // Kuwaiti shopper can still ship there and read prices in riyal.
-      check(MarketPreferences.isSupportedCountry('KW')).isTrue();
-      check(MarketPreferences.isSupportedCurrency('KWD')).isFalse();
+      check(MarketPreferences.isSupportedCountry('KW')).isTrue;
+      check(MarketPreferences.isSupportedCurrency('KWD')).isFalse;
       check(
         MarketPreferences.currencyForLocale(const Locale('ar', 'KW')),
       ).equals('SAR');
@@ -48,10 +48,10 @@ void main() {
 
     test('rejects currencies fx_rates cannot quote', () {
       for (final currency in MarketPreferences.currencies) {
-        check(MarketPreferences.isSupportedCurrency(currency)).isTrue();
+        check(MarketPreferences.isSupportedCurrency(currency)).isTrue;
       }
-      check(MarketPreferences.isSupportedCurrency('JPY')).isFalse();
-      check(MarketPreferences.isSupportedCurrency('sar')).isFalse();
+      check(MarketPreferences.isSupportedCurrency('JPY')).isFalse;
+      check(MarketPreferences.isSupportedCurrency('sar')).isFalse;
     });
 
     test('defaults the shipping country to the primary market', () {

@@ -12,7 +12,7 @@ void main() {
       check(response.content.sourceTitle).equals('Desk lamp');
       check(response.media).length.equals(1);
       check(response.variants).length.equals(1);
-      check(response.completeness.requiresEditorReview).isTrue();
+      check(response.completeness.requiresEditorReview).isTrue;
     });
 
     test('rejects a preview that claims human review is unnecessary', () {
@@ -35,7 +35,7 @@ void main() {
       // curator's own choice stands.
       check(
         AliIngestResponse.fromJson(_responseJson()).source.mappedCategoryId,
-      ).isNull();
+      ).isNull;
     });
 
     test('refuses a mapped category that is not an identifier', () {
@@ -59,11 +59,11 @@ void main() {
       // None of them may turn a good import into a parse failure.
       final response = AliIngestResponse.fromJson(_responseJson());
 
-      check(response.properties).isEmpty();
-      check(response.store).isNull();
-      check(response.video).isNull();
-      check(response.sourcePayload).isEmpty();
-      check(response.price).isNull();
+      check(response.properties).isEmpty;
+      check(response.store).isNull;
+      check(response.video).isNull;
+      check(response.sourcePayload).isEmpty;
+      check(response.price).isNull;
     });
 
     test('reads the Dropshipping preview a live grant produces', () {

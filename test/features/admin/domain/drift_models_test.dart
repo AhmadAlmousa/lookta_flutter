@@ -52,7 +52,7 @@ void main() {
       );
 
       check(product.changes).length.equals(1);
-      check(product.changes.single.from).isNull();
+      check(product.changes.single.from).isNull;
       check(product.changes.single.to).equals(410);
     });
 
@@ -80,16 +80,16 @@ void main() {
         ),
       );
 
-      check(product.syncedAt).isNull();
+      check(product.syncedAt).isNull;
       check(product.changes).length.equals(1);
     });
 
     test('tolerates a missing diff entirely', () {
       final product = DriftedProduct.fromRow(_row());
 
-      check(product.changes).isEmpty();
-      check(product.syncedAt).isNull();
-      check(product.heroUrl).isNull();
+      check(product.changes).isEmpty;
+      check(product.syncedAt).isNull;
+      check(product.heroUrl).isNull;
     });
 
     test('reads numeric strings, as PostgREST sends numeric', () {
@@ -153,11 +153,11 @@ void main() {
         DriftChange(field: field, from: from, to: to);
 
     test('only a fallen price counts', () {
-      check(change(DriftField.priceAmount, 129, 99).isPriceDrop).isTrue();
-      check(change(DriftField.priceAmount, 99, 129).isPriceDrop).isFalse();
-      check(change(DriftField.priceAmount, 99, 99).isPriceDrop).isFalse();
-      check(change(DriftField.priceAmount, null, 99).isPriceDrop).isFalse();
-      check(change(DriftField.orders30d, 410, 320).isPriceDrop).isFalse();
+      check(change(DriftField.priceAmount, 129, 99).isPriceDrop).isTrue;
+      check(change(DriftField.priceAmount, 99, 129).isPriceDrop).isFalse;
+      check(change(DriftField.priceAmount, 99, 99).isPriceDrop).isFalse;
+      check(change(DriftField.priceAmount, null, 99).isPriceDrop).isFalse;
+      check(change(DriftField.orders30d, 410, 320).isPriceDrop).isFalse;
     });
   });
 
@@ -198,12 +198,10 @@ void main() {
         ),
       );
 
-      check(product.acceptPatch.keys).not((keys) {
-        keys.contains('editor_revision');
-      });
-      check(DriftedProduct.dismissPatch.keys).not((keys) {
-        keys.contains('editor_revision');
-      });
+      check(product.acceptPatch.keys).not(.it()..contains('editor_revision'));
+      check(
+        DriftedProduct.dismissPatch.keys,
+      ).not(.it()..contains('editor_revision'));
     });
 
     test('a dismiss clears without copying any value', () {
@@ -257,8 +255,8 @@ void main() {
     test('a null payload is reported as unrecorded, not as empty text', () {
       final alert = AffiliateAlert.fromRow(alertRow());
 
-      check(alert.before).isNull();
-      check(alert.after).isNull();
+      check(alert.before).isNull;
+      check(alert.after).isNull;
     });
 
     test('a payload is rendered as the sync recorded it', () {
@@ -276,7 +274,7 @@ void main() {
     test('a deleted product leaves an empty slug rather than a bad path', () {
       final alert = AffiliateAlert.fromRow(alertRow(withProduct: false));
 
-      check(alert.productSlug).isEmpty();
+      check(alert.productSlug).isEmpty;
     });
   });
 }

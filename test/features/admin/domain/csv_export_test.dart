@@ -132,7 +132,7 @@ void main() {
       check(columns.valuesFor(rows[0])).deepEquals(['', '10.00']);
       check(columns.valuesFor(rows[1])).deepEquals(['37.50', '']);
       // Nowhere does '47.50' or any other sum appear.
-      check(columns.valuesFor(rows[0]).join()).not((it) => it.contains('47.5'));
+      check(columns.valuesFor(rows[0]).join()).not(.it()..contains('47.5'));
     });
 
     test('a row missing a currency the field uses elsewhere is empty, '
@@ -144,7 +144,7 @@ void main() {
       final columns = MoneyColumns('Value', rows);
 
       check(columns.valuesFor(rows[1])).deepEquals(['']);
-      check(columns.valuesFor(rows[1])).not((it) => it.deepEquals(['0']));
+      check(columns.valuesFor(rows[1])).not(.it()..deepEquals(['0']));
     });
 
     test('no row ever carrying an amount still produces one bare column', () {

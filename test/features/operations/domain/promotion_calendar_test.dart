@@ -66,7 +66,7 @@ void main() {
       check(calendar.couponTotal).equals(1);
       check(calendar.campaignTotal).equals(1);
       check(calendar.entryLimit).equals(500);
-      check(calendar.truncated).isFalse();
+      check(calendar.truncated).isFalse;
       check(calendar.entries).length.equals(2);
     });
 
@@ -87,10 +87,10 @@ void main() {
 
       // Absent because `product_campaigns` records none of them, which is a
       // different thing from a zero and must not be rendered as one.
-      check(campaign.countryCode).isNull();
-      check(campaign.currencyCode).isNull();
-      check(campaign.code).isNull();
-      check(campaign.productId).isNull();
+      check(campaign.countryCode).isNull;
+      check(campaign.currencyCode).isNull;
+      check(campaign.code).isNull;
+      check(campaign.productId).isNull;
     });
 
     test('a coupon falls back to its slug when the product title is gone', () {
@@ -120,13 +120,13 @@ void main() {
     });
 
     test('an unusable payload yields an empty calendar, not an exception', () {
-      check(PromotionCalendar.fromJson(null).isEmpty).isTrue();
-      check(PromotionCalendar.fromJson('nonsense').entries).isEmpty();
+      check(PromotionCalendar.fromJson(null).isEmpty).isTrue;
+      check(PromotionCalendar.fromJson('nonsense').entries).isEmpty;
       check(
         PromotionCalendar.fromJson(<String, Object?>{
           'entries': 'not a list',
         }).entries,
-      ).isEmpty();
+      ).isEmpty;
     });
 
     test('an empty calendar reports that no coupon has ever been cached', () {
@@ -137,8 +137,8 @@ void main() {
         'entries': <Object?>[],
       });
 
-      check(calendar.hasNoCoupons).isTrue();
-      check(calendar.isEmpty).isTrue();
+      check(calendar.hasNoCoupons).isTrue;
+      check(calendar.isEmpty).isTrue;
     });
 
     test('a campaign-only calendar still reports the coupon absence', () {
@@ -157,8 +157,8 @@ void main() {
 
       // The screen is not empty, so the reason coupons are missing has to be
       // stated beside the campaigns rather than only on an empty state.
-      check(calendar.isEmpty).isFalse();
-      check(calendar.hasNoCoupons).isTrue();
+      check(calendar.isEmpty).isFalse;
+      check(calendar.hasNoCoupons).isTrue;
     });
   });
 
@@ -203,8 +203,8 @@ void main() {
     test('an entry with no end date has no countdown at all', () {
       final entry = _entry();
 
-      check(entry.endsAt).isNull();
-      check(entry.daysRemaining(_now)).isNull();
+      check(entry.endsAt).isNull;
+      check(entry.daysRemaining(_now)).isNull;
       check(entry.band(_now)).equals(ExpiryBand.undated);
     });
   });
@@ -233,7 +233,7 @@ void main() {
       final visible = calendar.visible(PromotionFilter.upcoming, _now);
 
       check(visible).length.equals(3);
-      check(visible.contains(expired)).isFalse();
+      check(visible.contains(expired)).isFalse;
     });
 
     test('upcoming keeps an undated entry, which never expires', () {

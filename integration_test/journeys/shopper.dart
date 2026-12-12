@@ -45,7 +45,7 @@ void main() {
 
     await app.tap(find.byType(LooktaSaveButton).first);
     final saved = await app.database.readLikedProductIds();
-    check(saved).isNotEmpty();
+    check(saved).isNotEmpty;
 
     await app.restart();
     await app.openDeepLink('/likes');
@@ -59,7 +59,7 @@ void main() {
     final app = await AppHarness.start(tester);
     await app.tap(find.byType(LooktaSaveButton).first);
     final guestSaves = await app.database.readLikedProductIds();
-    check(guestSaves).isNotEmpty();
+    check(guestSaves).isNotEmpty;
 
     app.auth
       ..addAccount(shopper, password)
@@ -71,7 +71,7 @@ void main() {
     check(app.savedProducts.saved).deepEquals(guestSaves);
     // Clearing the local copy in the same step is what makes it once-only:
     // the next launch finds nothing left to migrate.
-    check(await app.database.readLikedProductIds()).isEmpty();
+    check(await app.database.readLikedProductIds()).isEmpty;
 
     await app.restart();
     await app.openDeepLink('/likes');

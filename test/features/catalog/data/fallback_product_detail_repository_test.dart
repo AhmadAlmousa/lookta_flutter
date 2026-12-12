@@ -14,7 +14,7 @@ void main() {
       onUnpublished: (slug) async => withdrawn.add(slug),
     );
 
-    check(await repository.findBySlug('retired-lamp')).isNull();
+    check(await repository.findBySlug('retired-lamp')).isNull;
     check(withdrawn).deepEquals(<String>['retired-lamp']);
   });
 
@@ -28,8 +28,8 @@ void main() {
 
     // The fixture has no such product either, but an outage is not a
     // withdrawal: nothing local may be discarded because of it.
-    check(await repository.findBySlug('retired-lamp')).isNull();
-    check(withdrawn).isEmpty();
+    check(await repository.findBySlug('retired-lamp')).isNull;
+    check(withdrawn).isEmpty;
   });
 }
 

@@ -41,7 +41,7 @@ void main() {
       // A style object listing every key would make the column a record of
       // the editor's defaults rather than of the editor's decisions, and
       // changing a default later would then change nothing.
-      check(const BlockStyle().toJson()).isEmpty();
+      check(const BlockStyle().toJson()).isEmpty;
 
       final json = const BlockStyle()
           .copyWith(accent: BlockAccent.plum, showPrice: false)
@@ -90,17 +90,14 @@ void main() {
           .toJson();
       for (final key in json.keys) {
         check(because: key, key).equals(key.toLowerCase());
-        check(
-          because: key,
-          RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(key),
-        ).isTrue();
+        check(because: key, RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(key)).isTrue;
       }
       for (final value in json.values) {
         if (value is! String) continue;
         check(
           because: value,
           RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(value),
-        ).isTrue();
+        ).isTrue;
       }
     });
   });
@@ -113,9 +110,7 @@ void main() {
         textPlacement: BlockTextPlacement.overBottom,
         overlay: BlockOverlay.none,
       );
-      check(
-        overImage.effectiveOverlay,
-      ).not((it) => it.equals(BlockOverlay.none));
+      check(overImage.effectiveOverlay).not(.it()..equals(BlockOverlay.none));
 
       // Below the image there is a real surface behind the text, so "none" is
       // an honest answer there.
@@ -155,7 +150,7 @@ void main() {
             check(
               because: '$key is a boolean key',
               booleanKeys.contains(key),
-            ).isTrue();
+            ).isTrue;
           }
         });
       }
@@ -209,7 +204,7 @@ void main() {
           check(
             because: '${entry.key} = $value',
             allowed!.contains(value),
-          ).isTrue();
+          ).isTrue;
         }
       }
     });
@@ -234,11 +229,11 @@ void main() {
       for (final entry in everything.entries) {
         final value = entry.value;
         if (value is! String) continue;
-        check(because: entry.key, value.startsWith('#')).isFalse();
+        check(because: entry.key, value.startsWith('#')).isFalse;
         check(
           because: entry.key,
           RegExp(r'\d+(px|pt|rem|%)').hasMatch(value),
-        ).isFalse();
+        ).isFalse;
       }
     });
   });

@@ -28,18 +28,16 @@ void main() {
 
       check(product)
           .isNotNull()
-          .has((value) => value.slug, 'slug')
+          .has('slug', (value) => value.slug)
           .equals('mushroom-table-lamp');
-      check(missing).isNull();
+      check(missing).isNull;
     });
 
     test('excludes the current product from its related rail', () async {
       final product = await repository.findBySlug('mushroom-table-lamp');
       final related = await repository.fetchRelated(product!.id);
 
-      check(
-        related.map((item) => item.id),
-      ).not((it) => it.contains(product.id));
+      check(related.map((item) => item.id)).not(.it()..contains(product.id));
     });
   });
 }

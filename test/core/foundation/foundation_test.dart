@@ -95,7 +95,7 @@ void main() {
       nextCursor: PaginationCursor('opaque-next'),
     );
 
-    check(page.hasNextPage).isTrue();
+    check(page.hasNextPage).isTrue;
     check(page.nextCursor?.value).equals('opaque-next');
   });
 }

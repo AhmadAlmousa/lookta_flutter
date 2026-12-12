@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'catalog_item.dart';
@@ -9,6 +9,7 @@ part of 'catalog_item.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $CatalogItemCopyWith<CatalogItem> get copyWith => _$CatalogItemCopyWithImpl<Cata
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogItem&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.titleAr, titleAr) || other.titleAr == titleAr)&&(identical(other.titleEn, titleEn) || other.titleEn == titleEn)&&(identical(other.noteAr, noteAr) || other.noteAr == noteAr)&&(identical(other.noteEn, noteEn) || other.noteEn == noteEn)&&(identical(other.categoryAr, categoryAr) || other.categoryAr == categoryAr)&&(identical(other.categoryEn, categoryEn) || other.categoryEn == categoryEn)&&(identical(other.priceMinorUnits, priceMinorUnits) || other.priceMinorUnits == priceMinorUnits)&&(identical(other.positiveFeedback, positiveFeedback) || other.positiveFeedback == positiveFeedback)&&(identical(other.thirtyDayOrders, thirtyDayOrders) || other.thirtyDayOrders == thirtyDayOrders)&&(identical(other.curatorRating, curatorRating) || other.curatorRating == curatorRating)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.imageStoragePath, imageStoragePath) || other.imageStoragePath == imageStoragePath)&&(identical(other.imageCrop, imageCrop) || other.imageCrop == imageCrop)&&(identical(other.discoveryScore, discoveryScore) || other.discoveryScore == discoveryScore)&&const DeepCollectionEquality().equals(other.tags, tags)&&(identical(other.currency, currency) || other.currency == currency));
+  final _this = this as CatalogItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.titleAr, _this.titleAr) || other.titleAr == _this.titleAr)&&(identical(other.titleEn, _this.titleEn) || other.titleEn == _this.titleEn)&&(identical(other.noteAr, _this.noteAr) || other.noteAr == _this.noteAr)&&(identical(other.noteEn, _this.noteEn) || other.noteEn == _this.noteEn)&&(identical(other.categoryAr, _this.categoryAr) || other.categoryAr == _this.categoryAr)&&(identical(other.categoryEn, _this.categoryEn) || other.categoryEn == _this.categoryEn)&&(identical(other.priceMinorUnits, _this.priceMinorUnits) || other.priceMinorUnits == _this.priceMinorUnits)&&(identical(other.positiveFeedback, _this.positiveFeedback) || other.positiveFeedback == _this.positiveFeedback)&&(identical(other.thirtyDayOrders, _this.thirtyDayOrders) || other.thirtyDayOrders == _this.thirtyDayOrders)&&(identical(other.curatorRating, _this.curatorRating) || other.curatorRating == _this.curatorRating)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.imageStoragePath, _this.imageStoragePath) || other.imageStoragePath == _this.imageStoragePath)&&(identical(other.imageCrop, _this.imageCrop) || other.imageCrop == _this.imageCrop)&&(identical(other.discoveryScore, _this.discoveryScore) || other.discoveryScore == _this.discoveryScore)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.currency, _this.currency) || other.currency == _this.currency));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,slug,titleAr,titleEn,noteAr,noteEn,categoryAr,categoryEn,priceMinorUnits,positiveFeedback,thirtyDayOrders,curatorRating,categoryId,imageUrl,imageStoragePath,imageCrop,discoveryScore,const DeepCollectionEquality().hash(tags),currency]);
+int get hashCode {
+  final _this = this as CatalogItem;
+  return Object.hashAll([runtimeType,_this.id,_this.slug,_this.titleAr,_this.titleEn,_this.noteAr,_this.noteEn,_this.categoryAr,_this.categoryEn,_this.priceMinorUnits,_this.positiveFeedback,_this.thirtyDayOrders,_this.curatorRating,_this.categoryId,_this.imageUrl,_this.imageStoragePath,_this.imageCrop,_this.discoveryScore,const DeepCollectionEquality().hash(_this.tags),_this.currency]);
+}
 
 @override
 String toString() {
-  return 'CatalogItem(id: $id, slug: $slug, titleAr: $titleAr, titleEn: $titleEn, noteAr: $noteAr, noteEn: $noteEn, categoryAr: $categoryAr, categoryEn: $categoryEn, priceMinorUnits: $priceMinorUnits, positiveFeedback: $positiveFeedback, thirtyDayOrders: $thirtyDayOrders, curatorRating: $curatorRating, categoryId: $categoryId, imageUrl: $imageUrl, imageStoragePath: $imageStoragePath, imageCrop: $imageCrop, discoveryScore: $discoveryScore, tags: $tags, currency: $currency)';
+  final _this = this as CatalogItem;
+  return 'CatalogItem(id: ${_this.id}, slug: ${_this.slug}, titleAr: ${_this.titleAr}, titleEn: ${_this.titleEn}, noteAr: ${_this.noteAr}, noteEn: ${_this.noteEn}, categoryAr: ${_this.categoryAr}, categoryEn: ${_this.categoryEn}, priceMinorUnits: ${_this.priceMinorUnits}, positiveFeedback: ${_this.positiveFeedback}, thirtyDayOrders: ${_this.thirtyDayOrders}, curatorRating: ${_this.curatorRating}, categoryId: ${_this.categoryId}, imageUrl: ${_this.imageUrl}, imageStoragePath: ${_this.imageStoragePath}, imageCrop: ${_this.imageCrop}, discoveryScore: ${_this.discoveryScore}, tags: ${_this.tags}, currency: ${_this.currency})';
 }
 
 
@@ -66,7 +72,7 @@ class _$CatalogItemCopyWithImpl<$Res>
 /// Create a copy of CatalogItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? titleAr = null,Object? titleEn = null,Object? noteAr = null,Object? noteEn = null,Object? categoryAr = null,Object? categoryEn = null,Object? priceMinorUnits = freezed,Object? positiveFeedback = freezed,Object? thirtyDayOrders = freezed,Object? curatorRating = freezed,Object? categoryId = null,Object? imageUrl = freezed,Object? imageStoragePath = freezed,Object? imageCrop = freezed,Object? discoveryScore = null,Object? tags = null,Object? currency = null,}) {
-  return _then(_self.copyWith(
+  return _then(CatalogItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,titleAr: null == titleAr ? _self.titleAr : titleAr // ignore: cast_nullable_to_non_nullable
@@ -227,7 +233,7 @@ return $default(_that.id,_that.slug,_that.titleAr,_that.titleEn,_that.noteAr,_th
 @JsonSerializable()
 
 class _CatalogItem implements CatalogItem {
-  const _CatalogItem({required this.id, required this.slug, required this.titleAr, required this.titleEn, required this.noteAr, required this.noteEn, required this.categoryAr, required this.categoryEn, required this.priceMinorUnits, required this.positiveFeedback, required this.thirtyDayOrders, @CuratorRatingJsonConverter() required this.curatorRating, this.categoryId = '', this.imageUrl, this.imageStoragePath, @MediaCropJsonConverter() this.imageCrop, this.discoveryScore = 0, final  List<String> tags = const <String>[], this.currency = 'SAR'}): _tags = tags;
+  const _CatalogItem({required this.id, required this.slug, required this.titleAr, required this.titleEn, required this.noteAr, required this.noteEn, required this.categoryAr, required this.categoryEn, required this.priceMinorUnits, required this.positiveFeedback, required this.thirtyDayOrders, @CuratorRatingJsonConverter() required this.curatorRating, this.categoryId = '', this.imageUrl, this.imageStoragePath, @MediaCropJsonConverter() this.imageCrop, this.discoveryScore = 0,  List<String> tags = const <String>[], this.currency = 'SAR'}): _tags = tags;
   factory _CatalogItem.fromJson(Map<String, dynamic> json) => _$CatalogItemFromJson(json);
 
 @override final  String id;
@@ -269,16 +275,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogItem&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.titleAr, titleAr) || other.titleAr == titleAr)&&(identical(other.titleEn, titleEn) || other.titleEn == titleEn)&&(identical(other.noteAr, noteAr) || other.noteAr == noteAr)&&(identical(other.noteEn, noteEn) || other.noteEn == noteEn)&&(identical(other.categoryAr, categoryAr) || other.categoryAr == categoryAr)&&(identical(other.categoryEn, categoryEn) || other.categoryEn == categoryEn)&&(identical(other.priceMinorUnits, priceMinorUnits) || other.priceMinorUnits == priceMinorUnits)&&(identical(other.positiveFeedback, positiveFeedback) || other.positiveFeedback == positiveFeedback)&&(identical(other.thirtyDayOrders, thirtyDayOrders) || other.thirtyDayOrders == thirtyDayOrders)&&(identical(other.curatorRating, curatorRating) || other.curatorRating == curatorRating)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.imageStoragePath, imageStoragePath) || other.imageStoragePath == imageStoragePath)&&(identical(other.imageCrop, imageCrop) || other.imageCrop == imageCrop)&&(identical(other.discoveryScore, discoveryScore) || other.discoveryScore == discoveryScore)&&const DeepCollectionEquality().equals(other._tags, _tags)&&(identical(other.currency, currency) || other.currency == currency));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogItem&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.titleAr, titleAr) || other.titleAr == titleAr)&&(identical(other.titleEn, titleEn) || other.titleEn == titleEn)&&(identical(other.noteAr, noteAr) || other.noteAr == noteAr)&&(identical(other.noteEn, noteEn) || other.noteEn == noteEn)&&(identical(other.categoryAr, categoryAr) || other.categoryAr == categoryAr)&&(identical(other.categoryEn, categoryEn) || other.categoryEn == categoryEn)&&(identical(other.priceMinorUnits, priceMinorUnits) || other.priceMinorUnits == priceMinorUnits)&&(identical(other.positiveFeedback, positiveFeedback) || other.positiveFeedback == positiveFeedback)&&(identical(other.thirtyDayOrders, thirtyDayOrders) || other.thirtyDayOrders == thirtyDayOrders)&&(identical(other.curatorRating, curatorRating) || other.curatorRating == curatorRating)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.imageStoragePath, imageStoragePath) || other.imageStoragePath == imageStoragePath)&&(identical(other.imageCrop, imageCrop) || other.imageCrop == imageCrop)&&(identical(other.discoveryScore, discoveryScore) || other.discoveryScore == discoveryScore)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.currency, currency) || other.currency == currency));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,slug,titleAr,titleEn,noteAr,noteEn,categoryAr,categoryEn,priceMinorUnits,positiveFeedback,thirtyDayOrders,curatorRating,categoryId,imageUrl,imageStoragePath,imageCrop,discoveryScore,const DeepCollectionEquality().hash(_tags),currency]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,slug,titleAr,titleEn,noteAr,noteEn,categoryAr,categoryEn,priceMinorUnits,positiveFeedback,thirtyDayOrders,curatorRating,categoryId,imageUrl,imageStoragePath,imageCrop,discoveryScore,const DeepCollectionEquality().hash(_tags),currency]);
+}
 
 @override
 String toString() {
-  return 'CatalogItem(id: $id, slug: $slug, titleAr: $titleAr, titleEn: $titleEn, noteAr: $noteAr, noteEn: $noteEn, categoryAr: $categoryAr, categoryEn: $categoryEn, priceMinorUnits: $priceMinorUnits, positiveFeedback: $positiveFeedback, thirtyDayOrders: $thirtyDayOrders, curatorRating: $curatorRating, categoryId: $categoryId, imageUrl: $imageUrl, imageStoragePath: $imageStoragePath, imageCrop: $imageCrop, discoveryScore: $discoveryScore, tags: $tags, currency: $currency)';
+    return 'CatalogItem(id: $id, slug: $slug, titleAr: $titleAr, titleEn: $titleEn, noteAr: $noteAr, noteEn: $noteEn, categoryAr: $categoryAr, categoryEn: $categoryEn, priceMinorUnits: $priceMinorUnits, positiveFeedback: $positiveFeedback, thirtyDayOrders: $thirtyDayOrders, curatorRating: $curatorRating, categoryId: $categoryId, imageUrl: $imageUrl, imageStoragePath: $imageStoragePath, imageCrop: $imageCrop, discoveryScore: $discoveryScore, tags: $tags, currency: $currency)';
 }
 
 

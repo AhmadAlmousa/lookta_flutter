@@ -2186,7 +2186,16 @@ class $$AppPreferencesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$AppPreferencesTable, AppPreference>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AppPreferencesTable,
+                    AppPreference
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -2329,7 +2338,16 @@ class $$GuestLikesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$GuestLikesTable, GuestLike>(table),
+                  BaseReferences<_$AppDatabase, $GuestLikesTable, GuestLike>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -2486,7 +2504,16 @@ class $$RecentSearchesTableTableManager
                 searchedAt: searchedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RecentSearchesTable, RecentSearche>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RecentSearchesTable,
+                    RecentSearche
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -2648,7 +2675,16 @@ class $$CuratorDraftsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$CuratorDraftsTable, CuratorDraft>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CuratorDraftsTable,
+                    CuratorDraft
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -2848,7 +2884,16 @@ class $$PendingEventsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PendingEventsTable, PendingEvent>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PendingEventsTable,
+                    PendingEvent
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -3075,7 +3120,16 @@ class $$PendingMutationsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PendingMutationsTable, PendingMutation>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PendingMutationsTable,
+                    PendingMutation
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -3262,7 +3316,16 @@ class $$CachedReadModelsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$CachedReadModelsTable, CachedReadModel>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CachedReadModelsTable,
+                    CachedReadModel
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
