@@ -1395,6 +1395,60 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**12 December 2026 — stack upgrade, first four branches merged**
+
+A stack-wide version check found every layer behind. Five branches were cut
+from `2d5abfc`, each in its own worktree; four are merged.
+
+- `upgrade/supabase-cli3`: config and documented commands for Supabase CLI
+  3.6.0. Auth's `enable_signup` keys become `enabled`, with the same values.
+  Remote commands use `--remote`, which replaces `--linked`. Offline
+  `config validate` with the 3.6.0 binary is clean. The Docker-backed steps
+  were not run, because Docker is not installed here.
+- `upgrade/edge-libs`: supabase-js 2.120.0 and @supabase/server 1.10.0, with
+  all 20 lockfiles regenerated. Server 1.10 pulls in `std-env`, which reads
+  `NODE_ENV` on import, and the suites run with no permissions on purpose.
+  Seven functions therefore move their tested helpers out of `index.ts`
+  unchanged. `deno check --frozen`, `fmt`, `lint` and 110 bare `deno test`
+  pass on Deno 2.9.9. **Nothing is deployed yet**: the live functions still
+  run the old libraries.
+- `upgrade/pub-codegen`: freezed 4.0.3 (off the dev release), drift 2.36,
+  riverpod 3.5 / generator 4.0.10, build_runner 2.17, checks 0.4 (62 test
+  files migrated), supabase_flutter 2.18.5 and the in-range minors.
+  sqlite3 is capped below 3.6, because 3.6+ needs `hooks` ^2.2.0 and
+  `dependency_overrides` pins 2.0.2 for croppy. Lift the cap with that
+  override.
+- `upgrade/pub-majors`: the FlutterFire set (core 5, ai 5, crashlytics 6,
+  messaging 17, app_check 0.5, performance 0.12, on Firebase Android SDK 35
+  with minSdk 24), go_router 18, cached_network_image 4 and unicode_emojis
+  0.6. firebase_messaging 17 deprecates `getToken` in favour of Installation
+  IDs, but the push sender addresses registration tokens, so the token API
+  stays behind an explained ignore. dynamic_color stays on 1.9, because 2.x
+  returns `material_ui`'s `ColorScheme`; it moves with the material_ui
+  decision below.
+
+On merged `main`, build_runner regenerates nothing, `dart format` and
+`dart analyze --fatal-infos` are clean, and all 960 tests pass. The dev
+debug APK built on the majors branch. On merged `main` the APK build is
+**not yet run**, because the root disk filled up (0 bytes free) mid-build.
+`template_fields_page.dart` was already failing `dart format` at `2d5abfc`
+and is reflowed.
+
+Outstanding:
+- `upgrade/flutter-sdk-android` (`de0b0a9`): Flutter 3.50.3, AGP 9.5.3,
+  Gradle 9.9.4, Kotlin 2.5.0, google-services 4.6.0, Crashlytics plugin
+  3.0.8 and the CI pin. `gradlew help` passes. The Dart steps were blocked
+  until freezed 4 landed; that has now landed. Next: rebase onto `main` and
+  run the full gate with 3.50.3. The global SDK is still on 3.47.6.
+- Flutter 3.50 deprecates `material.dart` and `cupertino.dart` in favour of
+  `material_ui` and `cupertino_ui`; 142 files import them. Whether this
+  breaks `--fatal-infos` is unknown until the step above runs. Owner's
+  decision.
+- Redeploy all Edge Functions, then diff the downloaded bundles. Upgrade
+  the system Supabase CLI (root-owned, 2.110.0-beta.39) to 3.x.
+- `flutter pub get` keeps adding `build/**` and `android/**` analyzer
+  excludes to `analysis_options.yaml`. They are not committed yet.
+
 **17 August 2026 — one card vocabulary for the consoles and Profile**
 
 The boards' arrangement had landed on the five screens they draw, which left
