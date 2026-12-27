@@ -1,8 +1,8 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lookta/features/operations/presentation/role_workspace_page.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Back must never close Lookta from a workspace record page.
 ///

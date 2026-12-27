@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +17,7 @@ import 'package:lookta/features/engagement/application/device_notifications.dart
 import 'package:lookta/features/engagement/application/engagement_providers.dart';
 import 'package:lookta/features/operations/application/ali_ingest_provider.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fake_account.dart';
 import 'fake_admin.dart';

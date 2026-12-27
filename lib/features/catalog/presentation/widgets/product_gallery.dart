@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../core/navigation/external_link.dart';

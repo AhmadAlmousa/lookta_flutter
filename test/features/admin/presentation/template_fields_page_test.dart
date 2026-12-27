@@ -1,5 +1,4 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
@@ -15,6 +14,7 @@ import 'package:lookta/features/auth/domain/app_user.dart';
 import 'package:lookta/features/operations/application/ai_provider.dart';
 import 'package:lookta/features/operations/application/ali_ingest_provider.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _administrator = AppUser(id: 'admin-1', email: 'admin@lookta.test');
 const _templateId = 'template-1';

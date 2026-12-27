@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
@@ -7,6 +6,7 @@ import 'package:lookta/features/catalog/domain/catalog_item.dart';
 import 'package:lookta/features/catalog/presentation/widgets/product_card.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 import 'package:lookta/shared/widgets/lookta_content_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 final _product = CatalogItem(
   id: '10000000-0000-4000-8000-000000000001',

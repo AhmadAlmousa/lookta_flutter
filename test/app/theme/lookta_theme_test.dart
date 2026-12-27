@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
 import 'package:lookta/app/theme/lookta_tokens.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final (name, theme) in [

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
@@ -10,6 +9,7 @@ import 'package:lookta/features/auth/application/auth_controller.dart';
 import 'package:lookta/features/auth/domain/app_user.dart';
 import 'package:lookta/features/auth/presentation/role_gate.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _protected = Text('Curator workspace');
 const _user = AppUser(id: 'user-1', email: 'curator@lookta.test');

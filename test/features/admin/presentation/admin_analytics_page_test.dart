@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
@@ -15,6 +14,7 @@ import 'package:lookta/features/auth/application/auth_controller.dart';
 import 'package:lookta/features/auth/domain/app_user.dart';
 import 'package:lookta/features/operations/application/ai_provider.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
 

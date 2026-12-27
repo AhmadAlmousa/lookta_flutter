@@ -36,7 +36,9 @@ dependencies:
   firebase_ai: ^5.2.0
   firebase_app_check: ^0.5.2
   unicode_emojis: ^0.6.0
-  dynamic_color: ^1.9.0
+  dynamic_color: ^2.1.0
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
 
 dev_dependencies:
   flutter_test:
@@ -52,7 +54,7 @@ dev_dependencies:
   checks: ^0.4.0
   share_plus_platform_interface: ^7.2.0
   plugin_platform_interface: ^2.1.8
-  dynamic_color_testing: ^0.1.0
+  dynamic_color_testing: ^1.0.0
 
 # croppy 1.5.3 pins android_libcpp_shared 0.1.0, whose build hook can select
 # an installed NDK that is newer than Flutter's configured NDK. Version 0.2.1

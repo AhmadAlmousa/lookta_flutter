@@ -1,10 +1,10 @@
 import 'package:checks/checks.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/settings/app_settings.dart';
 import 'package:lookta/app/settings/app_settings_repository.dart';
 import 'package:lookta/core/database/app_database.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('AppSettingsRepository', () {

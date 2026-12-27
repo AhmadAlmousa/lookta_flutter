@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
@@ -10,6 +9,7 @@ import 'package:lookta/features/engagement/domain/engagement_models.dart';
 import 'package:lookta/features/engagement/presentation/saved_searches_page.dart';
 import 'package:lookta/features/engagement/presentation/watchlists_page.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _user = AppUser(id: 'user-1', email: 'shopper@lookta.test');
 

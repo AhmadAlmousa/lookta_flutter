@@ -14,7 +14,7 @@
 /// because a client older than the vocabulary must still draw the page.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/lookta_tokens.dart';
 

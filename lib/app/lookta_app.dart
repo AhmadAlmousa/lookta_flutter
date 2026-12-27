@@ -1,10 +1,9 @@
 import 'dart:async';
 
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_handler/share_handler.dart';
 
 import '../core/incoming_share/incoming_share_coordinator.dart';
@@ -159,12 +158,20 @@ class _LooktaAppState extends ConsumerState<LooktaApp>
           ),
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
+          // Listed here rather than taken from `AppLocalizations`: a Flutter
+          // older than 3.50.2 generates that list with the deprecated
+          // delegates, which leave Material text in English.
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
           ],
+          // `croppy` still builds on the framework's deprecated Material
+          // library, which cannot see this app's theme or localizations
+          // without the bridge. Remove it once `croppy` moves to
+          // `material_ui`.
+          builder: (context, child) =>
+              // ignore: deprecated_member_use
+              MaterialUiCompatibilityBridge(child: child!),
           onNavigationNotification: _handlesBack,
           routerConfig: router,
         );

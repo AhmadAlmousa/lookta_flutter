@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
 import 'package:lookta/app/theme/lookta_tokens.dart';
@@ -7,6 +6,7 @@ import 'package:lookta/features/catalog/domain/product_detail.dart';
 import 'package:lookta/features/catalog/presentation/widgets/product_content_blocks.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 import 'package:lookta/shared/widgets/lookta_content_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 ProductDetail _product({double? marketplaceRating, int? marketplaceReviews}) {
   return ProductDetail(

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
@@ -9,6 +8,7 @@ import 'package:lookta/features/catalog/domain/market_context.dart';
 import 'package:lookta/features/catalog/presentation/widgets/product_card.dart';
 import 'package:lookta/features/catalog/presentation/widgets/product_grid.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('a card link carries its entry attribution and nothing else', () async {

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
@@ -10,6 +9,7 @@ import 'package:lookta/features/curator/domain/curator_models.dart';
 import 'package:lookta/features/curator/presentation/curator_dashboard.dart';
 import 'package:lookta/features/curator/presentation/my_products_page.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _curator = AppUser(id: 'curator-1', email: 'curator@lookta.test');
 

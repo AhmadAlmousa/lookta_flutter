@@ -1,10 +1,10 @@
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
 import 'package:lookta/app/lookta_app.dart';
 import 'package:lookta/core/database/app_database.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('starts Arabic-first and opens the dedicated search route', (

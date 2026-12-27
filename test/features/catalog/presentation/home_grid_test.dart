@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
@@ -8,6 +7,7 @@ import 'package:lookta/features/catalog/domain/catalog_item.dart';
 import 'package:lookta/features/catalog/domain/discovery_models.dart';
 import 'package:lookta/features/catalog/presentation/widgets/home_grid.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 DiscoverySection _block({
   required String id,

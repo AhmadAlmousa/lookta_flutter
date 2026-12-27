@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 import 'package:lookta/shared/widgets/lookta_emoji_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unicode_emojis/unicode_emojis.dart';
 
 void main() {

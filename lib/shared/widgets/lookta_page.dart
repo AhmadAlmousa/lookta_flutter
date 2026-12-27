@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Applies Lookta's tactile paper background and readable width constraints.
 class LooktaPage extends StatelessWidget {

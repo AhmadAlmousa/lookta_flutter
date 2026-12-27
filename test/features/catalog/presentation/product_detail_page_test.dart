@@ -1,6 +1,5 @@
 import 'package:checks/checks.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
@@ -13,6 +12,7 @@ import 'package:lookta/features/catalog/data/product_event_repository.dart';
 import 'package:lookta/features/catalog/domain/product_event.dart';
 import 'package:lookta/features/catalog/presentation/pages/product_detail_page.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('detail hides global navigation and keeps a sticky action', (

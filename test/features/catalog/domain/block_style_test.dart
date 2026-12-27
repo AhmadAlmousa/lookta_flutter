@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/features/catalog/domain/block_style.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('reading a stored style', () {

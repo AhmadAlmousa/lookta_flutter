@@ -1,10 +1,10 @@
 import 'package:checks/checks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/features/account/domain/account_profile.dart';
 import 'package:lookta/features/operations/domain/promotion_calendar.dart';
 import 'package:lookta/features/operations/presentation/role_workspace_page.dart';
 import 'package:lookta/shared/widgets/lookta_state_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../harness/app_harness.dart';
 

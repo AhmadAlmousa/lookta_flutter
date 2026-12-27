@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
@@ -11,6 +10,7 @@ import 'package:lookta/features/auth/domain/app_user.dart';
 import 'package:lookta/features/operations/domain/promotion_calendar.dart';
 import 'package:lookta/features/operations/presentation/promotion_calendar_page.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _operator = AppUser(id: 'user-1', email: 'operator@lookta.test');
 

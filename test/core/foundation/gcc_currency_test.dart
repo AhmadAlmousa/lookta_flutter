@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/core/domain/money.dart';
 import 'package:lookta/core/foundation/gcc_currency.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
 import 'package:lookta/shared/widgets/lookta_content_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('GccCurrency', () {

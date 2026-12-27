@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Source used to personalize Lookta's Material color scheme.
 enum ThemeColorSource {

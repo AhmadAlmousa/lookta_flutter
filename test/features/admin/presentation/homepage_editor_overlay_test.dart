@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
@@ -8,6 +7,7 @@ import 'package:lookta/features/admin/domain/homepage_layout_models.dart';
 import 'package:lookta/features/admin/presentation/homepage_editor_overlay.dart';
 import 'package:lookta/features/catalog/application/catalog_providers.dart';
 import 'package:lookta/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 HomepageEditorController _controller() {
   var counter = 0;

@@ -9,7 +9,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:unicode_emojis/unicode_emojis.dart';
 
 import '../../l10n/l10n.dart';
