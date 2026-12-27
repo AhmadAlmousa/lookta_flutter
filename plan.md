@@ -1395,6 +1395,39 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**27 December 2026 — `material_ui` migration on Flutter 3.50.3, merged**
+
+The owner chose the migration, so `upgrade/flutter-sdk-android` is finished
+and merged into `main`. Nothing is pushed.
+
+- Imports moved to `material_ui` and `cupertino_ui`, and `dynamic_color` to
+  2.x. `croppy` still builds on the old library, so the app wraps its child in
+  `MaterialUiCompatibilityBridge`. Remove it when `croppy` moves.
+- This also fixes a defect `main` had since the package majors: `go_router` 18
+  looks for `material_ui`'s `MaterialApp`, so routes were built without
+  Material transitions. `test/app/design_library_test.dart` holds both that
+  and the cropper's colours.
+- On Flutter 3.50.3, build_runner, format, `dart analyze --fatal-infos`, all
+  962 tests and the dev debug APK pass. The APK was not installed, so nothing
+  here has been seen on a device.
+- On Flutter 3.47.6, still the installed SDK, analyze and the APK pass but 8
+  tests fail: `gen-l10n` rewrites `app_localizations.dart` with the old
+  delegates, which carry no Arabic `material_ui` text. The app lists its
+  delegates itself, so only tests are affected. Upgrade the SDK to 3.50.3.
+- `build_runner` looped on this NFS share ("Starting build with updated
+  builders", for two hours). Its `build.dart.aot.digest.stamp` had kept an old
+  time, so newer inputs always looked changed mid-compile. Deleting
+  `.dart_tool/build` fixes it.
+- NDK 28.2.13676358 had lost its arm64 `libc++_shared.so` around 18:08, which
+  stopped every arm64 build on this machine. It is restored from the copy the
+  18:05 build of `main` had made. What removed it is not known.
+
+Outstanding:
+- Upgrade the installed Flutter SDK to 3.50.3.
+- Check transitions, theme colours and the image cropper on a device.
+- Redeploy all Edge Functions, then diff the downloaded bundles.
+- Upgrade the system Supabase CLI (root-owned) to 3.x.
+
 **27 December 2026 — CI pin, `main` APK build, and the Flutter 3.50.3 branch**
 
 - **CI would have failed on the next push.** The upgraded `pubspec.lock` needs
@@ -1416,9 +1449,7 @@ failure; it now opens the screen that reads the table it counts.
   future Flutter version will refuse to build.
 
 Outstanding:
-- Owner's decision: migrate to `material_ui`/`cupertino_ui` (then dynamic_color
-  2.x can move too), or ignore those deprecations for now, before merging the
-  3.50.3 branch.
+- ~~Owner's decision on `material_ui`/`cupertino_ui`.~~ Migrated, see above.
 - Redeploy all Edge Functions, then diff the downloaded bundles. The CLI on
   this host has no access token.
 - Upgrade the system Supabase CLI (root-owned) to 3.x.
