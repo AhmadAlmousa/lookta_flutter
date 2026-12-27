@@ -1395,6 +1395,34 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**27 December 2026 — CI pin, `main` APK build, and the Flutter 3.50.3 branch**
+
+- **CI would have failed on the next push.** The upgraded `pubspec.lock` needs
+  Flutter 3.47.0 or newer, and `ci.yml` still pinned 3.44.2. The pin is now
+  3.47.6. Not yet seen running on GitHub.
+- The last pushed CI runs failed in **Edge Functions**. On `7dd670d`,
+  `deno fmt --check` rejects `_shared/ai_image_test.ts`; `3112923` already
+  fixed it. On `main`, `deno check --frozen`, `fmt`, `lint` and bare
+  `deno test` pass on Deno 2.9.9.
+- On `main` with 3.47.6, `dart analyze --fatal-infos` is clean, all 960 tests
+  pass, and the dev debug APK builds. This closes the APK step left open on
+  12 December. The APK was not installed.
+- `upgrade/flutter-sdk-android` is rebased onto `main` and **not merged**. On
+  Flutter 3.50.3, build_runner, format, all 960 tests and the dev APK pass,
+  but `dart analyze --fatal-infos` fails with 146 `deprecated_member_use`
+  infos in 143 files: `material.dart`, `cupertino.dart` and the two
+  `Global*Localizations` delegates. CI would stop at analyze.
+- `share_handler_android` still applies the Kotlin Gradle Plugin, which a
+  future Flutter version will refuse to build.
+
+Outstanding:
+- Owner's decision: migrate to `material_ui`/`cupertino_ui` (then dynamic_color
+  2.x can move too), or ignore those deprecations for now, before merging the
+  3.50.3 branch.
+- Redeploy all Edge Functions, then diff the downloaded bundles. The CLI on
+  this host has no access token.
+- Upgrade the system Supabase CLI (root-owned) to 3.x.
+
 **12 December 2026 — stack upgrade, first four branches merged**
 
 A stack-wide version check found every layer behind. Five branches were cut
