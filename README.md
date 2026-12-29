@@ -49,6 +49,13 @@ bash scripts/build-dev-apk.sh
 The development artifact is written to
 `build/app/outputs/flutter-apk/app-arm64-v8a-dev-debug.apk`.
 
+### The new look
+
+`packages/lookta_ui` is the design system for the redesign in `upgrade.md`, and
+`apps/prototype` is a phone prototype of one complete issue built with it, on
+invented data. The app in `lib/` does not use either yet. See
+[`apps/prototype/README.md`](apps/prototype/README.md) to run it.
+
 ## Public web catalog
 
 The web application requires Node.js 22 or newer:
@@ -119,6 +126,8 @@ an empty database in order.
 Run the core checks before handing off a change:
 
 ```shell
+(cd packages/lookta_ui && flutter pub get && flutter test)
+(cd apps/prototype && flutter pub get && flutter test)
 dart analyze
 flutter test
 

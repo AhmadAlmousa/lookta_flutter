@@ -1122,16 +1122,21 @@ the network off, a configured build shows an error state and no demo content.
 
 *Result: a phone prototype of one complete issue that people want to touch.*
 
-- [ ] **P1.1** `lookta_ui`: tokens, theme, lint rule, CSS export.
+- [ ] **P1.1** `lookta_ui`: tokens, theme, lint rule, CSS export. *Tokens and
+      theme done. Lint rule and CSS export remain.*
 - [ ] **P1.2** Type proof sheets on a phone, both scripts, both options. Owner
       picks.
-- [ ] **P1.3** The frame: wordmark, save, navigation. Icon set.
-- [ ] **P1.4** Motion tokens and a tuning screen with live sliders.
-- [ ] **P1.5** Components, Widgetbook and goldens.
+- [x] **P1.3** The frame: wordmark, save, navigation. Icon set.
+- [ ] **P1.4** Motion tokens and a tuning screen with live sliders. *Tokens
+      done. Tuning screen remains.*
+- [ ] **P1.5** Components, Widgetbook and goldens. *Components done. Widgetbook
+      and goldens remain.*
 - [ ] **P1.6** All four tabs, product page, Surprise Me and last page, on
       realistic Arabic and English data. Every state included. The prototype is
       its own entry point, so its sample data can never reach a real build.
-- [ ] **P1.7** Card-to-page flight and pull to return.
+      *Built in `apps/prototype`, with old, missing and empty states. Loading and
+      signed-in states remain.*
+- [x] **P1.7** Card-to-page flight and pull to return.
 
 **Gate:** the owner uses the prototype on a real phone, in both languages and
 both themes, and approves the look. Every component has goldens in Arabic and

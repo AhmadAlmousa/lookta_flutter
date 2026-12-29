@@ -1,0 +1,105 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../motion/haptics.dart';
+import '../theme.dart';
+import '../tokens/motion.dart';
+import '../tokens/space.dart';
+
+/// Opens a sheet of paper over the page.
+Future<T?> showPaperSheet<T>(
+  BuildContext context, {
+  required String title,
+  required WidgetBuilder builder,
+}) {
+  LooktaHaptics.chosen();
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    sheetAnimationStyle: context.reduceMotion
+        ? const AnimationStyle(
+            duration: LooktaFades.swap,
+            reverseDuration: LooktaFades.swap,
+          )
+        : const AnimationStyle(
+            duration: Duration(milliseconds: 330),
+            reverseDuration: Duration(milliseconds: 220),
+            curve: LooktaFades.curve,
+          ),
+    builder: (context) => PaperSheet(title: title, child: builder(context)),
+  );
+}
+
+/// The inside of a sheet: a grip, a title and content that can scroll.
+class PaperSheet extends StatelessWidget {
+  /// Creates sheet content.
+  const PaperSheet({required this.title, required this.child, super.key});
+
+  /// What the sheet is for.
+  final String title;
+
+  /// Its content.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final margin = Gap.margin(context);
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          margin,
+          Gap.sm,
+          margin,
+          Gap.lg + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: Container(
+                width: 32,
+                height: 3,
+                color: context.palette.edge,
+              ),
+            ),
+            const SizedBox(height: Gap.md),
+            Semantics(
+              header: true,
+              child: Text(title, style: context.type.headline),
+            ),
+            const SizedBox(height: Gap.sm),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Says what just happened, and offers to take it back.
+void showNotice(
+  BuildContext context,
+  String message, {
+  String? undoLabel,
+  VoidCallback? onUndo,
+}) {
+  final messenger = ScaffoldMessenger.of(context)..clearSnackBars();
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      persist: false,
+      duration: const Duration(seconds: 4),
+      action: undoLabel == null || onUndo == null
+          ? null
+          : SnackBarAction(
+              label: undoLabel,
+              onPressed: () {
+                LooktaHaptics.caught();
+                onUndo();
+              },
+            ),
+    ),
+  );
+}

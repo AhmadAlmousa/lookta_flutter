@@ -47,6 +47,13 @@ jobs:
 
       - run: flutter pub get
 
+      # Two packages with their own dependencies. The checks below walk the
+      # whole tree, so their imports must resolve first.
+      - name: Resolve the design system and prototype
+        run: |
+          (cd packages/lookta_ui && flutter pub get)
+          (cd apps/prototype && flutter pub get)
+
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
 
@@ -57,6 +64,14 @@ jobs:
       # `flutter test integration_test` refuses to start without a device.
       # Running test/ therefore covers them; a device run adds nothing here.
       - name: Test
+        run: flutter test
+
+      - name: Test the design system
+        working-directory: packages/lookta_ui
+        run: flutter test
+
+      - name: Test the prototype
+        working-directory: apps/prototype
         run: flutter test
 
   android:

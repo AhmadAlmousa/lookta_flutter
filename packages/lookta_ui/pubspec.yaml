@@ -1,0 +1,37 @@
+name: lookta_ui
+description: "Lookta's design system: tokens, the frame, components and motion."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  intl: ^0.20.3
+  cupertino_ui: ^1.1.8
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  fonts:
+    # Variable font, SIL Open Font License. See fonts/Alexandria-OFL.txt.
+    - family: Alexandria
+      fonts:
+        - asset: fonts/Alexandria.ttf
+    # One glyph each. See fonts/CURRENCY-ATTRIBUTION.md.
+    - family: SaudiRiyalSymbol
+      fonts:
+        - asset: fonts/SaudiRiyalSymbol.ttf
+    - family: UaeDirhamSymbol
+      fonts:
+        - asset: fonts/UaeDirhamSymbol.ttf
+    - family: OmaniRialSymbol
+      fonts:
+        - asset: fonts/OmaniRialSymbol.ttf

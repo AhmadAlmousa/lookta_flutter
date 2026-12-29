@@ -1399,6 +1399,36 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**29 December 2026 — the new look, as a phone prototype (`P1.3`, `P1.7`; parts of `P1.1`, `P1.4`, `P1.5`, `P1.6`)**
+
+The owner asked for the app to be redesigned. This is Phase 1 of `upgrade.md`:
+the design system in `packages/lookta_ui`, and one complete issue built with it
+in `apps/prototype`. The app in `lib/` is unchanged and uses neither yet.
+
+- Discover, Explore, Saved, You, product, story, collection, interest and board
+  pages, and Surprise Me, in Arabic and English, light and dark. All products,
+  prices, ratings and editors are invented. Photographs are Unsplash stand-ins.
+- 10 design-system tests recompute the palette's contrast and check that only
+  the catch spring overshoots. 35 prototype tests read every tab and page to the
+  end in five looks, including 200% text at 360 points, and check tap targets,
+  labels, swipe direction in both languages, undo, and reduced motion.
+- Looked at in Chrome at phone size. That found and fixed controls sitting on
+  text after the photograph scrolled away, measurements reading backwards in
+  Arabic, and an old-issue notice below the fold.
+- `dart analyze --fatal-infos` is clean for the whole repository, `packages`,
+  `apps`, `lib` and `test` are formatted, and an arm64 release APK builds
+  (22.8 MB). All on Flutter 3.47.6, not CI's 3.50.3.
+- CI resolves both packages before analysing and runs their tests. That
+  workflow change has not run yet.
+
+Outstanding:
+- **Phase 1 gate:** the owner tries it on a real phone and approves the look.
+  Nothing has been seen on a device, frame rate is unmeasured, and no iOS build
+  was possible here.
+- `P1.2` type proof sheets, the lint rule and CSS export, the tuning screen,
+  Widgetbook, goldens, and loading and signed-in states.
+- The main app's own test suite was not rerun, since nothing in it changed.
+
 **29 December 2026 — `upgrade.md` rewritten as the upgrade document**
 
 The owner's brief is now a full upgrade path for this repository, written with
