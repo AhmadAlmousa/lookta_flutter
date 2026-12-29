@@ -1,5 +1,9 @@
 # Lookta delivery plan
 
+> **From 29 December 2026, [`upgrade.md`](upgrade.md) is the base for new work**
+> and wins over this file where the two disagree. Its section 3 lists which
+> decisions below it changes. This file keeps the history and progress.
+
 **Recovered:** 24 July 2026  
 **Progress audited:** 24 July 2026  
 **Overall status:** Foundation and prototype; core delivery remains in progress.  
@@ -1394,6 +1398,30 @@ failure; it now opens the screen that reads the table it counts.
 ## Verification log
 
 ### Latest verification
+
+**29 December 2026 — `upgrade.md` rewritten as the upgrade document**
+
+The owner's brief is now a full upgrade path for this repository, written with
+Codex (gpt-6.2-sol, high) in three passes: its own independent proposal, a
+review of the draft, and a final check. The original wording is in `3b19362`.
+
+- Covers the product idea, design system, Go backend, public editions on R2, a
+  separate Studio app, leaving Supabase, and nine phases (P0 to P8) of 69 tasks
+  with exit gates.
+- A script confirmed that every table, Edge Function and scheduled job in this
+  repository has a destination, and that every link and task reference in the
+  document resolves. Palette contrast and spring timings were computed, not
+  judged by eye.
+- Defects found in the current app while preparing it, none fixed yet: demo
+  content shown when a live read fails, an outbound link cache that ignores the
+  campaign and restarts its expiry, a hard-coded campaign on Home, and a guest
+  merge that can lose likes. `P0.3`, `P0.4` and `P2.6` fix them.
+- Documentation only. No code changed, so the test suites were not run. The
+  hosted project was not inspected.
+
+Outstanding:
+- Owner's answers to D1 to D13 in section 17. Work proceeds on the defaults.
+- Next task: `P0.1`, then `P0.5`.
 
 **27 December 2026 — `material_ui` migration on Flutter 3.50.3, merged**
 
