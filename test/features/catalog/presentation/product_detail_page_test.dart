@@ -35,12 +35,12 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byKey(const ValueKey('product-sticky-action')), findsOneWidget);
 
-    // The expressive action dock floats 16 pixels above the viewport edge and
-    // stays compact instead of turning into a full-height bottom surface.
+    // The frosted action bar sits on the viewport's edge and stays compact
+    // instead of turning into a full-height bottom surface.
     final action = tester.getRect(
       find.byKey(const ValueKey('product-sticky-action')),
     );
-    expect(844 - action.bottom, 16);
+    expect(action.bottom, 844);
     expect(action.height, lessThan(422));
 
     // The phone layout is a lazy sliver list, so the sections below the fold

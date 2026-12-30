@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -92,7 +94,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     final offset = _scrollController.offset;
     // The banner is fully collapsed once its expanded height less the toolbar
     // has scrolled past, which is where the title has to take over from it.
-    final shouldShow = offset >= _bannerHeight - kToolbarHeight;
+    final shouldShow = offset >= _bannerHeight(context) - kToolbarHeight;
     if (shouldShow != _showCompactTitle) {
       setState(() => _showCompactTitle = shouldShow);
     }
@@ -346,7 +348,10 @@ class _CompactProductTitle extends StatelessWidget {
 }
 
 /// How tall the phone layout's collapsing picture is before it scrolls away.
-const _bannerHeight = 320.0;
+double _bannerHeight(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  return math.min(size.width * 1.1, size.height * 0.52);
+}
 
 /// How much room the pinned tab strip takes from the top of the viewport.
 double _tabsExtent(BuildContext context) =>
@@ -383,13 +388,18 @@ class _ProductBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final identity = _ProductIdentity(product: product, wide: wide);
+    final spot = SpotInk.forSubject(product.category.id);
+    final identity = _ProductIdentity(product: product, wide: wide, spot: spot);
     final sections = _ProductSections(
       product: product,
       placement: placement,
       campaignId: campaignId,
       anchors: sectionAnchors,
+      spot: spot,
+      margin: wide ? 0 : Gap.margin(context),
     );
+    // The action bar floats over the page, so its end has to clear it.
+    final clearance = MediaQuery.paddingOf(context).bottom + Gap.lg;
     final tabs = _SectionTabs(
       active: activeSection,
       onSelected: onSectionSelected,
@@ -401,7 +411,7 @@ class _ProductBody extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         child: LooktaPage(
           maxWidth: 1120,
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 210),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, clearance),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -452,9 +462,13 @@ class _ProductBody extends ConsumerWidget {
           actions: bannerActions,
         ),
         SliverToBoxAdapter(
-          child: LooktaPage(
-            maxWidth: 1120,
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              Gap.margin(context),
+              Gap.lg,
+              Gap.margin(context),
+              Gap.sm,
+            ),
             child: identity,
           ),
         ),
@@ -466,9 +480,8 @@ class _ProductBody extends ConsumerWidget {
           ),
         ),
         SliverToBoxAdapter(
-          child: LooktaPage(
-            maxWidth: 1120,
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 210),
+          child: Padding(
+            padding: EdgeInsets.only(top: Gap.xs, bottom: clearance),
             child: sections,
           ),
         ),
@@ -498,7 +511,7 @@ class _ProductBanner extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return SliverAppBar(
       pinned: true,
-      expandedHeight: _bannerHeight,
+      expandedHeight: _bannerHeight(context),
       // Transparent over the picture and solid once the picture is gone: a bar
       // that were opaque from the start would put a band of surface across the
       // top of the photograph it is meant to float on.
@@ -507,7 +520,7 @@ class _ProductBanner extends StatelessWidget {
       elevation: 0,
       scrolledUnderElevation: 0,
       title: title,
-      leading: opaque ? null : const _BannerBackButton(),
+      leading: opaque ? const BackButton() : const _BannerBackButton(),
       actions: [
         for (final action in actions)
           opaque ? action : _BannerScrim(child: action),
@@ -533,7 +546,7 @@ class _BannerBackButton extends StatelessWidget {
   Widget build(BuildContext context) => const _BannerScrim(child: BackButton());
 }
 
-/// Translucent disc keeping a control legible over any photograph beneath it.
+/// Frosted disc keeping a control legible over any photograph beneath it.
 class _BannerScrim extends StatelessWidget {
   const _BannerScrim({required this.child});
 
@@ -541,18 +554,11 @@ class _BannerScrim extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.all(4),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.surface.withValues(alpha: 0.7),
-          shape: BoxShape.circle,
-        ),
-        child: IconTheme.merge(
-          data: IconThemeData(color: scheme.onSurface),
-          child: child,
-        ),
+    return Center(
+      widthFactor: 1.12,
+      child: Vellum(
+        radius: const Radius.circular(Gap.lg),
+        child: SizedBox.square(dimension: Gap.touch, child: child),
       ),
     );
   }
@@ -629,42 +635,46 @@ class _SectionTabs extends StatelessWidget {
 /// at the foot of the page: whose judgement this is belongs with the claim,
 /// not after the evidence.
 class _ProductIdentity extends ConsumerWidget {
-  const _ProductIdentity({required this.product, required this.wide});
+  const _ProductIdentity({
+    required this.product,
+    required this.wide,
+    required this.spot,
+  });
 
   final ProductDetail product;
 
   /// Whether a two-column layout is carrying this block beside the picture.
   final bool wide;
 
+  /// The ink of the product's subject.
+  final SpotInk? spot;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final ink = context.palette.spot(spot);
+    final price = theme.textTheme.headlineMedium?.tint(ink);
     return Column(
       key: const ValueKey('product-details'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _IdentityChips(product: product),
-        const SizedBox(height: 10),
+        Text(product.category.name, style: context.type.label.tint(ink)),
+        const SizedBox(height: Gap.xxs),
         Text(
           product.title,
           style: wide
               ? theme.textTheme.headlineLarge
               : theme.textTheme.headlineMedium,
         ),
+        const SizedBox(height: Gap.sm),
         // A product that sells options at different prices does not have one
-        // price, and printing the lowest unqualified would read as what every
-        // option costs. The range replaces the figure rather than sitting
-        // beside it, because two prices in the same block is the ambiguity
-        // this is meant to remove. The single figure is not repeated here at
-        // all: the action bar carries it, in view at every scroll position.
-        if (product.priceRange case final range?) ...[
-          const SizedBox(height: 12),
-          LooktaPriceRangeText(
-            range: range,
-            style: theme.textTheme.headlineSmall,
-          ),
-        ],
+        // price, so the range replaces the figure rather than sitting beside
+        // it. The bar at the top repeats the price once this has scrolled off.
+        if (product.priceRange case final range?)
+          LooktaPriceRangeText(range: range, style: price)
+        else
+          LooktaCurrencyText(money: product.price, style: price),
         if (product.shopName case final shop?) ...[
           const SizedBox(height: 8),
           Text(
@@ -678,192 +688,184 @@ class _ProductIdentity extends ConsumerWidget {
         ProductPriceMovement(productId: product.id),
         if (product.curator case final curator?) ...[
           const SizedBox(height: 16),
-          ProductCuratorCard(curator: curator),
+          ProductCuratorCard(curator: curator, spot: spot),
         ],
       ],
     );
   }
 }
 
-/// The badges that place a product before its title names it.
-class _IdentityChips extends StatelessWidget {
-  const _IdentityChips({required this.product});
+/// One named part of the page.
+typedef _Part = ({String title, _ProductSection? anchor, Widget child});
 
-  final ProductDetail product;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        _IdentityChip(
-          label: context.l10n.todayEdit,
-          background: scheme.tertiaryContainer,
-          foreground: scheme.onTertiaryContainer,
-        ),
-        _IdentityChip(
-          label: product.category.name,
-          background: scheme.surfaceContainerHigh,
-          foreground: scheme.onSurfaceVariant,
-        ),
-      ],
-    );
-  }
-}
-
-class _IdentityChip extends StatelessWidget {
-  const _IdentityChip({
-    required this.label,
-    required this.background,
-    required this.foreground,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(context.shapes.small),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Text(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelMedium?.copyWith(color: foreground),
-        ),
-      ),
-    );
-  }
-}
-
-/// Everything the tabs move between, in the order the boards state them.
+/// Everything below the product's name, each part under its own heading.
+///
+/// Neighbouring parts sit on different paper, so it shows where one ends.
 class _ProductSections extends ConsumerWidget {
   const _ProductSections({
     required this.product,
     required this.placement,
     required this.campaignId,
     required this.anchors,
+    required this.spot,
+    required this.margin,
   });
 
   final ProductDetail product;
   final String placement;
   final String? campaignId;
   final Map<_ProductSection, GlobalKey> anchors;
+  final SpotInk? spot;
+  final double margin;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    key: const ValueKey('product-sections'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (index, part) in _parts(context, ref).indexed)
+        ColoredBox(
+          color: index.isEven ? context.palette.band : context.palette.paper,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(key: anchors[part.anchor]),
+              LooktaSection(
+                title: part.title,
+                spot: spot,
+                margin: margin == 0 ? Gap.lg : margin,
+                child: part.child,
+              ),
+              const SizedBox(height: Gap.xl),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  List<_Part> _parts(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final country = ref.watch(shippingCountryControllerProvider);
-    final related = ref.watch(relatedProductsProvider(product.id));
-    return Column(
-      key: const ValueKey('product-sections'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(key: anchors[_ProductSection.overview]),
-        _EditorialNote(product: product),
-        if (product.tags.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.whyItMadeTheEdit,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ProductTagChips(tags: product.tags),
-        ],
-        const SizedBox(height: 24),
-        SizedBox(key: anchors[_ProductSection.shipping]),
-        ProductDeliveryModule(productId: product.id, countryCode: country),
-        const SizedBox(height: 12),
-        ProductOffersModule(productId: product.id, countryCode: country),
-        const SizedBox(height: 24),
-        SizedBox(key: anchors[_ProductSection.trust]),
-        ProductTrustSignals(
-          key: const ValueKey('product-trust-signals'),
-          product: product,
+    final highlights = product.useCases.isNotEmpty
+        ? product.useCases
+        : product.pros;
+    return [
+      (
+        title: l10n.editorNote,
+        anchor: _ProductSection.overview,
+        child: Text(
+          product.editorialReason ?? product.description,
+          style: Theme.of(context).textTheme.bodyLarge,
         ),
-        const SizedBox(height: 26),
-        ProductRoleActions(product: product),
-        ProductHighlights(product: product),
-        const SizedBox(height: 26),
-        ProductProsAndCons(product: product),
-        const SizedBox(height: 26),
-        ProductVariants(variants: product.variants),
-        const SizedBox(height: 26),
-        ProductSpecifications(specifications: product.specifications),
-        const SizedBox(height: 30),
-        LooktaSection(
-          density: LooktaSectionDensity.rail,
-          title: context.l10n.relatedTitle,
-          child: related.when(
-            // The card skeleton expands to fill its grid cell, so inside this
-            // shrink-wrapping column it needs an explicit height.
-            loading: () =>
-                const SizedBox(height: 280, child: LooktaProductCardSkeleton()),
-            error: (error, stackTrace) => LooktaInlineError(
-              message: context.l10n.productLoadFailed,
-              onRetry: () =>
-                  ref.invalidate(relatedProductsProvider(product.id)),
+      ),
+      if (product.tags.isNotEmpty)
+        (
+          title: l10n.whyItMadeTheEdit,
+          anchor: null,
+          child: ProductTagChips(tags: product.tags),
+        ),
+      (
+        title: l10n.productShippingTab,
+        anchor: _ProductSection.shipping,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ProductDeliveryModule(productId: product.id, countryCode: country),
+            const SizedBox(height: Gap.sm),
+            ProductOffersModule(productId: product.id, countryCode: country),
+          ],
+        ),
+      ),
+      (
+        title: l10n.productTrustTab,
+        anchor: _ProductSection.trust,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ProductTrustSignals(
+              key: const ValueKey('product-trust-signals'),
+              product: product,
             ),
-            data: (items) => items.isEmpty
-                ? Text(context.l10n.relatedEmpty)
-                // A rail rather than a grid, as the boards draw it: what
-                // follows a product is a sideways glance, not a second page of
-                // results. It becomes a grid where there is width for one, and
-                // either way a card reached from here keeps the campaign that
-                // brought the shopper to this product and records its own
-                // placement.
-                : ProductRail(
-                    products: items,
-                    placement: 'related',
-                    gridPlacement: 'related',
-                    campaignId: campaignId,
-                  ),
+            const SizedBox(height: Gap.md),
+            ProductRoleActions(product: product),
+          ],
+        ),
+      ),
+      if (highlights.isNotEmpty)
+        (
+          title: l10n.highlights,
+          anchor: null,
+          child: ProductPoints(
+            points: highlights.take(3).toList(growable: false),
+            icon: Icons.check_rounded,
           ),
         ),
-      ],
-    );
+      if (product.pros.isNotEmpty)
+        (
+          title: l10n.prosTitle,
+          anchor: null,
+          child: ProductPoints(points: product.pros, icon: Icons.add_rounded),
+        ),
+      if (product.pros.isNotEmpty || product.cons.isNotEmpty)
+        (
+          title: l10n.consTitle,
+          anchor: null,
+          // An empty list is stated plainly. Rewording it as "no downsides"
+          // would turn missing curator input into a product claim.
+          child: product.cons.isEmpty
+              ? Text(l10n.consAbsent)
+              : ProductPoints(points: product.cons, icon: Icons.remove_rounded),
+        ),
+      if (product.variants.isNotEmpty)
+        (
+          title: l10n.optionsTitle,
+          anchor: null,
+          child: ProductVariants(variants: product.variants),
+        ),
+      if (product.specifications.isNotEmpty)
+        (
+          title: l10n.specificationsTitle,
+          anchor: null,
+          child: ProductSpecifications(specifications: product.specifications),
+        ),
+      (
+        title: l10n.relatedTitle,
+        anchor: null,
+        child: _Related(productId: product.id, campaignId: campaignId),
+      ),
+    ];
   }
 }
 
-class _EditorialNote extends StatelessWidget {
-  const _EditorialNote({required this.product});
+/// Where to look next.
+class _Related extends ConsumerWidget {
+  const _Related({required this.productId, required this.campaignId});
 
-  final ProductDetail product;
+  final String productId;
+  final String? campaignId;
 
   @override
-  Widget build(BuildContext context) {
-    final story = product.editorialReason ?? product.description;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            context.l10n.editorNote,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+  Widget build(BuildContext context, WidgetRef ref) => ref
+      .watch(relatedProductsProvider(productId))
+      .when(
+        // The skeleton expands to fill its box, so it needs a height here.
+        loading: () =>
+            const SizedBox(height: 280, child: LooktaProductCardSkeleton()),
+        error: (error, stackTrace) => LooktaInlineError(
+          message: context.l10n.productLoadFailed,
+          onRetry: () => ref.invalidate(relatedProductsProvider(productId)),
         ),
-        const SizedBox(height: 9),
-        Text(
-          story,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
+        // A card reached from here keeps the campaign that brought the shopper
+        // to this product, and records its own placement.
+        data: (items) => items.isEmpty
+            ? Text(context.l10n.relatedEmpty)
+            : ProductRail(
+                products: items,
+                placement: 'related',
+                gridPlacement: 'related',
+                campaignId: campaignId,
+              ),
+      );
 }
 
 class _StickyProductAction extends ConsumerWidget {
@@ -883,119 +885,60 @@ class _StickyProductAction extends ConsumerWidget {
     final isLiked = likes.asData?.value.contains(product.id) ?? false;
     final outbound = ref.watch(outboundActionProvider(product.id));
 
-    final scheme = Theme.of(context).colorScheme;
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: Material(
-        key: const ValueKey('product-sticky-action'),
-        color: scheme.surfaceContainerHigh,
-        elevation: 3,
-        shadowColor: scheme.shadow,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.shapes.extraLarge),
-        ),
-        clipBehavior: Clip.antiAlias,
+    final l10n = context.l10n;
+    final resolving = outbound.isLoading;
+    return Vellum(
+      key: const ValueKey('product-sticky-action'),
+      thick: true,
+      border: Border(top: BorderSide(color: context.palette.hairline)),
+      child: SafeArea(
+        top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            Gap.margin(context) - Gap.sm,
+            Gap.sm,
+            Gap.margin(context),
+            Gap.xs,
+          ),
           // Scaffold lays a bottom bar out against the full screen height, so
           // an unfactored Center would stretch this bar over the whole page.
           child: Align(
-            alignment: Alignment.center,
             heightFactor: 1,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1120),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final scale = MediaQuery.textScalerOf(context).scale(1);
-                  final roomy = constraints.maxWidth >= 600 && scale < 1.35;
-                  // Only an enlarged type size drops the row: the boards keep
-                  // save, price, and the deal on one line on a phone, and the
-                  // page no longer prints the price anywhere else.
-                  final stack = scale >= 1.35;
-                  final save = LooktaSaveButton(
-                    isSaved: isLiked,
-                    compact: true,
-                    onPressed: () => unawaited(_toggleSave(context, ref)),
-                  );
-                  final deal = _DealButton(
-                    isResolving: outbound.isLoading,
-                    onPressed: () => unawaited(_openDeal(context, ref)),
-                  );
-                  final disclosure = Text(
-                    context.l10n.affiliateDisclosure,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  );
-                  final price = LooktaCurrencyText(
-                    money: product.price,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  );
-                  if (stack) {
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (product.price != null) ...[
-                          price,
-                          const SizedBox(height: 8),
-                        ],
-                        Row(
-                          children: [
-                            LooktaSaveButton(
-                              isSaved: isLiked,
-                              onPressed: () =>
-                                  unawaited(_toggleSave(context, ref)),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(child: deal),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        disclosure,
-                      ],
-                    );
-                  }
-                  if (roomy) {
-                    return Row(
-                      children: [
-                        save,
-                        const SizedBox(width: 12),
-                        if (product.price != null) ...[
-                          price,
-                          const SizedBox(width: 16),
-                        ],
-                        SizedBox(width: 250, child: deal),
-                        const SizedBox(width: 16),
-                        Expanded(child: disclosure),
-                      ],
-                    );
-                  }
-                  // The disclosure never rides along in the row on a phone:
-                  // there is no width for it beside the deal, and dropping it
-                  // is not an option a paid link gets to take.
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          save,
-                          const SizedBox(width: 12),
-                          if (product.price != null) ...[
-                            price,
-                            const SizedBox(width: 12),
-                          ],
-                          Expanded(child: deal),
-                        ],
+                      LooktaSaveButton(
+                        isSaved: isLiked,
+                        title: product.title,
+                        onPressed: () => unawaited(_toggleSave(context, ref)),
                       ),
-                      const SizedBox(height: 8),
-                      disclosure,
+                      const SizedBox(width: Gap.xs),
+                      Expanded(
+                        // No tap while resolving, so that a second one can't
+                        // register a second attributable click.
+                        child: InkButton.action(
+                          label: resolving
+                              ? l10n.outboundOpening
+                              : l10n.buyOnAliExpress,
+                          glyph: LooktaGlyph.outbound,
+                          onTap: resolving
+                              ? null
+                              : () => unawaited(_openDeal(context, ref)),
+                        ),
+                      ),
                     ],
-                  );
-                },
+                  ),
+                  const SizedBox(height: Gap.xs),
+                  Text(
+                    l10n.affiliateDisclosure,
+                    textAlign: TextAlign.center,
+                    style: context.type.caption.tint(context.palette.quiet),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1043,31 +986,6 @@ class _StickyProductAction extends ConsumerWidget {
 }
 
 enum _ProductSection { overview, shipping, trust }
-
-class _DealButton extends StatelessWidget {
-  const _DealButton({required this.isResolving, required this.onPressed});
-
-  final bool isResolving;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return FilledButton.icon(
-      // A null callback while resolving is what prevents a second tap from
-      // registering a second attributable click.
-      onPressed: isResolving ? null : onPressed,
-      icon: isResolving
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(Icons.open_in_new_rounded),
-      label: Text(isResolving ? l10n.outboundOpening : l10n.buyOnAliExpress),
-    );
-  }
-}
 
 class _ProductLoading extends StatelessWidget {
   const _ProductLoading();

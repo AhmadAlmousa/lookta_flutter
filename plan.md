@@ -1399,6 +1399,28 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**31 December 2026 — the new look in the real app (`P1.1`, `P2.2`, `P2.4`, `D4`)**
+
+The owner approved the prototype's look and asked for it in the app.
+
+- `lib/` now takes its theme from `packages/lookta_ui`. The theme moved in one
+  step, consoles included, rather than beside the old one, so the app never
+  shows two looks at once.
+- Rebuilt: the bottom bar, product cards, Discover and the product page. Every
+  section has a named tab, and a product's price and headings share its
+  category's ink. Bars and photo controls are frosted. The account avatar left
+  Discover because You is a tab.
+- Wallpaper colours are gone (`D4`), with their setting and the
+  `dynamic_color` package.
+- Gulf currency signs sit to the left of the figure.
+- Not moved yet: new layouts for Explore, Saved and You, and Surprise Me, boards,
+  notes and the card-to-page flight, which exist only in the prototype.
+- All main-app tests pass, whole-app journeys included, as do 13 design-system
+  and 39 prototype tests. `dart analyze --fatal-infos` is clean. Screens were
+  looked at as Flutter test renders with demo data, in Arabic and English,
+  light and dark, and Arabic at 200% text. All on Flutter 3.47.6, not CI's
+  3.50.3, and not yet on a real phone.
+
 **31 December 2026 — coloured words in the prototype (`P1.3`, `P1.7`)**
 
 The owner found the text all shades of white, and wanted it livelier.

@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../core/foundation/latin_digits.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_content_widgets.dart';
@@ -189,88 +189,24 @@ class ProductTagChips extends StatelessWidget {
   }
 }
 
-/// Up to three curator use cases, falling back to pros when absent.
-class ProductHighlights extends StatelessWidget {
-  /// Creates the highlights block.
-  const ProductHighlights({required this.product, super.key});
+/// Short points, one to a line, each opened by the same [icon].
+class ProductPoints extends StatelessWidget {
+  /// Creates a list of points.
+  const ProductPoints({required this.points, required this.icon, super.key});
 
-  /// Product being displayed.
-  final ProductDetail product;
+  /// What to say, in order.
+  final List<String> points;
 
-  @override
-  Widget build(BuildContext context) {
-    final items = product.useCases.isNotEmpty ? product.useCases : product.pros;
-    if (items.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return _TitledBlock(
-      title: context.l10n.highlights,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: items
-            .take(3)
-            .map((item) => _BulletRow(icon: Icons.check_rounded, label: item))
-            .toList(growable: false),
-      ),
-    );
-  }
-}
-
-/// Two clearly separated pros and cons groups.
-class ProductProsAndCons extends StatelessWidget {
-  /// Creates the pros and cons block.
-  const ProductProsAndCons({required this.product, super.key});
-
-  /// Product being displayed.
-  final ProductDetail product;
+  /// Marks every line.
+  final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
-    if (product.pros.isEmpty && product.cons.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (product.pros.isNotEmpty)
-          _TitledBlock(
-            title: l10n.prosTitle,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: product.pros
-                  .map(
-                    (item) => _BulletRow(icon: Icons.add_rounded, label: item),
-                  )
-                  .toList(growable: false),
-            ),
-          ),
-        if (product.pros.isNotEmpty && product.cons.isNotEmpty)
-          const SizedBox(height: 22),
-        _TitledBlock(
-          title: l10n.consTitle,
-          // An empty list is stated plainly. Rewording it as "no downsides"
-          // would turn missing curator input into a product claim.
-          child: product.cons.isEmpty
-              ? Text(
-                  l10n.consAbsent,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: product.cons
-                      .map(
-                        (item) =>
-                            _BulletRow(icon: Icons.remove_rounded, label: item),
-                      )
-                      .toList(growable: false),
-                ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final point in points) _BulletRow(icon: icon, label: point),
+    ],
+  );
 }
 
 /// Horizontal option cards with a destination-variance note.
@@ -283,34 +219,28 @@ class ProductVariants extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (variants.isEmpty) {
-      return const SizedBox.shrink();
-    }
     final l10n = context.l10n;
-    return _TitledBlock(
-      title: l10n.optionsTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 168,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: variants.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 12),
-              itemBuilder: (context, index) =>
-                  _VariantCard(variant: variants[index]),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 168,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: variants.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 12),
+            itemBuilder: (context, index) =>
+                _VariantCard(variant: variants[index]),
           ),
-          const SizedBox(height: 10),
-          Text(
-            l10n.optionsNote,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          l10n.optionsNote,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -335,7 +265,7 @@ class _VariantCard extends StatelessWidget {
                 image,
                 semanticLabel: variant.label,
                 fit: BoxFit.cover,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: const BorderRadius.all(Corner.photo),
               ),
             ),
           const SizedBox(height: 8),
@@ -363,7 +293,7 @@ class _VariantCard extends StatelessWidget {
   }
 }
 
-/// Template-ordered specification rows with alternating surfaces.
+/// Template-ordered specification rows, separated by hairlines.
 class ProductSpecifications extends StatelessWidget {
   /// Creates the specifications block.
   const ProductSpecifications({required this.specifications, super.key});
@@ -373,34 +303,26 @@ class ProductSpecifications extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (specifications.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return _TitledBlock(
-      title: context.l10n.specificationsTitle,
-      child: Column(
-        children: [
-          for (final (index, row) in specifications.indexed)
-            _SpecificationRow(row: row, isAlternate: index.isOdd),
+    return Column(
+      children: [
+        for (final (index, row) in specifications.indexed) ...[
+          if (index > 0) const Hairline(),
+          _SpecificationRow(row: row),
         ],
-      ),
+      ],
     );
   }
 }
 
 class _SpecificationRow extends StatelessWidget {
-  const _SpecificationRow({required this.row, required this.isAlternate});
+  const _SpecificationRow({required this.row});
 
   final ProductSpecification row;
-  final bool isAlternate;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: isAlternate
-          ? Theme.of(context).colorScheme.surfaceContainer
-          : null,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Gap.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -445,86 +367,76 @@ class _SpecificationRow extends StatelessWidget {
 /// Curator attribution linking to the public profile.
 class ProductCuratorCard extends StatelessWidget {
   /// Creates the curator block.
-  const ProductCuratorCard({required this.curator, super.key});
+  const ProductCuratorCard({required this.curator, this.spot, super.key});
 
   /// Curator who authored the entry.
   final CuratorSummary curator;
 
+  /// The ink of the product's subject.
+  final SpotInk? spot;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final ink = context.palette.spot(spot);
     // A tile rather than a titled block: whose judgement this is now sits
     // directly under the product's own title, where a section heading above it
     // would read as the start of a new part of the page.
+    final profile = OutlinedButton(
+      onPressed: () => context.push('/creator/${curator.id}'),
+      child: Text(context.l10n.viewCuratorProfile),
+    );
+    // Enlarged text leaves no room for a name and a button on one line.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(Gap.sm),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(context.shapes.largeIncreased),
+        borderRadius: const BorderRadius.all(Corner.control),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-            foregroundImage: curator.avatarUrl == null
-                ? null
-                : NetworkImage(curator.avatarUrl!),
-            child: Text(
-              curator.displayName.characters.first,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(color: scheme.onPrimary),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  curator.displayName,
-                  style: Theme.of(context).textTheme.titleSmall,
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: ink,
+                foregroundColor: scheme.onPrimary,
+                foregroundImage: curator.avatarUrl == null
+                    ? null
+                    : NetworkImage(curator.avatarUrl!),
+                child: Text(
+                  curator.displayName.characters.first,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: scheme.onPrimary),
                 ),
-                Text(
-                  context.l10n.curatorSectionTitle,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+              ),
+              const SizedBox(width: Gap.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      curator.displayName,
+                      style: Theme.of(context).textTheme.titleSmall?.tint(ink),
+                    ),
+                    Text(
+                      context.l10n.curatorSectionTitle,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              if (!stacked) ...[const SizedBox(width: Gap.xs), profile],
+            ],
           ),
-          const SizedBox(width: 8),
-          OutlinedButton(
-            onPressed: () => context.push('/creator/${curator.id}'),
-            child: Text(context.l10n.viewCuratorProfile),
-          ),
+          if (stacked) ...[const SizedBox(height: Gap.sm), profile],
         ],
       ),
-    );
-  }
-}
-
-class _TitledBlock extends StatelessWidget {
-  const _TitledBlock({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ),
-        const SizedBox(height: 10),
-        child,
-      ],
     );
   }
 }

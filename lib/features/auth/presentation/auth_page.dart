@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/app_failure.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_page.dart';
-import '../../../shared/widgets/lookta_wordmark.dart';
 import '../application/auth_controller.dart';
 
 /// Supported public account form.
@@ -63,9 +63,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Align(
+                Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: LooktaWordmark(),
+                  child: LooktaWordmark(name: context.l10n.appName),
                 ),
                 const SizedBox(height: 34),
                 Text(
@@ -276,7 +276,7 @@ class _StableMessage extends StatelessWidget {
                     ? Theme.of(context).colorScheme.error
                     : Theme.of(context).colorScheme.tertiary)
                 .withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: const BorderRadius.all(Corner.control),
       ),
       child: Text(
         message,

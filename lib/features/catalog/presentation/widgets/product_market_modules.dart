@@ -225,7 +225,7 @@ class ProductPriceMovement extends ConsumerWidget {
         border: Border.all(
           color: context.semantics.success.withValues(alpha: 0.4),
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(context.shapes.medium),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +265,7 @@ class _MarketCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(context.shapes.medium),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

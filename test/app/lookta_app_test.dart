@@ -32,7 +32,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('أشياء تستحق أن تُلاحظ.'), findsOneWidget);
-    expect(find.text('استكشف'), findsOneWidget);
+    expect(find.text('تصفّح'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('home-search-bar')));
     await tester.pumpAndSettle();

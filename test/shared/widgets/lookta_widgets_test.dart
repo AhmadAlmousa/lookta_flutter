@@ -24,7 +24,7 @@ void main() {
             const LooktaCurrencyText(
               money: Money(minorUnits: 18900, currency: 'SAR'),
             ),
-            LooktaSaveButton(isSaved: false, onPressed: () {}),
+            LooktaSaveButton(isSaved: false, title: 'Lamp', onPressed: () {}),
           ],
         ),
       ),
@@ -42,9 +42,10 @@ void main() {
       contains('Price:'),
     );
     expect(
-      tester.getSize(find.byType(FilledButton).last).height,
-      greaterThanOrEqualTo(44),
+      tester.getSize(find.byType(LooktaSaveButton)).shortestSide,
+      greaterThanOrEqualTo(48),
     );
+    expect(find.bySemanticsLabel('Save: Lamp'), findsOneWidget);
     semantics.dispose();
   });
 

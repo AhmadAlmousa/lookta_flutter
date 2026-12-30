@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
+import 'package:lookta/app/theme/lookta_theme.dart';
 import 'package:lookta/features/admin/application/admin_providers.dart';
 import 'package:lookta/features/admin/data/admin_repository.dart';
 import 'package:lookta/features/admin/domain/operations_models.dart';
@@ -255,6 +256,7 @@ class _Harness extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
+        theme: LooktaTheme.light,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

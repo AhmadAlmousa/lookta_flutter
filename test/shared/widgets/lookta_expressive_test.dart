@@ -4,47 +4,6 @@ import 'package:lookta/shared/widgets/lookta_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('navigation changes destination and morphs its indicator', (
-    tester,
-  ) async {
-    var selectedIndex = 0;
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: LooktaTheme.light,
-        home: StatefulBuilder(
-          builder: (context, setState) => Scaffold(
-            bottomNavigationBar: LooktaExpressiveNavigationBar(
-              selectedIndex: selectedIndex,
-              onDestinationSelected: (index) {
-                setState(() => selectedIndex = index);
-              },
-              destinations: const [
-                LooktaNavigationDestination(
-                  label: 'Home',
-                  icon: Icons.home_outlined,
-                  selectedIcon: Icons.home_rounded,
-                ),
-                LooktaNavigationDestination(
-                  label: 'Explore',
-                  icon: Icons.search_outlined,
-                  selectedIcon: Icons.search_rounded,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.byIcon(Icons.home_rounded), findsOneWidget);
-    await tester.tap(find.text('Explore'));
-    await tester.pumpAndSettle();
-
-    expect(selectedIndex, 1);
-    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
-  });
-
   testWidgets('selected icon control changes artwork without scaling', (
     tester,
   ) async {

@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/app_config.dart';
 import 'package:lookta/app/lookta_app.dart';
-import 'package:lookta/app/theme/lookta_theme.dart';
-import 'package:lookta/app/theme/theme_controller.dart';
 import 'package:lookta/core/database/app_database.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,9 +29,6 @@ void main() {
             ),
           ),
           appDatabaseProvider.overrideWithValue(database),
-          editorialContentSchemesProvider.overrideWith(
-            (ref) => LooktaTheme.fallbackSchemes,
-          ),
         ],
         child: const LooktaApp(),
       ),

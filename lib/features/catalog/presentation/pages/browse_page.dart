@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/lookta_tokens.dart';
@@ -125,14 +126,14 @@ class _ExploreContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LooktaSection(
-          density: LooktaSectionDensity.rail,
           title: context.l10n.categories,
+          spot: SpotInk.teal,
           child: _CategoryTiles(categories: discovery.categories),
         ),
         const SizedBox(height: 32),
         LooktaSection(
-          density: LooktaSectionDensity.rail,
           title: context.l10n.trendingNow,
+          spot: SpotInk.sun,
           body: context.l10n.trendingExplanation,
           child: discovery.trending.isEmpty
               ? LooktaEmptyState(
@@ -170,6 +171,7 @@ class _CategoryTiles extends StatelessWidget {
         return GridView.builder(
           key: const ValueKey('category-tiles'),
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: categories.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -184,17 +186,16 @@ class _CategoryTiles extends StatelessWidget {
               button: true,
               label: category.name,
               child: InkWell(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(context.shapes.medium),
                 onTap: () => context.push('/category/${category.slug}'),
                 child: Ink(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(context.shapes.medium),
                     border: Border.all(
                       color: Theme.of(context).colorScheme.outlineVariant,
                     ),
-                    boxShadow: context.elevation.level2,
                   ),
                   child: Row(
                     children: [
@@ -212,7 +213,12 @@ class _CategoryTiles extends StatelessWidget {
                               category.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleMedium,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.tint(
+                                    context.palette.spot(
+                                      SpotInk.forSubject(category.id),
+                                    ),
+                                  ),
                             ),
                             const SizedBox(height: 4),
                             Text(

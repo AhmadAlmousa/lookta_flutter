@@ -1,11 +1,9 @@
-import 'dart:ui' as ui;
-
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Applies Lookta's tactile paper background and readable width constraints.
+/// Keeps a page's content to a readable width, clear of the system bars.
 class LooktaPage extends StatelessWidget {
-  /// Creates an editorial page surface.
+  /// Creates a page.
   const LooktaPage({
     required this.child,
     this.maxWidth = 1180,
@@ -26,21 +24,13 @@ class LooktaPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: CustomPaint(
-        painter: _PaperPainter(
-          color: Theme.of(
-            context,
-          ).colorScheme.onSurfaceVariant.withValues(alpha: 0.045),
-          devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-        ),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: FocusTraversalGroup(
-              policy: ReadingOrderTraversalPolicy(),
-              child: Padding(padding: padding, child: child),
-            ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: FocusTraversalGroup(
+            policy: ReadingOrderTraversalPolicy(),
+            child: Padding(padding: padding, child: child),
           ),
         ),
       ),
@@ -70,96 +60,4 @@ class WorkspaceBackButton extends StatelessWidget {
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
     );
   }
-}
-
-/// Spacing of the paper dot grid, in logical pixels.
-const double _paperSpacing = 23;
-
-/// Side of the smallest square that tiles the paper grid seamlessly.
-///
-/// Rows alternate their horizontal phase, so the pattern comes back into step
-/// only every second row.
-const double _paperTileSide = _paperSpacing * 2;
-
-/// Dot radius, in logical pixels.
-const double _paperDotRadius = 0.7;
-
-/// Dot centres within one tile.
-const List<Offset> _paperTileDots = [
-  Offset(8, 11),
-  Offset(8 + _paperSpacing, 11),
-  Offset(17, 11 + _paperSpacing),
-  Offset(17 + _paperSpacing, 11 + _paperSpacing),
-];
-
-/// The paper grid as a repeating fill, cached across every page that draws it.
-///
-/// A page draws this behind its whole scroll extent, not just the viewport, so
-/// a dot-at-a-time loop costs thousands of `drawCircle` calls that are
-/// re-recorded on every scroll frame. Rasterising one tile once and letting the
-/// GPU repeat it leaves a single `drawRect` on that path. Only the theme colour
-/// and the pixel ratio change what the tile contains, and both change rarely,
-/// so one cached entry serves the whole app.
-abstract final class _PaperFill {
-  static Color? _color;
-  static double? _devicePixelRatio;
-  static ui.Image? _tile;
-  static Paint? _paint;
-
-  /// Paint that fills any rect with the paper grid in [color].
-  static Paint of(Color color, double devicePixelRatio) {
-    if (_paint case final paint?
-        when _color == color && _devicePixelRatio == devicePixelRatio) {
-      return paint;
-    }
-    final tile = _rasterizeTile(color, devicePixelRatio);
-    final scale = _paperTileSide / tile.width;
-    final paint = Paint()
-      ..shader = ui.ImageShader(
-        tile,
-        TileMode.repeated,
-        TileMode.repeated,
-        Matrix4.diagonal3Values(scale, scale, 1).storage,
-        filterQuality: FilterQuality.low,
-      );
-    _paint?.shader?.dispose();
-    _tile?.dispose();
-    _color = color;
-    _devicePixelRatio = devicePixelRatio;
-    _tile = tile;
-    _paint = paint;
-    return paint;
-  }
-
-  static ui.Image _rasterizeTile(Color color, double devicePixelRatio) {
-    final side = (_paperTileSide * devicePixelRatio).round().clamp(1, 4096);
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..scale(side / _paperTileSide);
-    final dot = Paint()..color = color;
-    for (final centre in _paperTileDots) {
-      canvas.drawCircle(centre, _paperDotRadius, dot);
-    }
-    final picture = recorder.endRecording();
-    final tile = picture.toImageSync(side, side);
-    picture.dispose();
-    return tile;
-  }
-}
-
-class _PaperPainter extends CustomPainter {
-  const _PaperPainter({required this.color, required this.devicePixelRatio});
-
-  final Color color;
-
-  final double devicePixelRatio;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, _PaperFill.of(color, devicePixelRatio));
-  }
-
-  @override
-  bool shouldRepaint(covariant _PaperPainter oldDelegate) =>
-      oldDelegate.color != color ||
-      oldDelegate.devicePixelRatio != devicePixelRatio;
 }

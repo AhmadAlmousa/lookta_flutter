@@ -12,16 +12,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'لُقطة';
 
   @override
-  String get home => 'الرئيسية';
+  String get home => 'اكتشف';
 
   @override
-  String get explore => 'استكشف';
+  String get explore => 'تصفّح';
 
   @override
-  String get likes => 'المحفوظات';
+  String get likes => 'لقطاتي';
 
   @override
-  String get profile => 'الحساب';
+  String get profile => 'أنت';
 
   @override
   String get search => 'بحث';
@@ -159,23 +159,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get darkTheme => 'داكن';
-
-  @override
-  String get colorSource => 'مصدر الألوان';
-
-  @override
-  String get colorSourceBody =>
-      'اختر ألوان الخلفية أو ألوان الصورة التحريرية الحالية في لُقطة.';
-
-  @override
-  String get wallpaperColors => 'الخلفية';
-
-  @override
-  String get contentColors => 'محتوى لُقطة';
-
-  @override
-  String get wallpaperColorsUnavailable =>
-      'ألوان الخلفية غير متاحة على هذا الجهاز، لذلك تُستخدم ألوان محتوى لُقطة.';
 
   @override
   String get buyOnAliExpress => 'عرض في AliExpress';

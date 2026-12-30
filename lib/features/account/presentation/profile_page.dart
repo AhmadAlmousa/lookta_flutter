@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/settings/app_settings.dart';
 import '../../../app/settings/market_preferences.dart';
 import '../../../app/theme/lookta_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
@@ -31,10 +31,6 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeControllerProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
-    final themeColorSource = ref.watch(themeColorSourceControllerProvider);
-    final wallpaperColorsAvailable = ref.watch(
-      wallpaperColorAvailabilityProvider,
-    );
     final currency = ref.watch(displayCurrencyControllerProvider);
     final country = ref.watch(shippingCountryControllerProvider);
     final authState = ref.watch(authControllerProvider);
@@ -135,43 +131,6 @@ class ProfilePage extends ConsumerWidget {
               onSelectionChanged: (selection) {
                 ref
                     .read(themeModeControllerProvider.notifier)
-                    .select(selection.first);
-              },
-            ),
-            const SizedBox(height: 26),
-            LooktaGroupLabel(context.l10n.colorSource),
-            Text(
-              wallpaperColorsAvailable
-                  ? context.l10n.colorSourceBody
-                  : context.l10n.wallpaperColorsUnavailable,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 12),
-            SegmentedButton<ThemeColorSource>(
-              direction: segmentDirection,
-              segments: [
-                ButtonSegment(
-                  value: ThemeColorSource.wallpaper,
-                  enabled: wallpaperColorsAvailable,
-                  icon: const Icon(Icons.wallpaper_rounded),
-                  label: Text(context.l10n.wallpaperColors),
-                ),
-                ButtonSegment(
-                  value: ThemeColorSource.content,
-                  icon: const Icon(Icons.palette_outlined),
-                  label: Text(context.l10n.contentColors),
-                ),
-              ],
-              selected: {
-                wallpaperColorsAvailable
-                    ? themeColorSource
-                    : ThemeColorSource.content,
-              },
-              onSelectionChanged: (selection) {
-                ref
-                    .read(themeColorSourceControllerProvider.notifier)
                     .select(selection.first);
               },
             ),
@@ -461,9 +420,8 @@ class _GuestCard extends StatelessWidget {
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: const BorderRadius.all(Corner.control),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        boxShadow: context.elevation.level1,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

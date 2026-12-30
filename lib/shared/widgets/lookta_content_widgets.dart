@@ -1,11 +1,10 @@
-import 'package:flutter/services.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/lookta_tokens.dart';
 import '../../core/domain/money.dart';
 import '../../core/foundation/gcc_currency.dart';
 import '../../l10n/l10n.dart';
-import 'lookta_expressive.dart';
 
 /// The source concept represented by a trust signal.
 enum LooktaTrustSignalKind {
@@ -72,16 +71,22 @@ class LooktaTrustSignal extends StatelessWidget {
       readOnly: true,
       child: ExcludeSemantics(
         child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 10 : 13,
-            vertical: compact ? 7 : 9,
-          ),
-          decoration: BoxDecoration(
-            color: background,
-            border: Border.all(color: color.withValues(alpha: 0.48)),
-            borderRadius: BorderRadius.circular(14),
-          ),
+          // On a card it is one more line of words. Only the product page,
+          // where the four facts stand side by side, gives each its own box.
+          constraints: BoxConstraints(minHeight: compact ? 0 : 44),
+          padding: compact
+              ? EdgeInsets.zero
+              : const EdgeInsets.symmetric(
+                  horizontal: Gap.sm,
+                  vertical: Gap.xs,
+                ),
+          decoration: compact
+              ? null
+              : BoxDecoration(
+                  color: background,
+                  border: Border.all(color: color.withValues(alpha: 0.48)),
+                  borderRadius: BorderRadius.circular(context.shapes.medium),
+                ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -154,6 +159,7 @@ class LooktaCurrencyText extends StatelessWidget {
       child: ExcludeSemantics(
         child: Text.rich(
           TextSpan(children: moneySpans(value, amount, amountStyle)),
+          textDirection: _directionOf(value),
         ),
       ),
     );
@@ -168,16 +174,22 @@ class LooktaCurrencyText extends StatelessWidget {
 /// moment a shopper is deciding whether to spend money.
 List<InlineSpan> moneySpans(Money value, String amount, TextStyle? style) {
   final symbol = GccCurrency.symbolFor(value.currency);
-  return [
-    TextSpan(text: '$amount ', style: style),
-    TextSpan(
-      text: symbol.text,
-      style: (style ?? const TextStyle()).copyWith(
-        fontFamily: symbol.fontFamily,
-      ),
-    ),
-  ];
+  final mark = TextSpan(
+    text: symbol.text,
+    style: (style ?? const TextStyle()).copyWith(fontFamily: symbol.fontFamily),
+  );
+  // The new Gulf symbols go to the left of the number in both languages. A
+  // written code or abbreviation still follows it.
+  return symbol.fontFamily == null
+      ? [TextSpan(text: '$amount ', style: style), mark]
+      : [mark, TextSpan(text: '\u2009$amount', style: style)];
 }
+
+/// Holds a symbol to the left of its number, whatever the page's direction.
+TextDirection? _directionOf(Money value) =>
+    GccCurrency.symbolFor(value.currency).fontFamily == null
+    ? null
+    : TextDirection.ltr;
 
 /// The cheapest and dearest an item's options cost.
 ///
@@ -221,90 +233,38 @@ class LooktaPriceRangeText extends StatelessWidget {
               ...moneySpans(range.high, high, amountStyle),
             ],
           ),
+          textDirection: _directionOf(range.low),
         ),
       ),
     );
   }
 }
 
-/// Accessible save control with immediate tactile feedback.
+/// Saves a product: an open frame that closes around it.
 class LooktaSaveButton extends StatelessWidget {
-  /// Creates a save or unsave button.
+  /// Creates a save control for the product called [title].
   const LooktaSaveButton({
     required this.isSaved,
+    required this.title,
     required this.onPressed,
-    this.compact = false,
-    this.onImage = false,
     super.key,
   });
 
-  /// Whether the represented item is currently saved.
+  /// Whether the product is saved.
   final bool isSaved;
 
-  /// Called after light tactile feedback.
-  final VoidCallback? onPressed;
+  /// The product's name, spoken with the control.
+  final String title;
 
-  /// Whether to render as an icon-only control.
-  final bool compact;
-
-  /// Whether this sits directly on a photograph rather than on a surface.
-  ///
-  /// A filled container over a product photograph puts a grey slab on the
-  /// picture the card exists to show. On an image the glyph carries itself
-  /// instead: white with a soft dark shadow, which stays legible over both a
-  /// bright and a dark photograph without measuring either.
-  final bool onImage;
+  /// Saves or lets go.
+  final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final label = isSaved ? context.l10n.saved : context.l10n.save;
-    final icon = isSaved ? Icons.bookmark : Icons.bookmark_border_rounded;
-    void activate() {
-      HapticFeedback.selectionClick();
-      onPressed?.call();
-    }
-
-    if (onImage) {
-      return IconButton(
-        tooltip: label,
-        onPressed: onPressed == null ? null : activate,
-        // Overrides the global icon-button theme, which pins every icon to
-        // `ink` — correct on a surface, invisible on a dark photograph.
-        style: IconButton.styleFrom(foregroundColor: Colors.white),
-        icon: Icon(
-          icon,
-          color: isSaved ? Theme.of(context).colorScheme.primary : Colors.white,
-          shadows: onImageShadows,
-        ),
-      );
-    }
-    if (compact) {
-      return LooktaMorphingIconButton(
-        selected: isSaved,
-        tooltip: label,
-        onPressed: onPressed == null ? null : activate,
-        icon: Icons.bookmark_border_rounded,
-        selectedIcon: Icons.bookmark_rounded,
-      );
-    }
-    final scheme = Theme.of(context).colorScheme;
-    return FilledButton.tonalIcon(
-      onPressed: onPressed == null ? null : activate,
-      icon: Icon(icon),
-      label: Text(label),
-      style: FilledButton.styleFrom(
-        backgroundColor: isSaved
-            ? scheme.primaryContainer
-            : scheme.secondaryContainer,
-        foregroundColor: isSaved
-            ? scheme.onPrimaryContainer
-            : scheme.onSecondaryContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(isSaved ? 16 : 1000),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FrameSave(
+    saved: isSaved,
+    label: '${isSaved ? context.l10n.saved : context.l10n.save}: $title',
+    onChanged: (_) => onPressed(),
+  );
 }
 
 /// Separates a glyph or a word from whatever photograph is behind it.

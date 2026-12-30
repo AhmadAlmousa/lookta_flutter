@@ -1,6 +1,6 @@
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../core/navigation/external_link.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_image.dart';
@@ -140,29 +140,28 @@ class _ProductGalleryState extends State<ProductGallery> {
           ),
         ),
         if (multiple)
-          Positioned(
-            // Clear of the banner's own floating back and share controls.
-            top: banner ? 76 : 14,
-            right: 14,
+          PositionedDirectional(
+            bottom: Gap.md,
+            end: Gap.md,
             child: _GalleryCounter(
               label: l10n.galleryPosition(_index + 1, widget.items.length),
             ),
           ),
         if (multiple) ...[
-          _GalleryStepButton(
-            alignment: AlignmentDirectional.centerStart,
-            icon: Icons.chevron_left_rounded,
-            tooltip: l10n.galleryPrevious,
-            onPressed: _index == 0 ? null : () => _step(-1),
-          ),
-          _GalleryStepButton(
-            alignment: AlignmentDirectional.centerEnd,
-            icon: Icons.chevron_right_rounded,
-            tooltip: l10n.galleryNext,
-            onPressed: _index == widget.items.length - 1
-                ? null
-                : () => _step(1),
-          ),
+          if (_index > 0)
+            _GalleryStepButton(
+              alignment: AlignmentDirectional.centerStart,
+              glyph: LooktaGlyph.back,
+              label: l10n.galleryPrevious,
+              onTap: () => _step(-1),
+            ),
+          if (_index < widget.items.length - 1)
+            _GalleryStepButton(
+              alignment: AlignmentDirectional.centerEnd,
+              glyph: LooktaGlyph.forward,
+              label: l10n.galleryNext,
+              onTap: () => _step(1),
+            ),
         ],
       ],
     );
@@ -185,40 +184,30 @@ class _ProductGalleryState extends State<ProductGallery> {
       );
     }
 
-    // The banner is sized by the app bar above it, so position feedback moves
-    // onto the picture rather than adding height the bar has not allowed for.
+    // The banner is sized by the app bar above it and runs to the page's edge.
     final video = widget.items[_index].kind == ProductMediaKind.video;
-    return Padding(
+    return Stack(
       key: const ValueKey('product-gallery'),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            pager,
-            if (video)
-              PositionedDirectional(
-                start: 0,
-                end: 0,
-                bottom: multiple ? 44 : 16,
-                child: Center(
+      fit: StackFit.expand,
+      children: [
+        pager,
+        if (video)
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            bottom: Gap.xxl,
+            child: Center(
+              child: Vellum(
+                thick: true,
+                radius: Corner.control,
+                child: Padding(
+                  padding: const EdgeInsets.all(Gap.sm),
                   child: _ExternalVideoPill(url: widget.items[_index].url),
                 ),
               ),
-            if (multiple)
-              PositionedDirectional(
-                start: 0,
-                end: 0,
-                bottom: 16,
-                child: _GalleryDots(
-                  count: widget.items.length,
-                  activeIndex: _index,
-                ),
-              ),
-          ],
-        ),
-      ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -238,19 +227,11 @@ class _GalleryImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(banner ? 0 : 36);
-    final image = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: banner ? null : context.elevation.level1,
-      ),
-      child: LooktaImage.network(
-        item.url!,
-        semanticLabel: semanticLabel,
-        fit: BoxFit.cover,
-        crop: item.crop,
-        borderRadius: radius,
-      ),
+    final image = LooktaImage.network(
+      item.url!,
+      semanticLabel: semanticLabel,
+      crop: item.crop,
+      borderRadius: BorderRadius.all(banner ? Corner.bleed : Corner.photo),
     );
     if (item.kind == ProductMediaKind.video) {
       return image;
@@ -323,27 +304,16 @@ class _GalleryFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = banner
-        ? const BorderRadius.vertical(bottom: Radius.circular(28))
-        : BorderRadius.circular(36);
-    final picture = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: banner ? null : context.elevation.level1,
-      ),
-      child: LooktaImage.asset(
-        'assets/images/lookta_folio_hero.png',
-        semanticLabel: semanticLabel,
-        fit: BoxFit.cover,
-        borderRadius: radius,
-      ),
+    final picture = LooktaImage.asset(
+      'assets/images/lookta_folio_hero.png',
+      semanticLabel: semanticLabel,
+      borderRadius: BorderRadius.all(banner ? Corner.bleed : Corner.photo),
     );
     return Hero(
       tag: heroTag,
       child: banner
-          ? Padding(
+          ? SizedBox.expand(
               key: const ValueKey('product-gallery'),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: picture,
             )
           : AspectRatio(
@@ -362,16 +332,12 @@ class _GalleryCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).colorScheme.surfaceContainerLow.withValues(alpha: 0.86),
-        borderRadius: BorderRadius.circular(999),
-      ),
+    return Vellum(
+      thick: true,
+      radius: Corner.control,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+        padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: 6),
+        child: Text(label, style: context.type.caption.tabular),
       ),
     );
   }
@@ -380,30 +346,24 @@ class _GalleryCounter extends StatelessWidget {
 class _GalleryStepButton extends StatelessWidget {
   const _GalleryStepButton({
     required this.alignment,
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
+    required this.glyph,
+    required this.label,
+    required this.onTap,
   });
 
   final AlignmentDirectional alignment;
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
+  final LooktaGlyph glyph;
+  final String label;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: alignment,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: IconButton.filledTonal(
-          tooltip: tooltip,
-          onPressed: onPressed,
-          icon: Icon(icon),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Align(
+    alignment: alignment,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
+      child: IconAction(glyph: glyph, label: label, onTap: onTap, plate: true),
+    ),
+  );
 }
 
 class _GalleryDots extends StatelessWidget {

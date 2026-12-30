@@ -27,7 +27,17 @@ enum SpotInk {
   violet,
 
   /// Pink.
-  rose,
+  rose;
+
+  /// The ink a subject keeps, worked out from its [identifier].
+  ///
+  /// Subjects are made by the curator, so their inks can't be listed here.
+  /// The same identifier gives the same ink on every phone and in both
+  /// languages. With more subjects than inks, some share one.
+  static SpotInk? forSubject(String identifier) => identifier.isEmpty
+      ? null
+      : values[identifier.codeUnits.fold(0, (sum, unit) => sum + unit) %
+            values.length];
 }
 
 /// Every colour Lookta uses, by the job it does.

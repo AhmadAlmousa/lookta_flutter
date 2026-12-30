@@ -1,165 +1,10 @@
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/lookta_tokens.dart';
 
-/// One destination in Lookta's expressive navigation components.
-@immutable
-class LooktaNavigationDestination {
-  /// Creates a destination with optional selected icon artwork.
-  const LooktaNavigationDestination({
-    required this.label,
-    required this.icon,
-    this.selectedIcon,
-  });
-
-  /// Localized destination label.
-  final String label;
-
-  /// Icon shown while not selected.
-  final IconData icon;
-
-  /// Optional filled icon shown while selected.
-  final IconData? selectedIcon;
-}
-
-/// Four-destination navigation bar with a morphing selection indicator.
-class LooktaExpressiveNavigationBar extends StatelessWidget {
-  /// Creates the expressive compact navigation bar.
-  const LooktaExpressiveNavigationBar({
-    required this.destinations,
-    required this.selectedIndex,
-    required this.onDestinationSelected,
-    this.height = 80,
-    super.key,
-  });
-
-  /// Ordered navigation destinations.
-  final List<LooktaNavigationDestination> destinations;
-
-  /// Index of the selected destination.
-  final int selectedIndex;
-
-  /// Selects a destination by index.
-  final ValueChanged<int> onDestinationSelected;
-
-  /// Bar height before the device bottom inset.
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surfaceContainer,
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: height,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: scheme.outlineVariant)),
-            ),
-            child: Row(
-              children: [
-                for (final (index, destination) in destinations.indexed)
-                  Expanded(
-                    child: _NavigationItem(
-                      destination: destination,
-                      selected: selectedIndex == index,
-                      onPressed: () => onDestinationSelected(index),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavigationItem extends StatelessWidget {
-  const _NavigationItem({
-    required this.destination,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final LooktaNavigationDestination destination;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final motion = context.motion;
-    final foreground = selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurfaceVariant;
-    return Semantics(
-      selected: selected,
-      button: true,
-      label: destination.label,
-      child: InkWell(
-        onTap: onPressed,
-        overlayColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.pressed) ||
-              states.contains(WidgetState.focused)) {
-            return foreground.withValues(alpha: 0.10);
-          }
-          if (states.contains(WidgetState.hovered)) {
-            return foreground.withValues(alpha: 0.08);
-          }
-          return null;
-        }),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AnimatedContainer(
-                duration: motion.effective(context, motion.medium),
-                curve: motion.spatial,
-                width: selected ? 56 : 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: selected ? scheme.secondaryContainer : null,
-                  borderRadius: BorderRadius.circular(selected ? 16 : 1000),
-                ),
-                alignment: Alignment.center,
-                child: AnimatedSwitcher(
-                  duration: motion.effective(context, motion.short),
-                  child: Icon(
-                    selected
-                        ? destination.selectedIcon ?? destination.icon
-                        : destination.icon,
-                    key: ValueKey(selected),
-                    size: 24,
-                    color: foreground,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              AnimatedDefaultTextStyle(
-                duration: motion.effective(context, motion.short),
-                style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                  color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
-                ),
-                child: Text(
-                  destination.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Outlined chip whose selected state morphs from a stadium into a soft square.
+/// Outlined chip that fills with ink once chosen.
 ///
 /// The expressive boards use this shape for every horizontal choice band —
 /// home's categories, Explore's condition filter — so the morph reads as one
@@ -190,7 +35,7 @@ class LooktaExpressiveChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final motion = context.motion;
-    final radius = BorderRadius.circular(selected ? 12 : 1000);
+    final radius = BorderRadius.circular(context.shapes.medium);
     final scaled = MediaQuery.textScalerOf(context).scale(height);
     return Semantics(
       selected: selected,
@@ -200,7 +45,7 @@ class LooktaExpressiveChip extends StatelessWidget {
         curve: motion.spatial,
         height: scaled.clamp(height, height * 1.9),
         decoration: BoxDecoration(
-          color: selected ? scheme.secondaryContainer : null,
+          color: selected ? scheme.primary : null,
           borderRadius: radius,
           border: Border.all(color: scheme.outlineVariant),
         ),
@@ -215,9 +60,7 @@ class LooktaExpressiveChip extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: selected
-                      ? scheme.onSecondaryContainer
-                      : scheme.onSurface,
+                  color: selected ? scheme.onPrimary : scheme.onSurface,
                 ),
               ),
             ),
@@ -407,7 +250,7 @@ class LooktaBadge extends StatelessWidget {
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: foreground ?? scheme.onSecondaryContainer,
+            color: foreground ?? scheme.onPrimary,
           ),
         ),
       ),
@@ -415,7 +258,7 @@ class LooktaBadge extends StatelessWidget {
   }
 }
 
-/// Enclosed choice band whose selected segment morphs into a soft square.
+/// Enclosed choice band whose selected segment fills with ink.
 ///
 /// The boards use this for a choice that is always visible and always small —
 /// the workspace's three roles — where a menu would hide two of the three
@@ -447,7 +290,7 @@ class LooktaSegmentedPill<T> extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(1000),
+        borderRadius: BorderRadius.circular(context.shapes.medium),
       ),
       child: Row(
         children: [
@@ -482,7 +325,7 @@ class _PillSegment<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final motion = context.motion;
-    final radius = BorderRadius.circular(selected ? 12 : 1000);
+    final radius = BorderRadius.circular(context.shapes.medium);
     return Semantics(
       selected: selected,
       button: true,
@@ -490,7 +333,7 @@ class _PillSegment<T> extends StatelessWidget {
         duration: motion.effective(context, motion.medium),
         curve: motion.spatial,
         decoration: BoxDecoration(
-          color: selected ? scheme.secondaryContainer : null,
+          color: selected ? scheme.primary : null,
           borderRadius: radius,
         ),
         clipBehavior: Clip.antiAlias,
@@ -504,9 +347,7 @@ class _PillSegment<T> extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: selected
-                      ? scheme.onSecondaryContainer
-                      : scheme.onSurface,
+                  color: selected ? scheme.onPrimary : scheme.onSurface,
                 ),
               ),
             ),
@@ -547,8 +388,11 @@ class LooktaSearchPill extends StatelessWidget {
       button: true,
       label: hintText,
       child: Material(
-        color: scheme.surfaceContainerHigh,
-        shape: const StadiumBorder(),
+        color: scheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: scheme.outline),
+          borderRadius: const BorderRadius.all(Corner.control),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -578,54 +422,7 @@ class LooktaSearchPill extends StatelessWidget {
   }
 }
 
-/// Round monogram standing in for the signed-in account.
-class LooktaAccountAvatar extends StatelessWidget {
-  /// Creates an account monogram that opens [onPressed].
-  const LooktaAccountAvatar({
-    required this.label,
-    required this.tooltip,
-    required this.onPressed,
-    super.key,
-  });
-
-  /// Display name the monogram is taken from, empty for a guest.
-  final String label;
-
-  /// Accessible tooltip.
-  final String tooltip;
-
-  /// Opens the account destination.
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final initial = label.trim().isEmpty
-        ? null
-        : String.fromCharCodes(label.trim().runes.take(1));
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      iconSize: 20,
-      style: IconButton.styleFrom(
-        fixedSize: const Size.square(40),
-        padding: EdgeInsets.zero,
-        backgroundColor: scheme.primaryContainer,
-        foregroundColor: scheme.onPrimaryContainer,
-      ),
-      icon: initial == null
-          ? const Icon(Icons.account_circle_outlined)
-          : Text(
-              initial,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: scheme.onPrimaryContainer,
-              ),
-            ),
-    );
-  }
-}
-
-/// Icon control whose selected state morphs from a circle into a soft square.
+/// Icon control that fills with ink while selected.
 class LooktaMorphingIconButton extends StatelessWidget {
   /// Creates a shape-morphing icon toggle.
   const LooktaMorphingIconButton({
@@ -668,17 +465,11 @@ class LooktaMorphingIconButton extends StatelessWidget {
       style: ButtonStyle(
         fixedSize: WidgetStatePropertyAll(Size.square(size)),
         animationDuration: context.motion.medium,
-        shape: WidgetStateProperty.resolveWith((states) {
-          final squared = selected || states.contains(WidgetState.pressed);
-          return RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(squared ? 16 : 1000),
-          );
-        }),
         backgroundColor: WidgetStatePropertyAll(
-          selected ? scheme.primaryContainer : scheme.surfaceContainerHigh,
+          selected ? scheme.primary : scheme.surfaceContainerHigh,
         ),
         foregroundColor: WidgetStatePropertyAll(
-          selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+          selected ? scheme.onPrimary : scheme.onSurfaceVariant,
         ),
       ),
     );
@@ -701,7 +492,7 @@ class LooktaTab<T> {
   final IconData? icon;
 }
 
-/// Connected expressive tabs whose selected shape squares off.
+/// Connected tabs whose selected one fills with ink.
 class LooktaExpressiveTabs<T> extends StatelessWidget {
   /// Creates a typed tab group.
   const LooktaExpressiveTabs({
@@ -722,18 +513,24 @@ class LooktaExpressiveTabs<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final tab in tabs)
-          Expanded(
-            child: _ExpressiveTab<T>(
-              tab: tab,
-              selected: tab.value == selected,
-              onPressed: () => onSelected(tab.value),
-            ),
-          ),
-      ],
-    );
+    // Equal shares would cut enlarged labels short, so they scroll instead.
+    final scrolls = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final choices = [
+      for (final tab in tabs)
+        _ExpressiveTab<T>(
+          tab: tab,
+          selected: tab.value == selected,
+          onPressed: () => onSelected(tab.value),
+        ),
+    ];
+    return scrolls
+        ? SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: choices),
+          )
+        : Row(
+            children: [for (final choice in choices) Expanded(child: choice)],
+          );
   }
 }
 
@@ -761,34 +558,36 @@ class _ExpressiveTab<T> extends StatelessWidget {
           curve: context.motion.spatial,
           height: 48,
           decoration: BoxDecoration(
-            color: selected
-                ? scheme.secondaryContainer
-                : scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(selected ? 12 : 1000),
+            color: selected ? scheme.primary : scheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(context.shapes.medium),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(selected ? 12 : 1000),
+            borderRadius: BorderRadius.circular(context.shapes.medium),
             onTap: onPressed,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (tab.icon case final icon?) ...[
-                  Icon(icon, size: 20),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(
-                    tab.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: selected
-                          ? scheme.onSecondaryContainer
-                          : scheme.onSurfaceVariant,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (tab.icon case final icon?) ...[
+                    Icon(icon, size: 20),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      tab.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: selected
+                            ? scheme.onPrimary
+                            : scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -886,7 +685,9 @@ class LooktaFloatingToolbar extends StatelessWidget {
       elevation: 3,
       shadowColor: scheme.shadow,
       surfaceTintColor: Colors.transparent,
-      shape: const StadiumBorder(),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Corner.control),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(6),
@@ -911,7 +712,9 @@ class _ToolbarAction extends StatelessWidget {
         label: Text(label),
         style: TextButton.styleFrom(
           foregroundColor: scheme.onInverseSurface,
-          shape: const StadiumBorder(),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Corner.control),
+          ),
           minimumSize: const Size(0, 44),
         ),
       );
@@ -923,7 +726,7 @@ class _ToolbarAction extends StatelessWidget {
       style: IconButton.styleFrom(
         fixedSize: const Size.square(44),
         backgroundColor: scheme.inversePrimary,
-        foregroundColor: scheme.onPrimaryContainer,
+        foregroundColor: scheme.onSurface,
       ),
     );
   }
@@ -1006,7 +809,9 @@ class _LooktaFabMenuState extends State<LooktaFabMenu> {
                             ),
                             backgroundColor: scheme.surfaceContainerHigh,
                             foregroundColor: scheme.onSurface,
-                            shape: const StadiumBorder(),
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.all(Corner.control),
+                            ),
                             onPressed: () {
                               setState(() => _expanded = false);
                               action.onPressed();

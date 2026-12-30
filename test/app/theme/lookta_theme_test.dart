@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/app/theme/lookta_theme.dart';
 import 'package:lookta/app/theme/lookta_tokens.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -81,8 +82,9 @@ void main() {
     expect(light.warning, isNot(LooktaTheme.light.colorScheme.error));
     expect(dark.success, isNot(dark.warning));
     expect(dark.warning, isNot(LooktaTheme.dark.colorScheme.error));
-    expect(shapes.extraLarge, 28);
-    expect(shapes.extraExtraLarge, 48);
+    expect(shapes.extraSmall, Corner.photo.x);
+    expect(shapes.medium, Corner.control.x);
+    expect(shapes.extraLarge, Corner.sheet.x);
   });
 
   test('the same inputs return the same theme instance', () {
@@ -92,44 +94,59 @@ void main() {
     // button themes carry `WidgetStateProperty.resolveWith` closures and
     // closures compare by identity. Returning the same instance is what keeps
     // a root rebuild from costing half a second of full-tree rebuilds.
-    final scheme = LooktaTheme.fallbackSchemes.light;
-    final first = LooktaTheme.build(colorScheme: scheme, languageCode: 'en');
-    final second = LooktaTheme.build(colorScheme: scheme, languageCode: 'en');
+    final first = LooktaTheme.of(Brightness.light, 'en');
+    final second = LooktaTheme.of(Brightness.light, 'en');
 
     expect(identical(first, second), isTrue);
     expect(first, second);
   });
 
-  test('a different palette or language is still a different theme', () {
-    final light = LooktaTheme.build(
-      colorScheme: LooktaTheme.fallbackSchemes.light,
-      languageCode: 'en',
-    );
-    final dark = LooktaTheme.build(
-      colorScheme: LooktaTheme.fallbackSchemes.dark,
-      languageCode: 'en',
-    );
-    final arabic = LooktaTheme.build(
-      colorScheme: LooktaTheme.fallbackSchemes.light,
-      languageCode: 'ar',
-    );
+  test('a different brightness or language is still a different theme', () {
+    final light = LooktaTheme.of(Brightness.light, 'en');
+    final dark = LooktaTheme.of(Brightness.dark, 'en');
+    final arabic = LooktaTheme.of(Brightness.light, 'ar');
 
     expect(light.brightness, Brightness.light);
     expect(dark.brightness, Brightness.dark);
-    expect(arabic.textTheme.bodyLarge?.fontFamily, 'Noto Sans Arabic');
-    expect(light.textTheme.bodyLarge?.fontFamily, 'Roboto');
+    expect(
+      arabic.textTheme.bodyLarge!.height,
+      greaterThan(light.textTheme.bodyLarge!.height!),
+    );
+  });
+
+  test('every text role is set in Alexandria and none is under 13', () {
+    for (final code in ['ar', 'en']) {
+      final text = LooktaTheme.of(Brightness.light, code).textTheme;
+      for (final style in [
+        text.displayLarge,
+        text.displayMedium,
+        text.displaySmall,
+        text.headlineLarge,
+        text.headlineMedium,
+        text.headlineSmall,
+        text.titleLarge,
+        text.titleMedium,
+        text.titleSmall,
+        text.bodyLarge,
+        text.bodyMedium,
+        text.bodySmall,
+        text.labelLarge,
+        text.labelMedium,
+        text.labelSmall,
+      ]) {
+        expect(style!.fontFamily, LooktaType.family);
+        expect(style.fontSize, greaterThanOrEqualTo(13));
+        expect(style.letterSpacing, 0);
+      }
+    }
   });
 
   test('text selection draws in the app palette in both brightnesses', () {
-    // Left unset, the caret, the drag handles and the selection highlight
-    // fall back to Flutter's defaults instead of the generated scheme.
     for (final theme in [LooktaTheme.light, LooktaTheme.dark]) {
-      final selection = theme.textSelectionTheme;
-      final primary = theme.colorScheme.primary;
+      final palette = theme.extension<LooktaPalette>()!;
 
-      expect(selection.cursorColor, primary);
-      expect(selection.selectionHandleColor, primary);
-      expect(selection.selectionColor, primary.withValues(alpha: 0.30));
+      expect(theme.textSelectionTheme.cursorColor, palette.action);
+      expect(theme.textSelectionTheme.selectionHandleColor, palette.action);
     }
   });
 
@@ -137,8 +154,7 @@ void main() {
     // `ThemeData.==` compares extensions by value, so an extension left on
     // identity equality would defeat the caching above the moment any caller
     // rebuilt one.
-    final scheme = LooktaTheme.fallbackSchemes.light;
-    final theme = LooktaTheme.build(colorScheme: scheme, languageCode: 'en');
+    final theme = LooktaTheme.of(Brightness.light, 'en');
     final semantics = theme.extension<LooktaSemanticColors>()!;
     final elevation = theme.extension<LooktaElevation>()!;
 

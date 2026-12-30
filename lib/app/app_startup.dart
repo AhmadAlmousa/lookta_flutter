@@ -38,9 +38,6 @@ Future<void> _restore(Ref ref) async {
         .restore(Locale(settings.languageCode));
     ref.read(themeModeControllerProvider.notifier).restore(settings.themeMode);
     ref
-        .read(themeColorSourceControllerProvider.notifier)
-        .restore(settings.themeColorSource);
-    ref
         .read(displayCurrencyControllerProvider.notifier)
         .restore(settings.displayCurrency);
     ref

@@ -12,16 +12,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Lookta';
 
   @override
-  String get home => 'Home';
+  String get home => 'Discover';
 
   @override
   String get explore => 'Explore';
 
   @override
-  String get likes => 'Likes';
+  String get likes => 'Saved';
 
   @override
-  String get profile => 'Profile';
+  String get profile => 'You';
 
   @override
   String get search => 'Search';
@@ -160,23 +160,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get darkTheme => 'Dark';
-
-  @override
-  String get colorSource => 'Color source';
-
-  @override
-  String get colorSourceBody =>
-      'Choose colors from your wallpaper or Lookta’s current editorial image.';
-
-  @override
-  String get wallpaperColors => 'Wallpaper';
-
-  @override
-  String get contentColors => 'Lookta content';
-
-  @override
-  String get wallpaperColorsUnavailable =>
-      'Wallpaper colors are not available on this device, so Lookta content colors are being used.';
 
   @override
   String get buyOnAliExpress => 'View on AliExpress';

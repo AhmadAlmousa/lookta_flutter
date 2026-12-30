@@ -1,24 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/lookta_tokens.dart';
 import '../../l10n/l10n.dart';
 
-/// How prominently a [LooktaSection] states its heading.
-enum LooktaSectionDensity {
-  /// Page-level heading for a section that stands on its own.
-  editorial,
-
-  /// Rail-level heading for one band inside a scrolling feed.
-  ///
-  /// The expressive boards title a feed band with a `titleMedium` label beside
-  /// its action rather than with a page heading, so several bands can follow
-  /// each other without each one reading as a new screen.
-  rail,
-}
-
-/// Reusable editorial section with an optional action.
+/// Reusable section: its name on a tab hanging from a rule, then its content.
 class LooktaSection extends StatelessWidget {
   /// Creates a titled page section.
   const LooktaSection({
@@ -27,7 +15,8 @@ class LooktaSection extends StatelessWidget {
     this.body,
     this.actionLabel,
     this.onAction,
-    this.density = LooktaSectionDensity.editorial,
+    this.spot,
+    this.margin = 0,
     super.key,
   });
 
@@ -43,59 +32,36 @@ class LooktaSection extends StatelessWidget {
   /// Optional action callback.
   final VoidCallback? onAction;
 
-  /// How prominently the heading is stated.
-  final LooktaSectionDensity density;
+  /// The ink of its subject.
+  final SpotInk? spot;
+
+  /// Space at both sides, for a section whose rule runs to the page's edge.
+  final double margin;
 
   /// Section content.
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final rail = density == LooktaSectionDensity.rail;
-    return Semantics(
-      container: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        style: rail
-                            ? textTheme.titleMedium
-                            : textTheme.headlineSmall,
-                      ),
-                    ),
-                    if (body case final body?) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        body,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (actionLabel case final label?)
-                TextButton(onPressed: onAction, child: Text(label)),
-            ],
-          ),
-          SizedBox(height: rail ? 12 : 18),
-          child,
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHead(
+          title,
+          note: body,
+          actionLabel: actionLabel,
+          onAction: actionLabel == null ? null : onAction,
+          spot: spot,
+          margin: margin,
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: margin),
+          child: child,
+        ),
+      ],
+    ),
+  );
 }
 
 /// Actionable empty state that explains the absence of content.
@@ -134,7 +100,6 @@ class LooktaEmptyState extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(28),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainer,
           border: Border.all(
             color: Theme.of(context).colorScheme.outlineVariant,
           ),
@@ -157,7 +122,7 @@ class LooktaEmptyState extends StatelessWidget {
             ),
             if (actionLabel case final label?) ...[
               const SizedBox(height: 18),
-              FilledButton.tonal(onPressed: onAction, child: Text(label)),
+              FilledButton(onPressed: onAction, child: Text(label)),
             ],
           ],
         ),
@@ -329,7 +294,7 @@ class LooktaSkeleton extends StatelessWidget {
   const LooktaSkeleton({
     this.width,
     this.height,
-    this.borderRadius = const BorderRadius.all(Radius.circular(14)),
+    this.borderRadius = const BorderRadius.all(Corner.photo),
     this.expand = false,
     super.key,
   });
@@ -351,7 +316,7 @@ class LooktaSkeleton extends StatelessWidget {
     final animate =
         TickerMode.valuesOf(context).enabled &&
         !MediaQuery.disableAnimationsOf(context);
-    final color = Theme.of(context).colorScheme.surfaceContainer;
+    final color = context.palette.hairline;
     return Semantics(
       label: context.l10n.contentLoading,
       child: ValueListenableBuilder<double>(
@@ -381,36 +346,29 @@ class LooktaProductCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(context.shapes.medium),
-      ),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: LooktaSkeleton(
-              expand: true,
-              borderRadius: BorderRadius.all(Radius.circular(27)),
-            ),
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: LooktaSkeleton(
+            expand: true,
+            borderRadius: BorderRadius.all(Corner.photo),
           ),
-          Padding(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                LooktaSkeleton(width: 72, height: 12),
-                SizedBox(height: 10),
-                LooktaSkeleton(expand: true, height: 18),
-                SizedBox(height: 8),
-                LooktaSkeleton(width: 112, height: 14),
-              ],
-            ),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: Gap.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LooktaSkeleton(width: 72, height: 12),
+              SizedBox(height: 10),
+              LooktaSkeleton(expand: true, height: 18),
+              SizedBox(height: 8),
+              LooktaSkeleton(width: 112, height: 14),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -428,7 +386,7 @@ class LooktaProductDetailSkeleton extends StatelessWidget {
           aspectRatio: 0.92,
           child: LooktaSkeleton(
             expand: true,
-            borderRadius: BorderRadius.all(Radius.circular(32)),
+            borderRadius: BorderRadius.all(Corner.photo),
           ),
         );
         const copy = Column(

@@ -68,9 +68,11 @@ void main() {
     tester,
   ) async {
     final app = await AppHarness.start(tester);
-    await app.tap(
-      find.text(DemoCatalogRepository.fixtureProducts.first.title('ar')).first,
+    final name = find.text(
+      DemoCatalogRepository.fixtureProducts.first.title('ar'),
     );
+    await app.scrollTo(name);
+    await app.tap(name.first);
     final product = app.location;
     check(product).startsWith('/product/');
 

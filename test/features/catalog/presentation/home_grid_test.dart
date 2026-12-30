@@ -42,7 +42,7 @@ void main() {
     await tester.pumpWidget(
       _Harness(
         width: 1200,
-        child: HomeGrid(
+        child: SliverHomeGrid(
           sections: [
             _block(
               id: '11111111-1111-4111-8111-111111111111',
@@ -91,7 +91,7 @@ void main() {
     await tester.pumpWidget(
       _Harness(
         width: 360,
-        child: HomeGrid(
+        child: SliverHomeGrid(
           sections: [
             _block(
               id: '11111111-1111-4111-8111-111111111111',
@@ -140,7 +140,7 @@ void main() {
     await tester.pumpWidget(
       _Harness(
         width: 900,
-        child: HomeGrid(
+        child: SliverHomeGrid(
           sections: [
             _block(
               id: '11111111-1111-4111-8111-111111111111',
@@ -166,7 +166,7 @@ void main() {
     await tester.pumpWidget(
       _Harness(
         width: 900,
-        child: HomeGrid(
+        child: SliverHomeGrid(
           sections: [
             _block(
               id: '11111111-1111-4111-8111-111111111111',
@@ -210,7 +210,7 @@ void main() {
         width: 390,
         locale: const Locale('ar'),
         textScaler: const TextScaler.linear(1.8),
-        child: HomeGrid(
+        child: SliverHomeGrid(
           sections: [
             _block(
               id: '11111111-1111-4111-8111-111111111111',
@@ -271,10 +271,11 @@ class _Harness extends StatelessWidget {
           child: appChild!,
         ),
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: SizedBox(width: width, child: child),
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: width,
+              child: CustomScrollView(slivers: [child]),
             ),
           ),
         ),

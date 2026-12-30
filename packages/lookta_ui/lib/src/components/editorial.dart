@@ -78,6 +78,7 @@ class SectionHead extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.spot,
+    this.margin,
     super.key,
   });
 
@@ -96,10 +97,13 @@ class SectionHead extends StatelessWidget {
   /// The ink of its subject.
   final SpotInk? spot;
 
+  /// Space at both sides. The page margin unless the parent has added one.
+  final double? margin;
+
   @override
   Widget build(BuildContext context) {
     final type = context.type;
-    final margin = Gap.margin(context);
+    final margin = this.margin ?? Gap.margin(context);
     final palette = context.palette;
     final ink = palette.spot(spot);
     final heading = Semantics(

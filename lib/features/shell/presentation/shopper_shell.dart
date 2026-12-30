@@ -1,13 +1,15 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/lookta_breakpoints.dart';
 import '../../../l10n/l10n.dart';
-import '../../../shared/widgets/lookta_expressive.dart';
+import '../../catalog/application/catalog_providers.dart';
 
 /// Persistent four-destination shopper navigation.
-class ShopperShell extends StatelessWidget {
+class ShopperShell extends ConsumerWidget {
   /// Creates the shell around the active branch.
   const ShopperShell({required this.navigationShell, super.key});
 
@@ -41,28 +43,16 @@ class ShopperShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final destinations = [
-      _Destination(
-        context.l10n.home,
-        Icons.auto_awesome_outlined,
-        Icons.auto_awesome_rounded,
+      FrameNavItem(glyph: LooktaGlyph.discover, label: context.l10n.home),
+      FrameNavItem(glyph: LooktaGlyph.explore, label: context.l10n.explore),
+      FrameNavItem(
+        glyph: LooktaGlyph.saved,
+        label: context.l10n.likes,
+        pulse: ref.watch(guestLikesProvider).asData?.value.length,
       ),
-      _Destination(
-        context.l10n.explore,
-        Icons.search_rounded,
-        Icons.search_rounded,
-      ),
-      _Destination(
-        context.l10n.likes,
-        Icons.favorite_border_rounded,
-        Icons.favorite_rounded,
-      ),
-      _Destination(
-        context.l10n.profile,
-        Icons.account_circle_outlined,
-        Icons.account_circle_rounded,
-      ),
+      FrameNavItem(glyph: LooktaGlyph.you, label: context.l10n.profile),
     ];
     return PopScope(
       canPop: false,
@@ -97,8 +87,14 @@ class ShopperShell extends StatelessWidget {
                     destinations: [
                       for (final destination in destinations)
                         NavigationRailDestination(
-                          icon: Icon(destination.icon),
-                          selectedIcon: Icon(destination.selectedIcon),
+                          icon: LooktaIcon(
+                            destination.glyph,
+                            color: context.palette.quiet,
+                          ),
+                          selectedIcon: LooktaIcon(
+                            destination.glyph,
+                            color: context.palette.ink,
+                          ),
                           label: Text(destination.label),
                         ),
                     ],
@@ -110,20 +106,14 @@ class ShopperShell extends StatelessWidget {
             );
           }
           return Scaffold(
+            // The page runs on beneath the bar, which is frosted.
+            extendBody: true,
             body: navigationShell,
-            bottomNavigationBar: LooktaExpressiveNavigationBar(
+            bottomNavigationBar: FrameNavBar(
               key: const ValueKey('compact-shopper-navigation'),
-              height: (80 * textScale).clamp(80, 112),
-              selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: _select,
-              destinations: [
-                for (final destination in destinations)
-                  LooktaNavigationDestination(
-                    icon: destination.icon,
-                    selectedIcon: destination.selectedIcon,
-                    label: destination.label,
-                  ),
-              ],
+              index: navigationShell.currentIndex,
+              onSelect: _select,
+              items: destinations,
             ),
           );
         },
@@ -137,12 +127,4 @@ class ShopperShell extends StatelessWidget {
       initialLocation: index == navigationShell.currentIndex,
     );
   }
-}
-
-class _Destination {
-  const _Destination(this.label, this.icon, this.selectedIcon);
-
-  final String label;
-  final IconData icon;
-  final IconData selectedIcon;
 }

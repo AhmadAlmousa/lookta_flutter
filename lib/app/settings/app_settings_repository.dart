@@ -12,7 +12,6 @@ class AppSettingsRepository {
 
   static const _languageKey = 'settings.language';
   static const _themeKey = 'settings.theme';
-  static const _themeColorSourceKey = 'settings.theme_color_source';
   static const _currencyKey = 'settings.currency';
   static const _shippingCountryKey = 'settings.shipping_country';
 
@@ -27,19 +26,17 @@ class AppSettingsRepository {
     final values = await Future.wait([
       _database.readPreference(_languageKey),
       _database.readPreference(_themeKey),
-      _database.readPreference(_themeColorSourceKey),
       _database.readPreference(_currencyKey),
       _database.readPreference(_shippingCountryKey),
     ]);
     return AppSettings(
       languageCode: _language(values[0]),
       themeMode: _theme(values[1]),
-      themeColorSource: _themeColorSource(values[2]),
       displayCurrency:
-          _currency(values[3]) ??
+          _currency(values[2]) ??
           MarketPreferences.currencyForLocale(deviceLocale),
       shippingCountry:
-          _country(values[4]) ??
+          _country(values[3]) ??
           MarketPreferences.countryForLocale(deviceLocale),
     );
   }
@@ -52,10 +49,6 @@ class AppSettingsRepository {
         _language(settings.languageCode),
       );
       await _database.writePreference(_themeKey, settings.themeMode.name);
-      await _database.writePreference(
-        _themeColorSourceKey,
-        settings.themeColorSource.name,
-      );
       await _database.writePreference(
         _currencyKey,
         _currency(settings.displayCurrency) ?? MarketPreferences.baseCurrency,
@@ -75,11 +68,6 @@ class AppSettingsRepository {
   /// Stores the selected appearance mode.
   Future<void> saveTheme(ThemeMode themeMode) {
     return _database.writePreference(_themeKey, themeMode.name);
-  }
-
-  /// Stores the selected dynamic color source.
-  Future<void> saveThemeColorSource(ThemeColorSource source) {
-    return _database.writePreference(_themeColorSourceKey, source.name);
   }
 
   /// Stores a supported display currency.
@@ -110,12 +98,6 @@ class AppSettingsRepository {
     'dark' => ThemeMode.dark,
     'system' => ThemeMode.system,
     _ => const AppSettings.defaults().themeMode,
-  };
-
-  ThemeColorSource _themeColorSource(String? value) => switch (value) {
-    'content' => ThemeColorSource.content,
-    'wallpaper' => ThemeColorSource.wallpaper,
-    _ => const AppSettings.defaults().themeColorSource,
   };
 
   /// Returns the value only when the app can actually honour it.

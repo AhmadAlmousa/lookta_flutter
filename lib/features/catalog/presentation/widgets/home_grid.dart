@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/lookta_breakpoints.dart';
@@ -34,40 +35,122 @@ const _gap = 14.0;
 const _rowUnit = 104.0;
 
 /// One composed Home, laid out by span.
-class HomeGrid extends StatelessWidget {
+///
+/// Rows are built as they come into view. A row of products sits on its own
+/// ground, and neighbouring ones alternate, so each has a visible edge.
+class SliverHomeGrid extends StatelessWidget {
   /// Creates the grid.
-  const HomeGrid({required this.sections, super.key});
+  const SliverHomeGrid({required this.sections, super.key});
 
   /// Blocks in the order they were authored.
   final List<DiscoverySection> sections;
 
   @override
+  Widget build(BuildContext context) => SliverLayoutBuilder(
+    builder: (context, constraints) {
+      final margin = Gap.margin(context);
+      final available = constraints.crossAxisExtent - margin * 2;
+      final breakpoint = HomeGridBreakpoint.of(available);
+      final rows = _rows(sections, breakpoint);
+      var products = 0;
+      final toned = [
+        for (final row in rows) _productsOnly(row.first) && (products++).isEven,
+      ];
+      return SliverList.builder(
+        itemCount: rows.length,
+        itemBuilder: (context, index) => _HomeRow(
+          sections: rows[index],
+          available: available,
+          breakpoint: breakpoint,
+          margin: margin,
+          toned: toned[index],
+        ),
+      );
+    },
+  );
+
+  /// Fills each row in reading order until the next block no longer fits.
+  static List<List<DiscoverySection>> _rows(
+    List<DiscoverySection> sections,
+    HomeGridBreakpoint breakpoint,
+  ) {
+    final rows = <List<DiscoverySection>>[];
+    var used = breakpoint.columns;
+    for (final section in sections) {
+      if (_productsOnly(section) && section.products.isEmpty) continue;
+      final span = _span(section, breakpoint);
+      if (used + span > breakpoint.columns) {
+        rows.add([]);
+        used = 0;
+      }
+      rows.last.add(section);
+      used += span;
+    }
+    return rows;
+  }
+}
+
+int _span(DiscoverySection section, HomeGridBreakpoint breakpoint) =>
+    collapsedSpan(
+      section.columnSpan,
+      breakpoint,
+      fullWidth: section.presentation.isFullWidth,
+    );
+
+/// Whether a block is a named set of products rather than a picture.
+bool _productsOnly(DiscoverySection section) => switch (section.presentation) {
+  BlockPresentation.grid ||
+  BlockPresentation.list ||
+  BlockPresentation.rail ||
+  BlockPresentation.carousel => true,
+  _ => false,
+};
+
+class _HomeRow extends StatelessWidget {
+  const _HomeRow({
+    required this.sections,
+    required this.available,
+    required this.breakpoint,
+    required this.margin,
+    required this.toned,
+  });
+
+  final List<DiscoverySection> sections;
+  final double available;
+  final HomeGridBreakpoint breakpoint;
+  final double margin;
+  final bool toned;
+
+  @override
   Widget build(BuildContext context) {
-    if (sections.isEmpty) return const SizedBox.shrink();
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final breakpoint = HomeGridBreakpoint.of(constraints.maxWidth);
-        return Wrap(
-          spacing: _gap,
-          runSpacing: _gap,
-          children: [
-            for (final section in sections)
-              SizedBox(
-                width: blockWidth(
-                  available: constraints.maxWidth,
-                  span: collapsedSpan(
-                    section.columnSpan,
-                    breakpoint,
-                    fullWidth: section.presentation.isFullWidth,
-                  ),
-                  breakpoint: breakpoint,
-                  gap: _gap,
+    final alone = sections.length == 1 && _productsOnly(sections.first);
+    return ColoredBox(
+      color: toned ? context.palette.band : context.palette.paper,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: alone ? Gap.xl : _gap),
+        child: alone
+            ? HomeBlock(section: sections.first, margin: margin)
+            : Padding(
+                padding: EdgeInsets.symmetric(horizontal: margin),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (index, section) in sections.indexed) ...[
+                      if (index > 0) const SizedBox(width: _gap),
+                      SizedBox(
+                        width: blockWidth(
+                          available: available,
+                          span: _span(section, breakpoint),
+                          breakpoint: breakpoint,
+                          gap: _gap,
+                        ),
+                        child: HomeBlock(section: section),
+                      ),
+                    ],
+                  ],
                 ),
-                child: HomeBlock(section: section),
               ),
-          ],
-        );
-      },
+      ),
     );
   }
 }
@@ -75,10 +158,13 @@ class HomeGrid extends StatelessWidget {
 /// One block, drawn the way its presentation says.
 class HomeBlock extends StatelessWidget {
   /// Creates a block.
-  const HomeBlock({required this.section, super.key});
+  const HomeBlock({required this.section, this.margin = 0, super.key});
 
   /// The block to draw.
   final DiscoverySection section;
+
+  /// Space at both sides, for a titled block that owns its whole row.
+  final double margin;
 
   @override
   Widget build(BuildContext context) => switch (section.presentation) {
@@ -91,16 +177,19 @@ class HomeBlock extends StatelessWidget {
     BlockPresentation.grid => _BlockProducts(
       section: section,
       layout: _ProductLayout.grid,
+      margin: margin,
     ),
     BlockPresentation.list => _BlockProducts(
       section: section,
       layout: _ProductLayout.list,
+      margin: margin,
     ),
     // A carousel advances itself; until that animation exists it is a rail,
     // which is the same content and the same gesture without the timer.
     BlockPresentation.rail || BlockPresentation.carousel => _BlockProducts(
       section: section,
       layout: _ProductLayout.rail,
+      margin: margin,
     ),
   };
 }
@@ -344,10 +433,15 @@ class _BlockMarquee extends StatelessWidget {
 enum _ProductLayout { rail, grid, list }
 
 class _BlockProducts extends ConsumerWidget {
-  const _BlockProducts({required this.section, required this.layout});
+  const _BlockProducts({
+    required this.section,
+    required this.layout,
+    required this.margin,
+  });
 
   final DiscoverySection section;
   final _ProductLayout layout;
+  final double margin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -366,6 +460,8 @@ class _BlockProducts extends ConsumerWidget {
     final showAction = section.style.showViewAll && _hasDestination(section);
     return LooktaSection(
       title: section.title,
+      spot: SpotInk.forSubject(section.id),
+      margin: margin,
       body: section.description.isEmpty ? null : section.description,
       actionLabel: showAction ? context.l10n.viewAll : null,
       onAction: showAction ? () => _open(context, section) : null,
@@ -392,7 +488,7 @@ class _ProductList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: InkWell(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: const BorderRadius.all(Corner.photo),
               onTap: () => context.push('/product/${product.slug}'),
               child: Row(
                 children: [
@@ -404,7 +500,7 @@ class _ProductList extends StatelessWidget {
                         : LooktaImage.network(
                             product.imageUrl!,
                             semanticLabel: '',
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: const BorderRadius.all(Corner.photo),
                           ),
                   ),
                   const SizedBox(width: 12),
@@ -427,7 +523,6 @@ class _ProductList extends StatelessWidget {
   }
 }
 
-/// Product cards in a horizontal scroller, or a grid once there is room.
 /// Product cards in a horizontal scroller, or a grid once there is room.
 ///
 /// Public because the following feed is the same shape of thing — a titled
@@ -475,19 +570,15 @@ class ProductRail extends ConsumerWidget {
         // The rail's height is computed rather than fixed because a card's
         // height follows its own text at the reader's chosen scale; a constant
         // here clips the title for anyone who enlarged it.
-        final textScale = MediaQuery.textScalerOf(
-          context,
-        ).scale(1).clamp(1.0, 2.4);
-        final itemWidth = (constraints.maxWidth * 0.76).clamp(224.0, 310.0);
+        final itemWidth = (constraints.maxWidth * 0.62).clamp(200.0, 280.0);
         final itemHeight =
-            itemWidth +
-            190 +
-            (textScale - 1) * 120 +
-            marketBadgeExtent(context: context, badges: badges);
+            itemWidth + productCopyExtent(context: context, badges: badges);
         return SizedBox(
           height: itemHeight,
           child: ListView.separated(
             key: const ValueKey('responsive-product-rail'),
+            // Cards run off the edge of the screen, not of the page margin.
+            clipBehavior: Clip.none,
             scrollDirection: Axis.horizontal,
             itemCount: products.length,
             separatorBuilder: (context, index) => const SizedBox(width: 14),

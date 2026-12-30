@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/lookta_breakpoints.dart';
-import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../core/domain/app_failure.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/lookta_image.dart';
@@ -227,17 +227,11 @@ class _EditorialHeader extends StatelessWidget {
     );
     final art = AspectRatio(
       aspectRatio: wide ? 1.35 : 1.7,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: context.elevation.level1,
-        ),
-        child: LooktaImage.asset(
-          'assets/images/lookta_folio_hero.png',
-          semanticLabel: destination.title,
-          fit: BoxFit.cover,
-          borderRadius: BorderRadius.circular(32),
-        ),
+      child: LooktaImage.asset(
+        'assets/images/lookta_folio_hero.png',
+        semanticLabel: destination.title,
+        fit: BoxFit.cover,
+        borderRadius: const BorderRadius.all(Corner.photo),
       ),
     );
     if (!wide) {
@@ -272,9 +266,8 @@ class _CuratorHeader extends StatelessWidget {
       padding: const EdgeInsets.all(26),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: const BorderRadius.all(Corner.control),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        boxShadow: context.elevation.level1,
       ),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,

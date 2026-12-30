@@ -42,9 +42,10 @@ void main() {
 
       final rich = tester.widget<Text>(find.byType(Text));
       final spans = (rich.textSpan! as TextSpan).children!.cast<TextSpan>();
-      expect(spans.first.text!.trim(), '129.00');
-      expect(spans.last.text, '#');
-      expect(spans.last.style?.fontFamily, 'SaudiRiyalSymbol');
+      // The Saudi Central Bank sets the sign to the left of the figure.
+      expect(spans.first.text, '#');
+      expect(spans.first.style?.fontFamily, 'SaudiRiyalSymbol');
+      expect(spans.last.text!.trim(), '129.00');
     });
 
     testWidgets('a word-written currency takes the app type', (tester) async {

@@ -104,7 +104,7 @@ abstract class AppLocalizations {
   /// No description provided for @home.
   ///
   /// In en, this message translates to:
-  /// **'Home'**
+  /// **'Discover'**
   String get home;
 
   /// No description provided for @explore.
@@ -116,13 +116,13 @@ abstract class AppLocalizations {
   /// No description provided for @likes.
   ///
   /// In en, this message translates to:
-  /// **'Likes'**
+  /// **'Saved'**
   String get likes;
 
   /// No description provided for @profile.
   ///
   /// In en, this message translates to:
-  /// **'Profile'**
+  /// **'You'**
   String get profile;
 
   /// No description provided for @search.
@@ -358,36 +358,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get darkTheme;
-
-  /// No description provided for @colorSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Color source'**
-  String get colorSource;
-
-  /// No description provided for @colorSourceBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose colors from your wallpaper or Lookta’s current editorial image.'**
-  String get colorSourceBody;
-
-  /// No description provided for @wallpaperColors.
-  ///
-  /// In en, this message translates to:
-  /// **'Wallpaper'**
-  String get wallpaperColors;
-
-  /// No description provided for @contentColors.
-  ///
-  /// In en, this message translates to:
-  /// **'Lookta content'**
-  String get contentColors;
-
-  /// No description provided for @wallpaperColorsUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Wallpaper colors are not available on this device, so Lookta content colors are being used.'**
-  String get wallpaperColorsUnavailable;
 
   /// No description provided for @buyOnAliExpress.
   ///

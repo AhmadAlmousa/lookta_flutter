@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/lookta_breakpoints.dart';
@@ -52,19 +53,17 @@ class ProductGrid extends ConsumerWidget {
         final spacing = constraints.maxWidth < 500 ? 12.0 : 20.0;
         final itemWidth =
             (constraints.maxWidth - spacing * (columns - 1)) / columns;
-        final scale = textScaler.scale(1).clamp(1.0, 2.4);
-        final copyHeight =
-            190 +
-            (scale - 1) * 120 +
-            marketBadgeExtent(context: context, badges: badges);
+        final copyHeight = productCopyExtent(context: context, badges: badges);
         return GridView.builder(
           key: const ValueKey('product-grid'),
           shrinkWrap: true,
+          // Without this a grid adds the system bars' insets to its own.
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: products.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            mainAxisSpacing: spacing,
+            mainAxisSpacing: Gap.lg,
             crossAxisSpacing: spacing,
             mainAxisExtent: itemWidth + copyHeight,
           ),
@@ -100,17 +99,20 @@ class ProductGridSkeleton extends StatelessWidget {
         final spacing = constraints.maxWidth < 500 ? 12.0 : 20.0;
         final itemWidth =
             (constraints.maxWidth - spacing * (columns - 1)) / columns;
-        final scale = textScaler.scale(1).clamp(1.0, 2.4);
         return GridView.builder(
           key: const ValueKey('product-grid-skeleton'),
           shrinkWrap: true,
+          // Without this a grid adds the system bars' insets to its own.
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: itemCount,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            mainAxisSpacing: spacing,
+            mainAxisSpacing: Gap.lg,
             crossAxisSpacing: spacing,
-            mainAxisExtent: itemWidth + 190 + (scale - 1) * 120,
+            mainAxisExtent:
+                itemWidth +
+                productCopyExtent(context: context, badges: const {}),
           ),
           itemBuilder: (context, index) => const LooktaProductCardSkeleton(),
         );

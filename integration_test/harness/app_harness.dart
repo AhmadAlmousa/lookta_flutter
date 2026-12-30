@@ -259,6 +259,18 @@ class AppHarness {
     }
   }
 
+  /// Scrolls the page down until something matching [finder] is built.
+  ///
+  /// Home builds its rows as they come into view, so a product below the
+  /// cover does not exist yet when the page opens.
+  Future<void> scrollTo(Finder finder) async {
+    final page = find.byType(CustomScrollView).first;
+    for (var i = 0; i < 20 && finder.evaluate().isEmpty; i++) {
+      await tester.drag(page, const Offset(0, -300));
+      await settle();
+    }
+  }
+
   /// Scrolls [finder] into view and taps it.
   ///
   /// The console surfaces are longer than the test viewport, so a plain tap

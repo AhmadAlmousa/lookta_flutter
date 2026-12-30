@@ -12,7 +12,7 @@ class LooktaMotion extends ThemeExtension<LooktaMotion> {
     this.standard = const Cubic(0.2, 0, 0, 1),
     this.decelerate = const Cubic(0, 0, 0, 1),
     this.accelerate = const Cubic(0.3, 0, 1, 1),
-    this.spatial = const Cubic(0.42, 1.67, 0.21, 0.9),
+    this.spatial = const Cubic(0.2, 0, 0, 1),
   });
 
   /// Short effect transition.
@@ -33,7 +33,7 @@ class LooktaMotion extends ThemeExtension<LooktaMotion> {
   /// Exit curve.
   final Curve accelerate;
 
-  /// Spring-like curve for shape and size changes.
+  /// Curve for shape and size changes.
   final Curve spatial;
 
   /// Returns [duration], or no duration when reduced motion is requested.
@@ -66,19 +66,19 @@ class LooktaMotion extends ThemeExtension<LooktaMotion> {
       other == null || t < 0.5 ? this : other;
 }
 
-/// Semantic corner sizes from the Material 3 Expressive shape scale.
+/// Corner sizes: 4 for photographs, 8 for controls, 16 for sheets.
 @immutable
 class LooktaShapes extends ThemeExtension<LooktaShapes> {
   /// Creates the expressive shape scale.
   const LooktaShapes({
     this.extraSmall = 4,
     this.small = 8,
-    this.medium = 12,
-    this.large = 16,
-    this.largeIncreased = 20,
-    this.extraLarge = 28,
-    this.extraLargeIncreased = 32,
-    this.extraExtraLarge = 48,
+    this.medium = 8,
+    this.large = 8,
+    this.largeIncreased = 8,
+    this.extraLarge = 16,
+    this.extraLargeIncreased = 16,
+    this.extraExtraLarge = 16,
   });
 
   /// Extra-small corner.
@@ -104,11 +104,6 @@ class LooktaShapes extends ThemeExtension<LooktaShapes> {
 
   /// Hero corner.
   final double extraExtraLarge;
-
-  /// Fully rounded stadium shape.
-  RoundedRectangleBorder get full => const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(1000)),
-  );
 
   /// Standard card shape.
   RoundedRectangleBorder get card =>

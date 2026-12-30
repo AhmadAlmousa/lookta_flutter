@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/app_failure.dart';
@@ -7,7 +8,6 @@ import '../../../core/domain/result.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/lookta_page.dart';
 import '../../../shared/widgets/lookta_state_widgets.dart';
-import '../../../shared/widgets/lookta_wordmark.dart';
 import '../application/auth_controller.dart';
 
 /// Where the recovery journey currently stands.
@@ -141,9 +141,9 @@ class _Restoring extends StatelessWidget {
       key: const ValueKey('set-password-restoring'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Align(
+        Align(
           alignment: AlignmentDirectional.centerStart,
-          child: LooktaWordmark(),
+          child: LooktaWordmark(name: context.l10n.appName),
         ),
         const SizedBox(height: 34),
         Text(
@@ -219,9 +219,9 @@ class _PasswordForm extends StatelessWidget {
         key: const ValueKey('set-password-form'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Align(
+          Align(
             alignment: AlignmentDirectional.centerStart,
-            child: LooktaWordmark(),
+            child: LooktaWordmark(name: context.l10n.appName),
           ),
           const SizedBox(height: 34),
           Text(
@@ -263,7 +263,7 @@ class _PasswordForm extends StatelessWidget {
                 color: Theme.of(
                   context,
                 ).colorScheme.error.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: const BorderRadius.all(Corner.control),
               ),
               child: Text(
                 message,

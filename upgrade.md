@@ -1170,7 +1170,8 @@ the network off, a configured build shows an error state and no demo content.
 - [x] **P1.7** Card-to-page flight and pull to return.
 
 **Gate:** the owner uses the prototype on a real phone, in both languages and
-both themes, and approves the look. Every component has goldens in Arabic and
+both themes, and approves the look. *Look approved on 31 December 2026 from the
+prototype. The goldens are still owed.* Every component has goldens in Arabic and
 English, light and dark. No overflow at 200% text. Every gesture has a button.
 
 ### Phase 2: The new reader
@@ -1179,10 +1180,13 @@ English, light and dark. No overflow at 200% text. Every gesture has a button.
 
 - [ ] **P2.1** Repository interfaces that no longer expose Supabase types.
 - [ ] **P2.2** Discover, with lazy slivers replacing the eager column and grids.
+      *Rebuilt on `lookta_ui`, with rows built as they come into view. The
+      product grids inside a row are still eager.*
 - [ ] **P2.3** The visual editor renders the new blocks. The grid vectors pass
       unchanged.
 - [ ] **P2.4** Product, Explore with its filters, Saved, You. Redirects for every
-      old path. Share keeps working.
+      old path. Share keeps working. *Product page rebuilt. Explore, Saved and
+      You have the new theme and headings, not yet their new layouts.*
 - [ ] **P2.5** Images decoded at display size, with stable plates. The next image
       size is fetched just before it is needed.
 - [ ] **P2.6** Boards and notes on the phone. Saves respond at once and roll back

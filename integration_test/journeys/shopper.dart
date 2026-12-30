@@ -23,6 +23,7 @@ void main() {
   ) async {
     final app = await AppHarness.start(tester);
 
+    await app.scrollTo(find.text(lamp.title('ar')));
     await app.tap(find.text(lamp.title('ar')).first);
 
     check(app.location).contains(lamp.slug);
@@ -43,6 +44,7 @@ void main() {
   testWidgets('a guest shortlist survives a restart', (tester) async {
     final app = await AppHarness.start(tester);
 
+    await app.scrollTo(find.byType(LooktaSaveButton));
     await app.tap(find.byType(LooktaSaveButton).first);
     final saved = await app.database.readLikedProductIds();
     check(saved).isNotEmpty;
@@ -57,6 +59,7 @@ void main() {
     tester,
   ) async {
     final app = await AppHarness.start(tester);
+    await app.scrollTo(find.byType(LooktaSaveButton));
     await app.tap(find.byType(LooktaSaveButton).first);
     final guestSaves = await app.database.readLikedProductIds();
     check(guestSaves).isNotEmpty;

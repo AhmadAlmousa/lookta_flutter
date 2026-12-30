@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/lookta_tokens.dart';
@@ -11,6 +12,13 @@ import '../../../../shared/widgets/lookta_image.dart';
 import '../../application/catalog_providers.dart';
 import '../../domain/catalog_item.dart';
 import '../../domain/market_context.dart';
+
+/// The ink a product's prices and names are written in.
+extension CatalogItemInk on CatalogItem {
+  /// The ink of its category.
+  SpotInk? get spot =>
+      SpotInk.forSubject(categoryId.isEmpty ? categoryEn : categoryId);
+}
 
 /// Gap between the price and the badge row.
 const marketBadgeGap = 8.0;
@@ -26,6 +34,26 @@ StrutStyle marketBadgeStrut(TextStyle? style) => StrutStyle.fromTextStyle(
   style ?? const TextStyle(),
   forceStrutHeight: true,
 );
+
+/// Room a card needs beneath its square photograph.
+///
+/// A grid and a rail both fix a card's height before the card exists, so the
+/// arithmetic lives here, beside the words it has to fit: a category, two
+/// lines of title, a price and an order count.
+double productCopyExtent({
+  required BuildContext context,
+  required Map<String, LiveMarket> badges,
+}) {
+  final type = context.type;
+  final scaler = MediaQuery.textScalerOf(context);
+  double lines(TextStyle style, int count) =>
+      scaler.scale(style.fontSize!) * style.height! * count;
+  return Gap.sm +
+      lines(type.caption, 2) +
+      lines(type.label, 3) +
+      Gap.xs * 2 +
+      marketBadgeExtent(context: context, badges: badges);
+}
 
 /// Extra card height a badge row needs, or zero when no card will show one.
 ///
@@ -94,65 +122,51 @@ class ProductCard extends ConsumerStatefulWidget {
 }
 
 class _ProductCardState extends ConsumerState<ProductCard> {
-  bool _pressed = false;
-  bool _hovered = false;
-
   @override
   Widget build(BuildContext context) {
-    final languageCode = Localizations.localeOf(context).languageCode;
+    final product = widget.product;
+    final title = product.title(Localizations.localeOf(context).languageCode);
     final likes = ref.watch(guestLikesProvider);
-    final isLiked = likes.asData?.value.contains(widget.product.id) ?? false;
-    final radius = BorderRadius.circular(
-      _pressed ? context.shapes.small : context.shapes.medium,
+    final saved = likes.asData?.value.contains(product.id) ?? false;
+    final photo = CatchFrame(
+      caught: saved,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Corner.photo),
+        child: _ProductImage(product: product, title: title),
+      ),
     );
-    final duration = context.motion.effective(context, context.motion.medium);
-
+    final words = _ProductCopy(
+      product: product,
+      market: widget.market,
+      save: LooktaSaveButton(
+        isSaved: saved,
+        title: title,
+        onPressed: _toggleLike,
+      ),
+    );
     return Semantics(
       container: true,
-      button: true,
-      label: widget.product.title(languageCode),
       explicitChildNodes: true,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: AnimatedContainer(
-          duration: duration,
-          curve: context.motion.spatial,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
-            borderRadius: radius,
-            boxShadow: _hovered
-                ? context.elevation.level2
-                : context.elevation.level1,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: radius,
-              onHighlightChanged: (value) => setState(() => _pressed = value),
-              onTap: () => context.push(widget.destination),
-              child: widget.compact
-                  ? _HorizontalContent(
-                      product: widget.product,
-                      languageCode: languageCode,
-                      isLiked: isLiked,
-                      onLike: _toggleLike,
-                      market: widget.market,
-                    )
-                  : _VerticalContent(
-                      product: widget.product,
-                      languageCode: languageCode,
-                      isLiked: isLiked,
-                      onLike: _toggleLike,
-                      market: widget.market,
-                    ),
-            ),
-          ),
-        ),
+      child: Pressable(
+        onTap: () => context.push(widget.destination),
+        child: widget.compact
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox.square(dimension: 112, child: photo),
+                  const SizedBox(width: Gap.md),
+                  Expanded(child: words),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AspectRatio(aspectRatio: 1, child: photo),
+                  const SizedBox(height: Gap.sm),
+                  words,
+                ],
+              ),
       ),
     );
   }
@@ -171,115 +185,15 @@ class _ProductCardState extends ConsumerState<ProductCard> {
   }
 }
 
-class _VerticalContent extends StatelessWidget {
-  const _VerticalContent({
-    required this.product,
-    required this.languageCode,
-    required this.isLiked,
-    required this.onLike,
-    required this.market,
-  });
-
-  final CatalogItem product;
-  final String languageCode;
-  final bool isLiked;
-  final VoidCallback onLike;
-  final LiveMarket? market;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AspectRatio(
-          aspectRatio: 1,
-          child: _ProductImage(
-            product: product,
-            languageCode: languageCode,
-            isLiked: isLiked,
-            onLike: onLike,
-          ),
-        ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 15, 16, 17),
-            child: _ProductCopy(
-              product: product,
-              languageCode: languageCode,
-              isLiked: isLiked,
-              market: market,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _HorizontalContent extends StatelessWidget {
-  const _HorizontalContent({
-    required this.product,
-    required this.languageCode,
-    required this.isLiked,
-    required this.onLike,
-    required this.market,
-  });
-
-  final CatalogItem product;
-  final String languageCode;
-  final bool isLiked;
-  final VoidCallback onLike;
-  final LiveMarket? market;
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
-    final imageExtent = 126 + (scale - 1) * 34;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: imageExtent,
-            child: _ProductImage(
-              product: product,
-              languageCode: languageCode,
-              isLiked: isLiked,
-              onLike: onLike,
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: _ProductCopy(
-                product: product,
-                languageCode: languageCode,
-                isLiked: isLiked,
-                market: market,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ProductImage extends StatelessWidget {
-  const _ProductImage({
-    required this.product,
-    required this.languageCode,
-    required this.isLiked,
-    required this.onLike,
-  });
+  const _ProductImage({required this.product, required this.title});
 
   final CatalogItem product;
-  final String languageCode;
-  final bool isLiked;
-  final VoidCallback onLike;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
+    // The demo products share one photograph and each looks at its own corner.
     final alignment = switch (product.slug) {
       'mushroom-table-lamp' => Alignment.centerRight,
       'sand-studio-headphones' => const Alignment(0.75, 0.45),
@@ -289,49 +203,34 @@ class _ProductImage extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        product.imageUrl == null
-            ? LooktaImage.asset(
-                'assets/images/lookta_folio_hero.png',
-                semanticLabel: product.title(languageCode),
-                fit: BoxFit.cover,
-                alignment: alignment,
-                borderRadius: BorderRadius.circular(context.shapes.medium - 1),
-              )
-            : LooktaImage.network(
-                product.imageUrl!,
-                semanticLabel: product.title(languageCode),
-                fit: BoxFit.cover,
-                crop: product.imageCrop,
-                borderRadius: BorderRadius.circular(context.shapes.medium - 1),
-              ),
-        PositionedDirectional(
-          top: 4,
-          end: 4,
-          child: LooktaSaveButton(
-            isSaved: isLiked,
-            onPressed: onLike,
-            onImage: true,
+        if (product.imageUrl case final url?)
+          LooktaImage.network(
+            url,
+            semanticLabel: title,
+            crop: product.imageCrop,
+          )
+        else
+          LooktaImage.asset(
+            'assets/images/lookta_folio_hero.png',
+            semanticLabel: title,
+            alignment: alignment,
           ),
-        ),
-        // The Curator rating reads in the corner of the picture rather than as
-        // a bordered pill under the price: at card size the pill was mostly
-        // chrome, and it competed with the two marketplace signals the
-        // guardrail requires it to stay distinguishable from. The accessible
-        // label is unchanged, so a screen reader still hears which of the
-        // three this is.
+        // The Curator rating reads on the picture, away from the marketplace's
+        // own figures, which it must never be mistaken for.
         if (product.curatorRating case final rating?)
           PositionedDirectional(
-            bottom: 8,
-            start: 10,
+            bottom: Gap.xs,
+            start: Gap.sm,
             child: Semantics(
               label: context.l10n.curatorRating(rating.value.toString()),
               readOnly: true,
               child: ExcludeSemantics(
                 child: Text(
                   '${rating.value} / 5',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  textDirection: TextDirection.ltr,
+                  style: context.type.label.copyWith(
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     shadows: onImageShadows,
                   ),
                 ),
@@ -346,84 +245,72 @@ class _ProductImage extends StatelessWidget {
 class _ProductCopy extends StatelessWidget {
   const _ProductCopy({
     required this.product,
-    required this.languageCode,
-    required this.isLiked,
     required this.market,
+    required this.save,
   });
 
   final CatalogItem product;
-  final String languageCode;
-  final bool isLiked;
   final LiveMarket? market;
+
+  /// Sits beside the name; the lines under it keep the card's full width.
+  final Widget save;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    // The Curator rating moved onto the image, so this row now carries only
-    // the marketplace signal — which was always the fallback, and is now the
-    // only thing a pill here can mean.
-    final signal = product.thirtyDayOrders != null
-        ? LooktaTrustSignal(
-            kind: LooktaTrustSignalKind.orderVolume,
-            label: l10n.ordersThirtyDays(product.thirtyDayOrders!),
-            compact: true,
-          )
-        : null;
+    final type = context.type;
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final ink = context.palette.spot(product.spot);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Text(
-                product.category(languageCode),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.category(languageCode),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.caption.tint(ink),
+                  ),
+                  Text(
+                    product.title(languageCode),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.label,
+                  ),
+                ],
               ),
             ),
-            if (isLiked)
-              Icon(
-                Icons.bookmark,
-                size: 18,
-                color: Theme.of(context).colorScheme.primary,
-                semanticLabel: l10n.saved,
-              ),
+            save,
           ],
         ),
-        const SizedBox(height: 7),
-        Text(
-          product.title(languageCode),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            height: 1.32,
-          ),
-        ),
-        const SizedBox(height: 8),
-        LooktaCurrencyText(
-          money: product.price,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
+        const SizedBox(height: Gap.xxs),
+        // One line at any text size: a wrapped price outgrows the card.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: LooktaCurrencyText(
+            money: product.price,
+            style: type.label.copyWith(
+              color: ink,
+              fontWeight: const FontWeight(600),
+            ),
           ),
         ),
         if (market case final observation? when observation.hasMarketBadge) ...[
           const SizedBox(height: marketBadgeGap),
           _MarketBadges(market: observation),
         ],
-        if (signal != null) ...[
-          const SizedBox(height: 9),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 220),
-            child: signal,
+        if (product.thirtyDayOrders case final orders?)
+          LooktaTrustSignal(
+            kind: LooktaTrustSignalKind.orderVolume,
+            label: context.l10n.ordersThirtyDays(orders),
+            compact: true,
           ),
-        ],
       ],
     );
   }
