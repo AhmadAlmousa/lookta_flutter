@@ -809,8 +809,27 @@ Computed against Paper, Band and Raised, showing the lowest figure. Text needs
 4.5 and control edges need 3.0. The bright tangerine is for the mark only, never
 for text. Text on a filled button is white in light and `#151513` in dark.
 
-Colour is spent, not spread: at most one tangerine element per screen besides
-navigation.
+Tangerine is spent, not spread: at most one tangerine element per screen besides
+navigation. It is the only colour that means "do this".
+
+**Spot inks** make the pages lively. Each interest keeps one ink everywhere:
+
+| Ink and interest | Light | Dark | Lowest contrast (light, dark) |
+|---|---|---|---|
+| Olive, entryways | `#5A6212` | `#C9D36B` | 5.4, 9.9 |
+| Leaf, small kitchens | `#2A6B35` | `#86D993` | 5.3, 9.4 |
+| Sky, tidy desks | `#1F6284` | `#7CC7F2` | 5.5, 8.6 |
+| Caramel, coffee at home | `#84512A` | `#DDBB96` | 5.4, 8.8 |
+| Sun, evening light | `#735800` | `#F2D05E` | 5.5, 10.6 |
+| Teal, days out | `#0F675C` | `#5FD6C4` | 5.5, 9.0 |
+| Violet, clever fixes | `#5F48A8` | `#C3B0FF` | 5.8, 8.3 |
+| Rose, sound and pictures | `#9C2F62` | `#FF9EC4` | 5.7, 8.3 |
+
+They colour short words: prices, story and collection titles, interest names, a
+curator's name, and section tabs. A product page takes the ink of the find's
+first interest. Sections that belong to no interest, such as Collections, keep a
+fixed ink. Paragraphs, product names, anything on vellum and secondary text stay
+neutral, so colour still points at something.
 
 ### Type
 
@@ -845,9 +864,10 @@ compare is Alexandria for Arabic and headlines with Geist for Latin body text.
   and 12 columns with the existing breakpoints and vectors.
 - Radii: 0 for full-bleed photographs, 4 for inset images, 8 for controls, 16
   for sheets. No pills. Circles only for avatars and icon buttons.
-- Every section opens the same way: a 2-point ink rule across the page, with the
-  section's name hanging from it on a solid ink tab. Neighbouring sections
-  alternate between Paper and Band. No other text sits on a solid ink block in
+- Every section opens the same way: a 2-point rule across the page, with the
+  section's name hanging from it on a solid tab, both in the
+  section's spot ink. Neighbouring sections
+  alternate between Paper and Band. No other text sits on a solid block in
   the page, so a heading can't be mistaken for content.
 - **Vellum**, a frosted tracing paper, for things that float over what is still
   there: the bars, and controls on a photograph. Never behind anything read at

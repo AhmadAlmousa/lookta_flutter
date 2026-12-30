@@ -1,3 +1,5 @@
+import 'package:lookta_ui/lookta_ui.dart' show SpotInk;
+
 import '../model.dart';
 import 'photos.dart';
 
@@ -22,6 +24,7 @@ abstract final class SampleIssue {
   static final stories = [
     Story(
       id: 'entry',
+      interest: Interest.entry,
       title: (ar: 'أول متر في البيت', en: 'The first metre of home'),
       standfirst: (
         ar: 'كل شيء تشيله يطيح هنا. نعطيه مكان ينزل فيه بدل الأرض.',
@@ -74,6 +77,7 @@ abstract final class SampleIssue {
     ),
     Story(
       id: 'desk',
+      interest: Interest.desk,
       title: (
         ar: 'مكتب ما ينشاف فيه سلك',
         en: 'A desk with no cables in sight',
@@ -120,6 +124,7 @@ abstract final class SampleIssue {
     ),
     Story(
       id: 'kitchen',
+      interest: Interest.kitchen,
       title: (ar: 'المطبخ الصغير يكبر لفوق', en: 'Small kitchens grow upwards'),
       standfirst: (
         ar: 'ما عندك أدراج زيادة؟ عندك جدار.',
@@ -162,6 +167,7 @@ abstract final class SampleIssue {
   static const collections = [
     Collection(
       id: 'coffee',
+      spot: SpotInk.caramel,
       title: (ar: 'قهوة البيت', en: 'Coffee at home'),
       note: (
         ar: 'أربع قطع، وصباح أبطأ شوي.',
@@ -171,6 +177,7 @@ abstract final class SampleIssue {
     ),
     Collection(
       id: 'light',
+      spot: SpotInk.sun,
       title: (ar: 'بعد المغرب', en: 'After sunset'),
       note: (
         ar: 'طفّ لمبة السقف وجرّب هذي.',
@@ -180,6 +187,7 @@ abstract final class SampleIssue {
     ),
     Collection(
       id: 'road',
+      spot: SpotInk.teal,
       title: (ar: 'معك بالطريق', en: 'Out of the house'),
       note: (
         ar: 'خفيفة، وتتحمّل، وترجع معك.',
@@ -189,12 +197,14 @@ abstract final class SampleIssue {
     ),
     Collection(
       id: 'under50',
+      spot: SpotInk.rose,
       title: (ar: 'أفكار صغيرة', en: 'Small ideas'),
       note: (ar: 'كلها بأقل من 60 ريال.', en: 'All of them under 60 riyals.'),
       finds: ['cable', 'hooks', 'incense', 'hourglass', 'basket', 'dripper'],
     ),
     Collection(
       id: 'clever',
+      spot: SpotInk.violet,
       title: (ar: 'كيف ما فكّرنا فيها؟', en: 'Why didn’t we think of that?'),
       note: (
         ar: 'حلول شكلها عادي لين تجرّبها.',

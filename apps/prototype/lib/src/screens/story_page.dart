@@ -49,6 +49,7 @@ class StoryPage extends StatelessWidget {
                         context.tr(story.title),
                         style: type.cover.copyWith(
                           fontSize: type.cover.fontSize! - 4,
+                          color: context.palette.spot(story.interest.spot),
                         ),
                       ),
                     ),
@@ -58,6 +59,7 @@ class StoryPage extends StatelessWidget {
                     Byline(
                       name: context.tr(story.by),
                       role: storyMeta(context, story),
+                      spot: story.interest.spot,
                     ),
                   ],
                 ),
@@ -89,6 +91,7 @@ class StoryPage extends StatelessWidget {
                     'كل طريق قصير، وله نهاية',
                     'Each trail is short, and it ends',
                   ),
+                  spot: story.interest.spot,
                 ),
                 slivers: [
                   SliverPadding(

@@ -1399,6 +1399,20 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**31 December 2026 — coloured words in the prototype (`P1.3`, `P1.7`)**
+
+The owner found the text all shades of white, and wanted it livelier.
+
+- Each of the eight interests now has a spot ink (`SpotInk` in
+  `packages/lookta_ui`). Prices, story and collection titles, interest names,
+  curators' names and section tabs are written in it, and a product page takes
+  the ink of its find. Paragraphs, product names and secondary text stay
+  neutral, and tangerine still belongs to actions and the frame.
+- The palette test checks all eight inks at 4.5:1 on every paper, light and
+  dark. 13 design-system and 39 prototype tests pass and
+  `dart analyze --fatal-infos` is clean. Looked at in Chrome at phone size. All
+  on Flutter 3.47.6, not CI's 3.50.3, and not yet on a real phone.
+
 **31 December 2026 — blur, as frosted tracing paper, in the prototype (`P1.3`, `P1.7`)**
 
 The owner asked for blur wherever it suits. It went to things that float, and

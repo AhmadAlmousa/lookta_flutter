@@ -200,23 +200,33 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   List<Widget> _wander(BuildContext context) => [
     SliverSection(
-      head: SectionHead(context.say('تصفّح بالاهتمام', 'Browse by interest')),
+      head: SectionHead(
+        context.say('تصفّح بالاهتمام', 'Browse by interest'),
+        spot: SpotInk.teal,
+      ),
       slivers: const [SliverToBoxAdapter(child: _Interests())],
     ),
     const SliverToBoxAdapter(child: _SurpriseDoor()),
     SliverSection(
-      head: SectionHead(context.say('مجموعات', 'Collections')),
+      head: SectionHead(
+        context.say('مجموعات', 'Collections'),
+        spot: SpotInk.rose,
+      ),
       slivers: const [SliverToBoxAdapter(child: CollectionRail())],
     ),
     SliverSection(
       toned: true,
-      head: SectionHead(context.say('أعداد سابقة', 'Past issues')),
+      head: SectionHead(
+        context.say('أعداد سابقة', 'Past issues'),
+        spot: SpotInk.caramel,
+      ),
       slivers: const [SliverToBoxAdapter(child: _Archive())],
     ),
     SliverSection(
       head: SectionHead(
         context.say('الرف', 'The shelf'),
         note: context.say('كل اللي نشرناه', 'Everything we’ve published'),
+        spot: SpotInk.sky,
       ),
       slivers: [
         SliverToBoxAdapter(
@@ -331,7 +341,12 @@ class _InterestTile extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: Gap.xs),
-            child: Text(context.tr(interest.title), style: context.type.label),
+            child: Text(
+              context.tr(interest.title),
+              style: context.type.label.tint(
+                context.palette.spot(interest.spot),
+              ),
+            ),
           ),
         ],
       ),
@@ -455,7 +470,14 @@ class _Archive extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Gap.sm),
-            Text(context.tr(issue.title), style: context.type.label),
+            Text(
+              context.tr(issue.title),
+              style: context.type.label.tint(
+                context.palette.spot(
+                  SampleIssue.collection(issue.collection).spot,
+                ),
+              ),
+            ),
             Text(
               context.say('العدد ${issue.number}', 'Issue ${issue.number}'),
               style: context.type.caption.tint(context.palette.quiet),

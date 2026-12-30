@@ -121,6 +121,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 context.say('شفتها قبل شوي', 'Recently opened'),
                 actionLabel: context.say('امسح', 'Clear'),
                 onAction: () => app.update(app.recent.clear),
+                spot: SpotInk.teal,
               ),
               slivers: [
                 SliverToBoxAdapter(
@@ -189,6 +190,7 @@ class _Boards extends StatelessWidget {
         count: board.finds.isEmpty
             ? context.say('فاضية', 'Empty')
             : findCount(context, board.finds.length),
+        spot: board.finds.isEmpty ? null : findsById[board.finds.first]!.spot,
         photos: [for (final id in board.finds.take(3)) findsById[id]!.photo],
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (context) => SetPage.board(board)),

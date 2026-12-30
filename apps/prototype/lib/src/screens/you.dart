@@ -30,10 +30,11 @@ class YouScreen extends StatelessWidget {
     Widget group(
       String title,
       List<Widget> rows, {
+      required SpotInk spot,
       bool toned = false,
     }) => SliverSection(
       toned: toned,
-      head: SectionHead(title),
+      head: SectionHead(title, spot: spot),
       slivers: [
         SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: margin),
@@ -81,40 +82,45 @@ class YouScreen extends StatelessWidget {
               ],
             ),
           ),
-          group(toned: true, context.say('القراءة', 'Reading'), [
-            _Choice(
-              context.say('اللغة', 'Language'),
-              TabChoice(
-                options: const ['ar', 'en'],
-                value: app.language,
-                labelOf: (code) => code == 'ar' ? 'العربية' : 'English',
-                onChanged: (code) => app.update(() => app.language = code),
+          group(
+            spot: SpotInk.sky,
+            toned: true,
+            context.say('القراءة', 'Reading'),
+            [
+              _Choice(
+                context.say('اللغة', 'Language'),
+                TabChoice(
+                  options: const ['ar', 'en'],
+                  value: app.language,
+                  labelOf: (code) => code == 'ar' ? 'العربية' : 'English',
+                  onChanged: (code) => app.update(() => app.language = code),
+                ),
               ),
-            ),
-            _Choice(
-              context.say('المظهر', 'Appearance'),
-              TabChoice(
-                options: const [
-                  ThemeMode.light,
-                  ThemeMode.dark,
-                  ThemeMode.system,
-                ],
-                value: app.themeMode,
-                labelOf: (mode) => switch (mode) {
-                  ThemeMode.light => context.say('نهار', 'Day'),
-                  ThemeMode.dark => context.say('ليل', 'Night'),
-                  ThemeMode.system => context.say('الجوال', 'Phone'),
-                },
-                onChanged: (mode) => app.update(() => app.themeMode = mode),
+              _Choice(
+                context.say('المظهر', 'Appearance'),
+                TabChoice(
+                  options: const [
+                    ThemeMode.light,
+                    ThemeMode.dark,
+                    ThemeMode.system,
+                  ],
+                  value: app.themeMode,
+                  labelOf: (mode) => switch (mode) {
+                    ThemeMode.light => context.say('نهار', 'Day'),
+                    ThemeMode.dark => context.say('ليل', 'Night'),
+                    ThemeMode.system => context.say('الجوال', 'Phone'),
+                  },
+                  onChanged: (mode) => app.update(() => app.themeMode = mode),
+                ),
               ),
-            ),
-            SettingRow(
-              label: context.say('العملة', 'Currency'),
-              value: context.tr(_currencies[app.currency]!),
-              onTap: () => _chooseCurrency(context),
-            ),
-          ]),
-          group(context.say('هدوء', 'Quiet'), [
+              SettingRow(
+                label: context.say('العملة', 'Currency'),
+                value: context.tr(_currencies[app.currency]!),
+                onTap: () => _chooseCurrency(context),
+              ),
+            ],
+          ),
+          group(spot: SpotInk.violet, context.say('هدوء', 'Quiet'), [
             ToggleRow(
               label: context.say('غلاف اليوم', 'Daily cover'),
               note: context.say(
@@ -137,29 +143,34 @@ class YouScreen extends StatelessWidget {
               onChanged: (on) => app.update(() => app.personal = on),
             ),
           ]),
-          group(toned: true, context.say('النسخة التجريبية', 'Prototype'), [
-            _Choice(
-              context.say('العدد اللي على الجوال', 'The issue on this phone'),
-              TabChoice(
-                options: EditionAge.values,
-                value: app.edition,
-                labelOf: (age) => context.tr(age.words),
-                onChanged: (age) => app.update(() => app.edition = age),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: Gap.md),
-              child: Text(
-                context.say(
-                  'كل الأسعار والتقييمات والأسماء هنا وهمية. '
-                      'الصور من Unsplash.',
-                  'Every price, rating and name here is invented. '
-                      'Photographs are from Unsplash.',
+          group(
+            spot: SpotInk.leaf,
+            toned: true,
+            context.say('النسخة التجريبية', 'Prototype'),
+            [
+              _Choice(
+                context.say('العدد اللي على الجوال', 'The issue on this phone'),
+                TabChoice(
+                  options: EditionAge.values,
+                  value: app.edition,
+                  labelOf: (age) => context.tr(age.words),
+                  onChanged: (age) => app.update(() => app.edition = age),
                 ),
-                style: type.caption.tint(quiet),
               ),
-            ),
-          ]),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Gap.md),
+                child: Text(
+                  context.say(
+                    'كل الأسعار والتقييمات والأسماء هنا وهمية. '
+                        'الصور من Unsplash.',
+                    'Every price, rating and name here is invented. '
+                        'Photographs are from Unsplash.',
+                  ),
+                  style: type.caption.tint(quiet),
+                ),
+              ),
+            ],
+          ),
           const SliverBarGap(),
         ],
       ),
@@ -237,7 +248,11 @@ class _InterestWords extends StatelessWidget {
                         child: Text(
                           context.tr(interest.title),
                           style: context.type.headline.copyWith(
-                            color: Color.lerp(palette.edge, palette.ink, on),
+                            color: Color.lerp(
+                              palette.edge,
+                              palette.spot(interest.spot),
+                              on,
+                            ),
                           ),
                         ),
                       ),
@@ -252,7 +267,7 @@ class _InterestWords extends StatelessWidget {
                             child: LooktaIcon(
                               LooktaGlyph.check,
                               size: 20,
-                              color: palette.ink,
+                              color: palette.spot(interest.spot),
                             ),
                           ),
                         ),

@@ -26,6 +26,7 @@ void main() {
         'feedback': palette.feedback,
         'orders': palette.orders,
         'error': palette.error,
+        for (final ink in SpotInk.values) ink.name: palette.spot(ink),
       };
       for (final MapEntry(:key, :value) in words.entries) {
         for (final surface in surfaces) {

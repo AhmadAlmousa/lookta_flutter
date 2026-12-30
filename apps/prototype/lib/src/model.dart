@@ -24,6 +24,18 @@ enum Interest {
   Bi get title =>
       (ar: words.ar, en: words.en[0].toUpperCase() + words.en.substring(1));
 
+  /// The ink its words are written in.
+  SpotInk get spot => switch (this) {
+    entry => SpotInk.olive,
+    kitchen => SpotInk.leaf,
+    desk => SpotInk.sky,
+    coffee => SpotInk.caramel,
+    evening => SpotInk.sun,
+    road => SpotInk.teal,
+    clever => SpotInk.violet,
+    sound => SpotInk.rose,
+  };
+
   /// Interests that sit next to this one.
   List<Interest> get neighbours => switch (this) {
     entry => const [clever, evening],
@@ -97,6 +109,9 @@ class Find {
   final double aspectRatio;
 
   FindPhoto get photo => photos.first;
+
+  /// The ink of the interest it belongs to first.
+  SpotInk get spot => interests.first.spot;
 }
 
 /// A short piece of writing around a few finds.
@@ -111,6 +126,7 @@ class Story {
     required this.by,
     required this.minutes,
     required this.trails,
+    required this.interest,
     this.openerRatio = 1,
   });
 
@@ -128,6 +144,9 @@ class Story {
   final List<String> trails;
   final double openerRatio;
 
+  /// What it is about.
+  final Interest interest;
+
   List<String> get finds => [for (final (_, ids) in passages) ...ids];
 }
 
@@ -139,12 +158,14 @@ class Collection {
     required this.title,
     required this.note,
     required this.finds,
+    required this.spot,
   });
 
   final String id;
   final Bi title;
   final Bi note;
   final List<String> finds;
+  final SpotInk spot;
 }
 
 /// An earlier issue.

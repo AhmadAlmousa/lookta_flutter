@@ -1,5 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 
+/// A colour for words, borrowed from what they are about.
+///
+/// Each subject keeps one ink everywhere it appears: its prices, its titles and
+/// its section tabs. They colour short words only, never a paragraph.
+enum SpotInk {
+  /// Yellow-green.
+  olive,
+
+  /// Green.
+  leaf,
+
+  /// Blue.
+  sky,
+
+  /// Warm brown.
+  caramel,
+
+  /// Yellow.
+  sun,
+
+  /// Blue-green.
+  teal,
+
+  /// Purple.
+  violet,
+
+  /// Pink.
+  rose,
+}
+
 /// Every colour Lookta uses, by the job it does.
 ///
 /// Values and their contrast figures are recorded in `upgrade.md`, section 11,
@@ -23,6 +53,7 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
     required this.feedback,
     required this.orders,
     required this.error,
+    required this.spots,
   });
 
   /// The page itself.
@@ -70,6 +101,12 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
   /// Something went wrong.
   final Color error;
 
+  /// One colour for each [SpotInk], in order.
+  final List<Color> spots;
+
+  /// The colour of [ink] on this paper, or plain ink without one.
+  Color spot(SpotInk? ink) => ink == null ? this.ink : spots[ink.index];
+
   /// Warm paper under black ink.
   static const light = LooktaPalette(
     paper: Color(0xFFF8F5EF),
@@ -87,6 +124,16 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
     feedback: Color(0xFF28634E),
     orders: Color(0xFF77521B),
     error: Color(0xFFA3202C),
+    spots: [
+      Color(0xFF5A6212),
+      Color(0xFF2A6B35),
+      Color(0xFF1F6284),
+      Color(0xFF84512A),
+      Color(0xFF735800),
+      Color(0xFF0F675C),
+      Color(0xFF5F48A8),
+      Color(0xFF9C2F62),
+    ],
   );
 
   /// The same page after dark: warm black, never blue.
@@ -106,6 +153,16 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
     feedback: Color(0xFF8DD5B4),
     orders: Color(0xFFE9C27C),
     error: Color(0xFFFFB3AD),
+    spots: [
+      Color(0xFFC9D36B),
+      Color(0xFF86D993),
+      Color(0xFF7CC7F2),
+      Color(0xFFDDBB96),
+      Color(0xFFF2D05E),
+      Color(0xFF5FD6C4),
+      Color(0xFFC3B0FF),
+      Color(0xFFFF9EC4),
+    ],
   );
 
   @override
@@ -125,6 +182,7 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
     feedback: feedback,
     orders: orders,
     error: error,
+    spots: spots,
   );
 
   @override
@@ -147,6 +205,9 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
       feedback: mix(feedback, other.feedback),
       orders: mix(orders, other.orders),
       error: mix(error, other.error),
+      spots: [
+        for (final (index, ink) in spots.indexed) mix(ink, other.spots[index]),
+      ],
     );
   }
 }

@@ -532,7 +532,10 @@ class _Shot extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: Gap.md),
-                    FindPrice(context.app.price(find.price), style: type.title),
+                    FindPrice(
+                      context.app.price(find.price),
+                      style: type.title.tint(palette.spot(find.spot)),
+                    ),
                   ],
                 ),
               ),

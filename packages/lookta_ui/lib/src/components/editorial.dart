@@ -6,6 +6,7 @@ import '../motion/find_flight.dart';
 import '../motion/spring_builder.dart';
 import '../theme.dart';
 import '../tokens/motion.dart';
+import '../tokens/palette.dart';
 import '../tokens/space.dart';
 import '../tokens/type.dart';
 import 'find_image.dart';
@@ -63,9 +64,10 @@ class SliverSection extends StatelessWidget {
   );
 }
 
-/// Opens a section: its name on an ink tab, hanging from a rule.
+/// Opens a section: its name on a solid tab, hanging from a rule.
 ///
-/// Nothing else in the app is a solid ink block of text on the page, so a
+/// Both take the section's [spot] ink. Nothing else in the app is a solid
+/// block of text on the page, so a
 /// heading can't be taken for content. It belongs at the very top of a
 /// [SliverSection].
 class SectionHead extends StatelessWidget {
@@ -75,6 +77,7 @@ class SectionHead extends StatelessWidget {
     this.note,
     this.actionLabel,
     this.onAction,
+    this.spot,
     super.key,
   });
 
@@ -90,15 +93,19 @@ class SectionHead extends StatelessWidget {
   /// Goes further in.
   final VoidCallback? onAction;
 
+  /// The ink of its subject.
+  final SpotInk? spot;
+
   @override
   Widget build(BuildContext context) {
     final type = context.type;
     final margin = Gap.margin(context);
     final palette = context.palette;
+    final ink = palette.spot(spot);
     final heading = Semantics(
       header: true,
       child: ColoredBox(
-        color: palette.ink,
+        color: ink,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Gap.sm, Gap.xs, Gap.sm, Gap.xs),
           child: Text(title, style: type.title.tint(palette.paper)),
@@ -110,7 +117,7 @@ class SectionHead extends StatelessWidget {
         : TextAction(label: actionLabel ?? '', onTap: onAction!);
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: palette.ink, width: 2)),
+        border: Border(top: BorderSide(color: ink, width: 2)),
       ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(margin, 0, margin, Gap.lg),
@@ -183,6 +190,7 @@ class StoryOpener extends StatelessWidget {
     required this.onTap,
     this.tag,
     this.aspectRatio = 1,
+    this.spot,
     super.key,
   });
 
@@ -207,6 +215,9 @@ class StoryOpener extends StatelessWidget {
   /// Width over height of the photograph.
   final double aspectRatio;
 
+  /// The ink of its subject.
+  final SpotInk? spot;
+
   @override
   Widget build(BuildContext context) {
     final type = context.type;
@@ -225,7 +236,10 @@ class StoryOpener extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: type.headline),
+                Text(
+                  title,
+                  style: type.headline.tint(context.palette.spot(spot)),
+                ),
                 const SizedBox(height: Gap.xs),
                 Text(standfirst, style: type.body),
                 const SizedBox(height: Gap.xs),
@@ -247,6 +261,7 @@ class CollectionTile extends StatelessWidget {
     required this.title,
     required this.count,
     required this.onTap,
+    this.spot,
     super.key,
   });
 
@@ -262,6 +277,9 @@ class CollectionTile extends StatelessWidget {
   /// Opens it.
   final VoidCallback onTap;
 
+  /// The ink of its subject.
+  final SpotInk? spot;
+
   @override
   Widget build(BuildContext context) {
     final type = context.type;
@@ -273,7 +291,7 @@ class CollectionTile extends StatelessWidget {
         children: [
           AspectRatio(aspectRatio: 6 / 5, child: _Mosaic(photos)),
           const SizedBox(height: Gap.sm),
-          Text(title, style: type.title),
+          Text(title, style: type.title.tint(context.palette.spot(spot))),
           Text(count, style: type.caption.tint(context.palette.quiet)),
         ],
       ),
@@ -334,13 +352,16 @@ class _Mosaic extends StatelessWidget {
 /// Who wrote or chose something.
 class Byline extends StatelessWidget {
   /// Creates a byline.
-  const Byline({required this.name, required this.role, super.key});
+  const Byline({required this.name, required this.role, this.spot, super.key});
 
   /// The curator's name.
   final String name;
 
   /// What they do, or when they did it.
   final String role;
+
+  /// The ink of its subject.
+  final SpotInk? spot;
 
   @override
   Widget build(BuildContext context) {
@@ -355,7 +376,7 @@ class Byline extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: palette.ink,
+              color: palette.spot(spot),
             ),
             child: ExcludeSemantics(
               child: Text(
@@ -370,7 +391,7 @@ class Byline extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: type.label),
+                Text(name, style: type.label.tint(palette.spot(spot))),
                 Text(role, style: type.caption.tint(palette.quiet)),
               ],
             ),
@@ -388,6 +409,7 @@ class WhyWePickedIt extends StatelessWidget {
     required this.reason,
     required this.name,
     required this.basis,
+    this.spot,
     super.key,
   });
 
@@ -399,6 +421,9 @@ class WhyWePickedIt extends StatelessWidget {
 
   /// Whether this was read in the listing, measured or tested.
   final String basis;
+
+  /// The ink of its subject.
+  final SpotInk? spot;
 
   @override
   Widget build(BuildContext context) {
@@ -417,7 +442,7 @@ class WhyWePickedIt extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Gap.md),
-        Byline(name: name, role: basis),
+        Byline(name: name, role: basis, spot: spot),
       ],
     );
   }
@@ -431,6 +456,7 @@ class Trail extends StatelessWidget {
     required this.count,
     required this.photos,
     required this.onTap,
+    this.spot,
     super.key,
   });
 
@@ -446,6 +472,9 @@ class Trail extends StatelessWidget {
   /// Follows it.
   final VoidCallback onTap;
 
+  /// The ink of its subject.
+  final SpotInk? spot;
+
   @override
   Widget build(BuildContext context) {
     final type = context.type;
@@ -459,7 +488,10 @@ class Trail extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: type.title),
+                  Text(
+                    title,
+                    style: type.title.tint(context.palette.spot(spot)),
+                  ),
                   Text(count, style: type.caption.tint(context.palette.quiet)),
                 ],
               ),

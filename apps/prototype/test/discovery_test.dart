@@ -8,6 +8,11 @@ import 'package:lookta_prototype/src/discovery.dart';
 import 'package:lookta_prototype/src/model.dart';
 
 void main() {
+  test('every interest is written in an ink of its own', () {
+    final inks = {for (final interest in Interest.values) interest.spot};
+    expect(inks, hasLength(Interest.values.length));
+  });
+
   group('sample content', () {
     test('every find named by the issue exists', () {
       final named = {

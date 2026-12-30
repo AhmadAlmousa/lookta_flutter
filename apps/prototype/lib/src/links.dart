@@ -72,6 +72,7 @@ FindSummary summarize(
     title: title,
     line: context.tr(find.line),
     photo: find.photo,
+    spot: find.spot,
     price: app.price(find.price),
     saved: saved,
     saveLabel: saved

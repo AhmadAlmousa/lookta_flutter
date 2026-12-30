@@ -85,6 +85,7 @@ class _FindPageState extends State<FindPage> {
                 toned: true,
                 head: SectionHead(
                   context.say('ليش اخترناها', 'Why we picked it'),
+                  spot: find.spot,
                 ),
                 slivers: [
                   SliverPadding(
@@ -93,6 +94,7 @@ class _FindPageState extends State<FindPage> {
                       child: WhyWePickedIt(
                         reason: context.tr(find.why),
                         name: context.tr(find.by),
+                        spot: find.spot,
                         basis: context.say(
                           'حسب المكتوب في الإعلان، وما جرّبناها',
                           'From the listing. We haven’t tested it',
@@ -105,12 +107,16 @@ class _FindPageState extends State<FindPage> {
               SliverSection(
                 head: SectionHead(
                   context.say('التفصيلة المهمة', 'The detail that matters'),
+                  spot: find.spot,
                 ),
                 slivers: [SliverToBoxAdapter(child: _DetailThatMatters(find))],
               ),
               SliverSection(
                 toned: true,
-                head: SectionHead(context.say('المواصفات', 'What it is')),
+                head: SectionHead(
+                  context.say('المواصفات', 'What it is'),
+                  spot: find.spot,
+                ),
                 slivers: [
                   SliverPadding(
                     padding: margin,
@@ -126,6 +132,7 @@ class _FindPageState extends State<FindPage> {
               SliverSection(
                 head: SectionHead(
                   context.say('وش تقول الأرقام؟', 'What the numbers say'),
+                  spot: find.spot,
                 ),
                 slivers: [
                   SliverPadding(
@@ -140,6 +147,7 @@ class _FindPageState extends State<FindPage> {
                 toned: true,
                 head: SectionHead(
                   context.say('من نفس العالم', 'From the same world'),
+                  spot: find.spot,
                 ),
                 slivers: [
                   FindMasonry(
@@ -332,7 +340,7 @@ class _TitleAndPrice extends StatelessWidget {
           children: [
             FindPrice(
               price,
-              style: type.headline,
+              style: type.headline.tint(context.palette.spot(find.spot)),
               missing: context.say('السعر قديم', 'Price is out of date'),
             ),
             if (price != null)
@@ -540,6 +548,7 @@ List<Widget> trails(BuildContext context, List<String> ids) => [
           title: context.tr(collection.title),
           count: context.tr(collection.note),
           photos: [for (final find in collection.finds) findsById[find]!.photo],
+          spot: collection.spot,
           onTap: () => openCollection(context, collection),
         );
       },

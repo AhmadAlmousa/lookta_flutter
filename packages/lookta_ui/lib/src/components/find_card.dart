@@ -4,6 +4,7 @@ import '../frame/catch_frame.dart';
 import '../frame/frame_save.dart';
 import '../motion/find_flight.dart';
 import '../theme.dart';
+import '../tokens/palette.dart';
 import '../tokens/space.dart';
 import '../tokens/type.dart';
 import 'find_image.dart';
@@ -25,6 +26,7 @@ class FindSummary {
     this.line,
     this.tag,
     this.onHold,
+    this.spot,
   });
 
   /// The find's name.
@@ -56,6 +58,9 @@ class FindSummary {
 
   /// Links the photograph to the one on the find's page.
   final String? tag;
+
+  /// The ink of its subject, which its price is written in.
+  final SpotInk? spot;
 
   String get _spoken => price == null ? title : '$title, ${price!.spoken}';
 }
@@ -172,8 +177,8 @@ class _Words extends StatelessWidget {
         FindPrice(
           find.price,
           style: type.label.copyWith(
-            color: context.palette.quiet,
-            fontWeight: const FontWeight(450),
+            color: context.palette.spot(find.spot),
+            fontWeight: const FontWeight(600),
           ),
         ),
       ],
@@ -232,8 +237,8 @@ class FindRow extends StatelessWidget {
                         FindPrice(
                           find.price,
                           style: type.label.copyWith(
-                            color: context.palette.quiet,
-                            fontWeight: const FontWeight(450),
+                            color: context.palette.spot(find.spot),
+                            fontWeight: const FontWeight(600),
                           ),
                         ),
                     ?below,

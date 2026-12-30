@@ -79,7 +79,15 @@ class SetPage extends StatelessWidget {
             ),
             sliver: SliverList.list(
               children: [
-                Semantics(header: true, child: Text(title, style: type.cover)),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: type.cover.tint(
+                      context.palette.spot(collection?.spot ?? interest?.spot),
+                    ),
+                  ),
+                ),
                 if (note != null) ...[
                   const SizedBox(height: Gap.sm),
                   Text(note, style: type.body.tint(context.palette.quiet)),

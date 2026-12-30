@@ -83,6 +83,7 @@ class DiscoverScreen extends StatelessWidget {
               'حسب طلبات AliExpress في آخر 30 يوم',
               'By AliExpress orders over the last 30 days',
             ),
+            spot: SpotInk.sun,
           ),
           slivers: [
             SliverPadding(
@@ -116,6 +117,7 @@ class DiscoverScreen extends StatelessWidget {
           head: SectionHead(
             context.say('مجموعات', 'Collections'),
             note: context.say('كل وحدة لها سبب', 'Each one for a reason'),
+            spot: SpotInk.rose,
           ),
           slivers: const [SliverToBoxAdapter(child: CollectionRail())],
         ),
@@ -163,7 +165,7 @@ class _StorySection extends StatelessWidget {
     final tag = findTag(_surface, 'story', story.id);
     return SliverSection(
       toned: toned,
-      head: SectionHead(name),
+      head: SectionHead(name, spot: story.interest.spot),
       slivers: [
         SliverToBoxAdapter(
           child: StoryOpener(
@@ -173,6 +175,7 @@ class _StorySection extends StatelessWidget {
             meta: storyMeta(context, story),
             aspectRatio: story.openerRatio,
             tag: tag,
+            spot: story.interest.spot,
             onTap: () => openStory(context, story, tag: tag),
           ),
         ),
@@ -213,6 +216,7 @@ class CollectionRail extends StatelessWidget {
         photos: [
           for (final id in collection.finds.take(3)) findsById[id]!.photo,
         ],
+        spot: collection.spot,
         onTap: () => openCollection(context, collection),
       );
     },
@@ -302,6 +306,7 @@ class _ForYou extends StatelessWidget {
             : null,
         actionLabel: context.say('ليش هذي؟', 'Why these?'),
         onAction: () => _explain(context),
+        spot: SpotInk.violet,
       ),
       slivers: [
         FindMasonry(
@@ -566,7 +571,10 @@ class _CoverDelegate extends SliverPersistentHeaderDelegate {
                       alignment: AlignmentDirectional.topStart.resolve(
                         Directionality.of(context),
                       ),
-                      child: Text(headline, style: type.cover),
+                      child: Text(
+                        headline,
+                        style: type.cover.tint(palette.spot(find.spot)),
+                      ),
                     ),
                   ),
                 ),
