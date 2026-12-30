@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../components/pressable.dart';
+import '../components/vellum.dart';
 import '../icons.dart';
 import '../motion/spring_builder.dart';
 import '../theme.dart';
@@ -27,7 +28,8 @@ class FrameNavItem {
 /// Bottom navigation, where the frame marks the current place.
 ///
 /// The frame slides between places on a spring instead of blinking from one to
-/// the next, so the eye can follow where it went.
+/// the next, so the eye can follow where it went. The page shows faintly
+/// through the bar, so give its `Scaffold` `extendBody`.
 class FrameNavBar extends StatelessWidget {
   /// Creates the bar.
   const FrameNavBar({
@@ -52,11 +54,9 @@ class FrameNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.paper,
-        border: Border(top: BorderSide(color: palette.hairline)),
-      ),
+    return Vellum(
+      thick: true,
+      border: Border(top: BorderSide(color: palette.hairline)),
       child: SafeArea(
         top: false,
         child: Padding(

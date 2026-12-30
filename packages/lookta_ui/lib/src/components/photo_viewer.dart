@@ -1,15 +1,21 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../icons.dart';
 import '../theme.dart';
+import '../tokens/motion.dart';
 import '../tokens/palette.dart';
 import '../tokens/space.dart';
 import '../tokens/type.dart';
 import 'buttons.dart';
 import 'find_image.dart';
+import 'vellum.dart';
 
 /// Shows photographs on their own, whole and zoomable.
+///
+/// Each one lights the space around it with its own colours, out of focus.
 class PhotoViewer extends StatefulWidget {
   /// Creates a viewer.
   const PhotoViewer({
@@ -76,51 +82,105 @@ class _PhotoViewerState extends State<PhotoViewer> {
         ),
         child: ColoredBox(
           color: night.paper,
-          child: SafeArea(
-            child: Stack(
-              children: [
-                PageView.builder(
-                  controller: _pages,
-                  physics: _zoomed
-                      ? const NeverScrollableScrollPhysics()
-                      : const PageScrollPhysics(),
-                  itemCount: widget.photos.length,
-                  onPageChanged: (index) => setState(() => _index = index),
-                  itemBuilder: (context, index) => _ZoomablePhoto(
-                    photo: widget.photos[index],
-                    onZoom: (zoomed) => setState(() => _zoomed = zoomed),
-                  ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              AnimatedSwitcher(
+                duration: LooktaFades.reveal,
+                layoutBuilder: (current, previous) => Stack(
+                  fit: StackFit.expand,
+                  children: [...previous, ?current],
                 ),
-                PositionedDirectional(
-                  top: Gap.xs,
-                  start: Gap.xs,
-                  child: IconAction(
-                    glyph: LooktaGlyph.close,
-                    label: widget.closeLabel,
-                    onTap: () => Navigator.of(context).pop(_index),
-                  ),
-                ),
-                if (widget.photos.length > 1)
-                  Positioned(
-                    bottom: Gap.lg,
-                    left: 0,
-                    right: 0,
-                    child: Builder(
-                      builder: (context) => Text(
-                        '${_index + 1} / ${widget.photos.length}',
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.ltr,
-                        style: context.type.label.tabular,
+                child: _Glow(widget.photos[_index], key: ValueKey(_index)),
+              ),
+              SafeArea(
+                child: Stack(
+                  children: [
+                    PageView.builder(
+                      controller: _pages,
+                      physics: _zoomed
+                          ? const NeverScrollableScrollPhysics()
+                          : const PageScrollPhysics(),
+                      itemCount: widget.photos.length,
+                      onPageChanged: (index) => setState(() => _index = index),
+                      itemBuilder: (context, index) => _ZoomablePhoto(
+                        photo: widget.photos[index],
+                        onZoom: (zoomed) => setState(() => _zoomed = zoomed),
                       ),
                     ),
-                  ),
-              ],
-            ),
+                    PositionedDirectional(
+                      top: Gap.xs,
+                      start: Gap.xs,
+                      child: IconAction(
+                        plate: true,
+                        glyph: LooktaGlyph.close,
+                        label: widget.closeLabel,
+                        onTap: () => Navigator.of(context).pop(_index),
+                      ),
+                    ),
+                    if (widget.photos.length > 1)
+                      Positioned(
+                        bottom: Gap.lg,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Vellum(
+                            radius: Corner.photo,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Gap.sm,
+                                vertical: Gap.xxs,
+                              ),
+                              child: Builder(
+                                builder: (context) => Text(
+                                  '${_index + 1} / ${widget.photos.length}',
+                                  textDirection: TextDirection.ltr,
+                                  style: context.type.label.tabular,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// A photograph's colours, far out of focus and dimmed.
+class _Glow extends StatelessWidget {
+  const _Glow(this.photo, {super.key});
+
+  final FindPhoto photo;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: RepaintBoundary(
+      child: ClipRect(
+        child: ImageFiltered(
+          imageFilter: ImageFilter.blur(
+            sigmaX: 32,
+            sigmaY: 32,
+            tileMode: TileMode.mirror,
+          ),
+          // Nothing sharp survives the blur, so a tiny copy is enough.
+          child: Image(
+            image: ResizeImage(photo.image, width: 48),
+            fit: BoxFit.cover,
+            color: LooktaPalette.dark.paper.withValues(alpha: 0.68),
+            colorBlendMode: BlendMode.srcOver,
+            errorBuilder: (_, _, _) => const SizedBox.expand(),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _ZoomablePhoto extends StatefulWidget {

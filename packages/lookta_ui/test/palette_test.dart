@@ -36,6 +36,17 @@ void main() {
       expect(contrast(palette.paper, palette.ink), greaterThan(4.5));
     });
 
+    test('$name text stays readable on vellum over anything', () {
+      for (final behind in [Colors.black, Colors.white]) {
+        Color over(double paper) =>
+            Color.alphaBlend(palette.paper.withValues(alpha: paper), behind);
+        final thick = over(Vellum.thickPaper);
+        expect(contrast(palette.ink, over(Vellum.thinPaper)), greaterThan(4.5));
+        expect(contrast(palette.ink, thick), greaterThan(4.5));
+        expect(contrast(palette.quiet, thick), greaterThan(4.5));
+      }
+    });
+
     test('$name control edges and the frame pass 3:1', () {
       for (final surface in surfaces) {
         expect(contrast(palette.edge, surface), greaterThan(3));

@@ -46,90 +46,85 @@ class SetPage extends StatelessWidget {
     final note = collection == null ? null : context.tr(collection!.note);
     final surface = 'set-${collection?.id ?? interest?.name ?? title}';
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconAction(
-                      glyph: LooktaGlyph.back,
-                      label: context.say('رجوع', 'Back'),
-                      onTap: () => Navigator.of(context).maybePop(),
-                    ),
-                    if (board case final board?)
-                      IconAction(
-                        glyph: LooktaGlyph.remove,
-                        label: context.say('احذف اللوحة', 'Delete board'),
-                        onTap: () => _delete(context, board),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                Gap.margin(context),
-                Gap.lg,
-                Gap.margin(context),
-                Gap.lg,
-              ),
-              sliver: SliverList.list(
+      body: CustomScrollView(
+        slivers: [
+          SliverVellumBar(
+            child: SafeArea(
+              bottom: false,
+              minimum: const EdgeInsets.symmetric(horizontal: Gap.xs),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Semantics(
-                    header: true,
-                    child: Text(title, style: type.cover),
+                  IconAction(
+                    glyph: LooktaGlyph.back,
+                    label: context.say('رجوع', 'Back'),
+                    onTap: () => Navigator.of(context).maybePop(),
                   ),
-                  if (note != null) ...[
-                    const SizedBox(height: Gap.sm),
-                    Text(note, style: type.body.tint(context.palette.quiet)),
-                  ],
-                  if (interest case final interest?)
-                    ToggleRow(
-                      label: context.say('من اهتماماتي', 'One of my interests'),
-                      note: context.say(
-                        'تأثّر على «على ذوقك» و«فاجئني» بس',
-                        'Only affects “For you” and Surprise Me',
-                      ),
-                      value: app.interests.contains(interest),
-                      onChanged: (on) => app.update(
-                        () => on
-                            ? app.interests.add(interest)
-                            : app.interests.remove(interest),
-                      ),
+                  if (board case final board?)
+                    IconAction(
+                      glyph: LooktaGlyph.remove,
+                      label: context.say('احذف اللوحة', 'Delete board'),
+                      onTap: () => _delete(context, board),
                     ),
                 ],
               ),
             ),
-            if (finds.isEmpty)
-              SliverToBoxAdapter(
-                child: EmptyPage(
-                  title: context.say('اللوحة فاضية', 'This board is empty'),
-                  message: context.say(
-                    'افتح أي لقطة واضغط على علامة اللوحات تحت.',
-                    'Open any find and tap the boards icon at the bottom.',
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              Gap.margin(context),
+              Gap.lg,
+              Gap.margin(context),
+              Gap.lg,
+            ),
+            sliver: SliverList.list(
+              children: [
+                Semantics(header: true, child: Text(title, style: type.cover)),
+                if (note != null) ...[
+                  const SizedBox(height: Gap.sm),
+                  Text(note, style: type.body.tint(context.palette.quiet)),
+                ],
+                if (interest case final interest?)
+                  ToggleRow(
+                    label: context.say('من اهتماماتي', 'One of my interests'),
+                    note: context.say(
+                      'تأثّر على «على ذوقك» و«فاجئني» بس',
+                      'Only affects “For you” and Surprise Me',
+                    ),
+                    value: app.interests.contains(interest),
+                    onChanged: (on) => app.update(
+                      () => on
+                          ? app.interests.add(interest)
+                          : app.interests.remove(interest),
+                    ),
                   ),
+              ],
+            ),
+          ),
+          if (finds.isEmpty)
+            SliverToBoxAdapter(
+              child: EmptyPage(
+                title: context.say('اللوحة فاضية', 'This board is empty'),
+                message: context.say(
+                  'افتح أي لقطة واضغط على علامة اللوحات تحت.',
+                  'Open any find and tap the boards icon at the bottom.',
                 ),
-              )
-            else if (board != null)
-              SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: Gap.margin(context)),
-                sliver: SliverList.separated(
-                  itemCount: finds.length,
-                  separatorBuilder: (_, _) => const Hairline(),
-                  itemBuilder: (context, index) =>
-                      SavedRow(finds[index], surface: surface),
-                ),
-              )
-            else
-              FindMasonry(finds: finds, surface: surface, block: 'all'),
-            const SliverGap(Gap.section),
-          ],
-        ),
+              ),
+            )
+          else if (board != null)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: Gap.margin(context)),
+              sliver: SliverList.separated(
+                itemCount: finds.length,
+                separatorBuilder: (_, _) => const Hairline(),
+                itemBuilder: (context, index) =>
+                    SavedRow(finds[index], surface: surface),
+              ),
+            )
+          else
+            FindMasonry(finds: finds, surface: surface, block: 'all'),
+          const SliverGap(Gap.section),
+        ],
       ),
     );
   }

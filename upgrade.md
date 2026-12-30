@@ -849,6 +849,12 @@ compare is Alexandria for Arabic and headlines with Geist for Latin body text.
   section's name hanging from it on a solid ink tab. Neighbouring sections
   alternate between Paper and Band. No other text sits on a solid ink block in
   the page, so a heading can't be mistaken for content.
+- **Vellum**, a frosted tracing paper, for things that float over what is still
+  there: the bars, and controls on a photograph. Never behind anything read at
+  length, and never vellum on vellum. It holds 72% paper under ink and 88% under
+  quiet text, so both keep 4.5 over pure black or white. Readers who ask for
+  more contrast get solid paper. Behind a sheet the page drops out of focus, and
+  a full-screen photograph lights its margins with its own blurred colours.
 - One shadow, for things that truly float: sheets and dragged items.
 - Touch targets are at least 48.
 
@@ -860,7 +866,7 @@ compare is Alexandria for Arabic and headlines with Geist for Latin body text.
 | Editorial | `Cover`, `StoryOpener`, `CollectionTile`, `PullQuote`, `Trail`, `LastPage`, `Byline`, `WhyWePickedIt`, `Disclosure` |
 | Structure | `PageScaffold`, `SliverSection`, `SectionHead`, `IssueGrid`, `Hairline`. `IssueGrid` renders all eight existing presentations and adds an asymmetric masonry one |
 | Controls | `InkButton`, `QuietButton`, `FrameSave`, `ChoiceRow`, `FilterSheet`, `SearchField`, `FrameNavBar` |
-| Surfaces | `PaperSheet`, `PhotoViewer`, `Notice` |
+| Surfaces | `Vellum`, `SliverVellumBar`, `PaperSheet`, `PhotoViewer`, `Notice` |
 | States | `LoadingPlate`, `EmptyPage`, `TroublePage`, `StaleNote` |
 
 Material and Cupertino still supply focus, text selection, scrolling, semantics

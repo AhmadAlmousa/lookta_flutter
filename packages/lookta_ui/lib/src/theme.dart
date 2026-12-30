@@ -54,7 +54,7 @@ abstract final class LooktaUiTheme {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: palette.raised,
-        modalBarrierColor: const Color(0x99151513),
+        modalBarrierColor: const Color(0x73151513),
         elevation: 0,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Corner.sheet),

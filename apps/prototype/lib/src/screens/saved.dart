@@ -141,6 +141,7 @@ class _SavedScreenState extends State<SavedScreen> {
             ),
           ] else
             const SliverGap(Gap.section),
+          const SliverBarGap(),
         ],
       ),
     );

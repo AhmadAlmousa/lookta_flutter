@@ -4,6 +4,7 @@ import '../icons.dart';
 import '../theme.dart';
 import '../tokens/space.dart';
 import 'pressable.dart';
+import 'vellum.dart';
 
 /// A filled button.
 ///
@@ -154,12 +155,16 @@ class IconAction extends StatelessWidget {
   /// What it does.
   final VoidCallback? onTap;
 
-  /// Whether to sit on a paper disc, for use over a photograph.
+  /// Whether to sit on a disc of vellum, for use over a photograph.
   final bool plate;
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
+    final icon = LooktaIcon(
+      glyph,
+      size: 22,
+      color: context.palette.ink.withValues(alpha: onTap == null ? 0.35 : 1),
+    );
     return Pressable(
       label: label,
       onTap: onTap,
@@ -167,20 +172,16 @@ class IconAction extends StatelessWidget {
       child: SizedBox.square(
         dimension: Gap.touch,
         child: Center(
-          child: Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: plate ? palette.paper : null,
-            ),
-            child: LooktaIcon(
-              glyph,
-              size: 22,
-              color: palette.ink.withValues(alpha: onTap == null ? 0.35 : 1),
-            ),
-          ),
+          child: plate
+              ? Vellum(
+                  laid: 1 - VellumBehind.of(context),
+                  radius: const Radius.circular(20),
+                  child: SizedBox.square(
+                    dimension: 40,
+                    child: Center(child: icon),
+                  ),
+                )
+              : icon,
         ),
       ),
     );

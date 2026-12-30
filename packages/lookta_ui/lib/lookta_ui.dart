@@ -18,6 +18,7 @@ export 'src/components/pressable.dart';
 export 'src/components/search_field.dart';
 export 'src/components/states.dart';
 export 'src/components/surfaces.dart';
+export 'src/components/vellum.dart';
 export 'src/frame/catch_frame.dart';
 export 'src/frame/frame.dart';
 export 'src/frame/frame_nav_bar.dart';

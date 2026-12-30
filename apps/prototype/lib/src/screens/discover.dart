@@ -145,6 +145,7 @@ class DiscoverScreen extends StatelessWidget {
           ),
         ),
         const SliverGap(Gap.section),
+        const SliverBarGap(),
       ],
     );
   }
@@ -472,42 +473,46 @@ class _CoverDelegate extends SliverPersistentHeaderDelegate {
       child: Stack(
         children: [
           Positioned(
-            // A little slower than the words: the only parallax in the app.
-            top: _head - shrink * (reduced ? 1 : 0.86),
+            // The words keep pace with the page, so they cut the slower
+            // photograph off. Below them the page shows through the masthead.
+            top: 0,
             left: 0,
             right: 0,
-            height: photoHeight,
-            child: Pressable(
-              label: '${context.tr(find.title)}. ${context.tr(find.line)}',
-              onTap: () => openFind(context, find, tag: tag),
-              child: DetailLens(
-                photo: find.photo,
-                detail: const Rect.fromLTRB(.36, .37, .83, .88),
-                open: focused && !reduced,
-                maxZoom: 1,
-                child: FindFlight(tag: tag, child: FindImage(find.photo)),
-              ),
+            height: math.max(0, _head + photoHeight - shrink),
+            child: Stack(
+              children: [
+                Positioned(
+                  // A little slower than the words: the only parallax in the
+                  // app.
+                  top: _head - shrink * (reduced ? 1 : 0.86),
+                  left: 0,
+                  right: 0,
+                  height: photoHeight,
+                  child: Pressable(
+                    label:
+                        '${context.tr(find.title)}. ${context.tr(find.line)}',
+                    onTap: () => openFind(context, find, tag: tag),
+                    child: DetailLens(
+                      photo: find.photo,
+                      detail: const Rect.fromLTRB(.36, .37, .83, .88),
+                      open: focused && !reduced,
+                      maxZoom: 1,
+                      child: FindFlight(tag: tag, child: FindImage(find.photo)),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          Positioned(
-            top: _head + photoHeight - shrink,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: ColoredBox(color: palette.paper),
           ),
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             height: _head,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.paper,
-                border: Border(
-                  bottom: BorderSide(
-                    color: palette.hairline.withValues(alpha: settled),
-                  ),
+            child: Vellum(
+              border: Border(
+                bottom: BorderSide(
+                  color: palette.hairline.withValues(alpha: settled),
                 ),
               ),
               child: Padding(
@@ -532,7 +537,7 @@ class _CoverDelegate extends SliverPersistentHeaderDelegate {
                           'العدد ${SampleIssue.number}',
                           'Issue ${SampleIssue.number}',
                         ),
-                        style: type.label.tint(palette.quiet),
+                        style: type.label,
                       ),
                     const SizedBox(width: Gap.xs),
                     IconAction(

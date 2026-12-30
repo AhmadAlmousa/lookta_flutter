@@ -1399,6 +1399,28 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**31 December 2026 — blur, as frosted tracing paper, in the prototype (`P1.3`, `P1.7`)**
+
+The owner asked for blur wherever it suits. It went to things that float, and
+nothing that is read at length.
+
+- `Vellum` in `packages/lookta_ui` is behind the bottom navigation, the buy bar,
+  Discover's masthead, Explore's search bar, the bar and round controls on
+  product and story pages, and a back bar that now stays put on collection,
+  interest and board pages.
+- The page drops out of focus behind a sheet, and a full-screen photograph
+  lights its margins with its own blurred colours.
+- Text on it keeps 4.5:1 over pure black or white, which the palette test now
+  checks. A phone set to high contrast gets solid paper.
+- Found and fixed on the way: tapping search halfway down Explore sent the page
+  back to the top. New results now start at the top.
+- 13 design-system and 38 prototype tests pass and `dart analyze --fatal-infos`
+  is clean. Looked at in Chrome at phone size. All on Flutter 3.47.6, not CI's
+  3.50.3.
+
+Outstanding: blur costs drawing time, and that has not been measured on a real
+phone. An older Android phone is the one to try.
+
 **30 December 2026 — sections that name themselves in the prototype (`P1.3`, `P1.7`)**
 
 The owner liked the look but could not tell headings from content, or where one

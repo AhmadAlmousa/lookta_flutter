@@ -5,12 +5,13 @@ import '../theme.dart';
 import '../tokens/space.dart';
 import '../tokens/type.dart';
 import 'buttons.dart';
+import 'vellum.dart';
 
 /// Page controls that float over the opening photograph, then become a bar.
 ///
-/// Over the photograph the controls sit on paper discs. Once it has scrolled
-/// away the paper closes up behind them and carries the page's [title], so
-/// they never sit on top of words.
+/// Over the photograph the controls sit on discs of vellum. Once it has scrolled
+/// away the vellum closes up into a bar and carries the page's [title], so they
+/// never sit on top of words.
 class PhotoBar extends StatefulWidget {
   /// Creates the controls over [child], a page that scrolls vertically.
   const PhotoBar({
@@ -74,48 +75,49 @@ class _PhotoBarState extends State<PhotoBar> {
           left: 0,
           right: 0,
           height: top + 56,
-          child: ValueListenableBuilder(
-            valueListenable: _solid,
-            builder: (context, solid, row) => DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.paper.withValues(alpha: solid),
+          child: VellumBehind(
+            notifier: _solid,
+            child: ValueListenableBuilder(
+              valueListenable: _solid,
+              builder: (context, solid, row) => Vellum(
+                laid: solid,
                 border: Border(
                   bottom: BorderSide(
                     color: palette.hairline.withValues(alpha: solid),
                   ),
                 ),
-              ),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(Gap.xs, top, Gap.xs, 0),
-                child: Row(
-                  children: [
-                    IconAction(
-                      plate: true,
-                      glyph: LooktaGlyph.back,
-                      label: widget.backLabel,
-                      onTap: () => Navigator.of(context).maybePop(),
-                    ),
-                    Expanded(
-                      child: ExcludeSemantics(
-                        child: Opacity(
-                          opacity: solid,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Gap.xs,
-                            ),
-                            child: Text(
-                              widget.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: context.type.label.tint(palette.ink),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(Gap.xs, top, Gap.xs, 0),
+                  child: Row(
+                    children: [
+                      IconAction(
+                        plate: true,
+                        glyph: LooktaGlyph.back,
+                        label: widget.backLabel,
+                        onTap: () => Navigator.of(context).maybePop(),
+                      ),
+                      Expanded(
+                        child: ExcludeSemantics(
+                          child: Opacity(
+                            opacity: solid,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Gap.xs,
+                              ),
+                              child: Text(
+                                widget.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: context.type.label.tint(palette.ink),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    widget.trailing ?? const SizedBox(width: Gap.touch),
-                  ],
+                      widget.trailing ?? const SizedBox(width: Gap.touch),
+                    ],
+                  ),
                 ),
               ),
             ),

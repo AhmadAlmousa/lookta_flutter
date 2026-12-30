@@ -54,6 +54,7 @@ class _FindPageState extends State<FindPage> {
     ];
     return PullToReturn(
       builder: (context, physics) => Scaffold(
+        extendBody: true,
         body: PhotoBar(
           title: context.tr(find.title),
           photoHeight: openingPhotoHeight(context),
@@ -148,6 +149,7 @@ class _FindPageState extends State<FindPage> {
                   ),
                 ],
               ),
+              const SliverBarGap(),
             ],
           ),
         ),
@@ -271,11 +273,9 @@ class _PageMarks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.palette.paper,
-        borderRadius: const BorderRadius.all(Corner.photo),
-      ),
+    child: Vellum(
+      thick: true,
+      radius: Corner.photo,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Gap.xs, vertical: 7),
         child: Row(
@@ -447,11 +447,9 @@ class _BuyBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final saved = context.app.isSaved(find.id);
     final title = context.tr(find.title);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.palette.paper,
-        border: Border(top: BorderSide(color: context.palette.hairline)),
-      ),
+    return Vellum(
+      thick: true,
+      border: Border(top: BorderSide(color: context.palette.hairline)),
       child: SafeArea(
         top: false,
         child: Padding(

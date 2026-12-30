@@ -95,4 +95,33 @@ void main() {
     await tester.pump();
     expect(shown(), 1);
   });
+
+  testWidgets('vellum turns to solid paper when more contrast is asked for', (
+    tester,
+  ) async {
+    Future<BackdropFilter> lay({required bool contrast}) async {
+      await tester.pumpWidget(
+        host(
+          MediaQuery(
+            data: MediaQueryData(highContrast: contrast),
+            child: const Vellum(child: SizedBox.square(dimension: 40)),
+          ),
+        ),
+      );
+      return tester.widget(find.byType(BackdropFilter));
+    }
+
+    expect((await lay(contrast: false)).enabled, isTrue);
+    expect((await lay(contrast: true)).enabled, isFalse);
+    final sheet = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(Vellum),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    expect(
+      (sheet.decoration as BoxDecoration).color,
+      LooktaPalette.light.paper,
+    );
+  });
 }

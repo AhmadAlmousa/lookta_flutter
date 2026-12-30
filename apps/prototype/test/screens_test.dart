@@ -254,6 +254,47 @@ void main() {
     }
   });
 
+  testWidgets('pages run under the bars and still end clear of them', (
+    tester,
+  ) async {
+    await open(tester);
+    final bar = tester.getRect(find.byType(FrameNavBar));
+    await read(tester);
+    expect(tester.getRect(find.byType(CustomScrollView)).bottom, bar.bottom);
+    expect(
+      tester.getRect(find.byType(LastPage)).bottom,
+      lessThanOrEqualTo(bar.top),
+    );
+
+    await push(tester, FindPage(find: sampleFinds.first));
+    await read(tester);
+    final buy = tester.getRect(find.byType(InkButton).last);
+    expect(
+      tester.getRect(find.byType(FindCard).last).bottom,
+      lessThan(buy.top),
+    );
+  });
+
+  testWidgets('searching from halfway down keeps the reader’s place', (
+    tester,
+  ) async {
+    await open(tester, language: 'en');
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    final page = tester
+        .widget<CustomScrollView>(find.byType(CustomScrollView))
+        .controller!;
+    page.jumpTo(900);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(SearchField));
+    await tester.pumpAndSettle();
+    expect(page.offset, 900);
+
+    await tester.enterText(find.byType(SearchField), 'lamp');
+    await tester.pumpAndSettle();
+    expect(page.offset, 0);
+  });
+
   testWidgets('the affiliate disclosure sits with the outbound button', (
     tester,
   ) async {

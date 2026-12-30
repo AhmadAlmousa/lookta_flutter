@@ -30,11 +30,19 @@ class ExploreScreen extends StatefulWidget {
 class _ExploreScreenState extends State<ExploreScreen> {
   final _query = TextEditingController();
   Filters _filters = const Filters();
+  String _words = '';
 
   @override
   void initState() {
     super.initState();
-    _query.addListener(() => setState(() {}));
+    _query.addListener(_search);
+  }
+
+  /// New results are read from the top.
+  void _search() {
+    if (_query.text == _words) return;
+    setState(() => _words = _query.text);
+    if (widget.scroll.hasClients) widget.scroll.jumpTo(0);
   }
 
   @override
@@ -67,48 +75,47 @@ class _ExploreScreenState extends State<ExploreScreen> {
   bool get _looking => _query.text.trim().isNotEmpty || _filters.count > 0;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            Gap.margin(context),
-            Gap.xs,
-            Gap.margin(context) - Gap.sm,
-            Gap.sm,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: SearchField(
-                  controller: _query,
-                  hint: context.say('وش تدوّر عليه؟', 'What are you after?'),
-                  clearLabel: context.say('امسح البحث', 'Clear search'),
+  Widget build(BuildContext context) => CustomScrollView(
+    controller: widget.scroll,
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    slivers: [
+      SliverVellumBar(
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              Gap.margin(context),
+              Gap.xs,
+              Gap.margin(context) - Gap.sm,
+              Gap.sm,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SearchField(
+                    controller: _query,
+                    hint: context.say('وش تدوّر عليه؟', 'What are you after?'),
+                    clearLabel: context.say('امسح البحث', 'Clear search'),
+                  ),
                 ),
-              ),
-              const SizedBox(width: Gap.xxs),
-              IconAction(
-                glyph: LooktaGlyph.filter,
-                label: _filters.count == 0
-                    ? context.say('ضيّق الاختيار', 'Filters')
-                    : context.say(
-                        'ضيّق الاختيار، ${_filters.count} مفعّلة',
-                        'Filters, ${_filters.count} on',
-                      ),
-                onTap: _narrow,
-              ),
-            ],
+                const SizedBox(width: Gap.xxs),
+                IconAction(
+                  glyph: LooktaGlyph.filter,
+                  label: _filters.count == 0
+                      ? context.say('ضيّق الاختيار', 'Filters')
+                      : context.say(
+                          'ضيّق الاختيار، ${_filters.count} مفعّلة',
+                          'Filters, ${_filters.count} on',
+                        ),
+                  onTap: _narrow,
+                ),
+              ],
+            ),
           ),
         ),
       ),
-      Expanded(
-        child: CustomScrollView(
-          controller: widget.scroll,
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: _looking ? _results(context) : _wander(context),
-        ),
-      ),
+      ...(_looking ? _results(context) : _wander(context)),
+      const SliverBarGap(),
     ],
   );
 

@@ -55,6 +55,7 @@ class ShellState extends State<Shell> {
       if (!popped) setState(() => _index = 0);
     },
     child: Scaffold(
+      extendBody: true,
       body: IndexedStack(
         index: _index,
         children: [

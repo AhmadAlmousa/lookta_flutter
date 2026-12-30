@@ -160,6 +160,7 @@ class YouScreen extends StatelessWidget {
               ),
             ),
           ]),
+          const SliverBarGap(),
         ],
       ),
     );
