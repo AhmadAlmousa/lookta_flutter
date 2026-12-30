@@ -192,49 +192,50 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   List<Widget> _wander(BuildContext context) => [
-    const SliverToBoxAdapter(child: _Interests()),
-    const SliverGap(Gap.section),
+    SliverSection(
+      head: SectionHead(context.say('تصفّح بالاهتمام', 'Browse by interest')),
+      slivers: const [SliverToBoxAdapter(child: _Interests())],
+    ),
     const SliverToBoxAdapter(child: _SurpriseDoor()),
-    const SliverGap(Gap.section),
-    SliverToBoxAdapter(
-      child: SectionHead(context.say('مجموعات', 'Collections')),
+    SliverSection(
+      head: SectionHead(context.say('مجموعات', 'Collections')),
+      slivers: const [SliverToBoxAdapter(child: CollectionRail())],
     ),
-    const SliverToBoxAdapter(child: CollectionRail()),
-    const SliverGap(Gap.section),
-    SliverToBoxAdapter(
-      child: SectionHead(context.say('أعداد سابقة', 'Past issues')),
+    SliverSection(
+      toned: true,
+      head: SectionHead(context.say('أعداد سابقة', 'Past issues')),
+      slivers: const [SliverToBoxAdapter(child: _Archive())],
     ),
-    const SliverToBoxAdapter(child: _Archive()),
-    const SliverGap(Gap.section),
-    SliverToBoxAdapter(
-      child: SectionHead(
+    SliverSection(
+      head: SectionHead(
         context.say('الرف', 'The shelf'),
         note: context.say('كل اللي نشرناه', 'Everything we’ve published'),
       ),
-    ),
-    SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          Gap.margin(context),
-          0,
-          Gap.margin(context),
-          Gap.lg,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              Gap.margin(context),
+              0,
+              Gap.margin(context),
+              Gap.lg,
+            ),
+            child: TabChoice(
+              options: SortBy.values,
+              value: _filters.sort,
+              labelOf: (sort) => context.tr(sort.words),
+              onChanged: (sort) =>
+                  setState(() => _filters = _filters.copyWith(sort: sort)),
+            ),
+          ),
         ),
-        child: TabChoice(
-          options: SortBy.values,
-          value: _filters.sort,
-          labelOf: (sort) => context.tr(sort.words),
-          onChanged: (sort) =>
-              setState(() => _filters = _filters.copyWith(sort: sort)),
+        FindMasonry(
+          finds: searchFinds('', _filters),
+          surface: _surface,
+          block: 'shelf',
         ),
-      ),
+      ],
     ),
-    FindMasonry(
-      finds: searchFinds('', _filters),
-      surface: _surface,
-      block: 'shelf',
-    ),
-    const SliverGap(Gap.section),
   ];
 }
 

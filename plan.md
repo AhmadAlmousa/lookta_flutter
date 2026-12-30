@@ -1399,6 +1399,23 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**30 December 2026 — sections that name themselves in the prototype (`P1.3`, `P1.7`)**
+
+The owner liked the look but could not tell headings from content, or where one
+section ended, on Discover and the product page.
+
+- Every section now opens with an ink rule and its name on a solid ink tab, and
+  neighbours alternate between paper and a new, deeper `band` paper.
+  `SliverSection` and `SectionHead` in `packages/lookta_ui` do both, so Discover,
+  the product and story pages, Explore, Saved and You all match.
+- On the product page, "Why we picked it" and "The detail that matters" were
+  small grey labels and are now full headings. Discover's three stories are
+  named too.
+- The palette test now covers `band`. 10 design-system and 36 prototype tests
+  pass, one of them new: every product section is named and differs from its
+  neighbour. `dart analyze --fatal-infos` is clean. Looked at in Chrome at phone
+  size. All on Flutter 3.47.6, not CI's 3.50.3, and not yet on a real phone.
+
 **29 December 2026 — the new look, as a phone prototype (`P1.3`, `P1.7`; parts of `P1.1`, `P1.4`, `P1.5`, `P1.6`)**
 
 The owner asked for the app to be redesigned. This is Phase 1 of `upgrade.md`:

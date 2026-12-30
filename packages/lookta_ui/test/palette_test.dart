@@ -14,7 +14,7 @@ void main() {
     ('light', LooktaPalette.light),
     ('dark', LooktaPalette.dark),
   ]) {
-    final surfaces = [palette.paper, palette.raised];
+    final surfaces = [palette.paper, palette.band, palette.raised];
 
     test('$name text colours pass 4.5:1 on both surfaces', () {
       final words = {

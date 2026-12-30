@@ -81,22 +81,24 @@ class StoryPage extends StatelessWidget {
                   ),
               ],
               const SliverGap(Gap.xl),
-              SliverToBoxAdapter(
-                child: SectionHead(
+              SliverSection(
+                toned: true,
+                head: SectionHead(
                   context.say('وين تكمّل؟', 'Where next?'),
                   note: context.say(
                     'كل طريق قصير، وله نهاية',
                     'Each trail is short, and it ends',
                   ),
                 ),
+                slivers: [
+                  SliverPadding(
+                    padding: margin,
+                    sliver: SliverList.list(
+                      children: trails(context, story.trails),
+                    ),
+                  ),
+                ],
               ),
-              SliverPadding(
-                padding: margin,
-                sliver: SliverList.list(
-                  children: trails(context, story.trails),
-                ),
-              ),
-              const SliverGap(Gap.section),
             ],
           ),
         ),

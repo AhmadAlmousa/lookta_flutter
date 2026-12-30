@@ -70,46 +70,60 @@ class DiscoverScreen extends StatelessWidget {
             ),
           ),
         SliverToBoxAdapter(child: _Standfirst(stories: SampleIssue.stories)),
-        ..._story(context, entry),
-        const SliverGap(Gap.chapter),
-        SliverToBoxAdapter(
-          child: SectionHead(
+        _StorySection(
+          entry,
+          name: context.say('القصة الأولى', 'First story'),
+          toned: false,
+        ),
+        SliverSection(
+          toned: true,
+          head: SectionHead(
             context.say('الناس تطلبها', 'What people are ordering'),
             note: context.say(
               'حسب طلبات AliExpress في آخر 30 يوم',
               'By AliExpress orders over the last 30 days',
             ),
           ),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: Gap.margin(context)),
+              sliver: SliverList.separated(
+                itemCount: 4,
+                separatorBuilder: (_, _) => const Hairline(),
+                itemBuilder: (context, index) {
+                  final find = trending[index];
+                  return FindRow(
+                    summarize(
+                      context,
+                      find,
+                      surface: _surface,
+                      block: 'trending',
+                    ),
+                    fact: _Orders(find.orders),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: Gap.margin(context)),
-          sliver: SliverList.separated(
-            itemCount: 4,
-            separatorBuilder: (_, _) => const Hairline(),
-            itemBuilder: (context, index) {
-              final find = trending[index];
-              return FindRow(
-                summarize(context, find, surface: _surface, block: 'trending'),
-                fact: _Orders(find.orders),
-              );
-            },
-          ),
+        _StorySection(
+          desk,
+          name: context.say('القصة الثانية', 'Second story'),
+          toned: false,
         ),
-        const SliverGap(Gap.chapter),
-        ..._story(context, desk),
-        const SliverGap(Gap.chapter),
         const _ForYou(),
-        const SliverGap(Gap.section),
-        SliverToBoxAdapter(
-          child: SectionHead(
+        SliverSection(
+          head: SectionHead(
             context.say('مجموعات', 'Collections'),
             note: context.say('كل وحدة لها سبب', 'Each one for a reason'),
           ),
+          slivers: const [SliverToBoxAdapter(child: CollectionRail())],
         ),
-        const SliverToBoxAdapter(child: CollectionRail()),
-        const SliverGap(Gap.chapter),
-        ..._story(context, kitchen),
-        const SliverGap(Gap.chapter),
+        _StorySection(
+          kitchen,
+          name: context.say('القصة الثالثة', 'Third story'),
+          toned: true,
+        ),
         SliverToBoxAdapter(
           child: LastPage(
             title: context.say('خلص العدد', 'That’s the issue'),
@@ -134,30 +148,43 @@ class DiscoverScreen extends StatelessWidget {
       ],
     );
   }
+}
 
-  List<Widget> _story(BuildContext context, Story story) {
+class _StorySection extends StatelessWidget {
+  const _StorySection(this.story, {required this.name, required this.toned});
+
+  final Story story;
+  final String name;
+  final bool toned;
+
+  @override
+  Widget build(BuildContext context) {
     final tag = findTag(_surface, 'story', story.id);
-    return [
-      SliverToBoxAdapter(
-        child: StoryOpener(
-          photo: story.photo,
-          title: context.tr(story.title),
-          standfirst: context.tr(story.standfirst),
-          meta: storyMeta(context, story),
-          aspectRatio: story.openerRatio,
-          tag: tag,
-          onTap: () => openStory(context, story, tag: tag),
+    return SliverSection(
+      toned: toned,
+      head: SectionHead(name),
+      slivers: [
+        SliverToBoxAdapter(
+          child: StoryOpener(
+            photo: story.photo,
+            title: context.tr(story.title),
+            standfirst: context.tr(story.standfirst),
+            meta: storyMeta(context, story),
+            aspectRatio: story.openerRatio,
+            tag: tag,
+            onTap: () => openStory(context, story, tag: tag),
+          ),
         ),
-      ),
-      const SliverGap(Gap.xl),
-      SliverToBoxAdapter(
-        child: FindPair(
-          surface: _surface,
-          block: 'story-${story.id}',
-          finds: [for (final id in story.finds.take(2)) findsById[id]!],
+        const SliverGap(Gap.xl),
+        SliverToBoxAdapter(
+          child: FindPair(
+            surface: _surface,
+            block: 'story-${story.id}',
+            finds: [for (final id in story.finds.take(2)) findsById[id]!],
+          ),
         ),
-      ),
-    ];
+      ],
+    );
   }
 }
 
@@ -260,23 +287,22 @@ class _ForYou extends StatelessWidget {
       SampleIssue.coverFind,
       for (final story in SampleIssue.stories) ...story.finds.take(2),
     };
-    return SliverMainAxisGroup(
+    return SliverSection(
+      toned: true,
+      head: SectionHead(
+        app.personal
+            ? context.say('على ذوقك', 'For you')
+            : context.say('اختيار المحررين', 'Editors’ picks'),
+        note: app.personal
+            ? context.say(
+                'الجزء الوحيد اللي يتغيّر من شخص لشخص',
+                'The only part that differs from reader to reader',
+              )
+            : null,
+        actionLabel: context.say('ليش هذي؟', 'Why these?'),
+        onAction: () => _explain(context),
+      ),
       slivers: [
-        SliverToBoxAdapter(
-          child: SectionHead(
-            app.personal
-                ? context.say('على ذوقك', 'For you')
-                : context.say('اختيار المحررين', 'Editors’ picks'),
-            note: app.personal
-                ? context.say(
-                    'الجزء الوحيد اللي يتغيّر من شخص لشخص',
-                    'The only part that differs from reader to reader',
-                  )
-                : null,
-            actionLabel: context.say('ليش هذي؟', 'Why these?'),
-            onAction: () => _explain(context),
-          ),
-        ),
         FindMasonry(
           finds: finds
               .where((find) => !shown.contains(find.id))

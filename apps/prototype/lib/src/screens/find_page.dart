@@ -77,55 +77,77 @@ class _FindPageState extends State<FindPage> {
                 child: _Gallery(find: find, tag: widget.tag),
               ),
               SliverPadding(
-                padding: margin,
-                sliver: SliverList.list(
-                  children: [
-                    const SizedBox(height: Gap.lg),
-                    _TitleAndPrice(find),
-                    const SizedBox(height: Gap.xxl),
-                    WhyWePickedIt(
-                      heading: context.say('ليش اخترناها', 'Why we picked it'),
-                      reason: context.tr(find.why),
-                      name: context.tr(find.by),
-                      basis: context.say(
-                        'حسب المكتوب في الإعلان، وما جرّبناها',
-                        'From the listing. We haven’t tested it',
+                padding: margin.copyWith(top: Gap.lg, bottom: Gap.xl),
+                sliver: SliverToBoxAdapter(child: _TitleAndPrice(find)),
+              ),
+              SliverSection(
+                toned: true,
+                head: SectionHead(
+                  context.say('ليش اخترناها', 'Why we picked it'),
+                ),
+                slivers: [
+                  SliverPadding(
+                    padding: margin,
+                    sliver: SliverToBoxAdapter(
+                      child: WhyWePickedIt(
+                        reason: context.tr(find.why),
+                        name: context.tr(find.by),
+                        basis: context.say(
+                          'حسب المكتوب في الإعلان، وما جرّبناها',
+                          'From the listing. We haven’t tested it',
+                        ),
                       ),
                     ),
-                    const SizedBox(height: Gap.xxl),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              SliverToBoxAdapter(child: _DetailThatMatters(find)),
-              SliverPadding(
-                padding: margin,
-                sliver: SliverList.list(
-                  children: [
-                    const SizedBox(height: Gap.xxl),
-                    _Heading(context.say('المواصفات', 'What it is')),
-                    AttributeTable([
-                      for (final (label, value) in find.attributes)
-                        (context.tr(label), context.tr(value)),
-                    ]),
-                    const SizedBox(height: Gap.xxl),
-                    _Heading(context.say('أربع أرقام', 'Four numbers')),
-                    const SizedBox(height: Gap.xs),
-                    FactGrid(_facts(context, find)),
-                    const SizedBox(height: Gap.chapter),
-                  ],
+              SliverSection(
+                head: SectionHead(
+                  context.say('التفصيلة المهمة', 'The detail that matters'),
                 ),
+                slivers: [SliverToBoxAdapter(child: _DetailThatMatters(find))],
               ),
-              SliverToBoxAdapter(
-                child: SectionHead(
+              SliverSection(
+                toned: true,
+                head: SectionHead(context.say('المواصفات', 'What it is')),
+                slivers: [
+                  SliverPadding(
+                    padding: margin,
+                    sliver: SliverToBoxAdapter(
+                      child: AttributeTable([
+                        for (final (label, value) in find.attributes)
+                          (context.tr(label), context.tr(value)),
+                      ]),
+                    ),
+                  ),
+                ],
+              ),
+              SliverSection(
+                head: SectionHead(
+                  context.say('وش تقول الأرقام؟', 'What the numbers say'),
+                ),
+                slivers: [
+                  SliverPadding(
+                    padding: margin,
+                    sliver: SliverToBoxAdapter(
+                      child: FactGrid(_facts(context, find)),
+                    ),
+                  ),
+                ],
+              ),
+              SliverSection(
+                toned: true,
+                head: SectionHead(
                   context.say('من نفس العالم', 'From the same world'),
                 ),
+                slivers: [
+                  FindMasonry(
+                    finds: sameFamily.take(4).toList(),
+                    surface: 'find-${find.id}',
+                    block: 'related',
+                  ),
+                ],
               ),
-              FindMasonry(
-                finds: sameFamily.take(4).toList(),
-                surface: 'find-${find.id}',
-                block: 'related',
-              ),
-              const SliverGap(Gap.xl),
             ],
           ),
         ),
@@ -166,21 +188,6 @@ class _FindPageState extends State<FindPage> {
       ),
     ),
   ];
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Gap.sm),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: context.type.title),
-    ),
-  );
 }
 
 class _Gallery extends StatefulWidget {
@@ -413,11 +420,6 @@ class _DetailThatMattersState extends State<_DetailThatMatters> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                context.say('التفصيلة المهمة', 'The detail that matters'),
-                style: type.label.tint(context.palette.quiet),
-              ),
-              const SizedBox(height: Gap.xxs),
               Text(context.tr(find.detailNote), style: type.title),
               const SizedBox(height: Gap.sm),
               QuietButton(

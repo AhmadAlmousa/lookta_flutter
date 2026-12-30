@@ -239,6 +239,21 @@ void main() {
     expect(app.saved.first, 'perch');
   });
 
+  testWidgets('every section of a find is named, and neighbours differ', (
+    tester,
+  ) async {
+    await open(tester, size: const Size(390, 6000));
+    await push(tester, FindPage(find: sampleFinds.first));
+    final sections = tester
+        .widgetList<SliverSection>(find.byType(SliverSection))
+        .toList();
+    expect(sections, hasLength(5));
+    for (final (index, section) in sections.indexed) {
+      expect(section.head, isNotNull);
+      expect(section.toned, index.isEven);
+    }
+  });
+
   testWidgets('the affiliate disclosure sits with the outbound button', (
     tester,
   ) async {

@@ -791,20 +791,21 @@ in CI rejects raw colours, text styles, radii and durations in feature code.
 | Role | Light | Dark | Lowest contrast (light, dark) |
 |---|---|---|---|
 | Paper | `#F8F5EF` | `#151513` | |
+| Band | `#EEE8DC` | `#22211D` | |
 | Raised | `#FFFFFF` | `#22221F` | |
-| Ink | `#201E1A` | `#F5F1E9` | 15.3, 14.2 |
-| Quiet ink | `#625E56` | `#BBB6AC` | 5.9, 7.9 |
+| Ink | `#201E1A` | `#F5F1E9` | 13.6, 14.2 |
+| Quiet ink | `#625E56` | `#BBB6AC` | 5.3, 7.9 |
 | Hairline | `#D9D3C8` | `#403E38` | decorative only |
-| Control edge | `#8A8478` | `#7D796F` | 3.4, 3.7 |
-| Tangerine, text and actions | `#B83B14` | `#FF9469` | 5.3, 7.4 |
-| Tangerine, the frame mark | `#E8531F` | `#FF9469` | 3.4, 7.4 |
-| Curator rating | `#79416D` | `#E9A9D6` | 6.9, 8.4 |
-| Marketplace rating | `#365D87` | `#9CC9FF` | 6.3, 9.3 |
-| Positive feedback | `#28634E` | `#8DD5B4` | 6.5, 9.4 |
-| 30-day orders | `#77521B` | `#E9C27C` | 6.4, 9.5 |
-| Error | `#A3202C` | `#FFB3AD` | 6.9, 9.3 |
+| Control edge | `#8A8478` | `#7D796F` | 3.0, 3.7 |
+| Tangerine, text and actions | `#B83B14` | `#FF9469` | 4.7, 7.4 |
+| Tangerine, the frame mark | `#E8531F` | `#FF9469` | 3.0, 7.4 |
+| Curator rating | `#79416D` | `#E9A9D6` | 6.2, 8.4 |
+| Marketplace rating | `#365D87` | `#9CC9FF` | 5.6, 9.3 |
+| Positive feedback | `#28634E` | `#8DD5B4` | 5.8, 9.3 |
+| 30-day orders | `#77521B` | `#E9C27C` | 5.7, 9.5 |
+| Error | `#A3202C` | `#FFB3AD` | 6.1, 9.3 |
 
-Computed against both Paper and Raised, showing the lower figure. Text needs
+Computed against Paper, Band and Raised, showing the lowest figure. Text needs
 4.5 and control edges need 3.0. The bright tangerine is for the mark only, never
 for text. Text on a filled button is white in light and `#151513` in dark.
 
@@ -844,6 +845,10 @@ compare is Alexandria for Arabic and headlines with Geist for Latin body text.
   and 12 columns with the existing breakpoints and vectors.
 - Radii: 0 for full-bleed photographs, 4 for inset images, 8 for controls, 16
   for sheets. No pills. Circles only for avatars and icon buttons.
+- Every section opens the same way: a 2-point ink rule across the page, with the
+  section's name hanging from it on a solid ink tab. Neighbouring sections
+  alternate between Paper and Band. No other text sits on a solid ink block in
+  the page, so a heading can't be mistaken for content.
 - One shadow, for things that truly float: sheets and dragged items.
 - Touch targets are at least 48.
 
@@ -853,7 +858,7 @@ compare is Alexandria for Arabic and headlines with Geist for Latin body text.
 |---|---|
 | Finds | `FindCard` in tall, wide and compact forms, `FindRow`, `FindPrice`, `FactLine` for the four trust signals, `AttributeTable` |
 | Editorial | `Cover`, `StoryOpener`, `CollectionTile`, `PullQuote`, `Trail`, `LastPage`, `Byline`, `WhyWePickedIt`, `Disclosure` |
-| Structure | `PageScaffold`, `SectionHead`, `IssueGrid`, `Hairline`. `IssueGrid` renders all eight existing presentations and adds an asymmetric masonry one |
+| Structure | `PageScaffold`, `SliverSection`, `SectionHead`, `IssueGrid`, `Hairline`. `IssueGrid` renders all eight existing presentations and adds an asymmetric masonry one |
 | Controls | `InkButton`, `QuietButton`, `FrameSave`, `ChoiceRow`, `FilterSheet`, `SearchField`, `FrameNavBar` |
 | Surfaces | `PaperSheet`, `PhotoViewer`, `Notice` |
 | States | `LoadingPlate`, `EmptyPage`, `TroublePage`, `StaleNote` |

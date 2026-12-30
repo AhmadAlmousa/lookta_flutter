@@ -114,30 +114,33 @@ class _SavedScreenState extends State<SavedScreen> {
               ),
           ],
           if (app.recent.isNotEmpty) ...[
-            const SliverGap(Gap.section),
-            SliverToBoxAdapter(
-              child: SectionHead(
+            const SliverGap(Gap.xxl),
+            SliverSection(
+              toned: true,
+              head: SectionHead(
                 context.say('شفتها قبل شوي', 'Recently opened'),
                 actionLabel: context.say('امسح', 'Clear'),
                 onAction: () => app.update(app.recent.clear),
               ),
-            ),
-            SliverToBoxAdapter(
-              child: Rail(
-                itemWidth: 136,
-                itemCount: app.recent.length,
-                itemBuilder: (context, index) => FindCard(
-                  summarize(
-                    context,
-                    findsById[app.recent[index]]!,
-                    surface: _surface,
-                    block: 'recent',
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Rail(
+                    itemWidth: 136,
+                    itemCount: app.recent.length,
+                    itemBuilder: (context, index) => FindCard(
+                      summarize(
+                        context,
+                        findsById[app.recent[index]]!,
+                        surface: _surface,
+                        block: 'recent',
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
-          const SliverGap(Gap.section),
+          ] else
+            const SliverGap(Gap.section),
         ],
       ),
     );

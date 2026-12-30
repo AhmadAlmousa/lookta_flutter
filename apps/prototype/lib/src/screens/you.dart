@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../model.dart';
-import '../widgets/find_layouts.dart';
 
 /// What the reader likes, and how they like to read.
 class YouScreen extends StatelessWidget {
@@ -28,20 +27,27 @@ class YouScreen extends StatelessWidget {
     final type = context.type;
     final quiet = context.palette.quiet;
     final margin = Gap.margin(context);
-    Widget group(String title, List<Widget> rows) => Padding(
-      padding: const EdgeInsets.only(top: Gap.xxl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(header: true, child: Text(title, style: type.title)),
-          const SizedBox(height: Gap.xs),
-          for (final (index, row) in rows.indexed) ...[
-            // A row of tabs already ends in a rule.
-            if (index == 0 || rows[index - 1] is! _Choice) const Hairline(),
-            row,
-          ],
-        ],
-      ),
+    Widget group(
+      String title,
+      List<Widget> rows, {
+      bool toned = false,
+    }) => SliverSection(
+      toned: toned,
+      head: SectionHead(title),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: margin),
+          sliver: SliverList.list(
+            children: [
+              for (final (index, row) in rows.indexed) ...[
+                // A row of tabs already ends in a rule.
+                if (index > 0 && rows[index - 1] is! _Choice) const Hairline(),
+                row,
+              ],
+            ],
+          ),
+        ),
+      ],
     );
     return SafeArea(
       bottom: false,
@@ -71,94 +77,89 @@ class YouScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: Gap.lg),
                 const _InterestWords(),
-                group(context.say('القراءة', 'Reading'), [
-                  _Choice(
-                    context.say('اللغة', 'Language'),
-                    TabChoice(
-                      options: const ['ar', 'en'],
-                      value: app.language,
-                      labelOf: (code) => code == 'ar' ? 'العربية' : 'English',
-                      onChanged: (code) =>
-                          app.update(() => app.language = code),
-                    ),
-                  ),
-                  _Choice(
-                    context.say('المظهر', 'Appearance'),
-                    TabChoice(
-                      options: const [
-                        ThemeMode.light,
-                        ThemeMode.dark,
-                        ThemeMode.system,
-                      ],
-                      value: app.themeMode,
-                      labelOf: (mode) => switch (mode) {
-                        ThemeMode.light => context.say('نهار', 'Day'),
-                        ThemeMode.dark => context.say('ليل', 'Night'),
-                        ThemeMode.system => context.say('الجوال', 'Phone'),
-                      },
-                      onChanged: (mode) =>
-                          app.update(() => app.themeMode = mode),
-                    ),
-                  ),
-                  SettingRow(
-                    label: context.say('العملة', 'Currency'),
-                    value: context.tr(_currencies[app.currency]!),
-                    onTap: () => _chooseCurrency(context),
-                  ),
-                ]),
-                group(context.say('هدوء', 'Quiet'), [
-                  ToggleRow(
-                    label: context.say('غلاف اليوم', 'Daily cover'),
-                    note: context.say(
-                      'إشعار واحد في اليوم كحد أقصى',
-                      'One notification a day at most',
-                    ),
-                    value: app.dailyCover,
-                    onChanged: (on) => app.update(() => app.dailyCover = on),
-                  ),
-                  ToggleRow(
-                    label: context.say(
-                      'رتّب «على ذوقك» لي',
-                      'Order “For you” for me',
-                    ),
-                    note: context.say(
-                      'يصير على جوالك، وما يطلع منه',
-                      'Happens on your phone and stays there',
-                    ),
-                    value: app.personal,
-                    onChanged: (on) => app.update(() => app.personal = on),
-                  ),
-                ]),
-                group(context.say('النسخة التجريبية', 'Prototype'), [
-                  _Choice(
-                    context.say(
-                      'العدد اللي على الجوال',
-                      'The issue on this phone',
-                    ),
-                    TabChoice(
-                      options: EditionAge.values,
-                      value: app.edition,
-                      labelOf: (age) => context.tr(age.words),
-                      onChanged: (age) => app.update(() => app.edition = age),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Gap.md),
-                    child: Text(
-                      context.say(
-                        'كل الأسعار والتقييمات والأسماء هنا وهمية. '
-                            'الصور من Unsplash.',
-                        'Every price, rating and name here is invented. '
-                            'Photographs are from Unsplash.',
-                      ),
-                      style: type.caption.tint(quiet),
-                    ),
-                  ),
-                ]),
+                const SizedBox(height: Gap.xxl),
               ],
             ),
           ),
-          const SliverGap(Gap.section),
+          group(toned: true, context.say('القراءة', 'Reading'), [
+            _Choice(
+              context.say('اللغة', 'Language'),
+              TabChoice(
+                options: const ['ar', 'en'],
+                value: app.language,
+                labelOf: (code) => code == 'ar' ? 'العربية' : 'English',
+                onChanged: (code) => app.update(() => app.language = code),
+              ),
+            ),
+            _Choice(
+              context.say('المظهر', 'Appearance'),
+              TabChoice(
+                options: const [
+                  ThemeMode.light,
+                  ThemeMode.dark,
+                  ThemeMode.system,
+                ],
+                value: app.themeMode,
+                labelOf: (mode) => switch (mode) {
+                  ThemeMode.light => context.say('نهار', 'Day'),
+                  ThemeMode.dark => context.say('ليل', 'Night'),
+                  ThemeMode.system => context.say('الجوال', 'Phone'),
+                },
+                onChanged: (mode) => app.update(() => app.themeMode = mode),
+              ),
+            ),
+            SettingRow(
+              label: context.say('العملة', 'Currency'),
+              value: context.tr(_currencies[app.currency]!),
+              onTap: () => _chooseCurrency(context),
+            ),
+          ]),
+          group(context.say('هدوء', 'Quiet'), [
+            ToggleRow(
+              label: context.say('غلاف اليوم', 'Daily cover'),
+              note: context.say(
+                'إشعار واحد في اليوم كحد أقصى',
+                'One notification a day at most',
+              ),
+              value: app.dailyCover,
+              onChanged: (on) => app.update(() => app.dailyCover = on),
+            ),
+            ToggleRow(
+              label: context.say(
+                'رتّب «على ذوقك» لي',
+                'Order “For you” for me',
+              ),
+              note: context.say(
+                'يصير على جوالك، وما يطلع منه',
+                'Happens on your phone and stays there',
+              ),
+              value: app.personal,
+              onChanged: (on) => app.update(() => app.personal = on),
+            ),
+          ]),
+          group(toned: true, context.say('النسخة التجريبية', 'Prototype'), [
+            _Choice(
+              context.say('العدد اللي على الجوال', 'The issue on this phone'),
+              TabChoice(
+                options: EditionAge.values,
+                value: app.edition,
+                labelOf: (age) => context.tr(age.words),
+                onChanged: (age) => app.update(() => app.edition = age),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Gap.md),
+              child: Text(
+                context.say(
+                  'كل الأسعار والتقييمات والأسماء هنا وهمية. '
+                      'الصور من Unsplash.',
+                  'Every price, rating and name here is invented. '
+                      'Photographs are from Unsplash.',
+                ),
+                style: type.caption.tint(quiet),
+              ),
+            ),
+          ]),
         ],
       ),
     );

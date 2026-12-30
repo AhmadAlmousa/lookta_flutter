@@ -9,6 +9,7 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
   /// Creates a palette.
   const LooktaPalette({
     required this.paper,
+    required this.band,
     required this.raised,
     required this.ink,
     required this.quiet,
@@ -26,6 +27,9 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
 
   /// The page itself.
   final Color paper;
+
+  /// A deeper paper, behind every other section so that each one has an edge.
+  final Color band;
 
   /// A surface that floats above the page, such as a sheet.
   final Color raised;
@@ -69,6 +73,7 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
   /// Warm paper under black ink.
   static const light = LooktaPalette(
     paper: Color(0xFFF8F5EF),
+    band: Color(0xFFEEE8DC),
     raised: Color(0xFFFFFFFF),
     ink: Color(0xFF201E1A),
     quiet: Color(0xFF625E56),
@@ -87,6 +92,7 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
   /// The same page after dark: warm black, never blue.
   static const dark = LooktaPalette(
     paper: Color(0xFF151513),
+    band: Color(0xFF22211D),
     raised: Color(0xFF22221F),
     ink: Color(0xFFF5F1E9),
     quiet: Color(0xFFBBB6AC),
@@ -105,6 +111,7 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
   @override
   LooktaPalette copyWith({Color? paper, Color? ink}) => LooktaPalette(
     paper: paper ?? this.paper,
+    band: band,
     raised: raised,
     ink: ink ?? this.ink,
     quiet: quiet,
@@ -126,6 +133,7 @@ class LooktaPalette extends ThemeExtension<LooktaPalette> {
     Color mix(Color a, Color b) => Color.lerp(a, b, t) ?? b;
     return LooktaPalette(
       paper: mix(paper, other.paper),
+      band: mix(band, other.band),
       raised: mix(raised, other.raised),
       ink: mix(ink, other.ink),
       quiet: mix(quiet, other.quiet),

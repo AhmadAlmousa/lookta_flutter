@@ -23,7 +23,51 @@ class Hairline extends StatelessWidget {
   );
 }
 
-/// Names a section, with an optional sentence and way further in.
+/// One section of a page, on its own ground.
+///
+/// A rule and the name hanging from it open the section. Neighbours also take
+/// turns being [toned], so the change of paper shows where one stops.
+class SliverSection extends StatelessWidget {
+  /// Creates a section from slivers.
+  const SliverSection({
+    required this.slivers,
+    this.head,
+    this.toned = false,
+    super.key,
+  });
+
+  /// Names the section.
+  final SectionHead? head;
+
+  /// Whether to sit on the deeper paper.
+  final bool toned;
+
+  /// What is in it. Horizontal margins are up to each sliver.
+  final List<Widget> slivers;
+
+  @override
+  Widget build(BuildContext context) => DecoratedSliver(
+    decoration: BoxDecoration(color: toned ? context.palette.band : null),
+    sliver: SliverPadding(
+      padding: EdgeInsets.only(
+        top: head == null ? Gap.xxl : 0,
+        bottom: Gap.xxl,
+      ),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          if (head case final head?) SliverToBoxAdapter(child: head),
+          ...slivers,
+        ],
+      ),
+    ),
+  );
+}
+
+/// Opens a section: its name on an ink tab, hanging from a rule.
+///
+/// Nothing else in the app is a solid ink block of text on the page, so a
+/// heading can't be taken for content. It belongs at the very top of a
+/// [SliverSection].
 class SectionHead extends StatelessWidget {
   /// Creates a section head.
   const SectionHead(
@@ -50,33 +94,48 @@ class SectionHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = context.type;
     final margin = Gap.margin(context);
+    final palette = context.palette;
     final heading = Semantics(
       header: true,
-      child: Text(title, style: type.headline),
+      child: ColoredBox(
+        color: palette.ink,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.sm, Gap.xs, Gap.sm, Gap.xs),
+          child: Text(title, style: type.title.tint(palette.paper)),
+        ),
+      ),
     );
     final action = onAction == null
         ? null
         : TextAction(label: actionLabel ?? '', onTap: onAction!);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(margin, 0, margin, Gap.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (action == null || context.largeText)
-            heading
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Expanded(child: heading),
-                action,
-              ],
-            ),
-          if (note case final note?)
-            Text(note, style: type.label.tint(context.palette.quiet)),
-          if (action != null && context.largeText) action,
-        ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: palette.ink, width: 2)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(margin, 0, margin, Gap.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (action == null || context.largeText)
+              heading
+            else
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(child: heading),
+                  const SizedBox(width: Gap.md),
+                  action,
+                ],
+              ),
+            if (note case final note?)
+              Padding(
+                padding: const EdgeInsets.only(top: Gap.sm),
+                child: Text(note, style: type.label.tint(palette.quiet)),
+              ),
+            if (action != null && context.largeText) action,
+          ],
+        ),
       ),
     );
   }
@@ -326,15 +385,11 @@ class Byline extends StatelessWidget {
 class WhyWePickedIt extends StatelessWidget {
   /// Creates the reason.
   const WhyWePickedIt({
-    required this.heading,
     required this.reason,
     required this.name,
     required this.basis,
     super.key,
   });
-
-  /// "Why we picked it", in the reader's language.
-  final String heading;
 
   /// The reason, in the curator's words.
   final String reason;
@@ -351,11 +406,6 @@ class WhyWePickedIt extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(heading, style: type.label.tint(context.palette.quiet)),
-        ),
-        const SizedBox(height: Gap.xs),
         Text(
           reason,
           style: type.headline.copyWith(
