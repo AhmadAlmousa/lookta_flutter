@@ -1409,11 +1409,12 @@ failure; it now opens the screen that reads the table it counts.
   alert that was expected, from the old baseline.
 - The UAE now shows free shipping, 8 to 15 days.
 - AliExpress sometimes refuses a freight quote with a limit on that one product.
-  It is now retried once, like any other limit. 144 Deno tests pass.
+  It is now retried once, like any other limit. 144 Deno tests pass. Deployed to
+  the nine functions that share the file, and all nine match the repository.
+- Three fresh quotes afterwards, two for Saudi Arabia and one for the UAE, all
+  showed free shipping.
 
 Outstanding:
-- **The retry is not deployed.** Nine functions share the changed file. Until
-  then a refused quote shows no fee for up to an hour.
 - `ali-orders` has not been run in production.
 
 **1 January 2027 — the AliExpress callback address answers**
