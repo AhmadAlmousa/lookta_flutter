@@ -1,4 +1,13 @@
-import { authorizationCodeFrom, grantFromTokenReply } from "./aliexpress_ds.ts";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import {
+  authorizationCodeFrom,
+  grantFromTokenReply,
+  readDsProduct,
+} from "./aliexpress_ds.ts";
+import type { Database } from "./database.types.ts";
+import { stubEnvironment } from "./env.ts";
+import product from "./fixtures/ds_product.json" with { type: "json" };
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   const left = JSON.stringify(actual);
@@ -84,4 +93,67 @@ Deno.test("an unparseable paste is handed on rather than swallowed", () => {
   // Better for AliExpress to refuse a wrong code with its own message than for
   // this to guess and report nothing.
   assertEqual(authorizationCodeFrom("https://"), "https://", "unparseable");
+});
+
+/// Reads one product against a stored grant that is about to lapse, with the
+/// refresh refused, and returns the token each business call was signed with.
+///
+/// `stored` is what `read_provider_grant` answers, first and then afterwards.
+async function tokensUsed(stored: [string, string]): Promise<string[]> {
+  const soon = new Date(Date.now() + 60_000).toISOString();
+  let reads = 0;
+  const client = {
+    rpc: () => {
+      const token = stored[Math.min(reads, 1)];
+      reads += 1;
+      return Promise.resolve({
+        data: {
+          tokens: { access_token: token, refresh_token: `refresh-${token}` },
+          access_expires_at: soon,
+          refresh_expires_at: soon,
+        },
+        error: null,
+      });
+    },
+  } as unknown as SupabaseClient<Database>;
+
+  const restore = stubEnvironment({
+    ALIEXPRESS_DS_APP_KEY: "123",
+    ALIEXPRESS_DS_APP_SECRET: "secret",
+  });
+  const originalFetch = globalThis.fetch;
+  const used: string[] = [];
+  globalThis.fetch = (input, init) => {
+    if (String(input).includes("/auth/token/refresh")) {
+      return Promise.resolve(
+        Response.json({ code: "IllegalRefreshToken", message: "spent" }),
+      );
+    }
+    const sent = init?.body as URLSearchParams;
+    used.push(sent.get("access_token") ?? "none");
+    if (sent.get("remove_personal_benefit") !== "true") {
+      throw new Error("a published price must not include personal offers");
+    }
+    return Promise.resolve(Response.json(product.simplified));
+  };
+  try {
+    await readDsProduct(client, {
+      productId: "1",
+      country: "SA",
+      currency: "USD",
+      language: "EN",
+    });
+    return used;
+  } finally {
+    globalThis.fetch = originalFetch;
+    restore();
+  }
+}
+
+Deno.test("losing a refresh race uses the grant the winner stored", async () => {
+  assertEqual(await tokensUsed(["old", "new"]), ["new"], "token");
+});
+
+Deno.test("a failed refresh still serves the token that has time left", async () => {
+  assertEqual(await tokensUsed(["old", "old"]), ["old"], "token");
 });

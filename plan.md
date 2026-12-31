@@ -1399,6 +1399,19 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**1 January 2027 — a connection that says it is dead (`P0.13`)**
+
+- The Dropshipping connection expired on 21 August 2026. The last notice went out
+  that day, and shipping stayed blank for four months in silence. Migration
+  `20270101090000` repeats the expired notice every week until somebody
+  reconnects. Checked in a rolled-back transaction: one notice, no duplicate,
+  one more a week later, none once renewed.
+- When two requests refresh the connection together, the one that loses now uses
+  what the winner stored instead of failing.
+- `ali-refresh-variants` says what went wrong. It used to tell the curator to
+  reconnect even when AliExpress had only refused the product.
+- 128 Deno tests pass. The migration is not applied yet.
+
 **1 January 2027 — order and product sync that are safe to press (`P0.12`)**
 
 Neither job had ever run in production. Both would have done damage the first

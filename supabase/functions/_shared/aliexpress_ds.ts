@@ -7,6 +7,7 @@ import {
   signed,
 } from "./aliexpress_gateway.ts";
 import type { Database } from "./database.types.ts";
+import { readEnv } from "./env.ts";
 import { HttpError } from "./http.ts";
 
 /// The AliExpress Dropshipping application.
@@ -34,14 +35,14 @@ interface Grant {
 
 function gatewayOrigin(): string {
   return approvedGateway(
-    Deno.env.get("ALIEXPRESS_API_ENDPOINT") ??
+    readEnv("ALIEXPRESS_API_ENDPOINT") ??
       "https://api-sg.aliexpress.com/sync",
   ).origin;
 }
 
 function credentials(): { appKey: string; appSecret: string } {
-  const appKey = Deno.env.get("ALIEXPRESS_DS_APP_KEY");
-  const appSecret = Deno.env.get("ALIEXPRESS_DS_APP_SECRET");
+  const appKey = readEnv("ALIEXPRESS_DS_APP_KEY");
+  const appSecret = readEnv("ALIEXPRESS_DS_APP_SECRET");
   if (!appKey || !appSecret) {
     throw new HttpError(
       503,
@@ -197,7 +198,7 @@ async function storeGrant(
 /// browser. The secret stays here.
 export function authorizationUrl(): string {
   const { appKey } = credentials();
-  const redirect = Deno.env.get("ALIEXPRESS_DS_REDIRECT_URI");
+  const redirect = readEnv("ALIEXPRESS_DS_REDIRECT_URI");
   const url = new URL("https://api-sg.aliexpress.com/oauth/authorize");
   url.searchParams.set("response_type", "code");
   url.searchParams.set("client_id", appKey);
@@ -307,6 +308,14 @@ async function usableToken(
     const refreshed = await storeGrant(client, reply);
     return refreshed.accessToken;
   } catch (error) {
+    // Two requests can reach the margin together, and the refresh token the
+    // first one spends is the one the second is holding. Losing that race is
+    // not a failure: the winner has stored a grant that works.
+    const stored = await loadGrant(client);
+    if (stored !== null && stored.accessToken !== grant.accessToken) {
+      return stored.accessToken;
+    }
+
     // A refresh that fails while the current token is still valid is not worth
     // failing the caller over — the alert processor will raise it, and the
     // margin exists precisely so there is time left to serve.

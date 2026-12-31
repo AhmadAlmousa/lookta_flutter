@@ -3523,7 +3523,9 @@ $$;
 -- nothing said so, and every price rendered null for four days. A dead
 -- provider grant is that same failure, so it gets the alert that incident
 -- should have had. Deduplicated on the expiry itself, so an approaching
--- deadline is announced once and a renewed grant announces again.
+-- deadline is announced once and a renewed grant announces again. Once it has
+-- expired the notice repeats every week, because a connection that stays dead
+-- is worth more than the one reminder it got on the first day.
 create or replace function public.process_provider_grant_alerts()
 returns integer
 language plpgsql
@@ -3556,7 +3558,11 @@ begin
         when config.refresh_expires_at < now() + interval '6 hours'
           then 'urgent'
         else 'soon'
-      end as stage
+      end as stage,
+      -- Whole weeks since the expiry; zero or less until the first has passed.
+      floor(
+        extract(epoch from now() - config.refresh_expires_at) / 604800
+      )::integer as weeks_expired
     from private.provider_configs config
     where config.is_enabled
       and config.vault_secret_id is not null
@@ -3579,7 +3585,11 @@ begin
     select
       administrator.id,
       'provider_grant:' || staged.provider_kind || ':' || staged.stage || ':'
-        || extract(epoch from staged.refresh_expires_at)::bigint,
+        || extract(epoch from staged.refresh_expires_at)::bigint
+        || case
+          when staged.weeks_expired > 0 then ':week-' || staged.weeks_expired
+          else ''
+        end,
       'provider_grant',
       staged.provider_name,
       case staged.stage

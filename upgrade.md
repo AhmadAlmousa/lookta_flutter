@@ -1156,7 +1156,7 @@ owner has not started (1 January 2027).
 - [x] **P0.11** What shoppers see: real option names, a trustworthy shipping fee,
       "not sold here", and no fault cached as an answer.
 - [x] **P0.12** Order and product sync that are safe to run by hand.
-- [ ] **P0.13** The Dropshipping connection: no lost refresh, and a reminder that
+- [x] **P0.13** The Dropshipping connection: no lost refresh, and a reminder that
       repeats while it is dead.
 - [ ] **P0.14** Deploy all of it, and confirm the hosted functions match the
       repository.
