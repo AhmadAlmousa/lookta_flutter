@@ -1,4 +1,4 @@
-import { findProviderValue } from "./aliexpress.ts";
+import { findProviderValue, listFrom } from "./aliexpress_gateway.ts";
 
 /// One purchasable option, shaped for `create_product_draft`'s `p_variants`.
 ///
@@ -77,23 +77,6 @@ function httpsFrom(value: unknown): string | null {
   // The provider returns protocol-relative URLs in some multimedia fields.
   const normalized = text.startsWith("//") ? `https:${text}` : text;
   return normalized.startsWith("https://") ? normalized : null;
-}
-
-/// Unwraps the provider's one-key list wrappers.
-///
-/// AliExpress wraps every array in an object named after the singular element
-/// type — `{ ae_item_sku_info_d_t_o: [...] }` — and the exact name varies by
-/// endpoint and has changed before. Taking whichever value is an array avoids
-/// hardcoding a spelling that a later gateway version renames.
-function listFrom(value: unknown): unknown[] {
-  if (Array.isArray(value)) return value;
-  if (value && typeof value === "object") {
-    const nested = Object.values(value as Record<string, unknown>).find(
-      Array.isArray,
-    );
-    if (nested) return nested;
-  }
-  return [];
 }
 
 /// Builds the label a curator sees for one option.

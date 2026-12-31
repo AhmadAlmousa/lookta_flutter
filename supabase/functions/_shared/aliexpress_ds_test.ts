@@ -1,9 +1,4 @@
-import {
-  authorizationCodeFrom,
-  grantFromTokenReply,
-  isCountryRefusal,
-  signatureBase,
-} from "./aliexpress_ds.ts";
+import { authorizationCodeFrom, grantFromTokenReply } from "./aliexpress_ds.ts";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   const left = JSON.stringify(actual);
@@ -12,38 +7,6 @@ function assertEqual(actual: unknown, expected: unknown, label: string): void {
     throw new Error(`${label}: expected ${right}, got ${left}`);
   }
 }
-
-// The difference between the two interface families is the whole reason this
-// signer exists separately from the affiliate one, so it is what gets tested.
-Deno.test("a business call sorts its parameters and prefixes nothing", () => {
-  const base = signatureBase({
-    method: "aliexpress.ds.product.get",
-    app_key: "123",
-    product_id: "999",
-    sign: "ignored",
-  });
-  assertEqual(
-    base,
-    "app_key123methodaliexpress.ds.product.getproduct_id999",
-    "business base",
-  );
-});
-
-Deno.test("a system call prepends its API path", () => {
-  const base = signatureBase(
-    { app_key: "123", refresh_token: "abc" },
-    "/auth/token/refresh",
-  );
-  assertEqual(base, "/auth/token/refreshapp_key123refresh_tokenabc", "base");
-});
-
-Deno.test("empty values are left out of the signature", () => {
-  assertEqual(
-    signatureBase({ app_key: "1", target_language: "" }),
-    "app_key1",
-    "base",
-  );
-});
 
 Deno.test("a token reply prefers absolute expiry over relative", () => {
   const grant = grantFromTokenReply({
@@ -95,17 +58,6 @@ Deno.test("a reply without both tokens is refused", () => {
     raised = true;
   }
   assertEqual(raised, true, "refusal");
-});
-
-Deno.test("only a country refusal reads as an answer about the product", () => {
-  assertEqual(
-    isCountryRefusal("Item is not allowed to this country"),
-    true,
-    "documented refusal",
-  );
-  assertEqual(isCountryRefusal("ITEM_ID_NOT_FOUND"), true, "missing item");
-  assertEqual(isCountryRefusal("System Error"), false, "outage");
-  assertEqual(isCountryRefusal("InsufficientPermission"), false, "permission");
 });
 
 Deno.test("a pasted redirect URL yields its code, not the whole address", () => {

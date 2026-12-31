@@ -1,4 +1,4 @@
-import { findProviderValue } from "../_shared/aliexpress.ts";
+import { findProviderValue } from "../_shared/aliexpress_gateway.ts";
 
 interface LiveMarket {
   price_amount: number | null;

@@ -1147,6 +1147,20 @@ uses, and 8 tests fail on it.
       in profile mode, on one mid-range and one flagship phone: cold start,
       frames, memory, download size. These are the numbers to beat.
 
+`P0.10` to `P0.14` make the AliExpress code match the official SDK and docs. They
+stay in today's Edge Functions and SQL. Nothing in them waits for Go, which the
+owner has not started (1 January 2027).
+
+- [x] **P0.10** One AliExpress client that behaves like the SDK: signing, reply
+      shape, every form of refusal, and one retry when throttled.
+- [ ] **P0.11** What shoppers see: real option names, a trustworthy shipping fee,
+      "not sold here", and no fault cached as an answer.
+- [ ] **P0.12** Order and product sync that are safe to run by hand.
+- [ ] **P0.13** The Dropshipping connection: no lost refresh, and a reminder that
+      repeats while it is dead.
+- [ ] **P0.14** Deploy all of it, and confirm the hosted functions match the
+      repository.
+
 **Gate:** `dart analyze --fatal-infos` and `flutter test` pass on 3.50.3. With
 the network off, a configured build shows an error state and no demo content.
 `docs/baseline.md` holds the measurements and the hosted inventory.
@@ -1453,7 +1467,7 @@ data should live. Move after a few minor versions.
 | Which Dart generator handles Huma's output correctly? | P3.4 |
 | Does the web catalogue run unchanged on Workers? | P3.8 |
 | Link-minting quota for the whole catalogue and all countries | P4.3 |
-| Does the current key allow the order feed? | P4.7 |
+| ~~Does the current key allow the order feed?~~ Yes. It answered "The result is empty" on 1 January 2027, not a permission refusal | Settled |
 | Does a marker on a link come back on an order? | P4.8 |
 | Does `croppy` work in a browser build? | P5.1 |
 | Which transcription service handles Gulf Arabic well? | P5.5 |

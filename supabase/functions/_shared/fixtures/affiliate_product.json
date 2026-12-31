@@ -1,0 +1,149 @@
+{
+  "source": "Captured from aliexpress.affiliate.productdetail.get on 1 January 2027. Request ids and links are replaced.",
+  "simplified": {
+    "resp_result": {
+      "result": {
+        "current_record_count": 1,
+        "products": [
+          {
+            "app_sale_price": "46.17",
+            "original_price": "124.98",
+            "product_small_image_urls": [
+              "https://ae-pic-a1.aliexpress-media.com/kf/S7c8de48550264d06b6d0be2574191da1K.jpg",
+              "https://ae-pic-a1.aliexpress-media.com/kf/S76b7b63d55914648a6a7f4df714e045fD.png"
+            ],
+            "second_level_category_name": "Portable Audio & Video",
+            "target_sale_price": "46.17",
+            "second_level_category_id": 100000306,
+            "discount": "63%",
+            "product_main_image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S7c8de48550264d06b6d0be2574191da1K.jpg",
+            "first_level_category_id": 44,
+            "target_sale_price_currency": "USD",
+            "target_app_sale_price_currency": "USD",
+            "tax_rate": "0.00",
+            "original_price_currency": "USD",
+            "target_original_price_currency": "USD",
+            "product_id": 1005009870146739,
+            "target_original_price": "124.98",
+            "first_level_category_name": "Consumer Electronics",
+            "promotion_link": "https://s.click.aliexpress.com/s/example",
+            "sku_id": 12000050505521590,
+            "evaluate_rate": "96.3%",
+            "shop_name": "Edifier Official Store",
+            "sale_price": "46.17",
+            "product_title": "Edifier W820NB Plus(2025 Ver.) ANC Wireless Headphone Bluetooth 6.1 Over-ear Headset -49dB Noise Canelling Earphone Hi-Res Audio",
+            "hot_product_commission_rate": "0.0%",
+            "shop_id": 3240092,
+            "app_sale_price_currency": "USD",
+            "sale_price_currency": "USD",
+            "lastest_volume": 1197,
+            "target_app_sale_price": "46.17",
+            "commission_rate": "7.0%"
+          }
+        ]
+      },
+      "resp_code": 200
+    },
+    "request_id": "21410a0017987523500000000"
+  },
+  "wrapped": {
+    "aliexpress_affiliate_productdetail_get_response": {
+      "resp_result": {
+        "result": {
+          "current_record_count": 1,
+          "products": {
+            "product": [
+              {
+                "app_sale_price": "46.17",
+                "original_price": "124.98",
+                "product_small_image_urls": {
+                  "string": [
+                    "https://ae-pic-a1.aliexpress-media.com/kf/S7c8de48550264d06b6d0be2574191da1K.jpg",
+                    "https://ae-pic-a1.aliexpress-media.com/kf/S76b7b63d55914648a6a7f4df714e045fD.png"
+                  ]
+                },
+                "second_level_category_name": "Portable Audio & Video",
+                "target_sale_price": "46.17",
+                "second_level_category_id": 100000306,
+                "discount": "63%",
+                "product_main_image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S7c8de48550264d06b6d0be2574191da1K.jpg",
+                "first_level_category_id": 44,
+                "target_sale_price_currency": "USD",
+                "target_app_sale_price_currency": "USD",
+                "tax_rate": "0.00",
+                "original_price_currency": "USD",
+                "target_original_price_currency": "USD",
+                "product_id": 1005009870146739,
+                "target_original_price": "124.98",
+                "first_level_category_name": "Consumer Electronics",
+                "promotion_link": "https://s.click.aliexpress.com/s/example",
+                "sku_id": 12000050505521590,
+                "evaluate_rate": "96.3%",
+                "shop_name": "Edifier Official Store",
+                "sale_price": "46.17",
+                "product_title": "Edifier W820NB Plus(2025 Ver.) ANC Wireless Headphone Bluetooth 6.1 Over-ear Headset -49dB Noise Canelling Earphone Hi-Res Audio",
+                "hot_product_commission_rate": "0.0%",
+                "shop_id": 3240092,
+                "app_sale_price_currency": "USD",
+                "sale_price_currency": "USD",
+                "lastest_volume": 1197,
+                "target_app_sale_price": "46.17",
+                "commission_rate": "7.0%"
+              }
+            ]
+          }
+        },
+        "resp_code": 200
+      },
+      "request_id": "21410a0017987523500000000"
+    }
+  },
+  "emptySimplified": {
+    "resp_result": {
+      "result": {
+        "current_record_count": 0,
+        "products": []
+      },
+      "resp_code": 200
+    },
+    "request_id": "21410a0017987523500000000"
+  },
+  "emptyWrapped": {
+    "aliexpress_affiliate_productdetail_get_response": {
+      "resp_result": {
+        "result": {
+          "current_record_count": 0,
+          "products": {}
+        },
+        "resp_code": 200
+      },
+      "request_id": "21410a0017987523500000000"
+    }
+  },
+  "malformedSimplified": {
+    "resp_result": {},
+    "request_id": "21410a0017987523500000000"
+  },
+  "malformedWrapped": {
+    "aliexpress_affiliate_productdetail_get_response": {
+      "resp_result": {},
+      "request_id": "21410a0017987523500000000"
+    }
+  },
+  "throttled": {
+    "error_response": {
+      "type": "ISV",
+      "code": "ApiCallLimit",
+      "msg": "Api access frequency exceeds the limit. this ban will last 1 seconds",
+      "request_id": "212a73a517987523647433548"
+    }
+  },
+  "unknownMethod": {
+    "error_response": {
+      "type": "ISV",
+      "code": "InvalidApiPath",
+      "msg": "The specified API Path is invalid",
+      "request_id": "21410a0017987523500000000"
+    }
+  }
+}

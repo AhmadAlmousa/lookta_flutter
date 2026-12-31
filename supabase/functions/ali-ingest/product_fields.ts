@@ -1,4 +1,4 @@
-import { findProviderValue } from "../_shared/aliexpress.ts";
+import { findProviderValue } from "../_shared/aliexpress_gateway.ts";
 
 /// Reads up to [maximum] HTTPS image URLs from the provider's image list.
 export function boundedStrings(value: unknown, maximum: number): string[] {

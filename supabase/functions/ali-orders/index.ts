@@ -2,10 +2,8 @@ import { withSupabase } from "@supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Json } from "../_shared/database.types.ts";
-import {
-  findProviderValue,
-  signedAliExpressRequest,
-} from "../_shared/aliexpress.ts";
+import { signedAliExpressRequest } from "../_shared/aliexpress.ts";
+import { findProviderValue, listFrom } from "../_shared/aliexpress_gateway.ts";
 import {
   errorResponse,
   noStore,
@@ -75,28 +73,6 @@ function laTimeString(date: Date): string {
   return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${
     get("minute")
   }:${get("second")}`;
-}
-
-/// Retries a provider call with linear backoff (4 attempts, 1.2s × attempt),
-/// per the behavioural spec. `signedAliExpressRequest` reports every provider
-/// refusal — rate limits included — as the same `provider_error`, so any
-/// failure is retried rather than only a rate-limit-specific one.
-async function callWithBackoff(
-  method: string,
-  parameters: Record<string, string>,
-): Promise<Record<string, unknown>> {
-  const attempts = 4;
-  let lastError: unknown;
-  for (let attempt = 1; attempt <= attempts; attempt += 1) {
-    try {
-      return await signedAliExpressRequest(method, parameters);
-    } catch (error) {
-      lastError = error;
-      if (attempt === attempts) break;
-      await new Promise((resolve) => setTimeout(resolve, 1_200 * attempt));
-    }
-  }
-  throw lastError;
 }
 
 /// Rolling backfill window used when a stream has no cursor yet, and always
@@ -219,12 +195,11 @@ async function syncStream(
     };
     if (cursor) parameters.start_query_index_id = cursor;
 
-    const providerResult = await callWithBackoff(
+    const providerResult = await signedAliExpressRequest(
       "aliexpress.affiliate.order.listbyindex",
       parameters,
     );
-    const ordersRaw = findProviderValue(providerResult, ["orders"]);
-    const list = Array.isArray(ordersRaw) ? ordersRaw : [];
+    const list = listFrom(findProviderValue(providerResult, ["orders"]));
 
     for (const raw of list) {
       counts.scanned += 1;

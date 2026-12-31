@@ -2,10 +2,8 @@ import { withSupabase } from "@supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Json } from "../_shared/database.types.ts";
-import {
-  findProviderValue,
-  signedAliExpressRequest,
-} from "../_shared/aliexpress.ts";
+import { signedAliExpressRequest } from "../_shared/aliexpress.ts";
+import { findProviderValue, listFrom } from "../_shared/aliexpress_gateway.ts";
 import { readLogistics } from "../_shared/ds_logistics.ts";
 import {
   errorResponse,
@@ -67,21 +65,10 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 }
 
 /// Pulls the product list out of a `productdetail.get` reply.
-///
-/// The gateway has shipped both `products: [...]` and
-/// `products: { product: [...] }` for this method (`ali-discover` documents
-/// the same inconsistency for its own call), so both shapes are read.
 function productRecordsFrom(
   result: Record<string, unknown>,
 ): Record<string, unknown>[] {
-  const products = findProviderValue(result, ["products"]);
-  const list = Array.isArray(products)
-    ? products
-    : products && typeof products === "object"
-    ? (products as Record<string, unknown>)["product"]
-    : undefined;
-  if (!Array.isArray(list)) return [];
-  return list.filter(
+  return listFrom(findProviderValue(result, ["products"])).filter(
     (item): item is Record<string, unknown> =>
       Boolean(item) && typeof item === "object",
   );

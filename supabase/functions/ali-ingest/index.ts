@@ -3,12 +3,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "../_shared/database.types.ts";
 import {
-  findProviderValue,
   productIdFromUrl,
   resolveAliExpressUrl,
   signedAliExpressRequest,
 } from "../_shared/aliexpress.ts";
-import { callDs, DsUnavailable } from "../_shared/aliexpress_ds.ts";
+import {
+  findProviderValue,
+  ProviderRefusal,
+} from "../_shared/aliexpress_gateway.ts";
+import { callDs } from "../_shared/aliexpress_ds.ts";
 import {
   type DsCatalog,
   noDsCatalog,
@@ -98,7 +101,8 @@ async function dsCatalog(
     }
     return catalog;
   } catch (error) {
-    if (!(error instanceof DsUnavailable)) {
+    // The gateway has already logged a refusal, with its request id.
+    if (!(error instanceof ProviderRefusal)) {
       console.error("Dropshipping catalogue read failed", error);
     }
     return noDsCatalog;

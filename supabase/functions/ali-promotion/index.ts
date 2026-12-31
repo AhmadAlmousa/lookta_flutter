@@ -1,10 +1,8 @@
 import { withSupabase } from "@supabase/server";
 
 import type { Database, Json } from "../_shared/database.types.ts";
-import {
-  providerPayload,
-  signedAliExpressRequest,
-} from "../_shared/aliexpress.ts";
+import { signedAliExpressRequest } from "../_shared/aliexpress.ts";
+import { listFrom, providerPayload } from "../_shared/aliexpress_gateway.ts";
 import {
   errorResponse,
   HttpError,
@@ -99,8 +97,9 @@ function effectiveDates(
 function normalizeOffers(result: Record<string, unknown>): Offer[] {
   const outer = providerPayload(result)["result"];
   if (!outer || typeof outer !== "object") return [];
-  const groups = (outer as Record<string, unknown>)["promotion_results"];
-  if (!Array.isArray(groups)) return [];
+  const groups = listFrom(
+    (outer as Record<string, unknown>)["promotion_results"],
+  );
 
   const offers: Offer[] = [];
   for (const group of groups.slice(0, maximumProducts)) {
@@ -108,8 +107,7 @@ function normalizeOffers(result: Record<string, unknown>): Offer[] {
     const record = group as Record<string, unknown>;
     const sourceProductId = stringFrom(record["product_id"]);
     if (!sourceProductId) continue;
-    const promotions = record["promotions"];
-    if (!Array.isArray(promotions)) continue;
+    const promotions = listFrom(record["promotions"]);
 
     for (const promotion of promotions.slice(0, maximumOffersPerProduct * 2)) {
       if (!promotion || typeof promotion !== "object") continue;

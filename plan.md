@@ -1399,6 +1399,30 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**1 January 2027 — the AliExpress code follows the official SDK (`P0.10`)**
+
+A review of the backend against `aliexpress_open_platform_reference/` found that
+signing was right and reading replies was not.
+
+- `_shared/aliexpress_gateway.ts` is now the only place that signs, posts and
+  reads a refusal. Both applications use it.
+- Every call sends `simplify=true`, as the SDK does, so lists arrive as the plain
+  arrays the docs show. That was the reason for "the gateway ships both shapes".
+  It also removes the `<method>_response` envelope, which the docs do not say.
+- A refusal is read wherever the reply puts it, and logged with its
+  `request_id`. Only a throttled call is retried, once, after one to two seconds.
+- Real read-only affiliate calls, answered and refused, became fixtures in
+  `_shared/fixtures/`. The Dropshipping refusals and the order record are the
+  documented samples, because neither can be called for real yet. A malformed request answers
+  `resp_result: {}`, which used to read as "product unavailable". Four quick
+  calls in a row were enough to be throttled.
+- **The key can read the order feed.** It answered "The result is empty".
+- **An import records the wrong baseline price.** The same product at the same
+  moment was 46.17 USD for Saudi Arabia and 51.24 USD with no country, and
+  `ali-ingest` sends no country. `P0.12` fixes it.
+- 104 tests pass in the six folders that hold AliExpress tests; type checks,
+  formatting and lint are clean. Not deployed yet.
+
 **31 December 2026 — Explore, Saved, You, boards and Surprise Me (`P0.5`, `P2.4`, `P2.6`, `P2.7`)**
 
 - Flutter 3.50.3 is installed in `~/flutter-3.50.3`, beside 3.47.6, because

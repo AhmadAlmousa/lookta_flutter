@@ -1,10 +1,8 @@
 import { withSupabase } from "@supabase/server";
 
 import type { Database } from "../_shared/database.types.ts";
-import {
-  findProviderValue,
-  signedAliExpressRequest,
-} from "../_shared/aliexpress.ts";
+import { signedAliExpressRequest } from "../_shared/aliexpress.ts";
+import { findProviderValue } from "../_shared/aliexpress_gateway.ts";
 import {
   errorResponse,
   HttpError,

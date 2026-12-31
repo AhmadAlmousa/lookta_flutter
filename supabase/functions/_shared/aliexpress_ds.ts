@@ -1,5 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import {
+  approvedGateway,
+  callBusiness,
+  postForm,
+  signed,
+} from "./aliexpress_gateway.ts";
 import type { Database } from "./database.types.ts";
 import { HttpError } from "./http.ts";
 
@@ -11,11 +17,6 @@ import { HttpError } from "./http.ts";
 /// Dropshipping owns what a thing is. Nothing here may decide whether Lookta
 /// may promote a product.
 export const dsProviderKind = "aliexpress_ds";
-
-const gatewayHosts = new Set([
-  "api-sg.aliexpress.com",
-  "api.aliexpress.com",
-]);
 
 /// Refresh this far ahead of the stated expiry.
 ///
@@ -32,23 +33,10 @@ interface Grant {
 }
 
 function gatewayOrigin(): string {
-  const value = Deno.env.get("ALIEXPRESS_API_ENDPOINT") ??
-    "https://api-sg.aliexpress.com/sync";
-  const url = new URL(value);
-  if (
-    url.protocol !== "https:" ||
-    url.username ||
-    url.password ||
-    url.port ||
-    !gatewayHosts.has(url.hostname.toLowerCase())
-  ) {
-    throw new HttpError(
-      500,
-      "provider_misconfigured",
-      "The configured AliExpress API endpoint is not approved.",
-    );
-  }
-  return url.origin;
+  return approvedGateway(
+    Deno.env.get("ALIEXPRESS_API_ENDPOINT") ??
+      "https://api-sg.aliexpress.com/sync",
+  ).origin;
 }
 
 function credentials(): { appKey: string; appSecret: string } {
@@ -62,84 +50,6 @@ function credentials(): { appKey: string; appSecret: string } {
     );
   }
   return { appKey, appSecret };
-}
-
-async function hmacSha256Hex(secret: string, message: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(message),
-  );
-  return Array.from(new Uint8Array(signature))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase();
-}
-
-/// Builds the string the gateway signs.
-///
-/// The signature-algorithm guide states the one difference between the two
-/// interface families, and it is easy to miss because both otherwise look
-/// identical:
-///
-/// - a **business** interface (`aliexpress.*`) passes `method` as an ordinary
-///   sorted parameter and prefixes nothing;
-/// - a **system** interface (`/auth/token/create`, `/auth/token/refresh`)
-///   passes no `method` at all and **prepends its API path** to the
-///   concatenation.
-///
-/// Signing a token call the business way fails as an opaque signature
-/// rejection rather than as anything that names the cause, which is why this
-/// takes the path explicitly instead of inferring it.
-export function signatureBase(
-  parameters: Record<string, string>,
-  apiPath?: string,
-): string {
-  const sorted = Object.keys(parameters)
-    .filter((key) => key !== "sign" && parameters[key] !== "")
-    .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
-    .map((key) => `${key}${parameters[key]}`)
-    .join("");
-  return `${apiPath ?? ""}${sorted}`;
-}
-
-async function signed(
-  parameters: Record<string, string>,
-  appSecret: string,
-  apiPath?: string,
-): Promise<Record<string, string>> {
-  const signature = await hmacSha256Hex(
-    appSecret,
-    signatureBase(parameters, apiPath),
-  );
-  return { ...parameters, sign: signature };
-}
-
-async function postForm(
-  endpoint: string,
-  parameters: Record<string, string>,
-): Promise<Record<string, unknown>> {
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(parameters),
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!response.ok) {
-    throw new HttpError(502, "provider_error", "AliExpress rejected the call.");
-  }
-  const value: unknown = await response.json();
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new HttpError(502, "provider_error", "AliExpress returned no data.");
-  }
-  return value as Record<string, unknown>;
 }
 
 /// Calls a system interface: `/auth/token/create` or `/auth/token/refresh`.
@@ -407,26 +317,12 @@ async function usableToken(
   }
 }
 
-/// True when the provider is not selling this product to this destination.
-///
-/// Documented as a message rather than a code, so both the documented text and
-/// an unrecognised refusal on a known-good product have to be treated as an
-/// answer about the product. Everything else stays a provider fault, because
-/// reporting an outage as "not sold here" would quietly withdraw a catalogue.
-export function isCountryRefusal(message: string): boolean {
-  const normalized = message.toLowerCase();
-  return normalized.includes("not allowed to this country") ||
-    normalized.includes("item_id_not_found");
-}
-
-export class DsUnavailable extends Error {}
-
 /// Calls a Dropshipping business method with the stored grant.
 ///
 /// Returns `null` when there is no usable grant, which is what lets every
 /// caller degrade to its affiliate path instead of failing. Throws
-/// `DsUnavailable` when the provider answers that this product is not sold to
-/// this destination — an answer about the product, not a fault.
+/// `ProviderRefusal` otherwise, whose `kind` separates an answer about the
+/// product (`not_sold_here`, `not_found`) from a fault.
 export async function callDs(
   client: SupabaseClient<Database>,
   method: string,
@@ -436,29 +332,12 @@ export async function callDs(
   if (token === null) return null;
 
   const { appKey, appSecret } = credentials();
-  const body = await signed({
-    ...parameters,
-    access_token: token,
-    app_key: appKey,
+  return await callBusiness({
+    endpoint: `${gatewayOrigin()}/sync`,
+    appKey,
+    appSecret,
     method,
-    sign_method: "sha256",
-    timestamp: Date.now().toString(),
-  }, appSecret);
-
-  const result = await postForm(`${gatewayOrigin()}/sync`, body);
-
-  const failure = result["error_response"];
-  if (failure && typeof failure === "object") {
-    const detail = failure as Record<string, unknown>;
-    const message = typeof detail["msg"] === "string" ? detail["msg"] : "";
-    console.error(
-      "AliExpress refused the call",
-      method,
-      detail["code"],
-      message,
-    );
-    if (isCountryRefusal(message)) throw new DsUnavailable(message);
-    throw new HttpError(502, "provider_error", "AliExpress refused the call.");
-  }
-  return result;
+    parameters,
+    accessToken: token,
+  });
 }

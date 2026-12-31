@@ -1,4 +1,4 @@
-import { findProviderValue } from "../_shared/aliexpress.ts";
+import { findProviderValue } from "../_shared/aliexpress_gateway.ts";
 import { noDsCatalog, normalizeDsCatalog } from "../_shared/ds_catalog.ts";
 import {
   boundedStrings,

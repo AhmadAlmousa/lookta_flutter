@@ -1,0 +1,79 @@
+{
+  "source": "The published samples of aliexpress.ds.freight.query (developer guide, document 053). The guide prints them wrapped.",
+  "simplified": {
+    "result": {
+      "msg": "Call succeeds",
+      "code": 200,
+      "success": true,
+      "delivery_options": [
+        {
+          "code": "CAINIAO_STANDARD",
+          "shipping_fee_currency": "USD",
+          "free_shipping": false,
+          "mayHavePFS": false,
+          "guaranteed_delivery_days": "75",
+          "max_delivery_days": 34,
+          "tracking": true,
+          "shipping_fee_format": "US $172.71",
+          "delivery_date_desc": "Mar 08 - 25",
+          "company": "AliExpress standard shipping",
+          "ship_from_country": "CN",
+          "min_delivery_days": 17,
+          "available_stock": "182",
+          "ddpIncludeVATTax": "true",
+          "shipping_fee_cent": "172.71"
+        }
+      ]
+    },
+    "request_id": "2140d58917400193503907772"
+  },
+  "wrapped": {
+    "aliexpress_ds_freight_query_response": {
+      "result": {
+        "msg": "Call succeeds",
+        "code": 200,
+        "success": true,
+        "delivery_options": {
+          "delivery_option_d_t_o": [
+            {
+              "code": "CAINIAO_STANDARD",
+              "shipping_fee_currency": "USD",
+              "free_shipping": false,
+              "mayHavePFS": false,
+              "guaranteed_delivery_days": "75",
+              "max_delivery_days": 34,
+              "tracking": true,
+              "shipping_fee_format": "US $172.71",
+              "delivery_date_desc": "Mar 08 - 25",
+              "company": "AliExpress standard shipping",
+              "ship_from_country": "CN",
+              "min_delivery_days": 17,
+              "available_stock": "182",
+              "ddpIncludeVATTax": "true",
+              "shipping_fee_cent": "172.71"
+            }
+          ]
+        }
+      },
+      "request_id": "2140d58917400193503907772"
+    }
+  },
+  "undeliverable": {
+    "result": {
+      "msg": "DELIVERY_NOT_AVAILABLE_TO_YOUR_ADDRESS",
+      "code": 505,
+      "success": false
+    },
+    "request_id": "2101243217409851599735016"
+  },
+  "undeliverableWrapped": {
+    "aliexpress_ds_freight_query_response": {
+      "result": {
+        "msg": "DELIVERY_NOT_AVAILABLE_TO_YOUR_ADDRESS",
+        "code": 505,
+        "success": false
+      },
+      "request_id": "2101243217409851599735016"
+    }
+  }
+}

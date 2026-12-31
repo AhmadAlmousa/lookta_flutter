@@ -1,0 +1,83 @@
+{
+  "source": "The empty replies were captured from aliexpress.affiliate.order.listbyindex on 1 January 2027. No order exists yet, so the others are the documented sample in both shapes.",
+  "simplified": {
+    "resp_result": {
+      "resp_code": 200,
+      "resp_msg": "success",
+      "result": {
+        "max_query_index_id": "IDX2",
+        "min_query_index_id": "IDX1",
+        "current_record_count": 1,
+        "orders": [
+          {
+            "order_id": 3333333,
+            "sub_order_id": 222222,
+            "order_status": "Payment Completed",
+            "product_id": 22222223333,
+            "product_count": 2,
+            "ship_to_country": "SA",
+            "settled_currency": "USD",
+            "paid_amount": 1000,
+            "finished_amount": 1000,
+            "estimated_paid_commission": 1111,
+            "estimated_finished_commission": 1111,
+            "paid_time": "2019-08-15 00:00:00",
+            "tracking_id": "test",
+            "custom_parameters": "{\"af\":0,\"dp\":1111}"
+          }
+        ]
+      }
+    },
+    "request_id": "21410a0017987523500000000"
+  },
+  "wrapped": {
+    "aliexpress_affiliate_order_listbyindex_response": {
+      "resp_result": {
+        "resp_code": 200,
+        "resp_msg": "success",
+        "result": {
+          "max_query_index_id": "IDX2",
+          "min_query_index_id": "IDX1",
+          "current_record_count": 1,
+          "orders": {
+            "traffic_order_effect_d_t_o": [
+              {
+                "order_id": 3333333,
+                "sub_order_id": 222222,
+                "order_status": "Payment Completed",
+                "product_id": 22222223333,
+                "product_count": 2,
+                "ship_to_country": "SA",
+                "settled_currency": "USD",
+                "paid_amount": 1000,
+                "finished_amount": 1000,
+                "estimated_paid_commission": 1111,
+                "estimated_finished_commission": 1111,
+                "paid_time": "2019-08-15 00:00:00",
+                "tracking_id": "test",
+                "custom_parameters": "{\"af\":0,\"dp\":1111}"
+              }
+            ]
+          }
+        }
+      },
+      "request_id": "21410a0017987523500000000"
+    }
+  },
+  "emptySimplified": {
+    "resp_result": {
+      "resp_code": 405,
+      "resp_msg": "The result is empty"
+    },
+    "request_id": "21410a0017987523500000000"
+  },
+  "emptyWrapped": {
+    "aliexpress_affiliate_order_listbyindex_response": {
+      "resp_result": {
+        "resp_code": 405,
+        "resp_msg": "The result is empty"
+      },
+      "request_id": "21410a0017987523500000000"
+    }
+  }
+}

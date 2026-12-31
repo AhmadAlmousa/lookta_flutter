@@ -1,6 +1,7 @@
 import { withSupabase } from "@supabase/server";
 
-import { callDs, DsUnavailable } from "../_shared/aliexpress_ds.ts";
+import { callDs } from "../_shared/aliexpress_ds.ts";
+import { ProviderRefusal } from "../_shared/aliexpress_gateway.ts";
 import { normalizeDsCatalog } from "../_shared/ds_catalog.ts";
 import type { Database } from "../_shared/database.types.ts";
 import {
@@ -77,15 +78,32 @@ export default {
           },
         );
       } catch (error) {
-        if (error instanceof DsUnavailable) {
-          throw new HttpError(
-            503,
-            "provider_unavailable",
-            "The Dropshipping connection is not usable. Reconnect it on " +
-              "/admin/settings and try again.",
-          );
+        if (!(error instanceof ProviderRefusal)) throw error;
+        // Each refusal needs a different next step, and only a dead token is
+        // mended by reconnecting.
+        switch (error.kind) {
+          case "token":
+            throw new HttpError(
+              503,
+              "provider_unavailable",
+              "AliExpress did not accept the Dropshipping connection. " +
+                "Reconnect it on /admin/settings and try again.",
+            );
+          case "not_found":
+            throw new HttpError(
+              422,
+              "source_product_missing",
+              "AliExpress no longer lists this product.",
+            );
+          case "not_sold_here":
+            throw new HttpError(
+              422,
+              "source_product_not_sold_here",
+              "AliExpress does not sell this product to Saudi Arabia.",
+            );
+          default:
+            throw error;
         }
-        throw error;
       }
       if (reply === null) {
         throw new HttpError(

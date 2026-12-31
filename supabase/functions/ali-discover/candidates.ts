@@ -1,4 +1,4 @@
-import { findProviderValue } from "../_shared/aliexpress.ts";
+import { findProviderValue, listFrom } from "../_shared/aliexpress_gateway.ts";
 
 /// Countries where `relevant_market_commission_rate` supersedes
 /// `commission_rate`, per the provider's own field documentation.
@@ -80,13 +80,7 @@ export function normalizeCandidates(
   result: Record<string, unknown>,
   country: string,
 ): Candidate[] {
-  const products = findProviderValue(result, ["products"]);
-  const list = Array.isArray(products)
-    ? products
-    : products && typeof products === "object"
-    ? (products as Record<string, unknown>)["product"]
-    : undefined;
-  if (!Array.isArray(list)) return [];
+  const list = listFrom(findProviderValue(result, ["products"]));
 
   const candidates: Candidate[] = [];
   for (const entry of list.slice(0, pageSize)) {

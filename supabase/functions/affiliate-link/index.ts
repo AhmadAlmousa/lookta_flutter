@@ -3,9 +3,9 @@ import { withSupabase } from "@supabase/server";
 import type { Database } from "../_shared/database.types.ts";
 import {
   approvedDestination,
-  providerPayload,
   signedAliExpressRequest,
 } from "../_shared/aliexpress.ts";
+import { listFrom, providerPayload } from "../_shared/aliexpress_gateway.ts";
 import {
   errorResponse,
   HttpError,
@@ -25,22 +25,15 @@ import {
 /// Reads the documented `resp_result.result.promotion_links[].promotion_link`
 /// path of `aliexpress.affiliate.link.generate`.
 ///
-/// `promotion_links` is documented as an object array but some responses nest
-/// it one level deeper under a `promotion_link` key, so both shapes are read
-/// before falling back to the generic scan.
+/// A record whose link was refused carries a `message` in place of the link,
+/// so the list is searched rather than its first entry trusted.
 function promotionLink(result: Record<string, unknown>): string | undefined {
   const respResult = providerPayload(result)["resp_result"];
   if (!respResult || typeof respResult !== "object") return undefined;
   const inner = (respResult as Record<string, unknown>)["result"];
   if (!inner || typeof inner !== "object") return undefined;
 
-  const links = (inner as Record<string, unknown>)["promotion_links"];
-  const entries = Array.isArray(links)
-    ? links
-    : links && typeof links === "object"
-    ? (links as Record<string, unknown>)["promotion_link"]
-    : undefined;
-  const list = Array.isArray(entries) ? entries : [];
+  const list = listFrom((inner as Record<string, unknown>)["promotion_links"]);
   for (const entry of list.slice(0, 50)) {
     if (entry && typeof entry === "object") {
       const link = (entry as Record<string, unknown>)["promotion_link"];

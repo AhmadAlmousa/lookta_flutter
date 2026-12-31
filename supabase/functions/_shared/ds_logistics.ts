@@ -1,7 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { findProviderValue } from "./aliexpress.ts";
-import { callDs, DsUnavailable } from "./aliexpress_ds.ts";
+import { callDs } from "./aliexpress_ds.ts";
+import {
+  findProviderValue,
+  listFrom,
+  ProviderRefusal,
+} from "./aliexpress_gateway.ts";
 import type { Database } from "./database.types.ts";
 
 /// What the Dropshipping application can answer that the affiliate one cannot.
@@ -82,13 +86,7 @@ export function normalizeDsProduct(
 export function normalizeDsFreight(
   result: Record<string, unknown>,
 ): Logistics | null {
-  const options = findProviderValue(result, ["delivery_options"]);
-  const list = Array.isArray(options)
-    ? options
-    : options && typeof options === "object"
-    ? Object.values(options as Record<string, unknown>).find(Array.isArray) ??
-      []
-    : [];
+  const list = listFrom(findProviderValue(result, ["delivery_options"]));
 
   let best: Logistics | null = null;
   let bestFee = Number.POSITIVE_INFINITY;
@@ -124,6 +122,11 @@ export function normalizeDsFreight(
   return best;
 }
 
+/// Whether [error] is AliExpress saying it does not sell to this destination.
+function isNotSoldHere(error: unknown): boolean {
+  return error instanceof ProviderRefusal && error.kind === "not_sold_here";
+}
+
 /// Reads shipping and delivery for one product and destination.
 ///
 /// Every failure degrades instead of raising: no grant, a refused call, or a
@@ -152,7 +155,7 @@ export async function readLogistics(
     if (reply === null) return { logistics: noLogistics, isSoldHere: true };
     product = normalizeDsProduct(reply);
   } catch (error) {
-    if (error instanceof DsUnavailable) {
+    if (isNotSoldHere(error)) {
       return { logistics: noLogistics, isSoldHere: false };
     }
     console.error("Dropshipping product detail failed", error);
@@ -181,7 +184,7 @@ export async function readLogistics(
       isSoldHere: true,
     };
   } catch (error) {
-    if (error instanceof DsUnavailable) {
+    if (isNotSoldHere(error)) {
       return { logistics: noLogistics, isSoldHere: false };
     }
     // A product that cannot be quoted for freight still has a lead time, and

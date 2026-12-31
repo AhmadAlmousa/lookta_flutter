@@ -1,0 +1,250 @@
+{
+  "source": "The stored reply of aliexpress.ds.product.get for a live product, trimmed, with the first option set out of stock. Refusals are from the method's documented error table.",
+  "simplified": {
+    "rsp_code": 200,
+    "rsp_msg": "Call succeeds",
+    "request_id": "21410a0017987523500000000",
+    "result": {
+      "ae_item_base_info_dto": {
+        "subject": "Wireless Headphone",
+        "product_id": 1005009870146739,
+        "category_id": 63705,
+        "sales_count": "800+",
+        "currency_code": "USD",
+        "evaluation_count": "0",
+        "product_status_type": "onSelling",
+        "avg_evaluation_rating": "0.0"
+      },
+      "ae_item_sku_info_dtos": [
+        {
+          "sku_id": "12000050505521592",
+          "sku_attr": "14:173#Navy;200007763:201336100",
+          "sku_price": "124.98",
+          "currency_code": "USD",
+          "offer_sale_price": "71.24",
+          "price_include_tax": false,
+          "sku_available_stock": 0,
+          "ae_sku_property_dtos": [
+            {
+              "sku_image": "https://ae01.alicdn.com/kf/Navy.jpg",
+              "sku_property_id": 14,
+              "property_value_id": 173,
+              "sku_property_name": "Color",
+              "sku_property_value": "Blue",
+              "property_value_definition_name": "Navy"
+            },
+            {
+              "sku_property_id": 200007763,
+              "property_value_id": 201336100,
+              "sku_property_name": "Ships From",
+              "sku_property_value": "China Mainland"
+            }
+          ]
+        },
+        {
+          "sku_id": "12000050505521593",
+          "sku_attr": "14:175#Smoky Pink;200007763:201336100",
+          "sku_price": "124.98",
+          "currency_code": "USD",
+          "offer_sale_price": "71.24",
+          "price_include_tax": false,
+          "sku_available_stock": 4,
+          "ae_sku_property_dtos": [
+            {
+              "sku_image": "https://ae01.alicdn.com/kf/SmokyPink.jpg",
+              "sku_property_id": 14,
+              "property_value_id": 175,
+              "sku_property_name": "Color",
+              "sku_property_value": "green",
+              "property_value_definition_name": "Smoky Pink"
+            },
+            {
+              "sku_property_id": 200007763,
+              "property_value_id": 201336100,
+              "sku_property_name": "Ships From",
+              "sku_property_value": "China Mainland"
+            }
+          ]
+        },
+        {
+          "sku_id": "12000050505521590",
+          "sku_attr": "14:10#Dark Gray;200007763:201336100",
+          "sku_price": "124.98",
+          "currency_code": "USD",
+          "offer_sale_price": "71.24",
+          "price_include_tax": false,
+          "sku_available_stock": 29,
+          "ae_sku_property_dtos": [
+            {
+              "sku_image": "https://ae01.alicdn.com/kf/DarkGray.jpg",
+              "sku_property_id": 14,
+              "property_value_id": 10,
+              "sku_property_name": "Color",
+              "sku_property_value": "Red",
+              "property_value_definition_name": "Dark Gray"
+            },
+            {
+              "sku_property_id": 200007763,
+              "property_value_id": 201336100,
+              "sku_property_name": "Ships From",
+              "sku_property_value": "China Mainland"
+            }
+          ]
+        }
+      ],
+      "ae_item_properties": [
+        {
+          "attr_name": "Brand Name",
+          "attr_value": "Edifier",
+          "attr_name_id": 2
+        }
+      ],
+      "logistics_info_dto": {
+        "delivery_time": 7,
+        "ship_to_country": "SA"
+      },
+      "ae_store_info": {
+        "store_id": 3240092,
+        "store_name": "Example Store",
+        "store_country_code": "CN"
+      }
+    }
+  },
+  "wrapped": {
+    "aliexpress_ds_product_get_response": {
+      "rsp_code": 200,
+      "rsp_msg": "Call succeeds",
+      "request_id": "21410a0017987523500000000",
+      "result": {
+        "ae_item_base_info_dto": {
+          "subject": "Wireless Headphone",
+          "product_id": 1005009870146739,
+          "category_id": 63705,
+          "sales_count": "800+",
+          "currency_code": "USD",
+          "evaluation_count": "0",
+          "product_status_type": "onSelling",
+          "avg_evaluation_rating": "0.0"
+        },
+        "ae_item_sku_info_dtos": {
+          "ae_item_sku_info_d_t_o": [
+            {
+              "sku_id": "12000050505521592",
+              "sku_attr": "14:173#Navy;200007763:201336100",
+              "sku_price": "124.98",
+              "currency_code": "USD",
+              "offer_sale_price": "71.24",
+              "price_include_tax": false,
+              "sku_available_stock": 0,
+              "ae_sku_property_dtos": {
+                "ae_sku_property_d_t_o": [
+                  {
+                    "sku_image": "https://ae01.alicdn.com/kf/Navy.jpg",
+                    "sku_property_id": 14,
+                    "property_value_id": 173,
+                    "sku_property_name": "Color",
+                    "sku_property_value": "Blue",
+                    "property_value_definition_name": "Navy"
+                  },
+                  {
+                    "sku_property_id": 200007763,
+                    "property_value_id": 201336100,
+                    "sku_property_name": "Ships From",
+                    "sku_property_value": "China Mainland"
+                  }
+                ]
+              }
+            },
+            {
+              "sku_id": "12000050505521593",
+              "sku_attr": "14:175#Smoky Pink;200007763:201336100",
+              "sku_price": "124.98",
+              "currency_code": "USD",
+              "offer_sale_price": "71.24",
+              "price_include_tax": false,
+              "sku_available_stock": 4,
+              "ae_sku_property_dtos": {
+                "ae_sku_property_d_t_o": [
+                  {
+                    "sku_image": "https://ae01.alicdn.com/kf/SmokyPink.jpg",
+                    "sku_property_id": 14,
+                    "property_value_id": 175,
+                    "sku_property_name": "Color",
+                    "sku_property_value": "green",
+                    "property_value_definition_name": "Smoky Pink"
+                  },
+                  {
+                    "sku_property_id": 200007763,
+                    "property_value_id": 201336100,
+                    "sku_property_name": "Ships From",
+                    "sku_property_value": "China Mainland"
+                  }
+                ]
+              }
+            },
+            {
+              "sku_id": "12000050505521590",
+              "sku_attr": "14:10#Dark Gray;200007763:201336100",
+              "sku_price": "124.98",
+              "currency_code": "USD",
+              "offer_sale_price": "71.24",
+              "price_include_tax": false,
+              "sku_available_stock": 29,
+              "ae_sku_property_dtos": {
+                "ae_sku_property_d_t_o": [
+                  {
+                    "sku_image": "https://ae01.alicdn.com/kf/DarkGray.jpg",
+                    "sku_property_id": 14,
+                    "property_value_id": 10,
+                    "sku_property_name": "Color",
+                    "sku_property_value": "Red",
+                    "property_value_definition_name": "Dark Gray"
+                  },
+                  {
+                    "sku_property_id": 200007763,
+                    "property_value_id": 201336100,
+                    "sku_property_name": "Ships From",
+                    "sku_property_value": "China Mainland"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "ae_item_properties": {
+          "ae_item_property": [
+            {
+              "attr_name": "Brand Name",
+              "attr_value": "Edifier",
+              "attr_name_id": 2
+            }
+          ]
+        },
+        "logistics_info_dto": {
+          "delivery_time": 7,
+          "ship_to_country": "SA"
+        },
+        "ae_store_info": {
+          "store_id": 3240092,
+          "store_name": "Example Store",
+          "store_country_code": "CN"
+        }
+      }
+    }
+  },
+  "notSoldHere": {
+    "rsp_code": 602,
+    "rsp_msg": "Item is not allowed to this country",
+    "request_id": "21410a0017987523500000000"
+  },
+  "notFound": {
+    "rsp_code": 605,
+    "rsp_msg": "ITEM_ID_NOT_FOUND",
+    "request_id": "21410a0017987523500000000"
+  },
+  "systemError": {
+    "rsp_code": 404,
+    "rsp_msg": "System Error",
+    "request_id": "21410a0017987523500000000"
+  }
+}
