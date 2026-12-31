@@ -1,5 +1,4 @@
 import { withSupabase } from "@supabase/server";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "../_shared/database.types.ts";
 import { signedAliExpressRequest } from "../_shared/aliexpress.ts";
@@ -18,7 +17,12 @@ import {
   shopperCurrency,
 } from "../_shared/validation.ts";
 
-import { cacheLifetimeMs, normalizeMarket } from "./market.ts";
+import {
+  cacheLifetimeMs,
+  convert,
+  convertAmount,
+  normalizeMarket,
+} from "./market.ts";
 
 /// Currencies `aliexpress.affiliate.productdetail.get` can quote in.
 ///
@@ -67,34 +71,6 @@ const providerLanguages = new Set([
 /// the function at another method through a secret would produce silently
 /// wrong quotes rather than a rename that needs no deploy.
 const liveMethod = "aliexpress.affiliate.productdetail.get";
-
-function convert(value: number | null, rate: number): number | null {
-  return value === null ? null : Math.round(value * rate * 100) / 100;
-}
-
-/// Converts one amount, reporting null when no live rate exists.
-///
-/// Shipping arrives in the carrier's own currency, which is not necessarily the
-/// currency the price came back in, so it cannot ride the price conversion.
-/// A missing rate drops the figure rather than showing a number in a currency
-/// the page does not label.
-async function convertAmount(
-  client: SupabaseClient<Database>,
-  amount: number | null,
-  from: string | null,
-  to: string,
-): Promise<number | null> {
-  if (amount === null || from === null) return null;
-  if (from === to) return amount;
-  const { data } = await client
-    .from("fx_rates")
-    .select("rate")
-    .eq("base_currency", from)
-    .eq("quote_currency", to)
-    .gt("expires_at", new Date().toISOString())
-    .maybeSingle();
-  return data?.rate ? convert(amount, data.rate) : null;
-}
 
 export default {
   fetch: withSupabase<Database>(
@@ -192,10 +168,19 @@ export default {
           displayed = {
             ...displayed,
             shipping_amount: await convertAmount(
-              context.supabaseAdmin,
               logistics.shipping_amount,
               logistics.shipping_currency,
               displayed.currency_code,
+              async (from, to) => {
+                const { data } = await context.supabaseAdmin
+                  .from("fx_rates")
+                  .select("rate")
+                  .eq("base_currency", from)
+                  .eq("quote_currency", to)
+                  .gt("expires_at", new Date().toISOString())
+                  .maybeSingle();
+                return data?.rate ?? null;
+              },
             ),
             delivery_min_days: logistics.delivery_min_days,
             delivery_max_days: logistics.delivery_max_days,

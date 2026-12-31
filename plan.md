@@ -1399,6 +1399,22 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**1 January 2027 — shipping is back, checked in production**
+
+- The Dropshipping connection was restored. It lasts until 2 January 2027,
+  22:06 UTC, because the application is still in `test` status.
+- Saudi Arabia shows free shipping, 8 to 16 days, from China. The first live
+  quotes showed no fee at all: a free option comes with no currency we could
+  convert, and `ali-live` dropped any amount like that. Zero now needs no
+  currency. Fixed and deployed.
+- AliExpress says it does not deliver this product to Qatar or Kuwait, and the
+  page now says so. Bahrain got the same answer from `ali-live`.
+- 144 Deno tests pass.
+
+Outstanding:
+- Option names are still the old ones until the options are refreshed.
+- A paid shipping fee has not been seen live yet, only a free one.
+
 **1 January 2027 — the new AliExpress code against the real gateway (`P0.14`)**
 
 - Run from this machine with the affiliate key: a live quote, a three-product
@@ -1418,8 +1434,6 @@ failure; it now opens the screen that reads the table it counts.
 Outstanding:
 - `ali-sync` and `ali-orders` have not been run in production. They need an
   administrator's session.
-- Options, shipping and "not sold here" cannot be checked for real until the
-  Dropshipping connection is restored.
 
 **1 January 2027 — a connection that says it is dead (`P0.13`)**
 

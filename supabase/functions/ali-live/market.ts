@@ -93,3 +93,32 @@ export function cacheLifetimeMs(
   const isComplete = !market.is_available || market.shipping_amount !== null;
   return isComplete ? 24 * hourMs : hourMs;
 }
+
+/// Converts an amount at [rate], to the cent.
+export function convert(value: number | null, rate: number): number | null {
+  return value === null ? null : Math.round(value * rate * 100) / 100;
+}
+
+/// Converts a shipping fee, or answers null when it cannot be stated honestly.
+///
+/// Shipping arrives in the carrier's own currency, which is not necessarily the
+/// currency the price came back in, so it cannot ride the price conversion. A
+/// missing rate drops the figure rather than showing a number in a currency the
+/// page does not label.
+///
+/// Nothing is nothing in every currency, so a free option needs neither a
+/// currency nor a rate. Asking for one turned free shipping into "unknown".
+export async function convertAmount(
+  amount: number | null,
+  from: string | null,
+  to: string,
+  rateFor: (from: string, to: string) => Promise<number | null>,
+): Promise<number | null> {
+  if (amount === null || amount === 0 || from === to) return amount;
+  const rate = from === null ? null : await rateFor(from, to);
+  if (rate === null) {
+    console.warn("A shipping fee could not be converted", amount, from, to);
+    return null;
+  }
+  return convert(amount, rate);
+}

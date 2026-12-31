@@ -10,8 +10,8 @@
 
 This section wins over the rest of the file where they disagree. The affiliate
 answers are from real calls with Lookta's own key. The Dropshipping ones are from
-the documentation and one stored reply, because that connection has been dead
-since August.
+the documentation and one stored reply, except the last three, which were seen in
+production once the connection was restored that day.
 
 | Question | Answer |
 |---|---|
@@ -26,6 +26,9 @@ since August.
 | What unit are order amounts in? | Unknown. Whole numbers, no unit stated. Settle it with the first real order |
 | Which way is the order feed sorted? | Unknown. Do not resume from `max_query_index_id` between runs |
 | What is an option called? | `property_value_definition_name`, then `sku_property_value` |
+| Does a free delivery option name a usable currency? | Not in the reply seen. Zero needs none |
+| How often may one product be quoted for freight? | No limit is published. The fifth quote in about two minutes was refused with code 508, `DELIVERY_RATE_LIMIT_FOR_SINGLE_PRODUCT` |
+| How does freight say "not to this country"? | Code 505, `DELIVERY_NOT_AVAILABLE_TO_YOUR_ADDRESS`, seen for Qatar and Kuwait |
 
 ## Executive conclusion
 

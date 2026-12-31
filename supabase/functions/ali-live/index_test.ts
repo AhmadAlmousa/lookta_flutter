@@ -1,7 +1,7 @@
 import affiliate from "../_shared/fixtures/affiliate_product.json" with {
   type: "json",
 };
-import { cacheLifetimeMs, normalizeMarket } from "./market.ts";
+import { cacheLifetimeMs, convertAmount, normalizeMarket } from "./market.ts";
 
 // The `aliexpress.affiliate.productdetail.get` envelope, trimmed to the fields
 // `ali-live` reads. The record nests under `products.product[0]` on the live
@@ -116,4 +116,20 @@ Deno.test("only a complete quote is kept for the day", () => {
     24,
     "not sold here is an answer",
   );
+});
+
+Deno.test("free shipping stays free without a currency or a rate", async () => {
+  const noRate = () => Promise.resolve(null);
+  assertEqual(await convertAmount(0, null, "SAR", noRate), 0, "no currency");
+  assertEqual(await convertAmount(0, "USD", "SAR", noRate), 0, "no rate");
+});
+
+Deno.test("a fee is converted, or dropped when it cannot be", async () => {
+  const rate = () => Promise.resolve(3.75);
+  const noRate = () => Promise.resolve(null);
+  assertEqual(await convertAmount(2.5, "USD", "SAR", rate), 9.38, "converted");
+  assertEqual(await convertAmount(2.5, "SAR", "SAR", noRate), 2.5, "same");
+  assertEqual(await convertAmount(2.5, "CNY", "SAR", noRate), null, "no rate");
+  assertEqual(await convertAmount(2.5, null, "SAR", rate), null, "unlabelled");
+  assertEqual(await convertAmount(null, "USD", "SAR", rate), null, "unknown");
 });
