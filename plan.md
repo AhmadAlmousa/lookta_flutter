@@ -1409,6 +1409,8 @@ failure; it now opens the screen that reads the table it counts.
   currency. Fixed and deployed.
 - AliExpress says it does not deliver this product to Qatar or Kuwait, and the
   page now says so. Bahrain got the same answer from `ali-live`.
+- The one live product was stored as rated 0.0 with 0 reviews when it has no
+  rating. Both fields are now empty, cleared by hand with the owner's approval.
 - 144 Deno tests pass.
 
 Outstanding:
