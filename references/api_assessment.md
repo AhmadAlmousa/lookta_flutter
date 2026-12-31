@@ -6,6 +6,27 @@
 - **Change scope:** discovery only. No application, database, or Edge Function
   code was changed.
 
+## What real calls showed, 1 January 2027
+
+This section wins over the rest of the file where they disagree. The affiliate
+answers are from real calls with Lookta's own key. The Dropshipping ones are from
+the documentation and one stored reply, because that connection has been dead
+since August.
+
+| Question | Answer |
+|---|---|
+| Why do lists arrive as `{product: [...]}`? | Only when `simplify=true` is missing. The SDK always sends it. It also removes the `<method>_response` envelope, which the docs do not mention |
+| What does an unknown product answer? | Code 200, `current_record_count: 0` and an empty list |
+| What does an empty order feed answer? | Code 405, "The result is empty". That is an answer, not a refusal |
+| What does a malformed request answer? | `resp_result: {}`, with no code at all |
+| May the current key read `order.listbyindex`? | Yes |
+| How fast may affiliate calls go? | No limit is published. Four quick calls in a row can be refused with `ApiCallLimit`, for one second |
+| Does the price depend on `country`? | Yes. One product was 46.17 USD for `SA` and 51.24 with no country in the same minute |
+| Is `shipping_fee_cent` in cents? | The field list says so and both published samples say not. Trust `shipping_fee_format` |
+| What unit are order amounts in? | Unknown. Whole numbers, no unit stated. Settle it with the first real order |
+| Which way is the order feed sorted? | Unknown. Do not resume from `max_query_index_id` between runs |
+| What is an option called? | `property_value_definition_name`, then `sku_property_value` |
+
 ## Executive conclusion
 
 Lookta needs two different permission tracks to obtain most of the requested
@@ -338,7 +359,7 @@ opportunities are:
 | `hotproduct.query` | Unused and known permission refusal. | Interactive hot-product discovery and confirmed eligibility for hot commission links. |
 | `order.get` | Unused. Database destination tables already exist. | Reconcile a known affiliate order and update status history. |
 | `order.list` | Unused. | Time-window backfill/recovery. |
-| `order.listbyindex` | Unused. `affiliate_order_sync_state` already exists. | Primary cursor-based `ali-orders` scheduled sync. |
+| `order.listbyindex` | Used by `ali-orders`, run by hand. The key is permitted. | Each run re-reads a whole time window, because the sort order is undocumented. |
 | `productdetail.get` | Actively used by `ali-ingest` and `ali-live`. | Retain for Affiliate eligibility, live price/tax/availability, and basic ingest evidence. |
 | `product.query` | Actively used by `ali-discover`. | Retain as general discovery; consume more documented category/shop/media fields. |
 | `product.smartmatch` | Unused. The plan explicitly retired comparison/smart-match scope. | Do not integrate unless the product owner reverses that decision. |

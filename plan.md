@@ -1399,6 +1399,20 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**1 January 2027 — the new AliExpress code against the real gateway (`P0.14`, not deployed)**
+
+- Run from this machine with the affiliate key: a live quote, a three-product
+  sync, a product search, a buying link and the order feed all read correctly. A
+  burst of four calls was throttled once and recovered by itself.
+- All 19 functions pass the frozen type check, and all 142 Deno tests pass.
+- `references/api_assessment.md` opens with what the calls showed.
+
+Outstanding:
+- The Supabase CLI is not signed in on this machine, so nothing is deployed: not
+  the migration, not the functions, and the hosted copies are not compared.
+- Options, shipping and "not sold here" cannot be checked for real until the
+  Dropshipping connection is restored.
+
 **1 January 2027 — a connection that says it is dead (`P0.13`)**
 
 - The Dropshipping connection expired on 21 August 2026. The last notice went out
