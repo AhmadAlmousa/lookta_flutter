@@ -133,6 +133,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Test the AliExpress callback page
+        run: node --test ../infra/callback/callback.test.mjs
+
       # No Supabase configuration is set, so this builds the fixture path on
       # purpose: fixtures stand in only when configuration is absent
       # altogether, which is exactly CI's situation.

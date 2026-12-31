@@ -1399,6 +1399,20 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**1 January 2027 — the AliExpress callback address answers**
+
+- `https://lookta.almou.sa/auth/ali/callback` is live, as a static page on a new
+  Cloudflare Worker, `lookta-callback`. It has no server code. Source and notes
+  are in `infra/callback`.
+- Checked on the live address in Chrome, as an Android phone and as a computer,
+  in Arabic and English, light and dark, with a made-up code. The code reached
+  the clipboard intact.
+- The rest of the domain answers "Nothing here yet" until the website exists.
+
+Outstanding:
+- **Open Lookta** has not been tapped on a real phone with the app installed.
+- `assetlinks.json` is still not served. It waits for the release signing key.
+
 **1 January 2027 — shipping is back, checked in production**
 
 - The Dropshipping connection was restored. It lasts until 2 January 2027,

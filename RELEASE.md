@@ -64,9 +64,10 @@ flutter build appbundle --flavor production \
       name the **same** host. Android verifies App Links against the first and
       the app only unwraps an inbound `https://` URI whose host matches the
       second; disagreeing values mean verified links land on the start screen.
-- [ ] `ALIEXPRESS_DS_REDIRECT_URI` is set as a Supabase secret to
+- [x] `ALIEXPRESS_DS_REDIRECT_URI` is set as a Supabase secret to
       `https://$LOOKTA_APP_HOST/auth/ali/callback`, and the same address is
-      registered as the callback on the AliExpress application. The redirect
+      registered as the callback on the AliExpress application. `infra/callback`
+      serves it, until the public website takes the domain over. The redirect
       lands on `/admin/settings` with the code prefilled; it is never
       exchanged automatically, because arriving at a URL is not consent.
       When the origin is unreachable, an operator can paste the whole

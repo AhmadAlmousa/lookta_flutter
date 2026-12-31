@@ -237,9 +237,12 @@ AliExpress has launched it, the access token lasts 30 days and the connection
 3. Sign in as the one operations account this deployment authorizes as, and
    approve the application. AliExpress redirects to the configured callback
    with `?code=…` in the query string.
-4. Paste **the whole redirect URL**, not just the code, into the field on
-   `/admin/settings` and click **Connect** (or **Reconnect**, if a grant
-   already exists). The client extracts `code` from a pasted URL or accepts a
+   That address is the page in [`infra/callback`](infra/callback/README.md). On
+   Android, **Open Lookta** returns to the settings page with the code filled in;
+   on a computer, **Copy code** copies it.
+4. If the code is not already there, paste it, or **the whole redirect URL**,
+   into the field on `/admin/settings`. Then click **Connect** (or
+   **Reconnect**, if a grant already exists). The client extracts `code` from a pasted URL or accepts a
    bare code either way, because the natural gesture under time pressure is to
    copy the whole address bar, not to extract one query parameter by hand.
    Do it straight away: the code expires within 30 minutes.
