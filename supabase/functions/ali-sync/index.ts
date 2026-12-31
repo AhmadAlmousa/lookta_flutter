@@ -3,7 +3,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Json } from "../_shared/database.types.ts";
 import { signedAliExpressRequest } from "../_shared/aliexpress.ts";
-import { findProviderValue, listFrom } from "../_shared/aliexpress_gateway.ts";
 import { readLogistics } from "../_shared/ds_logistics.ts";
 import {
   errorResponse,
@@ -17,10 +16,11 @@ import { requireRole, userIdFromClaims } from "../_shared/roles.ts";
 import {
   type Availability,
   availabilityFor,
+  comparablePrice,
   diffFor,
   materialAlerts,
   normalizeLiveSnapshot,
-  stringFrom,
+  productRecordsById,
 } from "./snapshot.ts";
 
 /// A2: re-fetches live AliExpress values for the catalogue and records drift
@@ -64,23 +64,15 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return chunks;
 }
 
-/// Pulls the product list out of a `productdetail.get` reply.
-function productRecordsFrom(
-  result: Record<string, unknown>,
-): Record<string, unknown>[] {
-  return listFrom(findProviderValue(result, ["products"])).filter(
-    (item): item is Record<string, unknown> =>
-      Boolean(item) && typeof item === "object",
-  );
-}
-
 interface ProductRow {
   id: string;
   ali_product_id: string;
-  price_amount: number | null;
-  price_currency: string | null;
   positive_feedback_percent: number | null;
   orders_30d: number | null;
+  ali_product_snapshots: {
+    price_amount: number | null;
+    price_currency: string | null;
+  } | null;
 }
 
 /// Notifies every active administrator once per run, not once per alert.
@@ -171,7 +163,7 @@ export default {
         const { data: page, error: pageError } = await client
           .from("products")
           .select(
-            "id, ali_product_id, price_amount, price_currency, positive_feedback_percent, orders_30d",
+            "id, ali_product_id, positive_feedback_percent, orders_30d, ali_product_snapshots(price_amount, price_currency)",
           )
           .eq("status", "approved")
           .order("id")
@@ -216,14 +208,16 @@ export default {
                 target_currency: "USD",
                 target_language: "EN",
               });
-              for (const record of productRecordsFrom(result)) {
-                const id = stringFrom(record["product_id"]);
-                if (id) providerRecords.set(id, record);
+              for (const [id, record] of productRecordsById(result)) {
+                providerRecords.set(id, record);
               }
             } catch (error) {
               // A provider fault for one batch must not fail the whole run —
               // the rest of the page still has a comparison to make.
               console.error("ali-sync batch fetch failed", error);
+              errorSamples.push(
+                error instanceof Error ? error.message : String(error),
+              );
               for (const item of group) {
                 failedProductIds.add(item.ali_product_id);
               }
@@ -262,7 +256,10 @@ export default {
 
             const diff = diffFor(
               {
-                price_amount: product.price_amount,
+                price_amount: comparablePrice(
+                  product.ali_product_snapshots,
+                  live,
+                ),
                 positive_feedback_percent: product.positive_feedback_percent,
                 orders_30d: product.orders_30d,
               },
@@ -331,6 +328,9 @@ export default {
           }
         }
 
+        if (scannedCount > 0 && failedCount === scannedCount) {
+          status = "failed";
+        }
         if (alertsRaised > 0) {
           await notifyAdministrators(client, jobRunId);
         }

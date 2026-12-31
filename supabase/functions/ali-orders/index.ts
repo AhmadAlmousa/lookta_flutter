@@ -3,7 +3,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Json } from "../_shared/database.types.ts";
 import { signedAliExpressRequest } from "../_shared/aliexpress.ts";
-import { findProviderValue, listFrom } from "../_shared/aliexpress_gateway.ts";
 import {
   errorResponse,
   noStore,
@@ -12,7 +11,8 @@ import {
 } from "../_shared/http.ts";
 import { requireRole, userIdFromClaims } from "../_shared/roles.ts";
 
-import { type NormalizedOrder, normalizeOrder, stringFrom } from "./order.ts";
+import { type NormalizedOrder, normalizeOrder } from "./order.ts";
+import { pageSize, readWindow, windowStart } from "./window.ts";
 
 /// Manually-triggered ingestion of the AliExpress affiliate order feed.
 ///
@@ -30,7 +30,7 @@ import { type NormalizedOrder, normalizeOrder, stringFrom } from "./order.ts";
 /// to a row in `affiliate_clicks` with the documented flow. Guessing a match
 /// would misattribute revenue; leaving the column null is the honest gap.
 
-/// The provider's four independent status streams, each with its own cursor
+/// The provider's four independent status streams, each with its own state
 /// (`affiliate_order_sync_state.stream_key = "affiliate_orders:<status>"`).
 const statuses = [
   "Payment Completed",
@@ -74,18 +74,6 @@ function laTimeString(date: Date): string {
     get("minute")
   }:${get("second")}`;
 }
-
-/// Rolling backfill window used when a stream has no cursor yet, and always
-/// sent as `start_time`/`end_time` even once a cursor exists — the doc
-/// requires both regardless.
-const backfillWindowMs = 30 * 24 * 60 * 60 * 1000;
-
-/// Provider page size cap, and how many pages one stream pages through per
-/// invocation. Four streams × two pages bounds one invocation to at most
-/// eight provider calls, matching the "batched calls...with backoff" shape
-/// the behavioural spec asks for — Edge Functions have execution limits.
-const pageSize = 50;
-const maximumPagesPerStream = 2;
 
 interface SyncCounts {
   scanned: number;
@@ -134,10 +122,7 @@ async function upsertOrder(
         country_code: normalized.countryCode,
         normalized_status: normalized.normalizedStatus,
         units: normalized.units,
-        gross_amount: normalized.grossAmount,
         currency_code: normalized.currencyCode,
-        estimated_commission: normalized.estimatedCommission,
-        settled_commission: normalized.settledCommission,
         ordered_at: normalized.orderedAt,
         settled_at: normalized.settledAt,
         source_payload: normalized.sourcePayload as unknown as Json,
@@ -164,82 +149,88 @@ async function upsertOrder(
   return statusChanged;
 }
 
+/// Records a failure, keeping the first ten as samples for `job_runs`.
+function recordFailure(
+  counts: SyncCounts,
+  subject: Record<string, string>,
+  error: unknown,
+): void {
+  counts.failed += 1;
+  if (counts.errorSamples.length >= 10) return;
+  // A PostgREST error is a plain object, so `String` would lose its message.
+  const message = (error as { message?: unknown } | null)?.message;
+  counts.errorSamples.push({
+    ...subject,
+    message: typeof message === "string" ? message : String(error),
+  });
+}
+
+/// Reads and stores one status stream.
+///
+/// `last_succeeded_at` moves only when every order in the window was stored,
+/// and it is what the next window starts from, so an order that failed is read
+/// again until it is saved.
 async function syncStream(
   client: SupabaseClient<Database>,
   status: string,
   counts: SyncCounts,
 ): Promise<void> {
   const streamKey = `affiliate_orders:${status}`;
-  const { data: state } = await client
+  const { data: state, error: stateError } = await client
     .from("affiliate_order_sync_state")
-    .select("cursor_value")
+    .select("last_succeeded_at")
     .eq("stream_key", streamKey)
     .maybeSingle();
+  if (stateError) throw stateError;
 
   const now = new Date();
-  await client.from("affiliate_order_sync_state").upsert({
-    stream_key: streamKey,
-    last_started_at: now.toISOString(),
-  });
+  const { error: startError } = await client
+    .from("affiliate_order_sync_state")
+    .upsert({ stream_key: streamKey, last_started_at: now.toISOString() });
+  if (startError) throw startError;
 
-  let cursor = state?.cursor_value ?? null;
-  const startTime = new Date(now.getTime() - backfillWindowMs);
-
-  for (let page = 0; page < maximumPagesPerStream; page += 1) {
-    const parameters: Record<string, string> = {
+  const start = windowStart(
+    now,
+    state?.last_succeeded_at ? new Date(state.last_succeeded_at) : null,
+  );
+  const orders = await readWindow((startIndex) =>
+    signedAliExpressRequest("aliexpress.affiliate.order.listbyindex", {
       status,
       time_type: timeTypeFor(status),
-      start_time: laTimeString(startTime),
+      start_time: laTimeString(start),
       end_time: laTimeString(now),
       page_size: String(pageSize),
-    };
-    if (cursor) parameters.start_query_index_id = cursor;
+      ...(startIndex === undefined ? {} : { start_query_index_id: startIndex }),
+    })
+  );
 
-    const providerResult = await signedAliExpressRequest(
-      "aliexpress.affiliate.order.listbyindex",
-      parameters,
-    );
-    const list = listFrom(findProviderValue(providerResult, ["orders"]));
-
-    for (const raw of list) {
-      counts.scanned += 1;
-      if (!raw || typeof raw !== "object") {
-        counts.skipped += 1;
-        continue;
-      }
-      const normalized = normalizeOrder(raw as Record<string, unknown>);
-      if (!normalized) {
-        counts.skipped += 1;
-        continue;
-      }
-      try {
-        if (await upsertOrder(client, normalized)) counts.changed += 1;
-      } catch (error) {
-        counts.failed += 1;
-        if (counts.errorSamples.length < 10) {
-          counts.errorSamples.push({
-            external_order_id: normalized.externalOrderId,
-            message: error instanceof Error ? error.message : String(error),
-          });
-        }
-      }
+  const failedBefore = counts.failed;
+  for (const raw of orders) {
+    counts.scanned += 1;
+    const normalized = raw && typeof raw === "object"
+      ? normalizeOrder(raw as Record<string, unknown>)
+      : null;
+    if (normalized === null) {
+      recordFailure(counts, { stream: status }, "An order has no identifier.");
+      continue;
     }
-
-    const maxIndex = stringFrom(
-      findProviderValue(providerResult, ["max_query_index_id"]),
-    );
-    if (!maxIndex || list.length < pageSize) {
-      cursor = maxIndex ?? cursor;
-      break;
+    try {
+      if (await upsertOrder(client, normalized)) counts.changed += 1;
+      else counts.skipped += 1;
+    } catch (error) {
+      recordFailure(
+        counts,
+        { external_order_id: normalized.externalOrderId },
+        error,
+      );
     }
-    cursor = maxIndex;
   }
+  if (counts.failed > failedBefore) return;
 
-  await client.from("affiliate_order_sync_state").upsert({
-    stream_key: streamKey,
-    cursor_value: cursor,
-    last_succeeded_at: new Date().toISOString(),
-  });
+  const { error: finishError } = await client
+    .from("affiliate_order_sync_state")
+    .upsert({ stream_key: streamKey, last_succeeded_at: now.toISOString() });
+  if (finishError) throw finishError;
 }
 
 async function syncAffiliateOrders(
@@ -256,13 +247,7 @@ async function syncAffiliateOrders(
     try {
       await syncStream(client, status, counts);
     } catch (error) {
-      counts.failed += 1;
-      if (counts.errorSamples.length < 10) {
-        counts.errorSamples.push({
-          stream: status,
-          message: error instanceof Error ? error.message : String(error),
-        });
-      }
+      recordFailure(counts, { stream: status }, error);
     }
   }
   return counts;
@@ -291,13 +276,9 @@ export default {
       jobRunId = jobRun.id;
 
       const counts = await syncAffiliateOrders(client);
-      // Per-order failures still count as a succeeded run (they land in
-      // `failed_count`); only every stream failing before anything was even
-      // scanned makes the run itself a failure.
-      const jobStatus = counts.failed > 0 && counts.changed === 0 &&
-          counts.scanned === 0
-        ? "failed"
-        : "succeeded";
+      // An order that could not be stored is an unfinished run. Calling it a
+      // success is how a lost order would go unnoticed.
+      const jobStatus = counts.failed > 0 ? "failed" : "succeeded";
 
       await client.from("job_runs").update({
         status: jobStatus,

@@ -1,8 +1,13 @@
+import affiliate from "../_shared/fixtures/affiliate_product.json" with {
+  type: "json",
+};
 import {
   availabilityFor,
+  comparablePrice,
   diffFor,
   materialAlerts,
   normalizeLiveSnapshot,
+  productRecordsById,
 } from "./snapshot.ts";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
@@ -170,4 +175,64 @@ Deno.test("materialAlerts: recovering availability raises nothing", () => {
     currentAvailability: "available",
   });
   assertEqual(alerts, [], "silent recovery");
+});
+
+Deno.test("a live product is found by its numeric identifier", () => {
+  for (const reply of [affiliate.simplified, affiliate.wrapped]) {
+    const live = normalizeLiveSnapshot(
+      productRecordsById(reply).get("1005009870146739"),
+    );
+    assertEqual(live.is_available, true, "available");
+    assertEqual(live.price_amount, 46.17, "price");
+  }
+  for (const reply of [affiliate.emptySimplified, affiliate.emptyWrapped]) {
+    assertEqual(productRecordsById(reply).size, 0, "genuinely absent");
+  }
+});
+
+Deno.test("records that cannot be read fail the batch, not the products", () => {
+  let raised = false;
+  try {
+    productRecordsById({
+      resp_result: {
+        resp_code: 200,
+        result: { current_record_count: 2, products: [{ id: 1 }, { id: 2 }] },
+      },
+    });
+  } catch {
+    raised = true;
+  }
+  assertEqual(raised, true, "unreadable");
+});
+
+Deno.test("a field with no value on either side has not drifted", () => {
+  const accepted = {
+    price_amount: null,
+    positive_feedback_percent: null,
+    orders_30d: 240,
+  };
+  const live = {
+    price_amount: 46.17,
+    positive_feedback_percent: 96.3,
+    orders_30d: null,
+  };
+  assertEqual(diffFor(accepted, live), null, "nothing to compare");
+});
+
+Deno.test("a price is compared only within its own currency", () => {
+  const live = normalizeLiveSnapshot({
+    target_sale_price: "46.17",
+    target_sale_price_currency: "USD",
+  });
+  assertEqual(
+    comparablePrice({ price_amount: 54.99, price_currency: "USD" }, live),
+    54.99,
+    "same currency",
+  );
+  assertEqual(
+    comparablePrice({ price_amount: 206.21, price_currency: "SAR" }, live),
+    null,
+    "another currency",
+  );
+  assertEqual(comparablePrice(null, live), null, "never accepted");
 });

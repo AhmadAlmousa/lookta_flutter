@@ -1399,6 +1399,30 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**1 January 2027 — order and product sync that are safe to press (`P0.12`)**
+
+Neither job had ever run in production. Both would have done damage the first
+time.
+
+- `ali-orders` could not read a wrapped list and moved its cursor past what it
+  missed. It now re-reads a whole time window each run, at least 30 days, and
+  the window moves only when every order in it was stored. The docs do not say
+  which way the feed is sorted, so nothing is resumed from a query index any
+  more; `cursor_value` is unused. Any order that fails makes the run a failure.
+- **Order amounts stay empty.** The docs give no unit and the SDK types them as
+  whole numbers. The full record is stored, so they can be filled in once one
+  real order settles it.
+- `ali-sync` matched products by a text identifier that arrives as a number, so
+  every product would have been reported delisted.
+- It also compared the Dropshipping option price with an affiliate quote. It now
+  uses the accepted price in `ali_product_snapshots`, in the same currency, and
+  skips any field either side leaves blank.
+- `ali-ingest` names Saudi Arabia, so a new baseline matches later quotes. **The
+  one product already imported keeps its old baseline** (54.99 USD, taken with no
+  country), so its "price drop" label and first sync alert are not reliable until
+  it is imported again.
+- 126 Deno tests pass. Not deployed yet.
+
 **1 January 2027 — what shoppers see from AliExpress (`P0.11`)**
 
 - **Options carry the seller's own names.** The live product offered "Red",

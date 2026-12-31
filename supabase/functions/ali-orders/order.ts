@@ -20,17 +20,6 @@ export function stringFrom(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
 }
 
-/// Reads a provider amount, which arrives as a string and occasionally with
-/// stray formatting (currency symbols, thousands separators).
-function numberFrom(value: unknown): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value !== "string") return null;
-  const cleaned = value.replace(/[^0-9.-]/g, "");
-  if (cleaned === "" || cleaned === "-") return null;
-  const parsed = Number.parseFloat(cleaned);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
 /// Reads one of the provider's `yyyy-MM-dd HH:mm:ss` timestamps as an ISO
 /// string Postgres can store in a `timestamptz`.
 ///
@@ -45,6 +34,13 @@ function pstToIso(value: string | null): string | null {
 }
 
 /// An order line normalized for storage.
+///
+/// It carries no money. The feed's amounts are whole numbers with no stated
+/// unit: the documentation says only "payment amount of the order", the SDK
+/// types them as `Long`, and the sample is `1000`. That may be ten dollars or
+/// a thousand, and revenue wrong by a hundred is worse than revenue left
+/// blank. The whole record is kept in `sourcePayload`, so once one real order
+/// has settled the unit the columns can be filled for every order stored.
 export interface NormalizedOrder {
   externalOrderId: string;
   aliProductId: string | null;
@@ -52,10 +48,7 @@ export interface NormalizedOrder {
   normalizedStatus: string;
   sourceStatus: string;
   units: number;
-  grossAmount: number | null;
   currencyCode: string | null;
-  estimatedCommission: number | null;
-  settledCommission: number | null;
   orderedAt: string | null;
   settledAt: string | null;
   sourcePayload: Record<string, unknown>;
@@ -78,18 +71,8 @@ export function normalizeOrder(
 
   const sourceStatus = stringFrom(record["order_status"]) ?? "";
   const normalizedStatus = normalizeStatus(sourceStatus);
-  const units = Math.max(
-    1,
-    Math.trunc(numberFrom(record["product_count"]) ?? 1),
-  );
-  const paidAmount = numberFrom(record["paid_amount"]);
-  const finishedAmount = numberFrom(record["finished_amount"]);
-  const estimatedPaidCommission = numberFrom(
-    record["estimated_paid_commission"],
-  );
-  const estimatedFinishedCommission = numberFrom(
-    record["estimated_finished_commission"],
-  );
+  const count = Number(stringFrom(record["product_count"]) ?? 1);
+  const units = Number.isFinite(count) ? Math.max(1, Math.trunc(count)) : 1;
 
   return {
     externalOrderId,
@@ -98,18 +81,7 @@ export function normalizeOrder(
     normalizedStatus,
     sourceStatus,
     units,
-    // The finished amount (post buyer-confirmation) is the more settled
-    // figure once it exists; the paid amount is what is known at payment
-    // time, before it does.
-    grossAmount: finishedAmount ?? paidAmount,
     currencyCode: stringFrom(record["settled_currency"]),
-    estimatedCommission: estimatedPaidCommission,
-    // Only recorded once the order has actually reached settlement — before
-    // that, "finished" commission is still an estimate the paid figure
-    // already covers.
-    settledCommission: normalizedStatus === "settled"
-      ? estimatedFinishedCommission
-      : null,
     orderedAt: pstToIso(stringFrom(record["paid_time"])),
     settledAt: pstToIso(stringFrom(record["completed_settlement_time"])),
     sourcePayload: record,

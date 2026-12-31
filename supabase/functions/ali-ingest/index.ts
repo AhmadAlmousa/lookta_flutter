@@ -139,8 +139,16 @@ export default {
 
       // `productdetail.get` takes the plural `product_ids`; the singular form
       // is accepted but answers with an empty result.
+      //
+      // The market is named because the price depends on it: one product was
+      // 46.17 USD for Saudi Arabia and 51.24 with no country in the same
+      // minute. This price becomes the accepted baseline, and `ali-sync` and
+      // `ali-live` compare it with quotes that do name one.
       const providerResult = await signedAliExpressRequest(method, {
         product_ids: productId,
+        country: "SA",
+        target_currency: "USD",
+        target_language: "EN",
       });
       const imageValue = findProviderValue(providerResult, [
         "product_small_image_urls",

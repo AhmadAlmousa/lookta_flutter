@@ -1,3 +1,5 @@
+import { findProviderValue, listFrom } from "../_shared/aliexpress_gateway.ts";
+
 /// A price move below this is noise; the behaviour doc's own threshold.
 const priceChangeThreshold = 0.05;
 
@@ -10,9 +12,38 @@ function numberFrom(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-/// Reads a nonempty provider string.
+/// Reads a nonempty provider string or numeric identifier.
+///
+/// `product_id` is a JSON number. Reading only strings matched no product at
+/// all, which reported the whole catalogue as delisted.
 export function stringFrom(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
   return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+}
+
+/// Indexes a batched `productdetail.get` reply by product identifier.
+///
+/// Throws when the reply counts more products than could be read. Absence from
+/// this map means "delisted", so records lost to a changed field name must
+/// fail the batch rather than delist everything in it.
+export function productRecordsById(
+  result: Record<string, unknown>,
+): Map<string, Record<string, unknown>> {
+  const records = new Map<string, Record<string, unknown>>();
+  for (const item of listFrom(findProviderValue(result, ["products"]))) {
+    const record = item as Record<string, unknown> | null;
+    const id = stringFrom(record?.["product_id"]);
+    if (record && id !== null) records.set(id, record);
+  }
+  const stated = Number(
+    findProviderValue(result, ["current_record_count"]) ?? 0,
+  );
+  if (stated > records.size) {
+    throw new Error(
+      `AliExpress reported ${stated} products and ${records.size} were readable.`,
+    );
+  }
+  return records;
 }
 
 /// A product's live affiliate fields.
@@ -76,7 +107,31 @@ const comparedFields = [
   "orders_30d",
 ] as const;
 
+/// The accepted price, when it can be compared with a live one.
+///
+/// `products.price_amount` is not it: that is the cheapest option from the
+/// Dropshipping catalogue, and comparing it with an affiliate quote reports
+/// the gap between two sources as a price move. `ali_product_snapshots` holds
+/// the affiliate price an administrator accepted. Two currencies are not
+/// comparable at all.
+export function comparablePrice(
+  accepted:
+    | { price_amount: number | null; price_currency: string | null }
+    | null,
+  live: LiveSnapshot,
+): number | null {
+  return accepted !== null && accepted.price_currency !== null &&
+      accepted.price_currency === live.price_currency
+    ? accepted.price_amount
+    : null;
+}
+
 /// Compares the frozen editorial columns to a live reading.
+///
+/// A field counts only when both sides state it. With no accepted value there
+/// is nothing to have drifted from, and a figure missing from one reply says
+/// nothing about the product; `availabilityFor` is what reports one that has
+/// gone.
 ///
 /// Only these three fields are frozen columns on `products`. Commission is
 /// not one of them — `productdetail.get` can answer it, but nothing on
@@ -89,6 +144,7 @@ export function diffFor(
 ): FieldDiff | null {
   const diff: FieldDiff = {};
   for (const field of comparedFields) {
+    if (frozen[field] === null || live[field] === null) continue;
     if (frozen[field] !== live[field]) {
       diff[field] = { from: frozen[field], to: live[field] };
     }
