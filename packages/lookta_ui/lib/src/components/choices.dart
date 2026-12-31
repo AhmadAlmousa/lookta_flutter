@@ -37,22 +37,29 @@ class ChoiceTile extends StatelessWidget {
         LooktaHaptics.chosen();
         onTap();
       },
-      child: Container(
+      child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: Gap.touch),
-        alignment: Alignment.center,
-        child: AnimatedContainer(
-          duration: LooktaFades.swap,
-          curve: LooktaFades.curve,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Gap.xs),
-          decoration: BoxDecoration(
-            color: selected ? palette.ink : palette.ink.withValues(alpha: 0),
-            border: Border.all(color: selected ? palette.ink : palette.edge),
-            borderRadius: const BorderRadius.all(Corner.control),
-          ),
-          child: Text(
-            label,
-            style: context.type.label.copyWith(
-              color: selected ? palette.paper : palette.ink,
+        // As wide as its words, so options sit side by side in a wrap.
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: AnimatedContainer(
+            duration: LooktaFades.swap,
+            curve: LooktaFades.curve,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: Gap.xs,
+            ),
+            decoration: BoxDecoration(
+              color: selected ? palette.ink : palette.ink.withValues(alpha: 0),
+              border: Border.all(color: selected ? palette.ink : palette.edge),
+              borderRadius: const BorderRadius.all(Corner.control),
+            ),
+            child: Text(
+              label,
+              style: context.type.label.copyWith(
+                color: selected ? palette.paper : palette.ink,
+              ),
             ),
           ),
         ),
@@ -140,6 +147,21 @@ class TabChoice<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    // Equal slots would break enlarged words in half.
+    if (context.largeText && options.length > 2) {
+      return Wrap(
+        spacing: Gap.xs,
+        runSpacing: Gap.xs,
+        children: [
+          for (final option in options)
+            ChoiceTile(
+              label: labelOf(option),
+              selected: option == value,
+              onTap: () => onChanged(option),
+            ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final slot = constraints.maxWidth / options.length;
@@ -341,27 +363,51 @@ class SettingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
+    final quiet = context.palette.quiet;
+    final name = Text(label, style: context.type.body);
+    final value = this.value;
+    final style = context.type.label.copyWith(color: quiet);
     return Pressable(
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Row(
           children: [
-            Text(label, style: context.type.body),
-            const SizedBox(width: Gap.md),
-            if (value case final value?)
+            if (value == null)
+              Expanded(child: name)
+            else if (context.largeText)
               Expanded(
-                child: Text(
-                  value,
-                  textAlign: TextAlign.end,
-                  style: context.type.label.copyWith(color: palette.quiet),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      name,
+                      Text(value, style: style),
+                    ],
+                  ),
                 ),
               )
-            else
-              const Spacer(),
+            else ...[
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(child: name),
+                    const SizedBox(width: Gap.md),
+                    Flexible(
+                      child: Text(
+                        value,
+                        textAlign: TextAlign.end,
+                        style: style,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(width: Gap.xs),
-            LooktaIcon(LooktaGlyph.forward, size: 18, color: palette.quiet),
+            LooktaIcon(LooktaGlyph.forward, size: 18, color: quiet),
           ],
         ),
       ),

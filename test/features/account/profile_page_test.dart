@@ -14,6 +14,8 @@ void main() {
     tester,
   ) async {
     final repository = _SignedInAuthRepository();
+    await tester.binding.setSurfaceSize(const Size(500, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
       ProviderScope(
@@ -32,14 +34,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // The identity tile leads with who this is rather than with a line saying
-    // that somebody is signed in: the name, the address, and the role badge
-    // beneath them already say it.
+    // The account group opens with who this is: the name, the address and the
+    // role beneath them.
     expect(find.text('progware'), findsOneWidget);
     expect(find.text('progware@gmail.com'), findsOneWidget);
     expect(find.text('Shopper'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Sign out'));
+    await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
 
     expect(find.text('Keep Lookta light'), findsOneWidget);

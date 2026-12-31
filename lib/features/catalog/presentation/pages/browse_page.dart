@@ -5,16 +5,20 @@ import 'package:go_router/go_router.dart';
 import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/lookta_expressive.dart';
-import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
+import '../../../../shared/widgets/side_rail.dart';
+import '../../../scrapbook/application/for_you_provider.dart';
+import '../../../scrapbook/presentation/surprise_door.dart';
+import '../../application/catalog_providers.dart';
 import '../../application/discovery_providers.dart';
+import '../../application/shelf_provider.dart';
 import '../../domain/discovery_models.dart';
+import '../widgets/interest_wall.dart';
+import '../widgets/product_card.dart';
 import '../widgets/product_grid.dart';
 
-/// Broad categories and honestly described outbound-interest trends.
+/// Everything published, by interest, by collection and on one long shelf.
 class BrowsePage extends ConsumerStatefulWidget {
   /// Creates Explore, optionally constrained by an incoming tag deep link.
   const BrowsePage({this.initialTag, super.key});
@@ -27,251 +31,344 @@ class BrowsePage extends ConsumerStatefulWidget {
 }
 
 class _BrowsePageState extends ConsumerState<BrowsePage> {
-  var _tagInitialized = false;
+  CatalogSort _sort = CatalogSort.trending;
+
+  ShelfQuery get _query => (sort: _sort, tag: widget.initialTag);
+
+  Future<void> _refresh() async {
+    ref
+      ..invalidate(homeDiscoveryProvider)
+      ..invalidate(approvedCatalogProvider)
+      ..invalidate(shelfProvider);
+    await ref.read(shelfProvider(_query).future);
+  }
+
+  /// Asks for more of the shelf a screen before it runs out.
+  bool _onScroll(ScrollNotification scroll) {
+    if (scroll.metrics.axis == Axis.vertical &&
+        scroll.metrics.extentAfter < 800) {
+      final shelf = ref.read(shelfProvider(_query)).asData?.value;
+      if (shelf != null && !shelf.failed) {
+        unawaited(ref.read(shelfProvider(_query).notifier).more());
+      }
+    }
+    return false;
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final discovery = ref.watch(homeDiscoveryProvider);
-    final search = ref.watch(catalogSearchControllerProvider);
-    if (!_tagInitialized && widget.initialTag != null) {
-      _tagInitialized = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(
-          ref
-              .read(catalogSearchControllerProvider.notifier)
-              .initialize(
-                query: '',
-                filters: CatalogFilters(tagSlug: widget.initialTag),
-              ),
-        );
-      });
-    }
-    return RefreshIndicator(
-      onRefresh: () async {
-        ref.invalidate(homeDiscoveryProvider);
-        if (widget.initialTag != null) {
-          await ref.read(catalogSearchControllerProvider.notifier).refresh();
-        }
-      },
-      child: SingleChildScrollView(
+  Widget build(BuildContext context) => RefreshIndicator(
+    edgeOffset: MediaQuery.paddingOf(context).top + 72,
+    onRefresh: _refresh,
+    child: NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: CustomScrollView(
         key: const PageStorageKey<String>('browse-scroll'),
         physics: const AlwaysScrollableScrollPhysics(),
-        child: LooktaPage(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              Text(
-                context.l10n.browseTitle,
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                context.l10n.browseBody,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                height: MediaQuery.textScalerOf(
-                  context,
-                ).scale(56).clamp(56.0, 88.0),
-                child: LooktaSearchPill(
-                  hintText: context.l10n.searchHint,
-                  onTap: () => context.push('/search'),
-                  trailing: [
-                    IconButton(
-                      tooltip: context.l10n.filters,
-                      onPressed: () => context.push('/search?filters=open'),
-                      icon: const Icon(Icons.tune_rounded),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 30),
-              if (widget.initialTag case final tag?) ...[
-                InputChip(
-                  avatar: const Icon(Icons.sell_outlined, size: 18),
-                  label: Text(context.l10n.tagFilter(tag)),
-                  onDeleted: () => context.go('/browse'),
-                ),
-                const SizedBox(height: 24),
-                _TaggedResults(state: search),
-              ] else
-                discovery.when(
-                  data: (value) => _ExploreContent(discovery: value),
-                  error: (error, stackTrace) => LooktaInlineError(
-                    message: context.l10n.catalogLoadFailed,
-                    onRetry: () => ref.invalidate(homeDiscoveryProvider),
-                  ),
-                  loading: () => const ProductGridSkeleton(),
-                ),
-            ],
+        slivers: [
+          const SliverVellumBar(child: _SearchDoor()),
+          if (widget.initialTag case final tag?)
+            SliverToBoxAdapter(child: _Tag(tag))
+          else
+            ..._wander(context),
+          _ShelfSection(
+            query: _query,
+            onSort: (sort) => setState(() => _sort = sort),
           ),
-        ),
+          const SliverBarGap(),
+        ],
       ),
-    );
-  }
-}
+    ),
+  );
 
-class _ExploreContent extends StatelessWidget {
-  const _ExploreContent({required this.discovery});
-
-  final HomeDiscovery discovery;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        LooktaSection(
-          title: context.l10n.categories,
-          spot: SpotInk.teal,
-          child: _CategoryTiles(categories: discovery.categories),
-        ),
-        const SizedBox(height: 32),
-        LooktaSection(
-          title: context.l10n.trendingNow,
-          spot: SpotInk.sun,
-          body: context.l10n.trendingExplanation,
-          child: discovery.trending.isEmpty
-              ? LooktaEmptyState(
-                  icon: Icons.trending_up_rounded,
-                  title: context.l10n.trendingEmptyTitle,
-                  body: context.l10n.trendingEmptyBody,
-                )
-              : ProductGrid(
-                  products: discovery.trending,
-                  placement: 'browse_trending',
-                ),
-        ),
-      ],
-    );
-  }
-}
-
-class _CategoryTiles extends StatelessWidget {
-  const _CategoryTiles({required this.categories});
-
-  final List<DiscoveryCategory> categories;
-
-  @override
-  Widget build(BuildContext context) {
-    if (categories.isEmpty) {
-      return LooktaEmptyState(
-        icon: Icons.category_outlined,
-        title: context.l10n.categoriesEmptyTitle,
-        body: context.l10n.categoriesEmptyBody,
-      );
-    }
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 900 ? 4 : 2;
-        return GridView.builder(
-          key: const ValueKey('category-tiles'),
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: categories.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            mainAxisSpacing: 14,
-            crossAxisSpacing: 14,
-            mainAxisExtent: 132,
+  List<Widget> _wander(BuildContext context) {
+    final discovery = ref.watch(homeDiscoveryProvider);
+    if (discovery.hasError && !discovery.hasValue) {
+      return [
+        SliverPadding(
+          padding: EdgeInsets.all(Gap.margin(context)),
+          sliver: SliverToBoxAdapter(
+            child: LooktaInlineError(
+              message: context.l10n.catalogLoadFailed,
+              onRetry: () => ref.invalidate(homeDiscoveryProvider),
+            ),
           ),
-          itemBuilder: (context, index) {
-            final category = categories[index];
-            return Semantics(
-              button: true,
-              label: category.name,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(context.shapes.medium),
-                onTap: () => context.push('/category/${category.slug}'),
-                child: Ink(
-                  padding: const EdgeInsets.all(18),
+        ),
+      ];
+    }
+    final value = discovery.asData?.value;
+    final collections = [
+      for (final section in value?.sections ?? const <DiscoverySection>[])
+        if ((section.destination ?? '').startsWith('/collection/') &&
+            section.products.isNotEmpty)
+          section,
+    ];
+    return [
+      if (value == null || value.categories.isNotEmpty)
+        SliverSection(
+          head: SectionHead(context.l10n.exploreByInterest, spot: SpotInk.teal),
+          slivers: [
+            SliverToBoxAdapter(
+              child: value == null
+                  ? Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: Gap.margin(context),
+                      ),
+                      child: const LoadingPlate(aspectRatio: 1),
+                    )
+                  : InterestWall(categories: value.categories),
+            ),
+          ],
+        ),
+      const _ForYou(),
+      const SliverToBoxAdapter(child: SurpriseDoor()),
+      if (collections.isNotEmpty)
+        SliverSection(
+          head: SectionHead(
+            context.l10n.exploreCollections,
+            spot: SpotInk.rose,
+          ),
+          slivers: [
+            SliverToBoxAdapter(
+              child: SideRail(
+                children: [
+                  for (final section in collections) _Collection(section),
+                ],
+              ),
+            ),
+          ],
+        ),
+    ];
+  }
+}
+
+/// Looks like the search box and leads to it, with the filters beside it.
+class _SearchDoor extends StatelessWidget {
+  const _SearchDoor();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          Gap.margin(context),
+          Gap.xs,
+          Gap.margin(context) - Gap.sm,
+          Gap.sm,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Pressable(
+                key: const ValueKey('explore-search'),
+                onTap: () => context.push('/search'),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: Gap.touch),
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.sm),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(context.shapes.medium),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
+                    color: palette.raised,
+                    border: Border.all(color: palette.edge),
+                    borderRadius: const BorderRadius.all(Corner.control),
                   ),
                   child: Row(
                     children: [
-                      Text(
-                        category.emoji ?? '◌',
-                        style: Theme.of(context).textTheme.headlineMedium,
+                      LooktaIcon(
+                        LooktaGlyph.explore,
+                        size: 22,
+                        color: palette.ink,
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: Gap.sm),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              category.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.tint(
-                                    context.palette.spot(
-                                      SpotInk.forSubject(category.id),
-                                    ),
-                                  ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              context.l10n.productCount(category.productCount),
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                            ),
-                          ],
+                        child: Text(
+                          context.l10n.searchHint,
+                          style: context.type.body.tint(palette.quiet),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-            );
-          },
-        );
-      },
+            ),
+            const SizedBox(width: Gap.xxs),
+            IconAction(
+              glyph: LooktaGlyph.filter,
+              label: context.l10n.filters,
+              onTap: () => context.push('/search?filters=open'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-class _TaggedResults extends ConsumerWidget {
-  const _TaggedResults({required this.state});
+/// The tag the shelf is narrowed to, and the way back to all of it.
+class _Tag extends StatelessWidget {
+  const _Tag(this.tag);
 
-  final CatalogSearchState state;
+  final String tag;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.all(Gap.margin(context)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            context.l10n.tagFilter(tag),
+            style: context.type.headline,
+          ),
+        ),
+        TextAction(
+          label: context.l10n.clearFilters,
+          onTap: () => context.go('/browse'),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Finds from the reader's interests. Nothing until they have chosen some.
+class _ForYou extends ConsumerWidget {
+  const _ForYou();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!state.initialized || state.isLoadingInitial) {
-      return const ProductGridSkeleton();
-    }
-    if (state.error != null && state.items.isEmpty) {
-      return LooktaInlineError(
-        message: context.l10n.catalogLoadFailed,
-        onRetry: () => unawaited(
-          ref.read(catalogSearchControllerProvider.notifier).refresh(),
+    final finds = ref.watch(forYouProvider).asData?.value ?? const [];
+    if (finds.isEmpty) return const SliverToBoxAdapter();
+    return SliverSection(
+      toned: true,
+      head: SectionHead(
+        context.l10n.exploreForYou,
+        note: context.l10n.exploreForYouNote,
+        actionLabel: context.l10n.exploreForYouChange,
+        onAction: () => context.go('/profile'),
+        spot: SpotInk.violet,
+      ),
+      slivers: [
+        SliverToBoxAdapter(
+          child: SideRail(
+            itemWidth: 168,
+            children: [
+              for (final find in finds)
+                ProductCard(product: find, placement: 'explore_for_you'),
+            ],
+          ),
         ),
-      );
-    }
-    if (state.items.isEmpty) {
-      return LooktaEmptyState(
-        icon: Icons.sell_outlined,
-        title: context.l10n.searchNoResultsTitle,
-        body: context.l10n.filterNoResultsBody,
-        actionLabel: context.l10n.clearFilters,
-        onAction: () => context.go('/browse'),
-      );
-    }
-    return ProductGrid(products: state.items, placement: 'browse_results');
+      ],
+    );
+  }
+}
+
+class _Collection extends StatelessWidget {
+  const _Collection(this.section);
+
+  final DiscoverySection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final spot = SpotInk.forSubject(section.id);
+    return CollectionTile(
+      title: section.title,
+      count: context.l10n.findCount(section.products.length),
+      spot: spot,
+      photos: [
+        for (final find in section.products.take(3))
+          find.photo(context.palette.band),
+      ],
+      onTap: () => context.push(section.destination!),
+    );
+  }
+}
+
+/// Everything, in the order the reader picks, for as long as it lasts.
+class _ShelfSection extends ConsumerWidget {
+  const _ShelfSection({required this.query, required this.onSort});
+
+  final ShelfQuery query;
+  final ValueChanged<CatalogSort> onSort;
+
+  static const _sorts = [
+    CatalogSort.trending,
+    CatalogSort.newest,
+    CatalogSort.priceLowToHigh,
+    CatalogSort.curatorRating,
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final margin = Gap.margin(context);
+    final shelf = ref.watch(shelfProvider(query));
+    final value = shelf.asData?.value;
+    Widget inset(Widget child) => SliverPadding(
+      padding: EdgeInsets.fromLTRB(margin, 0, margin, Gap.lg),
+      sliver: SliverToBoxAdapter(child: child),
+    );
+    return SliverSection(
+      head: SectionHead(
+        l10n.exploreShelf,
+        note: switch (query.sort) {
+          CatalogSort.trending => l10n.trendingExplanation,
+          _ => l10n.exploreShelfNote,
+        },
+        spot: SpotInk.sky,
+      ),
+      slivers: [
+        inset(
+          TabChoice(
+            options: _sorts,
+            value: query.sort,
+            labelOf: (sort) => switch (sort) {
+              CatalogSort.newest => l10n.shelfNewest,
+              CatalogSort.priceLowToHigh => l10n.shelfCheapest,
+              CatalogSort.curatorRating => l10n.shelfTopRated,
+              _ => l10n.shelfTrending,
+            },
+            onChanged: onSort,
+          ),
+        ),
+        if (value != null && value.items.isEmpty)
+          inset(
+            LooktaEmptyState(
+              icon: Icons.sell_outlined,
+              title: l10n.searchNoResultsTitle,
+              body: l10n.filterNoResultsBody,
+            ),
+          )
+        else if (value != null)
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: margin),
+            sliver: SliverProductGrid(
+              products: value.items,
+              placement: query.tag == null ? 'browse_shelf' : 'browse_results',
+            ),
+          )
+        else if (shelf.hasError)
+          inset(
+            LooktaInlineError(
+              message: l10n.catalogLoadFailed,
+              onRetry: () => ref.invalidate(shelfProvider(query)),
+            ),
+          )
+        else
+          inset(const ProductGridSkeleton()),
+        if (value != null && value.failed)
+          inset(
+            Padding(
+              padding: const EdgeInsets.only(top: Gap.lg),
+              child: LooktaInlineError(
+                message: l10n.moreResultsFailed,
+                contentRemainsAvailable: true,
+                onRetry: () =>
+                    unawaited(ref.read(shelfProvider(query).notifier).more()),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }

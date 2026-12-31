@@ -85,6 +85,9 @@ final savedCatalogProvider = FutureProvider<List<CatalogItem>>((ref) async {
 
 /// Coordinates guest likes with structured local persistence.
 class GuestLikesController extends AsyncNotifier<Set<String>> {
+  /// The most saves the server accepts in one merge.
+  static const mergeBatch = 200;
+
   @override
   Future<Set<String>> build() async {
     final database = ref.watch(appDatabaseProvider);
@@ -94,12 +97,14 @@ class GuestLikesController extends AsyncNotifier<Set<String>> {
       return database.watchLikedProductIds().first;
     }
 
-    // Clearing the local shortlist inside the same transaction is what makes
-    // the merge happen exactly once: a second build finds nothing to merge.
-    final localIds = await database.readLikedProductIds();
-    if (localIds.isNotEmpty) {
-      await remote.mergeGuestSavedProducts(localIds);
-      await database.clearLikedProductIds();
+    // Each batch leaves the phone only once the server has confirmed it, so an
+    // app killed halfway carries on where it stopped, and a second build finds
+    // nothing left to merge.
+    final localIds = [...await database.readLikedProductIds()];
+    for (var start = 0; start < localIds.length; start += mergeBatch) {
+      final batch = localIds.skip(start).take(mergeBatch).toSet();
+      await remote.mergeGuestSavedProducts(batch);
+      await database.removeLikedProductIds(batch);
     }
     return remote.fetchSavedProductIds();
   }
@@ -108,12 +113,8 @@ class GuestLikesController extends AsyncNotifier<Set<String>> {
   Future<void> toggle(String productId) async {
     final current = state.value ?? const <String>{};
     final liked = !current.contains(productId);
-    final next = {...current};
-    if (liked) {
-      next.add(productId);
-    } else {
-      next.remove(productId);
-    }
+    final next = {if (liked) productId, ...current};
+    if (!liked) next.remove(productId);
     state = AsyncData(next);
     final user = ref.read(authControllerProvider).asData?.value;
     final remote = ref.read(savedProductsRepositoryProvider);

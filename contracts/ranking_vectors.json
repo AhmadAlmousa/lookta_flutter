@@ -1,0 +1,18 @@
+{
+  "$comment": "Worked examples of how finds are ordered for one reader, on the phone. The weights are in upgrade.md, section 13, and the implementation is lib/features/scrapbook/domain/find_ranking.dart. A second client must pass the same file.",
+  "finds": [
+    { "id": "a1", "category": "a", "rating": 5, "discovery": 100, "tags": ["x"] },
+    { "id": "a2", "category": "a", "rating": 4, "discovery": 80, "tags": ["x"] },
+    { "id": "a3", "category": "a", "rating": 3, "discovery": 60, "tags": ["y"] },
+    { "id": "b1", "category": "b", "rating": 5, "discovery": 100, "tags": ["x"] },
+    { "id": "b2", "category": "b", "rating": null, "discovery": 0, "tags": ["y"] },
+    { "id": "c1", "category": "c", "rating": 4.8, "discovery": 50, "tags": ["z"] }
+  ],
+  "ranking": [
+    { "name": "a chosen interest leads, never three in a row", "interests": ["a"], "expected": ["a1", "a2", "b1", "a3", "c1", "b2"] },
+    { "name": "without interests, editorial score leads and ties go by identifier", "interests": [], "expected": ["a1", "b1", "a2", "c1", "a3", "b2"] },
+    { "name": "a find waved away sinks", "interests": [], "passed": ["a1"], "expected": ["b1", "a2", "c1", "a3", "a1", "b2"] },
+    { "name": "a find already opened loses its novelty", "interests": [], "opened": ["a1"], "expected": ["b1", "a2", "c1", "a1", "a3", "b2"] },
+    { "name": "saved finds are left out and lift their own kind", "interests": [], "saved": ["b1"], "expected": ["a1", "a2", "c1", "a3", "b2"] }
+  ]
+}

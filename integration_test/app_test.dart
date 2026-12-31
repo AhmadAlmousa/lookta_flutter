@@ -6,6 +6,7 @@ import 'journeys/curator_studio.dart' as curator_studio;
 import 'journeys/engagement.dart' as engagement;
 import 'journeys/navigation.dart' as navigation;
 import 'journeys/role_transitions.dart' as role_transitions;
+import 'journeys/scrapbook.dart' as scrapbook;
 import 'journeys/shopper.dart' as shopper;
 
 /// Runs every journey on a real device or emulator.
@@ -22,5 +23,6 @@ void main() {
   account.main();
   admin_console.main();
   curator_studio.main();
+  scrapbook.main();
   shopper.main();
 }

@@ -68,6 +68,64 @@ class CachedReadModels extends Table {
   Set<Column<Object>> get primaryKey => {cacheKey};
 }
 
+/// What a find looked like when the reader last met it.
+///
+/// Boards and notes outlive a listing, so its name and photograph are kept
+/// here. Prices and marketplace figures never are: they go stale.
+// ponytail: rows are never pruned. Each is under 1 KB; prune if that changes.
+class KeptFinds extends Table {
+  TextColumn get productId => text()();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {productId};
+}
+
+/// The reader's own named sets of finds. An empty owner is a guest.
+@DataClassName('BoardRow')
+class Boards extends Table {
+  TextColumn get id => text()();
+  TextColumn get owner => text()();
+  TextColumn get name => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Which finds are on which board.
+@DataClassName('BoardFindRow')
+class BoardFinds extends Table {
+  TextColumn get boardId => text()();
+  TextColumn get productId => text()();
+  DateTimeColumn get addedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {boardId, productId};
+}
+
+/// Private notes, one for each find. An empty owner is a guest.
+@DataClassName('FindNoteRow')
+class FindNotes extends Table {
+  TextColumn get owner => text()();
+  TextColumn get productId => text()();
+  TextColumn get body => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {owner, productId};
+}
+
+/// Finds the reader opened lately. An empty owner is a guest.
+@DataClassName('OpenedFindRow')
+class OpenedFinds extends Table {
+  TextColumn get owner => text()();
+  TextColumn get productId => text()();
+  DateTimeColumn get openedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {owner, productId};
+}
+
 /// Structured local persistence for guest and recovery state.
 @DriftDatabase(
   tables: [
@@ -78,6 +136,11 @@ class CachedReadModels extends Table {
     PendingEvents,
     PendingMutations,
     CachedReadModels,
+    KeptFinds,
+    Boards,
+    BoardFinds,
+    FindNotes,
+    OpenedFinds,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -88,7 +151,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'lookta_local'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +163,13 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await migrator.createTable(pendingMutations);
+      }
+      if (from < 4) {
+        await migrator.createTable(keptFinds);
+        await migrator.createTable(boards);
+        await migrator.createTable(boardFinds);
+        await migrator.createTable(findNotes);
+        await migrator.createTable(openedFinds);
       }
     },
   );
@@ -124,16 +194,19 @@ class AppDatabase extends _$AppDatabase {
     return (delete(appPreferences)..where((row) => row.key.equals(key))).go();
   }
 
-  /// Watches locally liked product identifiers.
+  /// Watches locally liked product identifiers, newest first.
   Stream<Set<String>> watchLikedProductIds() {
-    return select(
-      guestLikes,
-    ).watch().map((rows) => rows.map((row) => row.productId).toSet());
+    return (select(guestLikes)
+          ..orderBy([(row) => OrderingTerm.desc(row.savedAt)]))
+        .watch()
+        .map((rows) => rows.map((row) => row.productId).toSet());
   }
 
   /// Reads locally liked identifiers during startup restoration.
   Future<Set<String>> readLikedProductIds() async {
-    final rows = await select(guestLikes).get();
+    final rows = await (select(
+      guestLikes,
+    )..orderBy([(row) => OrderingTerm.desc(row.savedAt)])).get();
     return rows.map((row) => row.productId).toSet();
   }
 
@@ -154,8 +227,137 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  /// Removes local guest likes after an account merge is confirmed.
-  Future<void> clearLikedProductIds() => delete(guestLikes).go();
+  /// Removes the guest likes an account has confirmed it now holds.
+  ///
+  /// Only those: a like added while the merge was running has not been sent.
+  Future<void> removeLikedProductIds(Iterable<String> productIds) =>
+      (delete(guestLikes)..where((row) => row.productId.isIn(productIds))).go();
+
+  /// Keeps what a find looks like, so a board can still show it later.
+  Future<void> keepFind(String productId, String payload) =>
+      into(keptFinds).insertOnConflictUpdate(
+        KeptFindsCompanion.insert(productId: productId, payload: payload),
+      );
+
+  /// Reads every kept find by product identifier.
+  Future<Map<String, String>> readKeptFinds() async => {
+    for (final row in await select(keptFinds).get()) row.productId: row.payload,
+  };
+
+  /// Reads one reader's boards, newest first.
+  Future<List<BoardRow>> readBoards(String owner) =>
+      (select(boards)
+            ..where((row) => row.owner.equals(owner))
+            ..orderBy([(row) => OrderingTerm.desc(row.createdAt)]))
+          .get();
+
+  /// Reads the finds on [boardIds], newest first.
+  Future<List<BoardFindRow>> readBoardFinds(Iterable<String> boardIds) =>
+      (select(boardFinds)
+            ..where((row) => row.boardId.isIn(boardIds))
+            ..orderBy([(row) => OrderingTerm.desc(row.addedAt)]))
+          .get();
+
+  /// Creates or renames a board.
+  Future<void> putBoard(BoardRow board) =>
+      into(boards).insertOnConflictUpdate(board);
+
+  /// Removes a board. The finds on it stay saved.
+  Future<void> deleteBoard(String id) => transaction(() async {
+    await (delete(boardFinds)..where((row) => row.boardId.equals(id))).go();
+    await (delete(boards)..where((row) => row.id.equals(id))).go();
+  });
+
+  /// Puts a find on a board.
+  Future<void> putOnBoard(BoardFindRow row) =>
+      into(boardFinds).insertOnConflictUpdate(row);
+
+  /// Takes a find off a board.
+  Future<void> takeOffBoard(String boardId, String productId) =>
+      (delete(boardFinds)..where(
+            (row) =>
+                row.boardId.equals(boardId) & row.productId.equals(productId),
+          ))
+          .go();
+
+  /// Reads one reader's notes by product identifier.
+  Future<Map<String, String>> readNotes(String owner) async => {
+    for (final row in await (select(
+      findNotes,
+    )..where((row) => row.owner.equals(owner))).get())
+      row.productId: row.body,
+  };
+
+  /// Writes a note, or removes it when [body] is empty.
+  Future<void> putNote(String owner, String productId, String body) =>
+      body.isEmpty
+      ? (delete(findNotes)..where(
+              (row) =>
+                  row.owner.equals(owner) & row.productId.equals(productId),
+            ))
+            .go()
+      : into(findNotes).insertOnConflictUpdate(
+          FindNoteRow(owner: owner, productId: productId, body: body),
+        );
+
+  /// How many recently opened finds are remembered.
+  static const openedLimit = 12;
+
+  /// Reads the finds one reader opened, newest first.
+  Future<List<String>> readOpened(String owner) async => [
+    for (final row
+        in await (select(openedFinds)
+              ..where((row) => row.owner.equals(owner))
+              ..orderBy([(row) => OrderingTerm.desc(row.openedAt)]))
+            .get())
+      row.productId,
+  ];
+
+  /// Notes that a find was opened, and forgets the oldest over the limit.
+  Future<void> recordOpened(String owner, String productId) =>
+      transaction(() async {
+        await into(openedFinds).insertOnConflictUpdate(
+          OpenedFindRow(
+            owner: owner,
+            productId: productId,
+            openedAt: DateTime.now().toUtc(),
+          ),
+        );
+        final stale = (await readOpened(owner)).skip(openedLimit).toList();
+        await (delete(openedFinds)..where(
+              (row) => row.owner.equals(owner) & row.productId.isIn(stale),
+            ))
+            .go();
+      });
+
+  /// Forgets everything one reader opened.
+  Future<void> clearOpened(String owner) =>
+      (delete(openedFinds)..where((row) => row.owner.equals(owner))).go();
+
+  /// Hands a guest's boards, notes and history to the account that signed in.
+  ///
+  /// From then on they belong to that account alone, so the next person to
+  /// use the phone does not find them. Where both wrote a note on one find,
+  /// the guest's is newer and is kept.
+  Future<void> claimGuestScrapbook(String owner) => transaction(() async {
+    await (update(boards)..where((row) => row.owner.equals(''))).write(
+      BoardsCompanion(owner: Value(owner)),
+    );
+    for (final note in await (select(
+      findNotes,
+    )..where((row) => row.owner.equals(''))).get()) {
+      await into(findNotes).insertOnConflictUpdate(note.copyWith(owner: owner));
+    }
+    await (delete(findNotes)..where((row) => row.owner.equals(''))).go();
+    for (final opened in await (select(
+      openedFinds,
+    )..where((row) => row.owner.equals(''))).get()) {
+      await into(
+        openedFinds,
+      ).insertOnConflictUpdate(opened.copyWith(owner: owner));
+    }
+    await clearOpened('');
+  });
 
   /// Saves [query] at most once and retains the eight newest searches.
   Future<void> saveRecentSearch(String query) async {

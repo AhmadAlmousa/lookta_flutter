@@ -2,6 +2,7 @@ import 'package:checks/checks.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lookta/core/database/app_database.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 void main() {
   group('AppDatabase guest likes', () {
@@ -85,4 +86,30 @@ void main() {
       check(mutations.single.attempts).equals(1);
     });
   });
+
+  test(
+    'a phone on version 3 keeps its saves and gains the scrapbook',
+    () async {
+      final stored = sqlite3.openInMemory()
+        ..execute('''
+        CREATE TABLE guest_likes (
+          product_id TEXT NOT NULL PRIMARY KEY,
+          saved_at INTEGER NOT NULL
+        );
+        INSERT INTO guest_likes VALUES ('older', 1), ('newer', 2);
+        PRAGMA user_version = 3;
+      ''');
+      final database = AppDatabase(NativeDatabase.opened(stored));
+      addTearDown(database.close);
+
+      check([
+        ...await database.readLikedProductIds(),
+      ]).deepEquals(['newer', 'older']);
+      await database.putNote('', 'newer', 'Still here');
+      check(await database.readNotes('')).deepEquals({'newer': 'Still here'});
+      check(await database.readBoards('')).isEmpty;
+      check(await database.readOpened('')).isEmpty;
+      check(await database.readKeptFinds()).isEmpty;
+    },
+  );
 }

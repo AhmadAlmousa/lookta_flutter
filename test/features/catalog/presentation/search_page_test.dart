@@ -32,16 +32,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Twice, deliberately: the headline states what was asked, and the field
-    // below it holds the same text so it can be changed.
-    expect(find.text('lamp'), findsNWidgets(2));
-    expect(find.text('1 result'), findsOneWidget);
-    // The count rides on the floating toolbar's Filters label, and undoing the
-    // set is an icon beside the field — the strip that restated both is gone.
-    expect(find.text('Filters · 1'), findsOneWidget);
-    expect(find.byTooltip('Clear filters'), findsOneWidget);
+    expect(find.text('lamp'), findsOneWidget);
+    expect(find.text('1 result · 1 filter'), findsOneWidget);
+    expect(find.bySemanticsLabel('Filters · 1'), findsOneWidget);
+    expect(find.text('Clear filters'), findsOneWidget);
 
-    await tester.tap(find.text('Filters · 1'));
+    await tester.tap(find.bySemanticsLabel('Filters · 1'));
     await tester.pumpAndSettle();
 
     expect(find.text('Apply filters'), findsOneWidget);
@@ -110,6 +106,29 @@ void main() {
     expect(find.text('${(slider.min + 1).round()}'), findsOneWidget);
     expect(find.text('${(slider.max - 1).round()}'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('typed words search, and reach the address', (tester) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    await tester.binding.setSurfaceSize(const Size(500, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _SearchHarness(
+        initialLocation: '/search',
+        database: database,
+        mediaSize: const Size(500, 1100),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(EditableText).first, 'lamp');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 result'), findsOneWidget);
+    final page = tester.element(find.byType(SearchPage));
+    expect(GoRouter.of(page).state.uri.queryParameters['q'], 'lamp');
   });
 
   testWidgets('Search restores its persisted scroll position', (tester) async {

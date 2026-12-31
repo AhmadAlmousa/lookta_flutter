@@ -109,19 +109,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String get guestLikesTitle => 'Your quiet shortlist';
-
-  @override
-  String get guestLikesBody =>
-      'Save freely. Sign in later only if you want your list on every device.';
-
-  @override
-  String get noLikesTitle => 'Nothing tucked away yet';
-
-  @override
-  String get noLikesBody => 'Tap the bookmark on anything you want to revisit.';
-
-  @override
   String get profileGuestTitle => 'Keep Lookta light';
 
   @override
@@ -189,12 +176,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productTrustTab => 'Trust';
-
-  @override
-  String get browseTitle => 'Objects with a point of view';
-
-  @override
-  String get browseBody => 'Useful filters, human context, and room to think.';
 
   @override
   String get searchEmpty => 'Try “lamp”, “audio”, “scent”, or “travel”.';
@@ -512,18 +493,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This campaign may not have started, may have ended, or is no longer public.';
 
   @override
-  String get yourEdit => 'YOUR EDIT';
-
-  @override
-  String get accountLikesBody =>
-      'Saved products are synchronized with your account across devices.';
-
-  @override
   String get likesSyncFailed =>
       'Your saved change could not be synchronized and was rolled back.';
-
-  @override
-  String get preferences => 'Preferences';
 
   @override
   String get shippingCountry => 'Ship to';
@@ -542,17 +513,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countryGB => 'United Kingdom';
-
-  @override
-  String get savedProducts => 'Saved products';
-
-  @override
-  String get savedProductsUnavailableTitle =>
-      'These saves are no longer available';
-
-  @override
-  String get savedProductsUnavailableBody =>
-      'They may have been unpublished since you saved them. Your saved list will stay in sync across signed-in devices.';
 
   @override
   String get roleShopper => 'Shopper';
@@ -5146,4 +5106,272 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priceDisplayPinned => 'Option to price from';
+
+  @override
+  String findCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count finds',
+      one: '1 find',
+      zero: 'No finds',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreByInterest => 'Browse by interest';
+
+  @override
+  String get exploreCollections => 'Collections';
+
+  @override
+  String get exploreForYou => 'For you';
+
+  @override
+  String get exploreForYouNote =>
+      'From the interests you chose. Worked out on your phone.';
+
+  @override
+  String get exploreForYouChange => 'Change';
+
+  @override
+  String get exploreShelf => 'The shelf';
+
+  @override
+  String get exploreShelfNote => 'Everything we’ve published';
+
+  @override
+  String get shelfTrending => 'Trending';
+
+  @override
+  String get shelfNewest => 'Newest';
+
+  @override
+  String get shelfCheapest => 'Cheapest';
+
+  @override
+  String get shelfTopRated => 'Top rated';
+
+  @override
+  String get surpriseMe => 'Surprise me';
+
+  @override
+  String get surpriseMeBody =>
+      'Five finds, one after another. Keep it or pass.';
+
+  @override
+  String get surpriseUndo => 'Undo the last one';
+
+  @override
+  String surpriseProgress(int at, int total) {
+    return 'Find $at of $total';
+  }
+
+  @override
+  String get surpriseChoosing => 'Choosing for you';
+
+  @override
+  String get surprisePass => 'Pass';
+
+  @override
+  String get surpriseLook => 'Look';
+
+  @override
+  String get surpriseKeep => 'Keep';
+
+  @override
+  String get surpriseDoneFive => 'Those were your five';
+
+  @override
+  String get surpriseDoneFew => 'That was your draw';
+
+  @override
+  String get surpriseKeptNone =>
+      'You kept none. Fair enough, you’re hard to please.';
+
+  @override
+  String get surpriseKeptAll => 'You kept them all!';
+
+  @override
+  String surpriseKeptSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You kept $count. They’re in Saved.',
+      one: 'You kept 1. It’s in Saved.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surpriseKeptLabel(String title) {
+    return '$title, kept';
+  }
+
+  @override
+  String get surpriseMoreFive => 'Five more';
+
+  @override
+  String get surpriseMoreFew => 'Draw again';
+
+  @override
+  String get surpriseEnough => 'That’s enough for today';
+
+  @override
+  String get surpriseEmptyTitle => 'Nothing to draw from yet';
+
+  @override
+  String get surpriseEmptyBody => 'Try again once the catalogue has loaded.';
+
+  @override
+  String get savedTitle => 'My finds';
+
+  @override
+  String get savedNone => 'Nothing saved yet';
+
+  @override
+  String savedOnPhone(String finds) {
+    return '$finds on this phone';
+  }
+
+  @override
+  String savedOnAccount(String finds) {
+    return '$finds in your account';
+  }
+
+  @override
+  String get savedStartTitle => 'Start with one';
+
+  @override
+  String get savedStartBody =>
+      'Tap the frame beside anything you like and it stays here.';
+
+  @override
+  String get savedOpenHome => 'Open Discover';
+
+  @override
+  String get savedPhotos => 'Photos';
+
+  @override
+  String get savedList => 'List and notes';
+
+  @override
+  String savedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saved finds aren’t listed right now.',
+      one: '1 saved find isn’t listed right now.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedHoldHint => 'Hold to add to a board';
+
+  @override
+  String get recentlyOpened => 'Recently opened';
+
+  @override
+  String get boards => 'Boards';
+
+  @override
+  String get boardNew => 'New board';
+
+  @override
+  String get boardEmpty => 'Empty';
+
+  @override
+  String get boardEmptyTitle => 'This board is empty';
+
+  @override
+  String get boardEmptyBody =>
+      'Open any find and tap the boards icon at the top.';
+
+  @override
+  String get boardGoneTitle => 'This board is gone';
+
+  @override
+  String get boardGoneBody =>
+      'It was deleted, or it belongs to another account on this phone.';
+
+  @override
+  String get boardDelete => 'Delete board';
+
+  @override
+  String get boardDeleted => 'Board deleted. Its finds are still saved';
+
+  @override
+  String get boardRename => 'Rename board';
+
+  @override
+  String get boardName => 'Board name';
+
+  @override
+  String get boardCreate => 'Create';
+
+  @override
+  String get boardAdd => 'Boards and note';
+
+  @override
+  String get boardsOnPhone => 'Boards and notes stay on this phone.';
+
+  @override
+  String get boardSaveFailed => 'That didn’t save. Try again.';
+
+  @override
+  String get notePrivate => 'A note only you can see';
+
+  @override
+  String get noteAdd => 'Add a note';
+
+  @override
+  String noteEdit(String note) {
+    return 'Your note: $note. Edit';
+  }
+
+  @override
+  String get doneAction => 'Done';
+
+  @override
+  String get undoAction => 'Undo';
+
+  @override
+  String get youInterestsTitle => 'What are you into?';
+
+  @override
+  String get youInterestsBody =>
+      'Tap what you like. It changes “For you” and Surprise Me, nothing else.';
+
+  @override
+  String get youReading => 'Reading';
+
+  @override
+  String get youQuiet => 'Quiet';
+
+  @override
+  String get youPersonal => 'Order “For you” for me';
+
+  @override
+  String get youPersonalNote => 'Happens on your phone and stays there';
+
+  @override
+  String get youAccount => 'Account';
+
+  @override
+  String currencyName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'SAR': 'Saudi riyal',
+      'AED': 'UAE dirham',
+      'QAR': 'Qatari riyal',
+      'OMR': 'Omani rial',
+      'BHD': 'Bahraini dinar',
+      'USD': 'US dollar',
+      'EUR': 'Euro',
+      'GBP': 'British pound',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
 }

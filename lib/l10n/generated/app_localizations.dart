@@ -257,30 +257,6 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get save;
 
-  /// No description provided for @guestLikesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your quiet shortlist'**
-  String get guestLikesTitle;
-
-  /// No description provided for @guestLikesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Save freely. Sign in later only if you want your list on every device.'**
-  String get guestLikesBody;
-
-  /// No description provided for @noLikesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing tucked away yet'**
-  String get noLikesTitle;
-
-  /// No description provided for @noLikesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the bookmark on anything you want to revisit.'**
-  String get noLikesBody;
-
   /// No description provided for @profileGuestTitle.
   ///
   /// In en, this message translates to:
@@ -412,18 +388,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trust'**
   String get productTrustTab;
-
-  /// No description provided for @browseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Objects with a point of view'**
-  String get browseTitle;
-
-  /// No description provided for @browseBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Useful filters, human context, and room to think.'**
-  String get browseBody;
 
   /// No description provided for @searchEmpty.
   ///
@@ -947,29 +911,11 @@ abstract class AppLocalizations {
   /// **'This campaign may not have started, may have ended, or is no longer public.'**
   String get campaignUnavailableBody;
 
-  /// No description provided for @yourEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'YOUR EDIT'**
-  String get yourEdit;
-
-  /// No description provided for @accountLikesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved products are synchronized with your account across devices.'**
-  String get accountLikesBody;
-
   /// No description provided for @likesSyncFailed.
   ///
   /// In en, this message translates to:
   /// **'Your saved change could not be synchronized and was rolled back.'**
   String get likesSyncFailed;
-
-  /// No description provided for @preferences.
-  ///
-  /// In en, this message translates to:
-  /// **'Preferences'**
-  String get preferences;
 
   /// No description provided for @shippingCountry.
   ///
@@ -1006,24 +952,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'United Kingdom'**
   String get countryGB;
-
-  /// No description provided for @savedProducts.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved products'**
-  String get savedProducts;
-
-  /// No description provided for @savedProductsUnavailableTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'These saves are no longer available'**
-  String get savedProductsUnavailableTitle;
-
-  /// No description provided for @savedProductsUnavailableBody.
-  ///
-  /// In en, this message translates to:
-  /// **'They may have been unpublished since you saved them. Your saved list will stay in sync across signed-in devices.'**
-  String get savedProductsUnavailableBody;
 
   /// No description provided for @roleShopper.
   ///
@@ -8914,6 +8842,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Option to price from'**
   String get priceDisplayPinned;
+
+  /// No description provided for @findCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No finds} =1{1 find} other{{count} finds}}'**
+  String findCount(int count);
+
+  /// No description provided for @exploreByInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by interest'**
+  String get exploreByInterest;
+
+  /// No description provided for @exploreCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get exploreCollections;
+
+  /// No description provided for @exploreForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get exploreForYou;
+
+  /// No description provided for @exploreForYouNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From the interests you chose. Worked out on your phone.'**
+  String get exploreForYouNote;
+
+  /// No description provided for @exploreForYouChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get exploreForYouChange;
+
+  /// No description provided for @exploreShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'The shelf'**
+  String get exploreShelf;
+
+  /// No description provided for @exploreShelfNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything we’ve published'**
+  String get exploreShelfNote;
+
+  /// No description provided for @shelfTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get shelfTrending;
+
+  /// No description provided for @shelfNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get shelfNewest;
+
+  /// No description provided for @shelfCheapest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest'**
+  String get shelfCheapest;
+
+  /// No description provided for @shelfTopRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get shelfTopRated;
+
+  /// No description provided for @surpriseMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise me'**
+  String get surpriseMe;
+
+  /// No description provided for @surpriseMeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Five finds, one after another. Keep it or pass.'**
+  String get surpriseMeBody;
+
+  /// No description provided for @surpriseUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last one'**
+  String get surpriseUndo;
+
+  /// No description provided for @surpriseProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Find {at} of {total}'**
+  String surpriseProgress(int at, int total);
+
+  /// No description provided for @surpriseChoosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing for you'**
+  String get surpriseChoosing;
+
+  /// No description provided for @surprisePass.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get surprisePass;
+
+  /// No description provided for @surpriseLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get surpriseLook;
+
+  /// No description provided for @surpriseKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get surpriseKeep;
+
+  /// No description provided for @surpriseDoneFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Those were your five'**
+  String get surpriseDoneFive;
+
+  /// No description provided for @surpriseDoneFew.
+  ///
+  /// In en, this message translates to:
+  /// **'That was your draw'**
+  String get surpriseDoneFew;
+
+  /// No description provided for @surpriseKeptNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You kept none. Fair enough, you’re hard to please.'**
+  String get surpriseKeptNone;
+
+  /// No description provided for @surpriseKeptAll.
+  ///
+  /// In en, this message translates to:
+  /// **'You kept them all!'**
+  String get surpriseKeptAll;
+
+  /// No description provided for @surpriseKeptSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You kept 1. It’s in Saved.} other{You kept {count}. They’re in Saved.}}'**
+  String surpriseKeptSome(int count);
+
+  /// No description provided for @surpriseKeptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, kept'**
+  String surpriseKeptLabel(String title);
+
+  /// No description provided for @surpriseMoreFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Five more'**
+  String get surpriseMoreFive;
+
+  /// No description provided for @surpriseMoreFew.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw again'**
+  String get surpriseMoreFew;
+
+  /// No description provided for @surpriseEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s enough for today'**
+  String get surpriseEnough;
+
+  /// No description provided for @surpriseEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to draw from yet'**
+  String get surpriseEmptyTitle;
+
+  /// No description provided for @surpriseEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again once the catalogue has loaded.'**
+  String get surpriseEmptyBody;
+
+  /// No description provided for @savedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My finds'**
+  String get savedTitle;
+
+  /// No description provided for @savedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet'**
+  String get savedNone;
+
+  /// No description provided for @savedOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'{finds} on this phone'**
+  String savedOnPhone(String finds);
+
+  /// No description provided for @savedOnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'{finds} in your account'**
+  String savedOnAccount(String finds);
+
+  /// No description provided for @savedStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with one'**
+  String get savedStartTitle;
+
+  /// No description provided for @savedStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the frame beside anything you like and it stays here.'**
+  String get savedStartBody;
+
+  /// No description provided for @savedOpenHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Discover'**
+  String get savedOpenHome;
+
+  /// No description provided for @savedPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get savedPhotos;
+
+  /// No description provided for @savedList.
+  ///
+  /// In en, this message translates to:
+  /// **'List and notes'**
+  String get savedList;
+
+  /// No description provided for @savedMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 saved find isn’t listed right now.} other{{count} saved finds aren’t listed right now.}}'**
+  String savedMissing(int count);
+
+  /// No description provided for @savedHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to add to a board'**
+  String get savedHoldHint;
+
+  /// No description provided for @recentlyOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently opened'**
+  String get recentlyOpened;
+
+  /// No description provided for @boards.
+  ///
+  /// In en, this message translates to:
+  /// **'Boards'**
+  String get boards;
+
+  /// No description provided for @boardNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New board'**
+  String get boardNew;
+
+  /// No description provided for @boardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get boardEmpty;
+
+  /// No description provided for @boardEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This board is empty'**
+  String get boardEmptyTitle;
+
+  /// No description provided for @boardEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open any find and tap the boards icon at the top.'**
+  String get boardEmptyBody;
+
+  /// No description provided for @boardGoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This board is gone'**
+  String get boardGoneTitle;
+
+  /// No description provided for @boardGoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It was deleted, or it belongs to another account on this phone.'**
+  String get boardGoneBody;
+
+  /// No description provided for @boardDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete board'**
+  String get boardDelete;
+
+  /// No description provided for @boardDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Board deleted. Its finds are still saved'**
+  String get boardDeleted;
+
+  /// No description provided for @boardRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename board'**
+  String get boardRename;
+
+  /// No description provided for @boardName.
+  ///
+  /// In en, this message translates to:
+  /// **'Board name'**
+  String get boardName;
+
+  /// No description provided for @boardCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get boardCreate;
+
+  /// No description provided for @boardAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Boards and note'**
+  String get boardAdd;
+
+  /// No description provided for @boardsOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Boards and notes stay on this phone.'**
+  String get boardsOnPhone;
+
+  /// No description provided for @boardSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn’t save. Try again.'**
+  String get boardSaveFailed;
+
+  /// No description provided for @notePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'A note only you can see'**
+  String get notePrivate;
+
+  /// No description provided for @noteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get noteAdd;
+
+  /// No description provided for @noteEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your note: {note}. Edit'**
+  String noteEdit(String note);
+
+  /// No description provided for @doneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneAction;
+
+  /// No description provided for @undoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoAction;
+
+  /// No description provided for @youInterestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you into?'**
+  String get youInterestsTitle;
+
+  /// No description provided for @youInterestsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap what you like. It changes “For you” and Surprise Me, nothing else.'**
+  String get youInterestsBody;
+
+  /// No description provided for @youReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get youReading;
+
+  /// No description provided for @youQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet'**
+  String get youQuiet;
+
+  /// No description provided for @youPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Order “For you” for me'**
+  String get youPersonal;
+
+  /// No description provided for @youPersonalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Happens on your phone and stays there'**
+  String get youPersonalNote;
+
+  /// No description provided for @youAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get youAccount;
+
+  /// No description provided for @currencyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, SAR{Saudi riyal} AED{UAE dirham} QAR{Qatari riyal} OMR{Omani rial} BHD{Bahraini dinar} USD{US dollar} EUR{Euro} GBP{British pound} other{{code}}}'**
+  String currencyName(String code);
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lookta_ui/lookta_ui.dart';
@@ -185,6 +186,59 @@ class _ProductCardState extends ConsumerState<ProductCard> {
   }
 }
 
+/// A product's photograph, framed as its curator framed it.
+class CatalogItemPhoto extends StatelessWidget {
+  /// Creates the photograph. An empty [label] marks it as decorative.
+  const CatalogItemPhoto(this.product, {this.label = '', super.key});
+
+  /// Whose photograph it is.
+  final CatalogItem product;
+
+  /// Spoken description.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => product.imageUrl == null
+      ? LooktaImage.asset(
+          _demoPhoto,
+          semanticLabel: label,
+          alignment: product._demoCorner,
+        )
+      : LooktaImage.network(
+          product.imageUrl!,
+          semanticLabel: label,
+          crop: product.imageCrop,
+        );
+}
+
+const _demoPhoto = 'assets/images/lookta_folio_hero.png';
+
+/// Products as the design system's photographs.
+extension CatalogItemFindPhoto on CatalogItem {
+  /// The demo products share one photograph and each looks at its own corner.
+  Alignment get _demoCorner => switch (slug) {
+    'mushroom-table-lamp' => Alignment.centerRight,
+    'sand-studio-headphones' => const Alignment(0.75, 0.45),
+    'amber-room-scent' => const Alignment(0.1, 0.2),
+    _ => const Alignment(0.25, 0.85),
+  };
+
+  /// This product for a small mosaic, on [plate] until it loads.
+  ///
+  /// The source's pixel size is not published, so a common one stands in. It
+  /// only bounds how large the photograph is decoded.
+  FindPhoto photo(Color plate) => FindPhoto(
+    image: imageUrl == null
+        ? const AssetImage(_demoPhoto) as ImageProvider
+        : CachedNetworkImageProvider(imageUrl!),
+    plate: plate,
+    size: const Size.square(800),
+    focal: imageUrl == null
+        ? _demoCorner
+        : imageCrop?.alignment ?? Alignment.center,
+  );
+}
+
 class _ProductImage extends StatelessWidget {
   const _ProductImage({required this.product, required this.title});
 
@@ -193,28 +247,10 @@ class _ProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The demo products share one photograph and each looks at its own corner.
-    final alignment = switch (product.slug) {
-      'mushroom-table-lamp' => Alignment.centerRight,
-      'sand-studio-headphones' => const Alignment(0.75, 0.45),
-      'amber-room-scent' => const Alignment(0.1, 0.2),
-      _ => const Alignment(0.25, 0.85),
-    };
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (product.imageUrl case final url?)
-          LooktaImage.network(
-            url,
-            semanticLabel: title,
-            crop: product.imageCrop,
-          )
-        else
-          LooktaImage.asset(
-            'assets/images/lookta_folio_hero.png',
-            semanticLabel: title,
-            alignment: alignment,
-          ),
+        CatalogItemPhoto(product, label: title),
         // The Curator rating reads on the picture, away from the marketplace's
         // own figures, which it must never be mistaken for.
         if (product.curatorRating case final rating?)

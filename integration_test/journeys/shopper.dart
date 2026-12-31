@@ -52,7 +52,8 @@ void main() {
     await app.restart();
     await app.openDeepLink('/likes');
 
-    expect(find.text(titleOf(saved.first)), findsWidgets);
+    // Saves are a sheet of photographs first, so the name is spoken.
+    expect(find.bySemanticsLabel(titleOf(saved.first)), findsWidgets);
   });
 
   testWidgets('a guest shortlist migrates into a new account exactly once', (

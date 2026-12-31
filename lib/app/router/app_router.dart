@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/internal_destination.dart';
@@ -60,6 +61,8 @@ import '../../features/engagement/presentation/watchlists_page.dart';
 import '../../features/operations/presentation/new_product_page.dart';
 import '../../features/operations/presentation/promotion_calendar_page.dart';
 import '../../features/operations/presentation/role_workspace_page.dart';
+import '../../features/scrapbook/presentation/board_page.dart';
+import '../../features/scrapbook/presentation/surprise_page.dart';
 import '../../features/shell/presentation/shopper_shell.dart';
 import '../../l10n/l10n.dart';
 import '../startup_destination.dart';
@@ -123,6 +126,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             state.uri.queryParameters,
           ),
           openFilters: state.uri.queryParameters['filters'] == 'open',
+        ),
+      ),
+      // Private pages. Neither address is one the page-visit log recognises.
+      GoRoute(
+        path: '/likes/board/:id',
+        builder: (context, state) =>
+            BoardPage(id: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '/surprise',
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          transitionDuration: LooktaFades.reveal,
+          transitionsBuilder: (context, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+          child: const SurprisePage(),
         ),
       ),
       GoRoute(

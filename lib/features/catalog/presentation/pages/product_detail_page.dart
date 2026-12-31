@@ -18,6 +18,9 @@ import '../../../../shared/widgets/lookta_expressive.dart';
 import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
 import '../../../engagement/presentation/product_watch_button.dart';
+import '../../../scrapbook/application/scrapbook_providers.dart';
+import '../../../scrapbook/domain/scrapbook.dart';
+import '../../../scrapbook/presentation/board_sheet.dart';
 import '../../application/catalog_providers.dart';
 import '../../application/product_detail_providers.dart';
 import '../../domain/product_detail.dart';
@@ -145,6 +148,8 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       return;
     }
     _loggedProductId = product.id;
+    // History is a convenience: failing to write it must not trouble the page.
+    ref.read(scrapbookProvider.notifier).opened(product.asFind).ignore();
     unawaited(
       ref
           .read(productEventRecorderProvider)
@@ -178,6 +183,12 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         ProductWatchButton(
           productId: value.id,
           returnTo: '/product/${widget.slug}',
+        ),
+      if (value != null)
+        IconButton(
+          tooltip: context.l10n.boardAdd,
+          onPressed: () => unawaited(openBoardSheet(context, value.asFind)),
+          icon: const LooktaIcon(LooktaGlyph.board),
         ),
       IconButton(
         tooltip: MaterialLocalizations.of(context).shareButtonLabel,

@@ -1399,6 +1399,34 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**31 December 2026 — Explore, Saved, You, boards and Surprise Me (`P0.5`, `P2.4`, `P2.6`, `P2.7`)**
+
+- Flutter 3.50.3 is installed in `~/flutter-3.50.3`, beside 3.47.6, because
+  another project on this machine is pinned to the old one. Build with
+  `FLUTTER_BIN=~/flutter-3.50.3/bin/flutter scripts/build-dev-apk.sh`.
+- Explore, Search with its filters, Saved and You have their new layouts.
+  Boards, notes, recently opened finds, chosen interests and Surprise Me moved
+  from the prototype into the app. They are kept on the phone only.
+- The local database is at version 4. Upgrading a copy of the phone's own
+  version 3 file kept every row.
+- Guest likes merge in batches of 200, and only the confirmed ones are cleared.
+- On 3.50.3: 994 app, 13 design-system and 39 prototype tests pass, and
+  `dart analyze --fatal-infos` is clean. Screens were looked at as test renders
+  in Arabic, in dark English and in Arabic at 200% text. That turned up and
+  fixed doubled sheet handles, stacked filter options, and words split in half
+  at 200%.
+- The dev APK is installed on the S918B over the previous one. It started
+  without a crash behind the lock screen; no screen has been seen on it yet.
+
+Outstanding:
+- On the phone: smooth scrolling under the frosted bars, and the look of every
+  new screen.
+- ~~Past issues, the card-to-page flight and an interest switch on category
+  pages~~ were left out of this pass. Past issues have no data yet.
+- Ranking uses the discovery score in place of freshness, which the catalogue
+  does not send.
+- `P0.3` and `P0.4` are still open.
+
 **31 December 2026 — the new look in the real app (`P1.1`, `P2.2`, `P2.4`, `D4`)**
 
 The owner approved the prototype's look and asked for it in the app.

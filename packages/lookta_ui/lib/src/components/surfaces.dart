@@ -53,7 +53,8 @@ class _SheetRoute<T> extends ModalBottomSheetRoute<T> {
     super.modalBarrierColor,
     super.useSafeArea,
     super.sheetAnimationStyle,
-  });
+    // The sheet draws its own.
+  }) : super(showDragHandle: false);
 
   static const _blur = 8.0;
 

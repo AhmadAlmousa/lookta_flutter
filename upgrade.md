@@ -1134,7 +1134,9 @@ uses, and 8 tests fail on it.
       the new field before deploying the function. Accept published campaigns
       with no start or end date, as the public reads already do. Remove
       `summer-calm` and the demo-product alignment rules.
-- [ ] **P0.5** Install Flutter 3.50.3, so all tests pass locally as in CI.
+- [x] **P0.5** Install Flutter 3.50.3, so all tests pass locally as in CI.
+      *Installed beside 3.47.6, in `~/flutter-3.50.3`; `flutter` on `PATH` is
+      still the old one, which another project uses.*
 - [ ] **P0.6** Record the hosted truth: migrations, functions, schedules, table
       sizes, accounts, push tokens, stored files and AI-edited images. Check
       store tracks, installs from a file and web traffic for real users.
@@ -1185,13 +1187,16 @@ English, light and dark. No overflow at 200% text. Every gesture has a button.
 - [ ] **P2.3** The visual editor renders the new blocks. The grid vectors pass
       unchanged.
 - [ ] **P2.4** Product, Explore with its filters, Saved, You. Redirects for every
-      old path. Share keeps working. *Product page rebuilt. Explore, Saved and
-      You have the new theme and headings, not yet their new layouts.*
+      old path. Share keeps working. *All four rebuilt. The redirects have not
+      been checked.*
 - [ ] **P2.5** Images decoded at display size, with stable plates. The next image
       size is fetched just before it is needed.
 - [ ] **P2.6** Boards and notes on the phone. Saves respond at once and roll back
       on failure. Guest merge follows [section 9](#guests-who-sign-in).
-- [ ] **P2.7** Surprise Me and on-device ranking, with vectors.
+      *Built, on the phone only. Guest likes merge in batches of 200 and only
+      confirmed ones are cleared. Batches are not yet saved with their own key
+      before sending.*
+- [x] **P2.7** Surprise Me and on-device ranking, with vectors.
 - [ ] **P2.8** iOS project, building in CI on macOS.
 - [ ] **P2.9** Consent before any event is queued.
 

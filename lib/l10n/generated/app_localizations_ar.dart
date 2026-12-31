@@ -108,19 +108,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get save => 'حفظ';
 
   @override
-  String get guestLikesTitle => 'قائمتك الهادئة';
-
-  @override
-  String get guestLikesBody =>
-      'احفظ ما يعجبك بحرية. سجّل الدخول لاحقاً فقط لمزامنة القائمة بين أجهزتك.';
-
-  @override
-  String get noLikesTitle => 'لا شيء محفوظ بعد';
-
-  @override
-  String get noLikesBody => 'اضغط علامة الحفظ على أي قطعة تريد الرجوع إليها.';
-
-  @override
   String get profileGuestTitle => 'أبقِ لُقطة خفيفة';
 
   @override
@@ -187,12 +174,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productTrustTab => 'الموثوقية';
-
-  @override
-  String get browseTitle => 'أشياء بوجهة نظر';
-
-  @override
-  String get browseBody => 'مرشحات مفيدة، وسياق بشري، ومساحة للتفكير.';
 
   @override
   String get searchEmpty => 'جرّب «مصباح» أو «صوت» أو «عطر» أو «سفر».';
@@ -512,18 +493,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'ربما لم تبدأ الحملة، أو انتهت، أو لم تعد عامة.';
 
   @override
-  String get yourEdit => 'مختاراتك';
-
-  @override
-  String get accountLikesBody =>
-      'تتم مزامنة المنتجات المحفوظة في حسابك بين الأجهزة.';
-
-  @override
   String get likesSyncFailed =>
       'تعذّرت مزامنة التغيير، فأعدنا حالة الحفظ السابقة.';
-
-  @override
-  String get preferences => 'التفضيلات';
 
   @override
   String get shippingCountry => 'الشحن إلى';
@@ -542,17 +513,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get countryGB => 'المملكة المتحدة';
-
-  @override
-  String get savedProducts => 'المنتجات المحفوظة';
-
-  @override
-  String get savedProductsUnavailableTitle =>
-      'هذه المنتجات المحفوظة لم تعد متاحة';
-
-  @override
-  String get savedProductsUnavailableBody =>
-      'ربما أُلغي نشرها منذ حفظها. ستبقى قائمتك المحفوظة متزامنة بين أجهزتك عند تسجيل الدخول.';
 
   @override
   String get roleShopper => 'متسوّق';
@@ -5112,4 +5072,269 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get priceDisplayPinned => 'الخيار المعتمد للسعر';
+
+  @override
+  String findCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لقطة',
+      few: '$count لقطات',
+      two: 'لقطتين',
+      one: 'لقطة وحدة',
+      zero: 'ولا لقطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreByInterest => 'تصفّح بالاهتمام';
+
+  @override
+  String get exploreCollections => 'مجموعات';
+
+  @override
+  String get exploreForYou => 'على ذوقك';
+
+  @override
+  String get exploreForYouNote => 'من اهتماماتك، ويترتّب على جوالك.';
+
+  @override
+  String get exploreForYouChange => 'عدّلها';
+
+  @override
+  String get exploreShelf => 'الرف';
+
+  @override
+  String get exploreShelfNote => 'كل اللي نشرناه';
+
+  @override
+  String get shelfTrending => 'الرائج';
+
+  @override
+  String get shelfNewest => 'الأحدث';
+
+  @override
+  String get shelfCheapest => 'الأرخص';
+
+  @override
+  String get shelfTopRated => 'الأعلى تقييمًا';
+
+  @override
+  String get surpriseMe => 'فاجئني';
+
+  @override
+  String get surpriseMeBody => 'خمس لقطات، وحدة ورا الثانية. احفظ أو عدّي.';
+
+  @override
+  String get surpriseUndo => 'رجّع آخر وحدة';
+
+  @override
+  String surpriseProgress(int at, int total) {
+    return 'اللقطة $at من $total';
+  }
+
+  @override
+  String get surpriseChoosing => 'نختار لك';
+
+  @override
+  String get surprisePass => 'عدّيها';
+
+  @override
+  String get surpriseLook => 'شوفها';
+
+  @override
+  String get surpriseKeep => 'احفظها';
+
+  @override
+  String get surpriseDoneFive => 'هذي الخمس';
+
+  @override
+  String get surpriseDoneFew => 'هذي لقطاتك';
+
+  @override
+  String get surpriseKeptNone => 'ما حفظت شيء. عادي، ذوقك صعب.';
+
+  @override
+  String get surpriseKeptAll => 'حفظتها كلها!';
+
+  @override
+  String surpriseKeptSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حفظت $count، وموجودة في لقطاتي.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surpriseKeptLabel(String title) {
+    return '$title، محفوظة';
+  }
+
+  @override
+  String get surpriseMoreFive => 'خمس ثانية';
+
+  @override
+  String get surpriseMoreFew => 'مرة ثانية';
+
+  @override
+  String get surpriseEnough => 'يكفي اليوم';
+
+  @override
+  String get surpriseEmptyTitle => 'ما فيه لقطات نختار منها للحين';
+
+  @override
+  String get surpriseEmptyBody => 'جرّب مرة ثانية بعد ما تتحمّل اللقطات.';
+
+  @override
+  String get savedTitle => 'لقطاتي';
+
+  @override
+  String get savedNone => 'ما حفظت شيء للحين';
+
+  @override
+  String savedOnPhone(String finds) {
+    return '$finds على هالجوال';
+  }
+
+  @override
+  String savedOnAccount(String finds) {
+    return '$finds في حسابك';
+  }
+
+  @override
+  String get savedStartTitle => 'ابدأ بلقطة وحدة';
+
+  @override
+  String get savedStartBody => 'اضغط على الإطار جنب أي شيء يعجبك، وبتلقاه هنا.';
+
+  @override
+  String get savedOpenHome => 'افتح «اكتشف»';
+
+  @override
+  String get savedPhotos => 'صور';
+
+  @override
+  String get savedList => 'قائمة وملاحظات';
+
+  @override
+  String savedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فيه $count لقطة محفوظة مو معروضة الحين.',
+      few: 'فيه $count لقطات محفوظة مو معروضة الحين.',
+      two: 'فيه لقطتين محفوظة مو معروضة الحين.',
+      one: 'فيه لقطة محفوظة مو معروضة الحين.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedHoldHint => 'اضغط مطوّلًا عشان تحطّها في لوحة';
+
+  @override
+  String get recentlyOpened => 'شفتها قبل شوي';
+
+  @override
+  String get boards => 'اللوحات';
+
+  @override
+  String get boardNew => 'لوحة جديدة';
+
+  @override
+  String get boardEmpty => 'فاضية';
+
+  @override
+  String get boardEmptyTitle => 'اللوحة فاضية';
+
+  @override
+  String get boardEmptyBody => 'افتح أي لقطة واضغط على علامة اللوحات فوق.';
+
+  @override
+  String get boardGoneTitle => 'اللوحة مو موجودة';
+
+  @override
+  String get boardGoneBody => 'انحذفت، أو تخص حساب ثاني على هالجوال.';
+
+  @override
+  String get boardDelete => 'احذف اللوحة';
+
+  @override
+  String get boardDeleted => 'انحذفت اللوحة. اللقطات باقية عندك';
+
+  @override
+  String get boardRename => 'غيّر اسم اللوحة';
+
+  @override
+  String get boardName => 'اسم اللوحة';
+
+  @override
+  String get boardCreate => 'أنشئها';
+
+  @override
+  String get boardAdd => 'اللوحات والملاحظة';
+
+  @override
+  String get boardsOnPhone => 'اللوحات والملاحظات على هالجوال بس.';
+
+  @override
+  String get boardSaveFailed => 'ما انحفظ. جرّب مرة ثانية.';
+
+  @override
+  String get notePrivate => 'ملاحظة لك وحدك';
+
+  @override
+  String get noteAdd => 'اكتب ملاحظة';
+
+  @override
+  String noteEdit(String note) {
+    return 'ملاحظتك: $note. عدّلها';
+  }
+
+  @override
+  String get doneAction => 'تم';
+
+  @override
+  String get undoAction => 'رجّعها';
+
+  @override
+  String get youInterestsTitle => 'وش يهمّك؟';
+
+  @override
+  String get youInterestsBody =>
+      'اضغط على اللي يعجبك. يغيّر «على ذوقك» و«فاجئني» بس.';
+
+  @override
+  String get youReading => 'القراءة';
+
+  @override
+  String get youQuiet => 'هدوء';
+
+  @override
+  String get youPersonal => 'رتّب «على ذوقك» لي';
+
+  @override
+  String get youPersonalNote => 'يصير على جوالك، وما يطلع منه';
+
+  @override
+  String get youAccount => 'الحساب';
+
+  @override
+  String currencyName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'SAR': 'ريال سعودي',
+      'AED': 'درهم إماراتي',
+      'QAR': 'ريال قطري',
+      'OMR': 'ريال عماني',
+      'BHD': 'دينار بحريني',
+      'USD': 'دولار أمريكي',
+      'EUR': 'يورو',
+      'GBP': 'جنيه إسترليني',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
 }

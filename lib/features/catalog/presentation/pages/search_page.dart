@@ -3,25 +3,19 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/lookta_breakpoints.dart';
-import '../../../../app/theme/lookta_tokens.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/lookta_expressive.dart';
-import '../../../../shared/widgets/lookta_page.dart';
 import '../../../../shared/widgets/lookta_state_widgets.dart';
+import '../../../../shared/widgets/paper_field.dart';
 import '../../../engagement/presentation/save_search_dialog.dart';
 import '../../application/discovery_providers.dart';
 import '../../domain/catalog_item.dart';
 import '../../domain/discovery_models.dart';
 import '../widgets/product_grid.dart';
 
-/// Lowest and highest loaded result prices, in whole display-currency units.
-///
-/// Only loaded pages are considered, so the range widens as more results
-/// arrive. Returns null when the results carry no spread to slide across,
-/// which is what keeps the slider from offering a range it cannot represent.
 /// Localized name of one result ordering.
 String _sortLabel(BuildContext context, CatalogSort sort) => switch (sort) {
   CatalogSort.trending => context.l10n.sortTrending,
@@ -31,6 +25,11 @@ String _sortLabel(BuildContext context, CatalogSort sort) => switch (sort) {
   CatalogSort.curatorRating => context.l10n.sortCuratorRating,
 };
 
+/// Lowest and highest loaded result prices, in whole display-currency units.
+///
+/// Only loaded pages are considered, so the range widens as more results
+/// arrive. Returns null when the results carry no spread to slide across,
+/// which is what keeps the slider from offering a range it cannot represent.
 ({double minimum, double maximum})? _priceBounds(List<CatalogItem> items) {
   final prices = items.map((item) => item.priceMinorUnits).nonNulls;
   if (prices.isEmpty) {
@@ -74,9 +73,15 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.initialQuery);
+    _controller = TextEditingController(text: widget.initialQuery)
+      ..addListener(_handleWords);
     _scrollController = ScrollController()..addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.initialQuery.isEmpty &&
+          widget.initialFilters.isEmpty &&
+          !widget.openFilters) {
+        _searchFocus.requestFocus();
+      }
       unawaited(
         ref
             .read(catalogSearchControllerProvider.notifier)
@@ -120,124 +125,120 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       _openedInitialFilters = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _openFilters(state));
     }
+    final margin = Gap.margin(context);
+    final results = _results(context, state);
     return Scaffold(
-      appBar: AppBar(
-        leading: const WorkspaceBackButton(fallback: '/browse'),
-        title: Text(context.l10n.search),
-        // On a phone the three controls that act on the result list live in
-        // the floating toolbar below, where the boards put them: within reach
-        // of the thumb and of the list they change.
-        actions: compact
-            ? null
-            : [
-                IconButton(
-                  tooltip: context.l10n.saveThisSearch,
-                  onPressed: () => unawaited(_saveSearch(state)),
-                  icon: const Icon(Icons.bookmark_add_outlined),
-                ),
-              ],
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: compact && state.items.isNotEmpty
-          ? LooktaFloatingToolbar(
-              key: const ValueKey('catalog-search-toolbar'),
-              actions: [
-                LooktaToolbarAction(
-                  label: context.l10n.sort,
-                  tooltip: context.l10n.sort,
-                  onPressed: () => unawaited(_openSort(state)),
-                ),
-                LooktaToolbarAction(
-                  label: state.filters.activeCount > 0
-                      ? '${context.l10n.filters} · ${state.filters.activeCount}'
-                      : context.l10n.filters,
-                  tooltip: context.l10n.filters,
-                  onPressed: () => unawaited(_openFilters(state)),
-                ),
-                LooktaToolbarAction(
-                  icon: Icons.bookmark_add_outlined,
-                  tooltip: context.l10n.saveThisSearch,
-                  onPressed: () => unawaited(_saveSearch(state)),
-                ),
-              ],
-            )
-          : null,
-      body: LooktaEntrance(
-        child: SingleChildScrollView(
-          key: const ValueKey('catalog-search-scroll'),
-          controller: _scrollController,
-          child: LooktaPage(
-            maxWidth: 1180,
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // The count above the query, as the boards state it: what the
-                // page found comes before what was asked for, because the
-                // field below repeats the question anyway.
-                _ResultHeadline(state: state),
-                _SearchField(
-                  controller: _controller,
-                  focusNode: _searchFocus,
-                  query: state.query,
-                  filterCount: state.filters.activeCount,
-                  onChanged: _updateQuery,
-                  onSubmitted: (_) => unawaited(
-                    ref
-                        .read(catalogSearchControllerProvider.notifier)
-                        .refresh(saveRecent: state.query.trim().isNotEmpty),
-                  ),
-                  onClear: _clearQuery,
-                  onClearFilters: () => _applyFilters(const CatalogFilters()),
-                ),
-                const SizedBox(height: 18),
-                _RecentSearches(
-                  visible: state.query.trim().isEmpty,
-                  onSelected: _selectRecent,
-                ),
-                // The active-filter strip that used to sit here is gone: it
-                // restated a count the toolbar already carries beside Filters,
-                // and its two actions are now that button and the icon beside
-                // the field.
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    if (compact) {
-                      return _SearchResults(state: state);
-                    }
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 276,
-                          child: _FilterControls(
-                            filters: state.filters,
-                            categories: categories,
-                            priceBounds: _priceBounds(state.items),
-                            onApply: _applyFilters,
-                          ),
-                        ),
-                        const SizedBox(width: 28),
-                        Expanded(child: _SearchResults(state: state)),
-                      ],
-                    );
-                  },
-                ),
-              ],
+      body: CustomScrollView(
+        key: const ValueKey('catalog-search-scroll'),
+        controller: _scrollController,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverVellumBar(
+            child: _SearchBar(
+              controller: _controller,
+              focusNode: _searchFocus,
+              filterCount: state.filters.activeCount,
+              onFilters: compact ? () => unawaited(_openFilters(state)) : null,
             ),
           ),
-        ),
+          if (state.query.trim().isEmpty)
+            SliverToBoxAdapter(
+              child: _RecentSearches(onSelected: _selectRecent),
+            ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(margin, Gap.md, margin, Gap.md),
+            sliver: SliverToBoxAdapter(
+              child: _ResultHead(
+                state: state,
+                onSort: compact ? () => unawaited(_openSort(state)) : null,
+                onSave: () => unawaited(_saveSearch(state)),
+                onClear: () => _applyFilters(const CatalogFilters()),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: margin),
+            sliver: compact
+                ? SliverMainAxisGroup(slivers: results)
+                : SliverCrossAxisGroup(
+                    slivers: [
+                      SliverConstrainedCrossAxis(
+                        maxExtent: 304,
+                        sliver: SliverPadding(
+                          padding: const EdgeInsetsDirectional.only(end: 28),
+                          sliver: SliverToBoxAdapter(
+                            child: _FilterControls(
+                              key: ValueKey(state.queryParameters.toString()),
+                              filters: state.filters,
+                              categories: categories,
+                              priceBounds: _priceBounds(state.items),
+                              onApply: _applyFilters,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SliverCrossAxisExpanded(
+                        flex: 1,
+                        sliver: SliverMainAxisGroup(slivers: results),
+                      ),
+                    ],
+                  ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: Gap.section)),
+          const SliverBarGap(),
+        ],
       ),
     );
   }
 
+  List<Widget> _results(BuildContext context, CatalogSearchState state) {
+    Widget box(Widget child) => SliverToBoxAdapter(child: child);
+    if (!state.initialized || (state.isLoadingInitial && state.items.isEmpty)) {
+      return [box(const ProductGridSkeleton(itemCount: 6))];
+    }
+    final controller = ref.read(catalogSearchControllerProvider.notifier);
+    if (state.error != null && state.items.isEmpty) {
+      return [
+        box(
+          LooktaInlineError(
+            message: context.l10n.catalogLoadFailed,
+            onRetry: () => unawaited(controller.refresh()),
+          ),
+        ),
+      ];
+    }
+    if (state.items.isEmpty) return [box(_NothingFound(state))];
+    return [
+      SliverProductGrid(products: state.items, placement: 'search_results'),
+      if (state.isLoadingMore)
+        box(
+          const Padding(
+            padding: EdgeInsets.only(top: Gap.lg),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      if (state.error != null)
+        box(
+          Padding(
+            padding: const EdgeInsets.only(top: Gap.lg),
+            child: LooktaInlineError(
+              message: context.l10n.moreResultsFailed,
+              contentRemainsAvailable: true,
+              onRetry: () => unawaited(controller.loadMore()),
+            ),
+          ),
+        ),
+    ];
+  }
+
   void _restoreTextAndScroll(CatalogSearchState state) {
-    if (state.initialized &&
-        !_searchFocus.hasFocus &&
-        _controller.text != state.query) {
-      _controller.value = TextEditingValue(
-        text: state.query,
-        selection: TextSelection.collapsed(offset: state.query.length),
-      );
+    if (state.initialized && _controller.text != state.query) {
+      // After the frame, because the field is already listening.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final query = ref.read(catalogSearchControllerProvider).query;
+        if (_controller.text != query) _setWords(query);
+      });
     }
     if (state.initialized && !_restoredScroll && state.scrollOffset > 0) {
       _restoredScroll = true;
@@ -254,23 +255,22 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
   }
 
-  void _updateQuery(String value) {
-    ref.read(catalogSearchControllerProvider.notifier).updateQuery(value);
+  /// Searches for new words, and ignores a moved cursor or restored text.
+  void _handleWords() {
+    final state = ref.read(catalogSearchControllerProvider);
+    if (!state.initialized || _controller.text == state.query) return;
+    ref
+        .read(catalogSearchControllerProvider.notifier)
+        .updateQuery(_controller.text);
     _replaceLocation();
   }
 
-  void _clearQuery() {
-    _controller.clear();
-    _updateQuery('');
-  }
+  void _setWords(String words) => _controller.value = TextEditingValue(
+    text: words,
+    selection: TextSelection.collapsed(offset: words.length),
+  );
 
-  void _selectRecent(String query) {
-    _controller.value = TextEditingValue(
-      text: query,
-      selection: TextSelection.collapsed(offset: query.length),
-    );
-    _updateQuery(query);
-  }
+  void _selectRecent(String query) => _setWords(query);
 
   Future<void> _applyFilters(CatalogFilters filters) async {
     await ref
@@ -283,28 +283,14 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final categories =
         ref.read(homeDiscoveryProvider).asData?.value.categories ??
         const <DiscoveryCategory>[];
-    final filters = await showModalBottomSheet<CatalogFilters>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: 720),
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          left: 20,
-          top: 16,
-          right: 20,
-          bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
-        ),
-        child: SingleChildScrollView(
-          child: _FilterControls(
-            filters: state.filters,
-            categories: categories,
-            priceBounds: _priceBounds(state.items),
-            showHeading: true,
-            onApply: (value) => Navigator.of(context).pop(value),
-          ),
-        ),
+    final filters = await showPaperSheet<CatalogFilters>(
+      context,
+      title: context.l10n.filters,
+      builder: (context) => _FilterControls(
+        filters: state.filters,
+        categories: categories,
+        priceBounds: _priceBounds(state.items),
+        onApply: (value) => Navigator.of(context).pop(value),
       ),
     );
     if (filters != null && mounted) {
@@ -312,42 +298,37 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
   }
 
-  /// Offers the sort orders as their own sheet, the toolbar's first action.
+  /// Offers the sort orders as their own sheet.
   Future<void> _openSort(CatalogSearchState state) async {
-    final chosen = await showModalBottomSheet<CatalogSort>(
-      context: context,
-      useSafeArea: true,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: 720),
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text(
-                context.l10n.sort,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            RadioGroup<CatalogSort>(
-              groupValue: state.filters.sort,
-              onChanged: (chosen) => Navigator.of(context).pop(chosen),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final value in CatalogSort.values)
-                    RadioListTile<CatalogSort>(
-                      value: value,
-                      title: Text(_sortLabel(context, value)),
+    final chosen = await showPaperSheet<CatalogSort>(
+      context,
+      title: context.l10n.sort,
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final value in CatalogSort.values) ...[
+            const Hairline(),
+            Pressable(
+              selected: value == state.filters.sort,
+              onTap: () => Navigator.of(context).pop(value),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _sortLabel(context, value),
+                        style: context.type.body,
+                      ),
                     ),
-                ],
+                    if (value == state.filters.sort)
+                      const LooktaIcon(LooktaGlyph.check, size: 20),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 12),
           ],
-        ),
+        ],
       ),
     );
     if (chosen != null && mounted && chosen != state.filters.sort) {
@@ -385,210 +366,172 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 }
 
-/// What the page found, above what was asked for.
-class _ResultHeadline extends StatelessWidget {
-  const _ResultHeadline({required this.state});
-
-  final CatalogSearchState state;
-
-  @override
-  Widget build(BuildContext context) {
-    // Nothing at all before the first answer: a count of zero above an empty
-    // field would read as a result rather than as a page waiting to be used.
-    if (!state.initialized || state.items.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final query = state.query.trim();
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.l10n.resultCount(state.totalCount),
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          if (query.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Semantics(
-              header: true,
-              child: Text(query, style: theme.textTheme.headlineLarge),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({
+/// The way back, the words, and on a phone the filters.
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({
     required this.controller,
     required this.focusNode,
-    required this.query,
     required this.filterCount,
-    required this.onChanged,
-    required this.onSubmitted,
-    required this.onClear,
-    required this.onClearFilters,
+    required this.onFilters,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
-  final String query;
   final int filterCount;
-  final ValueChanged<String> onChanged;
-  final ValueChanged<String> onSubmitted;
+  final VoidCallback? onFilters;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    bottom: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(Gap.xs, Gap.xs, Gap.xs, Gap.sm),
+      child: Row(
+        children: [
+          IconAction(
+            glyph: LooktaGlyph.back,
+            label: MaterialLocalizations.of(context).backButtonTooltip,
+            onTap: () =>
+                context.canPop() ? context.pop() : context.go('/browse'),
+          ),
+          Expanded(
+            child: SearchField(
+              key: const ValueKey('catalog-search-field'),
+              controller: controller,
+              focusNode: focusNode,
+              hint: context.l10n.searchHint,
+              clearLabel: context.l10n.clear,
+            ),
+          ),
+          if (onFilters case final onFilters?)
+            IconAction(
+              key: const ValueKey('catalog-search-filters'),
+              glyph: LooktaGlyph.filter,
+              label: filterCount == 0
+                  ? context.l10n.filters
+                  : '${context.l10n.filters} · $filterCount',
+              onTap: onFilters,
+            )
+          else
+            const SizedBox(width: Gap.sm),
+        ],
+      ),
+    ),
+  );
+}
+
+/// What the search found, and what can be done with it.
+class _ResultHead extends StatelessWidget {
+  const _ResultHead({
+    required this.state,
+    required this.onSort,
+    required this.onSave,
+    required this.onClear,
+  });
+
+  final CatalogSearchState state;
+
+  /// Nothing where the ordering is already in view.
+  final VoidCallback? onSort;
+  final VoidCallback onSave;
   final VoidCallback onClear;
-  final VoidCallback onClearFilters;
 
   @override
   Widget build(BuildContext context) {
-    return SearchBar(
-      key: const ValueKey('catalog-search-field'),
-      controller: controller,
-      focusNode: focusNode,
-      autoFocus: query.isEmpty,
-      hintText: context.l10n.searchHint,
-      leading: const Icon(Icons.search_rounded),
-      textInputAction: TextInputAction.search,
-      textCapitalization: TextCapitalization.none,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
-      trailing: [
-        if (query.isNotEmpty)
-          IconButton(
-            tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-            onPressed: onClear,
-            icon: const Icon(Icons.close_rounded),
+    final l10n = context.l10n;
+    final filters = state.filters.activeCount;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // No count before the first answer: a zero would read as a result.
+        if (state.initialized && state.items.isNotEmpty)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              [
+                l10n.resultCount(state.totalCount),
+                if (filters > 0) l10n.filterContext(filters),
+              ].join(' · '),
+              style: context.type.label.tint(context.palette.quiet),
+            ),
           ),
-        if (filterCount > 0)
-          IconButton(
-            tooltip: context.l10n.clearFilters,
-            onPressed: onClearFilters,
-            icon: const Icon(Icons.filter_alt_off_rounded),
-          ),
+        Wrap(
+          spacing: Gap.lg,
+          children: [
+            if (onSort case final onSort?)
+              TextAction(
+                label: _sortLabel(context, state.filters.sort),
+                onTap: onSort,
+              ),
+            TextAction(label: l10n.saveThisSearch, onTap: onSave),
+            // The wide layout's panel has its own.
+            if (filters > 0 && onSort != null)
+              TextAction(label: l10n.clearFilters, onTap: onClear),
+          ],
+        ),
       ],
     );
   }
 }
 
 class _RecentSearches extends ConsumerWidget {
-  const _RecentSearches({required this.visible, required this.onSelected});
+  const _RecentSearches({required this.onSelected});
 
-  final bool visible;
   final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!visible) {
-      return const SizedBox.shrink();
-    }
-    final searches = ref.watch(recentSearchesProvider);
-    return searches.when(
-      data: (values) {
-        if (values.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final searches = ref.watch(recentSearchesProvider).asData?.value;
+    if (searches == null || searches.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: Gap.margin(context)),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.recentSearches,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () =>
-                        ref.read(recentSearchesProvider.notifier).clear(),
-                    child: Text(context.l10n.clear),
-                  ),
-                ],
+              Expanded(
+                child: Text(
+                  context.l10n.recentSearches,
+                  style: context.type.title,
+                ),
               ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final value in values)
-                    ActionChip(
-                      avatar: const Icon(Icons.history_rounded, size: 18),
-                      label: Text(value),
-                      onPressed: () => onSelected(value),
-                    ),
-                ],
+              TextAction(
+                label: context.l10n.clear,
+                onTap: () => ref.read(recentSearchesProvider.notifier).clear(),
               ),
             ],
           ),
-        );
-      },
-      error: (error, stackTrace) => const SizedBox.shrink(),
-      loading: () => const SizedBox(height: 42),
+        ),
+        ChoiceRow(
+          options: searches,
+          labelOf: (words) => words,
+          isSelected: (_) => false,
+          onTap: onSelected,
+        ),
+      ],
     );
   }
 }
 
-class _SearchResults extends ConsumerWidget {
-  const _SearchResults({required this.state});
+class _NothingFound extends StatelessWidget {
+  const _NothingFound(this.state);
 
   final CatalogSearchState state;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!state.initialized || (state.isLoadingInitial && state.items.isEmpty)) {
-      return const ProductGridSkeleton(itemCount: 6);
-    }
-    if (state.error != null && state.items.isEmpty) {
-      return LooktaInlineError(
-        message: context.l10n.catalogLoadFailed,
-        onRetry: () => unawaited(
-          ref.read(catalogSearchControllerProvider.notifier).refresh(),
-        ),
-      );
-    }
-    if (state.items.isEmpty) {
-      final contextDescription = [
-        if (state.query.trim().isNotEmpty)
-          context.l10n.queryContext(state.query.trim()),
-        if (state.filters.activeCount > 0)
-          context.l10n.filterContext(state.filters.activeCount),
-      ].join(' · ');
-      return LooktaEmptyState(
-        icon: Icons.search_off_rounded,
-        title: context.l10n.searchNoResultsTitle,
-        body: contextDescription.isEmpty
-            ? context.l10n.searchEmpty
-            : context.l10n.noResultsFor(contextDescription),
-      );
-    }
-    // The count is stated once, at the top of the page beside the query it
-    // answers, rather than a second time immediately above the grid.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ProductGrid(products: state.items, placement: 'search_results'),
-        if (state.isLoadingMore) ...[
-          const SizedBox(height: 20),
-          const Center(child: CircularProgressIndicator()),
-        ],
-        if (state.error != null && state.items.isNotEmpty) ...[
-          const SizedBox(height: 18),
-          LooktaInlineError(
-            message: context.l10n.moreResultsFailed,
-            contentRemainsAvailable: true,
-            onRetry: () => unawaited(
-              ref.read(catalogSearchControllerProvider.notifier).loadMore(),
-            ),
-          ),
-        ],
-      ],
+  Widget build(BuildContext context) {
+    final asked = [
+      if (state.query.trim().isNotEmpty)
+        context.l10n.queryContext(state.query.trim()),
+      if (state.filters.activeCount > 0)
+        context.l10n.filterContext(state.filters.activeCount),
+    ].join(' · ');
+    return LooktaEmptyState(
+      icon: Icons.search_off_rounded,
+      title: context.l10n.searchNoResultsTitle,
+      body: asked.isEmpty
+          ? context.l10n.searchEmpty
+          : context.l10n.noResultsFor(asked),
     );
   }
 }
@@ -599,7 +542,7 @@ class _FilterControls extends StatefulWidget {
     required this.categories,
     required this.priceBounds,
     required this.onApply,
-    this.showHeading = false,
+    super.key,
   });
 
   final CatalogFilters filters;
@@ -609,7 +552,6 @@ class _FilterControls extends StatefulWidget {
   final ({double minimum, double maximum})? priceBounds;
 
   final ValueChanged<CatalogFilters> onApply;
-  final bool showHeading;
 
   @override
   State<_FilterControls> createState() => _FilterControlsState();
@@ -649,187 +591,107 @@ class _FilterControlsState extends State<_FilterControls> {
   @override
   Widget build(BuildContext context) {
     final bounds = widget.priceBounds;
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      elevation: 1,
-      shadowColor: Theme.of(context).colorScheme.shadow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(context.shapes.extraLarge),
+    final l10n = context.l10n;
+    Widget title(String text) => Padding(
+      padding: const EdgeInsets.only(top: Gap.lg, bottom: Gap.xs),
+      child: Text(text, style: context.type.title),
+    );
+    Widget choices<T>(
+      List<T> options,
+      T chosen,
+      String Function(T) labelOf,
+      ValueChanged<T> onTap,
+    ) => Wrap(
+      spacing: Gap.xs,
+      runSpacing: Gap.xs,
+      children: [
+        for (final option in options)
+          ChoiceTile(
+            label: labelOf(option),
+            selected: option == chosen,
+            onTap: () => setState(() => onTap(option)),
+          ),
+      ],
+    );
+    Widget price(TextEditingController controller, String label) => Expanded(
+      child: PaperField(
+        controller: controller,
+        label: label,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (_) => setState(() {}),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        title(l10n.sort),
+        choices(
+          CatalogSort.values,
+          _sort,
+          (value) => _sortLabel(context, value),
+          (value) => _sort = value,
+        ),
+        title(l10n.categories),
+        choices<String?>(
+          [null, for (final category in widget.categories) category.slug],
+          _category,
+          (slug) => slug == null
+              ? l10n.all
+              : widget.categories
+                    .firstWhere((category) => category.slug == slug)
+                    .name,
+          (slug) => _category = slug,
+        ),
+        title(l10n.priceRange),
+        Row(
+          spacing: Gap.xs,
           children: [
-            if (widget.showHeading) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.filters,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).closeButtonTooltip,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-            ],
-            Text(
-              context.l10n.sort,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<CatalogSort>(
-              isExpanded: true,
-              initialValue: _sort,
-              items: [
-                for (final value in CatalogSort.values)
-                  DropdownMenuItem(
-                    value: value,
-                    child: Text(_sortLabel(context, value)),
-                  ),
-              ],
-              onChanged: (value) => setState(() => _sort = value ?? _sort),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              context.l10n.categories,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String?>(
-              isExpanded: true,
-              initialValue: _category,
-              items: <DropdownMenuItem<String?>>[
-                DropdownMenuItem(value: null, child: Text(context.l10n.all)),
-                for (final category in widget.categories)
-                  DropdownMenuItem(
-                    value: category.slug,
-                    child: Text(category.name),
-                  ),
-              ],
-              onChanged: (value) => setState(() => _category = value),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              context.l10n.priceRange,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _minimumPrice,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: context.l10n.minimumPrice,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _maximumPrice,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: context.l10n.maximumPrice,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (bounds != null)
-              RangeSlider(
-                min: bounds.minimum,
-                max: bounds.maximum,
-                divisions: math.max(
-                  1,
-                  math.min(100, (bounds.maximum - bounds.minimum).round()),
-                ),
-                values: _priceRange(bounds),
-                labels: RangeLabels(
-                  '${_priceRange(bounds).start.round()}',
-                  '${_priceRange(bounds).end.round()}',
-                ),
-                onChanged: (values) => setState(() {
-                  _minimumPrice.text = '${values.start.round()}';
-                  _maximumPrice.text = '${values.end.round()}';
-                }),
-              ),
-            const SizedBox(height: 18),
-            Text(
-              context.l10n.minimumCuratorRating,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final value in <double?>[null, 3, 4, 4.5])
-                  ChoiceChip(
-                    selected: _rating == value,
-                    label: Text(value == null ? context.l10n.any : '$value+'),
-                    onSelected: (_) => setState(() => _rating = value),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              controller: _tag,
-              textCapitalization: TextCapitalization.none,
-              decoration: InputDecoration(
-                labelText: context.l10n.tag,
-                prefixIcon: const Icon(Icons.sell_outlined),
-              ),
-            ),
-            const SizedBox(height: 22),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final clearButton = OutlinedButton(
-                  onPressed: () => widget.onApply(const CatalogFilters()),
-                  child: Text(context.l10n.clearFilters),
-                );
-                final applyButton = FilledButton(
-                  onPressed: () => widget.onApply(_selectedFilters),
-                  child: Text(context.l10n.applyFilters),
-                );
-                if (constraints.maxWidth < 340) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      applyButton,
-                      const SizedBox(height: 10),
-                      clearButton,
-                    ],
-                  );
-                }
-                return Row(
-                  children: [
-                    Expanded(child: clearButton),
-                    const SizedBox(width: 10),
-                    Expanded(child: applyButton),
-                  ],
-                );
-              },
-            ),
+            price(_minimumPrice, l10n.minimumPrice),
+            price(_maximumPrice, l10n.maximumPrice),
           ],
         ),
-      ),
+        if (bounds != null)
+          RangeSlider(
+            min: bounds.minimum,
+            max: bounds.maximum,
+            divisions: math.max(
+              1,
+              math.min(100, (bounds.maximum - bounds.minimum).round()),
+            ),
+            values: _priceRange(bounds),
+            labels: RangeLabels(
+              '${_priceRange(bounds).start.round()}',
+              '${_priceRange(bounds).end.round()}',
+            ),
+            onChanged: (values) => setState(() {
+              _minimumPrice.text = '${values.start.round()}';
+              _maximumPrice.text = '${values.end.round()}';
+            }),
+          ),
+        title(l10n.minimumCuratorRating),
+        choices<double?>(
+          const [null, 3, 4, 4.5],
+          _rating,
+          (value) => value == null ? l10n.any : '$value+',
+          (value) => _rating = value,
+        ),
+        const SizedBox(height: Gap.lg),
+        PaperField(
+          controller: _tag,
+          label: l10n.tag,
+          textCapitalization: TextCapitalization.none,
+        ),
+        const SizedBox(height: Gap.lg),
+        InkButton(
+          label: l10n.applyFilters,
+          onTap: () => widget.onApply(_selectedFilters),
+        ),
+        const SizedBox(height: Gap.xs),
+        QuietButton(
+          label: l10n.clearFilters,
+          onTap: () => widget.onApply(const CatalogFilters()),
+        ),
+      ],
     );
   }
 

@@ -386,8 +386,11 @@ class ProductCuratorCard extends StatelessWidget {
       onPressed: () => context.push('/creator/${curator.id}'),
       child: Text(context.l10n.viewCuratorProfile),
     );
-    // Enlarged text leaves no room for a name and a button on one line.
-    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    // Enlarged text, or the narrowest phones, leave no room for a name and a
+    // button on one line.
+    final stacked =
+        MediaQuery.textScalerOf(context).scale(1) > 1.3 ||
+        MediaQuery.widthOf(context) < 340;
     return Container(
       padding: const EdgeInsets.all(Gap.sm),
       decoration: BoxDecoration(

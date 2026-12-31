@@ -79,6 +79,55 @@ class ProductGrid extends ConsumerWidget {
   }
 }
 
+/// [ProductGrid] for a scrolling page: cards are built as they come into view.
+class SliverProductGrid extends ConsumerWidget {
+  /// Creates the grid as a sliver.
+  const SliverProductGrid({required this.products, this.placement, super.key});
+
+  /// Products rendered in reading order.
+  final List<CatalogItem> products;
+
+  /// Surface the shopper is entering the product from.
+  final String? placement;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final badges =
+        ref
+            .watch(marketBadgesProvider(marketBadgeKey(products)))
+            .asData
+            ?.value ??
+        const <String, LiveMarket>{};
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.crossAxisExtent;
+        final columns = LooktaBreakpoints.editorialColumns(
+          availableWidth: width,
+          textScaler: MediaQuery.textScalerOf(context),
+        );
+        final spacing = width < 500 ? 12.0 : 20.0;
+        return SliverGrid.builder(
+          key: const ValueKey('product-grid'),
+          itemCount: products.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: Gap.lg,
+            crossAxisSpacing: spacing,
+            mainAxisExtent:
+                (width - spacing * (columns - 1)) / columns +
+                productCopyExtent(context: context, badges: badges),
+          ),
+          itemBuilder: (context, index) => ProductCard(
+            product: products[index],
+            placement: placement,
+            market: badges[products[index].id],
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Responsive skeleton that matches [ProductGrid].
 class ProductGridSkeleton extends StatelessWidget {
   /// Creates a loading grid.

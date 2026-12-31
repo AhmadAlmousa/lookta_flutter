@@ -102,10 +102,6 @@
   "priceUnavailable": "Current price unavailable",
   "saved": "Saved",
   "save": "Save",
-  "guestLikesTitle": "Your quiet shortlist",
-  "guestLikesBody": "Save freely. Sign in later only if you want your list on every device.",
-  "noLikesTitle": "Nothing tucked away yet",
-  "noLikesBody": "Tap the bookmark on anything you want to revisit.",
   "profileGuestTitle": "Keep Lookta light",
   "profileGuestBody": "Browse and save without an account. Sign in when cross-device features matter.",
   "profileSignedInTitle": "You’re signed in",
@@ -128,8 +124,6 @@
   "productOverviewTab": "Overview",
   "productShippingTab": "Shipping",
   "productTrustTab": "Trust",
-  "browseTitle": "Objects with a point of view",
-  "browseBody": "Useful filters, human context, and room to think.",
   "searchEmpty": "Try “lamp”, “audio”, “scent”, or “travel”.",
   "curatorStudio": "Curator Studio",
   "adminConsole": "Administrator Console",
@@ -273,19 +267,13 @@
   "campaignEmptyBody": "This campaign has no active published products.",
   "curatorEmptyBody": "This curator has no published finds yet.",
   "campaignUnavailableBody": "This campaign may not have started, may have ended, or is no longer public.",
-  "yourEdit": "YOUR EDIT",
-  "accountLikesBody": "Saved products are synchronized with your account across devices.",
   "likesSyncFailed": "Your saved change could not be synchronized and was rolled back.",
-  "preferences": "Preferences",
   "shippingCountry": "Ship to",
   "displayCurrency": "Display currency",
   "countrySA": "Saudi Arabia",
   "countryAE": "United Arab Emirates",
   "countryUS": "United States",
   "countryGB": "United Kingdom",
-  "savedProducts": "Saved products",
-  "savedProductsUnavailableTitle": "These saves are no longer available",
-  "savedProductsUnavailableBody": "They may have been unpublished since you saved them. Your saved list will stay in sync across signed-in devices.",
   "roleShopper": "Shopper",
   "roleCurator": "Curator",
   "roleAdministrator": "Administrator",
@@ -2558,5 +2546,142 @@
   "priceDisplayRange": "Range",
   "priceDisplayAverage": "Average",
   "priceDisplayVariant": "One option",
-  "priceDisplayPinned": "Option to price from"
+  "priceDisplayPinned": "Option to price from",
+  "findCount": "{count, plural, =0{No finds} =1{1 find} other{{count} finds}}",
+  "@findCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreByInterest": "Browse by interest",
+  "exploreCollections": "Collections",
+  "exploreForYou": "For you",
+  "exploreForYouNote": "From the interests you chose. Worked out on your phone.",
+  "exploreForYouChange": "Change",
+  "exploreShelf": "The shelf",
+  "exploreShelfNote": "Everything we’ve published",
+  "shelfTrending": "Trending",
+  "shelfNewest": "Newest",
+  "shelfCheapest": "Cheapest",
+  "shelfTopRated": "Top rated",
+  "surpriseMe": "Surprise me",
+  "surpriseMeBody": "Five finds, one after another. Keep it or pass.",
+  "surpriseUndo": "Undo the last one",
+  "surpriseProgress": "Find {at} of {total}",
+  "@surpriseProgress": {
+    "placeholders": {
+      "at": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "surpriseChoosing": "Choosing for you",
+  "surprisePass": "Pass",
+  "surpriseLook": "Look",
+  "surpriseKeep": "Keep",
+  "surpriseDoneFive": "Those were your five",
+  "surpriseDoneFew": "That was your draw",
+  "surpriseKeptNone": "You kept none. Fair enough, you’re hard to please.",
+  "surpriseKeptAll": "You kept them all!",
+  "surpriseKeptSome": "{count, plural, =1{You kept 1. It’s in Saved.} other{You kept {count}. They’re in Saved.}}",
+  "@surpriseKeptSome": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surpriseKeptLabel": "{title}, kept",
+  "@surpriseKeptLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "surpriseMoreFive": "Five more",
+  "surpriseMoreFew": "Draw again",
+  "surpriseEnough": "That’s enough for today",
+  "surpriseEmptyTitle": "Nothing to draw from yet",
+  "surpriseEmptyBody": "Try again once the catalogue has loaded.",
+  "savedTitle": "My finds",
+  "savedNone": "Nothing saved yet",
+  "savedOnPhone": "{finds} on this phone",
+  "@savedOnPhone": {
+    "placeholders": {
+      "finds": {
+        "type": "String"
+      }
+    }
+  },
+  "savedOnAccount": "{finds} in your account",
+  "@savedOnAccount": {
+    "placeholders": {
+      "finds": {
+        "type": "String"
+      }
+    }
+  },
+  "savedStartTitle": "Start with one",
+  "savedStartBody": "Tap the frame beside anything you like and it stays here.",
+  "savedOpenHome": "Open Discover",
+  "savedPhotos": "Photos",
+  "savedList": "List and notes",
+  "savedMissing": "{count, plural, =1{1 saved find isn’t listed right now.} other{{count} saved finds aren’t listed right now.}}",
+  "@savedMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedHoldHint": "Hold to add to a board",
+  "recentlyOpened": "Recently opened",
+  "boards": "Boards",
+  "boardNew": "New board",
+  "boardEmpty": "Empty",
+  "boardEmptyTitle": "This board is empty",
+  "boardEmptyBody": "Open any find and tap the boards icon at the top.",
+  "boardGoneTitle": "This board is gone",
+  "boardGoneBody": "It was deleted, or it belongs to another account on this phone.",
+  "boardDelete": "Delete board",
+  "boardDeleted": "Board deleted. Its finds are still saved",
+  "boardRename": "Rename board",
+  "boardName": "Board name",
+  "boardCreate": "Create",
+  "boardAdd": "Boards and note",
+  "boardsOnPhone": "Boards and notes stay on this phone.",
+  "boardSaveFailed": "That didn’t save. Try again.",
+  "notePrivate": "A note only you can see",
+  "noteAdd": "Add a note",
+  "noteEdit": "Your note: {note}. Edit",
+  "@noteEdit": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "doneAction": "Done",
+  "undoAction": "Undo",
+  "youInterestsTitle": "What are you into?",
+  "youInterestsBody": "Tap what you like. It changes “For you” and Surprise Me, nothing else.",
+  "youReading": "Reading",
+  "youQuiet": "Quiet",
+  "youPersonal": "Order “For you” for me",
+  "youPersonalNote": "Happens on your phone and stays there",
+  "youAccount": "Account",
+  "currencyName": "{code, select, SAR{Saudi riyal} AED{UAE dirham} QAR{Qatari riyal} OMR{Omani rial} BHD{Bahraini dinar} USD{US dollar} EUR{Euro} GBP{British pound} other{{code}}}",
+  "@currencyName": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

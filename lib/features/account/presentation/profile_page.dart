@@ -6,521 +6,523 @@ import 'package:lookta_ui/lookta_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/settings/market_preferences.dart';
-import '../../../app/theme/lookta_tokens.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../l10n/l10n.dart';
-import '../../../shared/widgets/lookta_expressive.dart';
-import '../../../shared/widgets/lookta_image.dart';
-import '../../../shared/widgets/lookta_page.dart';
-import '../../../shared/widgets/lookta_state_widgets.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/domain/app_user.dart';
-import '../../catalog/application/catalog_providers.dart';
-import '../../catalog/presentation/widgets/product_grid.dart';
+import '../../catalog/application/discovery_providers.dart';
+import '../../catalog/domain/discovery_models.dart';
 import '../../engagement/application/device_notifications.dart';
 import '../../engagement/application/engagement_providers.dart';
+import '../../scrapbook/application/taste_provider.dart';
+import '../../scrapbook/domain/taste.dart';
 import '../application/account_providers.dart';
 import '../domain/account_profile.dart';
 
-/// Identity, role destinations, device preferences, and saved products.
+/// What the reader likes, how they like to read, and who they are.
 class ProfilePage extends ConsumerWidget {
-  /// Creates the shopper Profile destination.
+  /// Creates the You destination.
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale = ref.watch(localeControllerProvider);
-    final themeMode = ref.watch(themeModeControllerProvider);
-    final currency = ref.watch(displayCurrencyControllerProvider);
-    final country = ref.watch(shippingCountryControllerProvider);
-    final authState = ref.watch(authControllerProvider);
-    final user = authState.asData?.value;
-    final profileState = ref.watch(accountProfileProvider);
-    final profile = profileState.asData?.value;
+    final user = ref.watch(authControllerProvider).asData?.value;
     // Role-bearing entry points wait for the server-authoritative profile.
     // Falling back to a synthesized shopper would let a transient fetch
     // failure silently hide an administrator's own console link.
-    final identity =
-        profile ?? (user == null ? null : AccountProfile.fromUser(user));
-    final segmentDirection = MediaQuery.textScalerOf(context).scale(1) >= 1.35
-        ? Axis.vertical
-        : Axis.horizontal;
-    return SingleChildScrollView(
-      key: const PageStorageKey<String>('profile-scroll'),
-      child: LooktaPage(
-        maxWidth: 940,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            user == null
-                ? _GuestCard(
-                    onSignIn: () => context.push('/login'),
-                    onRegister: () => context.push('/register'),
-                  )
-                : _AccountCard(
-                    user: user,
-                    profile: identity!,
-                    onSignOut: () =>
-                        ref.read(authControllerProvider.notifier).signOut(),
-                  ),
-            if (profile case final value? when value.canCurate) ...[
-              const SizedBox(height: 24),
-              _RoleDestinations(profile: value),
-            ],
-            if (user != null) ...[
-              const SizedBox(height: 28),
-              const _AccountTools(),
-            ],
-            const SizedBox(height: 28),
-            LooktaGroupLabel(context.l10n.preferences),
-            _MarketPreferences(
-              currency: currency,
-              country: country,
-              onCurrency: (value) => ref
-                  .read(displayCurrencyControllerProvider.notifier)
-                  .select(value),
-              onCountry: (value) => ref
-                  .read(shippingCountryControllerProvider.notifier)
-                  .select(value),
-            ),
-            const SizedBox(height: 26),
-            LooktaGroupLabel(context.l10n.language),
-            SegmentedButton<String>(
-              direction: segmentDirection,
-              segments: [
-                ButtonSegment(
-                  value: 'ar',
-                  icon: const Icon(Icons.translate_rounded),
-                  label: Text(context.l10n.arabic),
-                ),
-                ButtonSegment(
-                  value: 'en',
-                  icon: const Icon(Icons.language_rounded),
-                  label: Text(context.l10n.english),
-                ),
-              ],
-              selected: {locale.languageCode},
-              onSelectionChanged: (selection) {
-                ref
-                    .read(localeControllerProvider.notifier)
-                    .select(Locale(selection.first));
-              },
-            ),
-            const SizedBox(height: 26),
-            LooktaGroupLabel(context.l10n.theme),
-            SegmentedButton<ThemeMode>(
-              direction: segmentDirection,
-              segments: [
-                ButtonSegment(
-                  value: ThemeMode.system,
-                  icon: const Icon(Icons.brightness_auto_outlined),
-                  label: Text(context.l10n.systemTheme),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.light,
-                  icon: const Icon(Icons.light_mode_outlined),
-                  label: Text(context.l10n.lightTheme),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.dark,
-                  icon: const Icon(Icons.dark_mode_outlined),
-                  label: Text(context.l10n.darkTheme),
-                ),
-              ],
-              selected: {themeMode},
-              onSelectionChanged: (selection) {
-                ref
-                    .read(themeModeControllerProvider.notifier)
-                    .select(selection.first);
-              },
-            ),
-            const SizedBox(height: 42),
-            _ProfileSavedProducts(signedIn: user != null),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MarketPreferences extends StatelessWidget {
-  const _MarketPreferences({
-    required this.currency,
-    required this.country,
-    required this.onCurrency,
-    required this.onCountry,
-  });
-
-  final String currency;
-  final String country;
-  final ValueChanged<String> onCurrency;
-  final ValueChanged<String> onCountry;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final vertical =
-            constraints.maxWidth < 620 ||
-            MediaQuery.textScalerOf(context).scale(1) >= 1.5;
-        final countryField = DropdownButtonFormField<String>(
-          initialValue: country,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: context.l10n.shippingCountry,
-            prefixIcon: const Icon(Icons.local_shipping_outlined),
-          ),
-          // Driven by the single supported-market list so preferences can
-          // never offer a destination the rest of the app cannot honour.
-          items: MarketPreferences.countries
-              .map(
-                (code) => DropdownMenuItem(
-                  value: code,
-                  child: Text(_countryName(context, code)),
-                ),
-              )
-              .toList(growable: false),
-          onChanged: (value) {
-            if (value != null) {
-              onCountry(value);
-            }
-          },
-        );
-        final currencyField = DropdownButtonFormField<String>(
-          initialValue: currency,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: context.l10n.displayCurrency,
-            prefixIcon: const Icon(Icons.currency_exchange_rounded),
-          ),
-          items: MarketPreferences.currencies
-              .map((code) => DropdownMenuItem(value: code, child: Text(code)))
-              .toList(growable: false),
-          onChanged: (value) {
-            if (value != null) {
-              onCurrency(value);
-            }
-          },
-        );
-        if (vertical) {
-          return Column(
-            children: [countryField, const SizedBox(height: 14), currencyField],
-          );
-        }
-        return Row(
-          children: [
-            Expanded(child: countryField),
-            const SizedBox(width: 16),
-            Expanded(child: currencyField),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _AccountCard extends StatelessWidget {
-  const _AccountCard({
-    required this.user,
-    required this.profile,
-    required this.onSignOut,
-  });
-
-  final AppUser user;
-  final AccountProfile profile;
-  final VoidCallback onSignOut;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // The same identity tile the boards give the product page's curator: one
-    // flat container, the avatar on the primary role, the name and address
-    // stacked, and the role stated as a badge rather than as coloured bold
-    // text pretending to be a badge.
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(context.shapes.extraLarge),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 52,
-            height: 52,
-            child: profile.avatarUrl == null
-                ? CircleAvatar(
-                    backgroundColor: scheme.primary,
-                    foregroundColor: scheme.onPrimary,
-                    child: Text(
-                      profile.displayName.characters.first.toUpperCase(),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: scheme.onPrimary,
-                      ),
-                    ),
-                  )
-                : LooktaImage.network(
-                    profile.avatarUrl!,
-                    semanticLabel: profile.displayName,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  profile.displayName,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text(
-                  user.email,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                LooktaBadge(
-                  label: _roleLabel(context, profile.role),
-                  background: scheme.tertiaryContainer,
-                  foreground: scheme.onTertiaryContainer,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            children: [
-              IconButton(
-                tooltip: context.l10n.accountSettings,
-                onPressed: () => context.push('/account'),
-                icon: const Icon(Icons.manage_accounts_outlined),
-              ),
-              IconButton(
-                tooltip: context.l10n.signOut,
-                onPressed: onSignOut,
-                icon: const Icon(Icons.logout_rounded),
-              ),
-            ],
-          ),
+    final profile = ref.watch(accountProfileProvider).asData?.value;
+    return SafeArea(
+      bottom: false,
+      child: CustomScrollView(
+        key: const PageStorageKey<String>('profile-scroll'),
+        slivers: [
+          const _Interests(),
+          if (profile != null && profile.canCurate) _Workspaces(profile),
+          if (user == null)
+            const _GuestAccount()
+          else
+            _Account(user, profile ?? AccountProfile.fromUser(user)),
+          const _Reading(),
+          _Quiet(signedIn: user != null),
+          const SliverBarGap(),
         ],
       ),
     );
   }
 }
 
-class _AccountTools extends ConsumerWidget {
-  const _AccountTools();
+/// A named group of settings, ruled apart.
+class _Group extends StatelessWidget {
+  const _Group(
+    this.title, {
+    required this.spot,
+    required this.rows,
+    this.toned = false,
+  });
+
+  final String title;
+  final SpotInk spot;
+  final List<Widget> rows;
+  final bool toned;
+
+  @override
+  Widget build(BuildContext context) => SliverSection(
+    toned: toned,
+    head: SectionHead(title, spot: spot),
+    slivers: [
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: Gap.margin(context)),
+        sliver: SliverConstrainedCrossAxis(
+          maxExtent: 720,
+          sliver: SliverList.list(
+            children: [
+              for (final (index, row) in rows.indexed) ...[
+                // A row of tabs already ends in a rule.
+                if (index > 0 && rows[index - 1] is! _Choice) const Hairline(),
+                row,
+              ],
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// The question the page opens with. Nothing while there is nothing to ask.
+class _Interests extends ConsumerWidget {
+  const _Interests();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final categories =
+        ref.watch(homeDiscoveryProvider).asData?.value.categories ??
+        const <DiscoveryCategory>[];
+    if (categories.isEmpty) return const SliverToBoxAdapter();
+    final type = context.type;
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        Gap.margin(context),
+        Gap.lg,
+        Gap.margin(context),
+        Gap.xxl,
+      ),
+      sliver: SliverList.list(
+        children: [
+          Semantics(
+            header: true,
+            child: Text(context.l10n.youInterestsTitle, style: type.cover),
+          ),
+          const SizedBox(height: Gap.sm),
+          Text(
+            context.l10n.youInterestsBody,
+            style: type.label.tint(context.palette.quiet),
+          ),
+          const SizedBox(height: Gap.lg),
+          _InterestWords(categories),
+        ],
+      ),
+    );
+  }
+}
+
+/// Interests set as large words. Chosen ones turn to ink and gain a tick.
+class _InterestWords extends ConsumerWidget {
+  const _InterestWords(this.categories);
+
+  final List<DiscoveryCategory> categories;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final taste = ref.watch(tasteProvider).asData?.value ?? const Taste();
+    return Wrap(
+      spacing: Gap.lg,
+      children: [
+        for (final category in categories)
+          _InterestWord(
+            category,
+            chosen: taste.interests.contains(category.id),
+            onTap: () {
+              LooktaHaptics.chosen();
+              ref
+                  .read(tasteProvider.notifier)
+                  .toggleInterest(category.id)
+                  .ignore();
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _InterestWord extends StatelessWidget {
+  const _InterestWord(
+    this.category, {
+    required this.chosen,
+    required this.onTap,
+  });
+
+  final DiscoveryCategory category;
+  final bool chosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final ink = palette.spot(SpotInk.forSubject(category.id));
+    return Pressable(
+      selected: chosen,
+      pressedScale: 0.96,
+      onTap: onTap,
+      child: SpringBuilder(
+        value: chosen ? 1 : 0,
+        spring: LooktaSprings.select,
+        builder: (context, t, _) {
+          final on = t.clamp(0.0, 1.0);
+          return ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    category.name,
+                    style: context.type.headline.copyWith(
+                      color: Color.lerp(palette.edge, ink, on),
+                    ),
+                  ),
+                ),
+                ClipRect(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: on,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: Gap.xs),
+                      child: LooktaIcon(
+                        LooktaGlyph.check,
+                        size: 20,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Workspaces extends StatelessWidget {
+  const _Workspaces(this.profile);
+
+  final AccountProfile profile;
+
+  @override
+  Widget build(BuildContext context) => _Group(
+    context.l10n.workspaces,
+    spot: SpotInk.caramel,
+    rows: [
+      SettingRow(
+        label: context.l10n.curatorStudio,
+        onTap: () => context.push('/curator'),
+      ),
+      if (profile.canAdminister)
+        SettingRow(
+          label: context.l10n.adminConsole,
+          onTap: () => context.push('/admin'),
+        ),
+    ],
+  );
+}
+
+class _GuestAccount extends StatelessWidget {
+  const _GuestAccount();
+
+  @override
+  Widget build(BuildContext context) => _Group(
+    context.l10n.youAccount,
+    spot: SpotInk.leaf,
+    toned: true,
+    rows: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: Gap.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.l10n.profileGuestTitle, style: context.type.title),
+            const SizedBox(height: Gap.xxs),
+            Text(
+              context.l10n.profileGuestBody,
+              style: context.type.body.tint(context.palette.quiet),
+            ),
+            const SizedBox(height: Gap.md),
+            InkButton(
+              label: context.l10n.signIn,
+              onTap: () => context.push('/login'),
+            ),
+            const SizedBox(height: Gap.xs),
+            QuietButton(
+              label: context.l10n.createAccount,
+              onTap: () => context.push('/register'),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _Account extends ConsumerWidget {
+  const _Account(this.user, this.profile);
+
+  final AppUser user;
+  final AccountProfile profile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final quiet = context.palette.quiet;
     final unread =
         ref.watch(unreadNotificationCountProvider).asData?.value ?? 0;
-    // One grouped list rather than three separately outlined tiles in a Wrap,
-    // which left a ragged row at most widths and read as three cards.
-    return LooktaRowGroup(
-      label: context.l10n.accountTools,
-      children: [
-        LooktaRow(
-          icon: Icons.notifications_none_rounded,
-          title: context.l10n.notifications,
-          trailing: unread == 0 ? null : LooktaBadge(label: '$unread'),
+    return _Group(
+      l10n.youAccount,
+      spot: SpotInk.leaf,
+      toned: true,
+      rows: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: Gap.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(profile.displayName, style: context.type.title),
+              Text(user.email, style: context.type.label.tint(quiet)),
+              Text(
+                _roleLabel(context, profile.role),
+                style: context.type.caption.tint(quiet),
+              ),
+            ],
+          ),
+        ),
+        SettingRow(
+          label: l10n.notifications,
+          value: unread == 0 ? null : '$unread',
           onTap: () => context.push('/notifications'),
         ),
-        LooktaRow(
-          icon: Icons.saved_search,
-          title: context.l10n.savedSearches,
+        SettingRow(
+          label: l10n.savedSearches,
           onTap: () => context.push('/saved-searches'),
         ),
-        LooktaRow(
-          icon: Icons.visibility_outlined,
-          title: context.l10n.watchlists,
+        SettingRow(
+          label: l10n.watchlists,
           onTap: () => context.push('/watchlists'),
         ),
-        const _DeviceNotificationsSwitch(),
+        SettingRow(
+          label: l10n.accountSettings,
+          onTap: () => context.push('/account'),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextAction(
+            label: l10n.signOut,
+            onTap: () =>
+                unawaited(ref.read(authControllerProvider.notifier).signOut()),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Reading extends ConsumerWidget {
+  const _Reading();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final currency = ref.watch(displayCurrencyControllerProvider);
+    final country = ref.watch(shippingCountryControllerProvider);
+    return _Group(
+      l10n.youReading,
+      spot: SpotInk.sky,
+      rows: [
+        _Choice(
+          l10n.language,
+          TabChoice(
+            options: const ['ar', 'en'],
+            value: ref.watch(localeControllerProvider).languageCode,
+            // Each in its own script, for a reader stuck in the other one.
+            labelOf: (code) => code == 'ar' ? 'العربية' : 'English',
+            onChanged: (code) => ref
+                .read(localeControllerProvider.notifier)
+                .select(Locale(code)),
+          ),
+        ),
+        _Choice(
+          l10n.theme,
+          TabChoice(
+            options: const [ThemeMode.light, ThemeMode.dark, ThemeMode.system],
+            value: ref.watch(themeModeControllerProvider),
+            labelOf: (mode) => switch (mode) {
+              ThemeMode.light => l10n.lightTheme,
+              ThemeMode.dark => l10n.darkTheme,
+              ThemeMode.system => l10n.systemTheme,
+            },
+            onChanged: (mode) =>
+                ref.read(themeModeControllerProvider.notifier).select(mode),
+          ),
+        ),
+        SettingRow(
+          label: l10n.displayCurrency,
+          value: l10n.currencyName(currency),
+          onTap: () => unawaited(
+            _choose(
+              context,
+              title: l10n.displayCurrency,
+              codes: MarketPreferences.currencies,
+              chosen: currency,
+              nameOf: l10n.currencyName,
+              onChosen: ref
+                  .read(displayCurrencyControllerProvider.notifier)
+                  .select,
+            ),
+          ),
+        ),
+        SettingRow(
+          label: l10n.shippingCountry,
+          value: _countryName(context, country),
+          onTap: () => unawaited(
+            _choose(
+              context,
+              title: l10n.shippingCountry,
+              codes: MarketPreferences.countries,
+              chosen: country,
+              nameOf: (code) => _countryName(context, code),
+              onChosen: ref
+                  .read(shippingCountryControllerProvider.notifier)
+                  .select,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// What Lookta may do without being asked.
+class _Quiet extends ConsumerWidget {
+  const _Quiet({required this.signedIn});
+
+  final bool signedIn;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final taste = ref.watch(tasteProvider).asData?.value ?? const Taste();
+    return _Group(
+      context.l10n.youQuiet,
+      spot: SpotInk.violet,
+      toned: true,
+      rows: [
+        ToggleRow(
+          label: context.l10n.youPersonal,
+          note: context.l10n.youPersonalNote,
+          value: taste.personal,
+          onChanged: (on) =>
+              ref.read(tasteProvider.notifier).setPersonal(on: on).ignore(),
+        ),
+        if (signedIn) const _DeviceNotifications(),
       ],
     );
   }
 }
 
 /// Opt-in for device delivery, reported only once a token actually exists.
-class _DeviceNotificationsSwitch extends ConsumerWidget {
-  const _DeviceNotificationsSwitch();
+class _DeviceNotifications extends ConsumerWidget {
+  const _DeviceNotifications();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(deviceNotificationsProvider);
-    Future<void> toggle({required bool value}) async {
+    Future<void> toggle(bool value) async {
       final enabled = await ref
           .read(deviceNotificationsProvider.notifier)
           .setEnabled(enabled: value);
       if (value && !enabled && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.deviceNotificationsDenied)),
-        );
+        showNotice(context, context.l10n.deviceNotificationsDenied);
       }
     }
 
-    // A row of the same group, with the switch as its trailing control, so the
-    // opt-in sits with the notification destinations it governs.
-    return LooktaRow(
-      icon: Icons.phone_iphone_rounded,
-      title: context.l10n.deviceNotifications,
-      subtitle: context.l10n.deviceNotificationsBody,
-      trailing: Switch.adaptive(
+    return IgnorePointer(
+      ignoring: state.isLoading,
+      child: ToggleRow(
+        label: context.l10n.deviceNotifications,
+        note: context.l10n.deviceNotificationsBody,
         value: state.asData?.value ?? false,
-        onChanged: state.isLoading
-            ? null
-            : (value) => unawaited(toggle(value: value)),
+        onChanged: (value) => unawaited(toggle(value)),
       ),
     );
   }
 }
 
-class _RoleDestinations extends StatelessWidget {
-  const _RoleDestinations({required this.profile});
-
-  final AccountProfile profile;
-
-  @override
-  Widget build(BuildContext context) {
-    return LooktaRowGroup(
-      label: context.l10n.workspaces,
-      children: [
-        if (profile.canCurate)
-          LooktaRow(
-            icon: Icons.auto_awesome_mosaic_outlined,
-            title: context.l10n.curatorStudio,
-            onTap: () => context.push('/curator'),
-          ),
-        if (profile.canAdminister)
-          LooktaRow(
-            icon: Icons.admin_panel_settings_outlined,
-            title: context.l10n.adminConsole,
-            onTap: () => context.push('/admin'),
-          ),
-      ],
-    );
-  }
-}
-
-class _GuestCard extends StatelessWidget {
-  const _GuestCard({required this.onSignIn, required this.onRegister});
-
-  final VoidCallback onSignIn;
-  final VoidCallback onRegister;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: const BorderRadius.all(Corner.control),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 28,
-            backgroundColor: Theme.of(context).colorScheme.tertiary,
-            foregroundColor: const Color(0xFF1D2410),
-            child: const Icon(Icons.person_outline_rounded, size: 30),
-          ),
-          const SizedBox(height: 22),
-          Text(
-            context.l10n.profileGuestTitle,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            context.l10n.profileGuestBody,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+/// Offers [codes] on a sheet, the current one ticked.
+Future<void> _choose(
+  BuildContext context, {
+  required String title,
+  required List<String> codes,
+  required String chosen,
+  required String Function(String code) nameOf,
+  required ValueChanged<String> onChosen,
+}) => showPaperSheet<void>(
+  context,
+  title: title,
+  builder: (context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final code in codes) ...[
+        const Hairline(),
+        Pressable(
+          selected: code == chosen,
+          onTap: () {
+            LooktaHaptics.chosen();
+            onChosen(code);
+            Navigator.of(context).pop();
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Row(
+              children: [
+                Expanded(child: Text(nameOf(code), style: context.type.body)),
+                if (code == chosen)
+                  const LooktaIcon(LooktaGlyph.check, size: 20),
+              ],
             ),
           ),
-          const SizedBox(height: 22),
-          Wrap(
-            spacing: 12,
-            runSpacing: 10,
-            children: [
-              FilledButton(
-                onPressed: onSignIn,
-                child: Text(context.l10n.signIn),
-              ),
-              OutlinedButton(
-                onPressed: onRegister,
-                child: Text(context.l10n.createAccount),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
+        ),
+      ],
+    ],
+  ),
+);
 
-class _ProfileSavedProducts extends ConsumerWidget {
-  const _ProfileSavedProducts({required this.signedIn});
+/// A setting whose choices are all in view.
+class _Choice extends StatelessWidget {
+  const _Choice(this.label, this.control);
 
-  final bool signedIn;
+  final String label;
+  final Widget control;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final likes = ref.watch(guestLikesProvider);
-    final savedCatalog = ref.watch(savedCatalogProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Gap.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          context.l10n.savedProducts,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        const SizedBox(height: 6),
-        Text(
-          signedIn
-              ? context.l10n.accountLikesBody
-              : context.l10n.guestLikesBody,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 18),
-        switch ((likes, savedCatalog)) {
-          (AsyncData(value: final likedIds), AsyncData(value: final products))
-              when likedIds.isNotEmpty && products.isNotEmpty =>
-            ProductGrid(products: products, placement: 'profile_saved'),
-          (AsyncData(value: final likedIds), AsyncData())
-              when likedIds.isNotEmpty =>
-            LooktaEmptyState(
-              icon: Icons.inventory_2_outlined,
-              title: context.l10n.savedProductsUnavailableTitle,
-              body: context.l10n.savedProductsUnavailableBody,
-            ),
-          (AsyncError(), _) || (_, AsyncError()) => LooktaInlineError(
-            message: context.l10n.likesLoadFailed,
-            onRetry: () {
-              ref
-                ..invalidate(guestLikesProvider)
-                ..invalidate(savedCatalogProvider);
-            },
-          ),
-          (AsyncLoading(), _) ||
-          (_, AsyncLoading()) => const ProductGridSkeleton(),
-          _ => LooktaEmptyState(
-            icon: Icons.bookmark_border_rounded,
-            title: context.l10n.noLikesTitle,
-            body: context.l10n.noLikesBody,
-          ),
-        },
+        Text(label, style: context.type.body),
+        control,
       ],
-    );
-  }
+    ),
+  );
 }
 
 String _roleLabel(BuildContext context, AccountRole role) => switch (role) {

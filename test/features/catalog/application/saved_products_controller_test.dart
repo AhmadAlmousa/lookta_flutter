@@ -42,6 +42,28 @@ void main() {
     },
   );
 
+  test('merges a long guest list in batches the server accepts', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    for (var at = 0; at < 201; at++) {
+      await database.setLiked('find-$at', liked: true);
+    }
+    final repository = _SavedProductsRepositoryFake(<String>{});
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        authControllerProvider.overrideWith(_SignedInAuthController.new),
+        savedProductsRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(guestLikesProvider.future);
+
+    check(repository.mergeCalls).equals(2);
+    check(await database.readLikedProductIds()).isEmpty;
+  });
+
   test(
     'rolls an optimistic account save back when synchronization fails',
     () async {

@@ -2039,6 +2039,1326 @@ class CachedReadModelsCompanion extends UpdateCompanion<CachedReadModel> {
   }
 }
 
+class $KeptFindsTable extends KeptFinds
+    with TableInfo<$KeptFindsTable, KeptFind> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KeptFindsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [productId, payload];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kept_finds';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KeptFind> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {productId};
+  @override
+  KeptFind map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KeptFind(
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+    );
+  }
+
+  @override
+  $KeptFindsTable createAlias(String alias) {
+    return $KeptFindsTable(attachedDatabase, alias);
+  }
+}
+
+class KeptFind extends DataClass implements Insertable<KeptFind> {
+  final String productId;
+  final String payload;
+  const KeptFind({required this.productId, required this.payload});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['product_id'] = Variable<String>(productId);
+    map['payload'] = Variable<String>(payload);
+    return map;
+  }
+
+  KeptFindsCompanion toCompanion(bool nullToAbsent) {
+    return KeptFindsCompanion(
+      productId: Value(productId),
+      payload: Value(payload),
+    );
+  }
+
+  factory KeptFind.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KeptFind(
+      productId: serializer.fromJson<String>(json['productId']),
+      payload: serializer.fromJson<String>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'productId': serializer.toJson<String>(productId),
+      'payload': serializer.toJson<String>(payload),
+    };
+  }
+
+  KeptFind copyWith({String? productId, String? payload}) => KeptFind(
+    productId: productId ?? this.productId,
+    payload: payload ?? this.payload,
+  );
+  KeptFind copyWithCompanion(KeptFindsCompanion data) {
+    return KeptFind(
+      productId: data.productId.present ? data.productId.value : this.productId,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeptFind(')
+          ..write('productId: $productId, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(productId, payload);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KeptFind &&
+          other.productId == this.productId &&
+          other.payload == this.payload);
+}
+
+class KeptFindsCompanion extends UpdateCompanion<KeptFind> {
+  final Value<String> productId;
+  final Value<String> payload;
+  final Value<int> rowid;
+  const KeptFindsCompanion({
+    this.productId = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KeptFindsCompanion.insert({
+    required String productId,
+    required String payload,
+    this.rowid = const Value.absent(),
+  }) : productId = Value(productId),
+       payload = Value(payload);
+  static Insertable<KeptFind> custom({
+    Expression<String>? productId,
+    Expression<String>? payload,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (productId != null) 'product_id': productId,
+      if (payload != null) 'payload': payload,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KeptFindsCompanion copyWith({
+    Value<String>? productId,
+    Value<String>? payload,
+    Value<int>? rowid,
+  }) {
+    return KeptFindsCompanion(
+      productId: productId ?? this.productId,
+      payload: payload ?? this.payload,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeptFindsCompanion(')
+          ..write('productId: $productId, ')
+          ..write('payload: $payload, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BoardsTable extends Boards with TableInfo<$BoardsTable, BoardRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BoardsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, owner, name, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'boards';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BoardRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BoardRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BoardRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BoardsTable createAlias(String alias) {
+    return $BoardsTable(attachedDatabase, alias);
+  }
+}
+
+class BoardRow extends DataClass implements Insertable<BoardRow> {
+  final String id;
+  final String owner;
+  final String name;
+  final DateTime createdAt;
+  const BoardRow({
+    required this.id,
+    required this.owner,
+    required this.name,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner'] = Variable<String>(owner);
+    map['name'] = Variable<String>(name);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  BoardsCompanion toCompanion(bool nullToAbsent) {
+    return BoardsCompanion(
+      id: Value(id),
+      owner: Value(owner),
+      name: Value(name),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BoardRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BoardRow(
+      id: serializer.fromJson<String>(json['id']),
+      owner: serializer.fromJson<String>(json['owner']),
+      name: serializer.fromJson<String>(json['name']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner': serializer.toJson<String>(owner),
+      'name': serializer.toJson<String>(name),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  BoardRow copyWith({
+    String? id,
+    String? owner,
+    String? name,
+    DateTime? createdAt,
+  }) => BoardRow(
+    id: id ?? this.id,
+    owner: owner ?? this.owner,
+    name: name ?? this.name,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  BoardRow copyWithCompanion(BoardsCompanion data) {
+    return BoardRow(
+      id: data.id.present ? data.id.value : this.id,
+      owner: data.owner.present ? data.owner.value : this.owner,
+      name: data.name.present ? data.name.value : this.name,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BoardRow(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, owner, name, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BoardRow &&
+          other.id == this.id &&
+          other.owner == this.owner &&
+          other.name == this.name &&
+          other.createdAt == this.createdAt);
+}
+
+class BoardsCompanion extends UpdateCompanion<BoardRow> {
+  final Value<String> id;
+  final Value<String> owner;
+  final Value<String> name;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const BoardsCompanion({
+    this.id = const Value.absent(),
+    this.owner = const Value.absent(),
+    this.name = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BoardsCompanion.insert({
+    required String id,
+    required String owner,
+    required String name,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       owner = Value(owner),
+       name = Value(name),
+       createdAt = Value(createdAt);
+  static Insertable<BoardRow> custom({
+    Expression<String>? id,
+    Expression<String>? owner,
+    Expression<String>? name,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (owner != null) 'owner': owner,
+      if (name != null) 'name': name,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BoardsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? owner,
+    Value<String>? name,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return BoardsCompanion(
+      id: id ?? this.id,
+      owner: owner ?? this.owner,
+      name: name ?? this.name,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BoardsCompanion(')
+          ..write('id: $id, ')
+          ..write('owner: $owner, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BoardFindsTable extends BoardFinds
+    with TableInfo<$BoardFindsTable, BoardFindRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BoardFindsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _boardIdMeta = const VerificationMeta(
+    'boardId',
+  );
+  @override
+  late final GeneratedColumn<String> boardId = GeneratedColumn<String>(
+    'board_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [boardId, productId, addedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'board_finds';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BoardFindRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('board_id')) {
+      context.handle(
+        _boardIdMeta,
+        boardId.isAcceptableOrUnknown(data['board_id']!, _boardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_boardIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {boardId, productId};
+  @override
+  BoardFindRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BoardFindRow(
+      boardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}board_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BoardFindsTable createAlias(String alias) {
+    return $BoardFindsTable(attachedDatabase, alias);
+  }
+}
+
+class BoardFindRow extends DataClass implements Insertable<BoardFindRow> {
+  final String boardId;
+  final String productId;
+  final DateTime addedAt;
+  const BoardFindRow({
+    required this.boardId,
+    required this.productId,
+    required this.addedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['board_id'] = Variable<String>(boardId);
+    map['product_id'] = Variable<String>(productId);
+    map['added_at'] = Variable<DateTime>(addedAt);
+    return map;
+  }
+
+  BoardFindsCompanion toCompanion(bool nullToAbsent) {
+    return BoardFindsCompanion(
+      boardId: Value(boardId),
+      productId: Value(productId),
+      addedAt: Value(addedAt),
+    );
+  }
+
+  factory BoardFindRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BoardFindRow(
+      boardId: serializer.fromJson<String>(json['boardId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'boardId': serializer.toJson<String>(boardId),
+      'productId': serializer.toJson<String>(productId),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+    };
+  }
+
+  BoardFindRow copyWith({
+    String? boardId,
+    String? productId,
+    DateTime? addedAt,
+  }) => BoardFindRow(
+    boardId: boardId ?? this.boardId,
+    productId: productId ?? this.productId,
+    addedAt: addedAt ?? this.addedAt,
+  );
+  BoardFindRow copyWithCompanion(BoardFindsCompanion data) {
+    return BoardFindRow(
+      boardId: data.boardId.present ? data.boardId.value : this.boardId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BoardFindRow(')
+          ..write('boardId: $boardId, ')
+          ..write('productId: $productId, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(boardId, productId, addedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BoardFindRow &&
+          other.boardId == this.boardId &&
+          other.productId == this.productId &&
+          other.addedAt == this.addedAt);
+}
+
+class BoardFindsCompanion extends UpdateCompanion<BoardFindRow> {
+  final Value<String> boardId;
+  final Value<String> productId;
+  final Value<DateTime> addedAt;
+  final Value<int> rowid;
+  const BoardFindsCompanion({
+    this.boardId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BoardFindsCompanion.insert({
+    required String boardId,
+    required String productId,
+    required DateTime addedAt,
+    this.rowid = const Value.absent(),
+  }) : boardId = Value(boardId),
+       productId = Value(productId),
+       addedAt = Value(addedAt);
+  static Insertable<BoardFindRow> custom({
+    Expression<String>? boardId,
+    Expression<String>? productId,
+    Expression<DateTime>? addedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (boardId != null) 'board_id': boardId,
+      if (productId != null) 'product_id': productId,
+      if (addedAt != null) 'added_at': addedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BoardFindsCompanion copyWith({
+    Value<String>? boardId,
+    Value<String>? productId,
+    Value<DateTime>? addedAt,
+    Value<int>? rowid,
+  }) {
+    return BoardFindsCompanion(
+      boardId: boardId ?? this.boardId,
+      productId: productId ?? this.productId,
+      addedAt: addedAt ?? this.addedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (boardId.present) {
+      map['board_id'] = Variable<String>(boardId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BoardFindsCompanion(')
+          ..write('boardId: $boardId, ')
+          ..write('productId: $productId, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FindNotesTable extends FindNotes
+    with TableInfo<$FindNotesTable, FindNoteRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FindNotesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [owner, productId, body];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'find_notes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FindNoteRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {owner, productId};
+  @override
+  FindNoteRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FindNoteRow(
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+    );
+  }
+
+  @override
+  $FindNotesTable createAlias(String alias) {
+    return $FindNotesTable(attachedDatabase, alias);
+  }
+}
+
+class FindNoteRow extends DataClass implements Insertable<FindNoteRow> {
+  final String owner;
+  final String productId;
+  final String body;
+  const FindNoteRow({
+    required this.owner,
+    required this.productId,
+    required this.body,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner'] = Variable<String>(owner);
+    map['product_id'] = Variable<String>(productId);
+    map['body'] = Variable<String>(body);
+    return map;
+  }
+
+  FindNotesCompanion toCompanion(bool nullToAbsent) {
+    return FindNotesCompanion(
+      owner: Value(owner),
+      productId: Value(productId),
+      body: Value(body),
+    );
+  }
+
+  factory FindNoteRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FindNoteRow(
+      owner: serializer.fromJson<String>(json['owner']),
+      productId: serializer.fromJson<String>(json['productId']),
+      body: serializer.fromJson<String>(json['body']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'owner': serializer.toJson<String>(owner),
+      'productId': serializer.toJson<String>(productId),
+      'body': serializer.toJson<String>(body),
+    };
+  }
+
+  FindNoteRow copyWith({String? owner, String? productId, String? body}) =>
+      FindNoteRow(
+        owner: owner ?? this.owner,
+        productId: productId ?? this.productId,
+        body: body ?? this.body,
+      );
+  FindNoteRow copyWithCompanion(FindNotesCompanion data) {
+    return FindNoteRow(
+      owner: data.owner.present ? data.owner.value : this.owner,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      body: data.body.present ? data.body.value : this.body,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FindNoteRow(')
+          ..write('owner: $owner, ')
+          ..write('productId: $productId, ')
+          ..write('body: $body')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(owner, productId, body);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FindNoteRow &&
+          other.owner == this.owner &&
+          other.productId == this.productId &&
+          other.body == this.body);
+}
+
+class FindNotesCompanion extends UpdateCompanion<FindNoteRow> {
+  final Value<String> owner;
+  final Value<String> productId;
+  final Value<String> body;
+  final Value<int> rowid;
+  const FindNotesCompanion({
+    this.owner = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.body = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FindNotesCompanion.insert({
+    required String owner,
+    required String productId,
+    required String body,
+    this.rowid = const Value.absent(),
+  }) : owner = Value(owner),
+       productId = Value(productId),
+       body = Value(body);
+  static Insertable<FindNoteRow> custom({
+    Expression<String>? owner,
+    Expression<String>? productId,
+    Expression<String>? body,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (owner != null) 'owner': owner,
+      if (productId != null) 'product_id': productId,
+      if (body != null) 'body': body,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FindNotesCompanion copyWith({
+    Value<String>? owner,
+    Value<String>? productId,
+    Value<String>? body,
+    Value<int>? rowid,
+  }) {
+    return FindNotesCompanion(
+      owner: owner ?? this.owner,
+      productId: productId ?? this.productId,
+      body: body ?? this.body,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FindNotesCompanion(')
+          ..write('owner: $owner, ')
+          ..write('productId: $productId, ')
+          ..write('body: $body, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OpenedFindsTable extends OpenedFinds
+    with TableInfo<$OpenedFindsTable, OpenedFindRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OpenedFindsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerMeta = const VerificationMeta('owner');
+  @override
+  late final GeneratedColumn<String> owner = GeneratedColumn<String>(
+    'owner',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta(
+    'openedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> openedAt = GeneratedColumn<DateTime>(
+    'opened_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [owner, productId, openedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'opened_finds';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OpenedFindRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner')) {
+      context.handle(
+        _ownerMeta,
+        owner.isAcceptableOrUnknown(data['owner']!, _ownerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(
+        _openedAtMeta,
+        openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_openedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {owner, productId};
+  @override
+  OpenedFindRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OpenedFindRow(
+      owner: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      openedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}opened_at'],
+      )!,
+    );
+  }
+
+  @override
+  $OpenedFindsTable createAlias(String alias) {
+    return $OpenedFindsTable(attachedDatabase, alias);
+  }
+}
+
+class OpenedFindRow extends DataClass implements Insertable<OpenedFindRow> {
+  final String owner;
+  final String productId;
+  final DateTime openedAt;
+  const OpenedFindRow({
+    required this.owner,
+    required this.productId,
+    required this.openedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner'] = Variable<String>(owner);
+    map['product_id'] = Variable<String>(productId);
+    map['opened_at'] = Variable<DateTime>(openedAt);
+    return map;
+  }
+
+  OpenedFindsCompanion toCompanion(bool nullToAbsent) {
+    return OpenedFindsCompanion(
+      owner: Value(owner),
+      productId: Value(productId),
+      openedAt: Value(openedAt),
+    );
+  }
+
+  factory OpenedFindRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OpenedFindRow(
+      owner: serializer.fromJson<String>(json['owner']),
+      productId: serializer.fromJson<String>(json['productId']),
+      openedAt: serializer.fromJson<DateTime>(json['openedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'owner': serializer.toJson<String>(owner),
+      'productId': serializer.toJson<String>(productId),
+      'openedAt': serializer.toJson<DateTime>(openedAt),
+    };
+  }
+
+  OpenedFindRow copyWith({
+    String? owner,
+    String? productId,
+    DateTime? openedAt,
+  }) => OpenedFindRow(
+    owner: owner ?? this.owner,
+    productId: productId ?? this.productId,
+    openedAt: openedAt ?? this.openedAt,
+  );
+  OpenedFindRow copyWithCompanion(OpenedFindsCompanion data) {
+    return OpenedFindRow(
+      owner: data.owner.present ? data.owner.value : this.owner,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OpenedFindRow(')
+          ..write('owner: $owner, ')
+          ..write('productId: $productId, ')
+          ..write('openedAt: $openedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(owner, productId, openedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OpenedFindRow &&
+          other.owner == this.owner &&
+          other.productId == this.productId &&
+          other.openedAt == this.openedAt);
+}
+
+class OpenedFindsCompanion extends UpdateCompanion<OpenedFindRow> {
+  final Value<String> owner;
+  final Value<String> productId;
+  final Value<DateTime> openedAt;
+  final Value<int> rowid;
+  const OpenedFindsCompanion({
+    this.owner = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OpenedFindsCompanion.insert({
+    required String owner,
+    required String productId,
+    required DateTime openedAt,
+    this.rowid = const Value.absent(),
+  }) : owner = Value(owner),
+       productId = Value(productId),
+       openedAt = Value(openedAt);
+  static Insertable<OpenedFindRow> custom({
+    Expression<String>? owner,
+    Expression<String>? productId,
+    Expression<DateTime>? openedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (owner != null) 'owner': owner,
+      if (productId != null) 'product_id': productId,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OpenedFindsCompanion copyWith({
+    Value<String>? owner,
+    Value<String>? productId,
+    Value<DateTime>? openedAt,
+    Value<int>? rowid,
+  }) {
+    return OpenedFindsCompanion(
+      owner: owner ?? this.owner,
+      productId: productId ?? this.productId,
+      openedAt: openedAt ?? this.openedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (owner.present) {
+      map['owner'] = Variable<String>(owner.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<DateTime>(openedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OpenedFindsCompanion(')
+          ..write('owner: $owner, ')
+          ..write('productId: $productId, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2053,6 +3373,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CachedReadModelsTable cachedReadModels = $CachedReadModelsTable(
     this,
   );
+  late final $KeptFindsTable keptFinds = $KeptFindsTable(this);
+  late final $BoardsTable boards = $BoardsTable(this);
+  late final $BoardFindsTable boardFinds = $BoardFindsTable(this);
+  late final $FindNotesTable findNotes = $FindNotesTable(this);
+  late final $OpenedFindsTable openedFinds = $OpenedFindsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2065,6 +3390,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pendingEvents,
     pendingMutations,
     cachedReadModels,
+    keptFinds,
+    boards,
+    boardFinds,
+    findNotes,
+    openedFinds,
   ];
 }
 
@@ -3349,6 +4679,849 @@ typedef $$CachedReadModelsTableProcessedTableManager =
       CachedReadModel,
       PrefetchHooks Function()
     >;
+typedef $$KeptFindsTableCreateCompanionBuilder =
+    KeptFindsCompanion Function({
+      required String productId,
+      required String payload,
+      Value<int> rowid,
+    });
+typedef $$KeptFindsTableUpdateCompanionBuilder =
+    KeptFindsCompanion Function({
+      Value<String> productId,
+      Value<String> payload,
+      Value<int> rowid,
+    });
+
+class $$KeptFindsTableFilterComposer
+    extends Composer<_$AppDatabase, $KeptFindsTable> {
+  $$KeptFindsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KeptFindsTableOrderingComposer
+    extends Composer<_$AppDatabase, $KeptFindsTable> {
+  $$KeptFindsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KeptFindsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $KeptFindsTable> {
+  $$KeptFindsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$KeptFindsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $KeptFindsTable,
+          KeptFind,
+          $$KeptFindsTableFilterComposer,
+          $$KeptFindsTableOrderingComposer,
+          $$KeptFindsTableAnnotationComposer,
+          $$KeptFindsTableCreateCompanionBuilder,
+          $$KeptFindsTableUpdateCompanionBuilder,
+          (KeptFind, BaseReferences<_$AppDatabase, $KeptFindsTable, KeptFind>),
+          KeptFind,
+          PrefetchHooks Function()
+        > {
+  $$KeptFindsTableTableManager(_$AppDatabase db, $KeptFindsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KeptFindsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KeptFindsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KeptFindsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> productId = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KeptFindsCompanion(
+                productId: productId,
+                payload: payload,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String productId,
+                required String payload,
+                Value<int> rowid = const Value.absent(),
+              }) => KeptFindsCompanion.insert(
+                productId: productId,
+                payload: payload,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KeptFindsTable, KeptFind>(table),
+                  BaseReferences<_$AppDatabase, $KeptFindsTable, KeptFind>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KeptFindsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $KeptFindsTable,
+      KeptFind,
+      $$KeptFindsTableFilterComposer,
+      $$KeptFindsTableOrderingComposer,
+      $$KeptFindsTableAnnotationComposer,
+      $$KeptFindsTableCreateCompanionBuilder,
+      $$KeptFindsTableUpdateCompanionBuilder,
+      (KeptFind, BaseReferences<_$AppDatabase, $KeptFindsTable, KeptFind>),
+      KeptFind,
+      PrefetchHooks Function()
+    >;
+typedef $$BoardsTableCreateCompanionBuilder =
+    BoardsCompanion Function({
+      required String id,
+      required String owner,
+      required String name,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$BoardsTableUpdateCompanionBuilder =
+    BoardsCompanion Function({
+      Value<String> id,
+      Value<String> owner,
+      Value<String> name,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$BoardsTableFilterComposer
+    extends Composer<_$AppDatabase, $BoardsTable> {
+  $$BoardsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BoardsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BoardsTable> {
+  $$BoardsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BoardsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BoardsTable> {
+  $$BoardsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$BoardsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BoardsTable,
+          BoardRow,
+          $$BoardsTableFilterComposer,
+          $$BoardsTableOrderingComposer,
+          $$BoardsTableAnnotationComposer,
+          $$BoardsTableCreateCompanionBuilder,
+          $$BoardsTableUpdateCompanionBuilder,
+          (BoardRow, BaseReferences<_$AppDatabase, $BoardsTable, BoardRow>),
+          BoardRow,
+          PrefetchHooks Function()
+        > {
+  $$BoardsTableTableManager(_$AppDatabase db, $BoardsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BoardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BoardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BoardsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> owner = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BoardsCompanion(
+                id: id,
+                owner: owner,
+                name: name,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String owner,
+                required String name,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => BoardsCompanion.insert(
+                id: id,
+                owner: owner,
+                name: name,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BoardsTable, BoardRow>(table),
+                  BaseReferences<_$AppDatabase, $BoardsTable, BoardRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BoardsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BoardsTable,
+      BoardRow,
+      $$BoardsTableFilterComposer,
+      $$BoardsTableOrderingComposer,
+      $$BoardsTableAnnotationComposer,
+      $$BoardsTableCreateCompanionBuilder,
+      $$BoardsTableUpdateCompanionBuilder,
+      (BoardRow, BaseReferences<_$AppDatabase, $BoardsTable, BoardRow>),
+      BoardRow,
+      PrefetchHooks Function()
+    >;
+typedef $$BoardFindsTableCreateCompanionBuilder =
+    BoardFindsCompanion Function({
+      required String boardId,
+      required String productId,
+      required DateTime addedAt,
+      Value<int> rowid,
+    });
+typedef $$BoardFindsTableUpdateCompanionBuilder =
+    BoardFindsCompanion Function({
+      Value<String> boardId,
+      Value<String> productId,
+      Value<DateTime> addedAt,
+      Value<int> rowid,
+    });
+
+class $$BoardFindsTableFilterComposer
+    extends Composer<_$AppDatabase, $BoardFindsTable> {
+  $$BoardFindsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get boardId => $composableBuilder(
+    column: $table.boardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BoardFindsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BoardFindsTable> {
+  $$BoardFindsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get boardId => $composableBuilder(
+    column: $table.boardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BoardFindsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BoardFindsTable> {
+  $$BoardFindsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get boardId =>
+      $composableBuilder(column: $table.boardId, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+}
+
+class $$BoardFindsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BoardFindsTable,
+          BoardFindRow,
+          $$BoardFindsTableFilterComposer,
+          $$BoardFindsTableOrderingComposer,
+          $$BoardFindsTableAnnotationComposer,
+          $$BoardFindsTableCreateCompanionBuilder,
+          $$BoardFindsTableUpdateCompanionBuilder,
+          (
+            BoardFindRow,
+            BaseReferences<_$AppDatabase, $BoardFindsTable, BoardFindRow>,
+          ),
+          BoardFindRow,
+          PrefetchHooks Function()
+        > {
+  $$BoardFindsTableTableManager(_$AppDatabase db, $BoardFindsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BoardFindsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BoardFindsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BoardFindsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> boardId = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BoardFindsCompanion(
+                boardId: boardId,
+                productId: productId,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String boardId,
+                required String productId,
+                required DateTime addedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => BoardFindsCompanion.insert(
+                boardId: boardId,
+                productId: productId,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BoardFindsTable, BoardFindRow>(table),
+                  BaseReferences<_$AppDatabase, $BoardFindsTable, BoardFindRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BoardFindsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BoardFindsTable,
+      BoardFindRow,
+      $$BoardFindsTableFilterComposer,
+      $$BoardFindsTableOrderingComposer,
+      $$BoardFindsTableAnnotationComposer,
+      $$BoardFindsTableCreateCompanionBuilder,
+      $$BoardFindsTableUpdateCompanionBuilder,
+      (
+        BoardFindRow,
+        BaseReferences<_$AppDatabase, $BoardFindsTable, BoardFindRow>,
+      ),
+      BoardFindRow,
+      PrefetchHooks Function()
+    >;
+typedef $$FindNotesTableCreateCompanionBuilder =
+    FindNotesCompanion Function({
+      required String owner,
+      required String productId,
+      required String body,
+      Value<int> rowid,
+    });
+typedef $$FindNotesTableUpdateCompanionBuilder =
+    FindNotesCompanion Function({
+      Value<String> owner,
+      Value<String> productId,
+      Value<String> body,
+      Value<int> rowid,
+    });
+
+class $$FindNotesTableFilterComposer
+    extends Composer<_$AppDatabase, $FindNotesTable> {
+  $$FindNotesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FindNotesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FindNotesTable> {
+  $$FindNotesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FindNotesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FindNotesTable> {
+  $$FindNotesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+}
+
+class $$FindNotesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FindNotesTable,
+          FindNoteRow,
+          $$FindNotesTableFilterComposer,
+          $$FindNotesTableOrderingComposer,
+          $$FindNotesTableAnnotationComposer,
+          $$FindNotesTableCreateCompanionBuilder,
+          $$FindNotesTableUpdateCompanionBuilder,
+          (
+            FindNoteRow,
+            BaseReferences<_$AppDatabase, $FindNotesTable, FindNoteRow>,
+          ),
+          FindNoteRow,
+          PrefetchHooks Function()
+        > {
+  $$FindNotesTableTableManager(_$AppDatabase db, $FindNotesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FindNotesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FindNotesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FindNotesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> owner = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FindNotesCompanion(
+                owner: owner,
+                productId: productId,
+                body: body,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String owner,
+                required String productId,
+                required String body,
+                Value<int> rowid = const Value.absent(),
+              }) => FindNotesCompanion.insert(
+                owner: owner,
+                productId: productId,
+                body: body,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FindNotesTable, FindNoteRow>(table),
+                  BaseReferences<_$AppDatabase, $FindNotesTable, FindNoteRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FindNotesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FindNotesTable,
+      FindNoteRow,
+      $$FindNotesTableFilterComposer,
+      $$FindNotesTableOrderingComposer,
+      $$FindNotesTableAnnotationComposer,
+      $$FindNotesTableCreateCompanionBuilder,
+      $$FindNotesTableUpdateCompanionBuilder,
+      (
+        FindNoteRow,
+        BaseReferences<_$AppDatabase, $FindNotesTable, FindNoteRow>,
+      ),
+      FindNoteRow,
+      PrefetchHooks Function()
+    >;
+typedef $$OpenedFindsTableCreateCompanionBuilder =
+    OpenedFindsCompanion Function({
+      required String owner,
+      required String productId,
+      required DateTime openedAt,
+      Value<int> rowid,
+    });
+typedef $$OpenedFindsTableUpdateCompanionBuilder =
+    OpenedFindsCompanion Function({
+      Value<String> owner,
+      Value<String> productId,
+      Value<DateTime> openedAt,
+      Value<int> rowid,
+    });
+
+class $$OpenedFindsTableFilterComposer
+    extends Composer<_$AppDatabase, $OpenedFindsTable> {
+  $$OpenedFindsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OpenedFindsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OpenedFindsTable> {
+  $$OpenedFindsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get owner => $composableBuilder(
+    column: $table.owner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OpenedFindsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OpenedFindsTable> {
+  $$OpenedFindsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get owner =>
+      $composableBuilder(column: $table.owner, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+}
+
+class $$OpenedFindsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OpenedFindsTable,
+          OpenedFindRow,
+          $$OpenedFindsTableFilterComposer,
+          $$OpenedFindsTableOrderingComposer,
+          $$OpenedFindsTableAnnotationComposer,
+          $$OpenedFindsTableCreateCompanionBuilder,
+          $$OpenedFindsTableUpdateCompanionBuilder,
+          (
+            OpenedFindRow,
+            BaseReferences<_$AppDatabase, $OpenedFindsTable, OpenedFindRow>,
+          ),
+          OpenedFindRow,
+          PrefetchHooks Function()
+        > {
+  $$OpenedFindsTableTableManager(_$AppDatabase db, $OpenedFindsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OpenedFindsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OpenedFindsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OpenedFindsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> owner = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<DateTime> openedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OpenedFindsCompanion(
+                owner: owner,
+                productId: productId,
+                openedAt: openedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String owner,
+                required String productId,
+                required DateTime openedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => OpenedFindsCompanion.insert(
+                owner: owner,
+                productId: productId,
+                openedAt: openedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OpenedFindsTable, OpenedFindRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OpenedFindsTable,
+                    OpenedFindRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OpenedFindsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OpenedFindsTable,
+      OpenedFindRow,
+      $$OpenedFindsTableFilterComposer,
+      $$OpenedFindsTableOrderingComposer,
+      $$OpenedFindsTableAnnotationComposer,
+      $$OpenedFindsTableCreateCompanionBuilder,
+      $$OpenedFindsTableUpdateCompanionBuilder,
+      (
+        OpenedFindRow,
+        BaseReferences<_$AppDatabase, $OpenedFindsTable, OpenedFindRow>,
+      ),
+      OpenedFindRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3367,4 +5540,14 @@ class $AppDatabaseManager {
       $$PendingMutationsTableTableManager(_db, _db.pendingMutations);
   $$CachedReadModelsTableTableManager get cachedReadModels =>
       $$CachedReadModelsTableTableManager(_db, _db.cachedReadModels);
+  $$KeptFindsTableTableManager get keptFinds =>
+      $$KeptFindsTableTableManager(_db, _db.keptFinds);
+  $$BoardsTableTableManager get boards =>
+      $$BoardsTableTableManager(_db, _db.boards);
+  $$BoardFindsTableTableManager get boardFinds =>
+      $$BoardFindsTableTableManager(_db, _db.boardFinds);
+  $$FindNotesTableTableManager get findNotes =>
+      $$FindNotesTableTableManager(_db, _db.findNotes);
+  $$OpenedFindsTableTableManager get openedFinds =>
+      $$OpenedFindsTableTableManager(_db, _db.openedFinds);
 }
