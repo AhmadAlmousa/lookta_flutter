@@ -252,18 +252,20 @@ AliExpress has launched it, the access token lasts 30 days and the connection
    `refresh_expires_at` — enough to confirm which account was authorized —
    never the tokens.
 
-**Why this needs reconnecting at all, and how often.** The application is in
-AliExpress's `test` status, where the access token dies 24 hours after
-connection and the refresh token dies 48 hours after connection — **not** 48
-hours after each refresh. A live probe confirmed this the hard way: a refresh
+**Why this needs reconnecting at all, and how often.** The application was
+launched on 1 January 2027, and the connection made that day lasts 30 days for
+the access token and 60 for the refresh token. Before that it was in `test`
+status, where the access token dies 24 hours after connection and the refresh
+token dies 48 hours after connection — **not** 48 hours after each refresh. A
+live probe confirmed this the hard way: a refresh
 at connect + 30h returned a refresh-token expiry equal to the original
 connect + 48h wall, so refreshing does not extend the deadline, and no
 schedule can outrun it (decision 27). Three things follow:
 
 - **Traffic keeps it alive, most of the time.** `ali-live` refreshes
   synchronously on use whenever the stored access token is within 30 minutes
-  of expiry, so a catalogue with roughly-daily product views never needs a
-  manual reconnect. This runs inline rather than on a schedule deliberately:
+  of expiry, so the access token renews itself. The refresh token does not:
+  somebody reconnects every 60 days. This runs inline rather than on a schedule deliberately:
   if the refresh token rotates on use, synchronous refresh is the only safe
   shape — a scheduled refresher that lost its response after a spent token
   would leave no way back but a manual grant.

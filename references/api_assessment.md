@@ -27,7 +27,7 @@ production once the connection was restored that day.
 | Which way is the order feed sorted? | Unknown. Do not resume from `max_query_index_id` between runs |
 | What is an option called? | `property_value_definition_name`, then `sku_property_value` |
 | Does a free delivery option name a usable currency? | Not in the reply seen. Zero needs none |
-| How often may one product be quoted for freight? | No limit is published. The fifth quote in about two minutes was refused with code 508, `DELIVERY_RATE_LIMIT_FOR_SINGLE_PRODUCT` |
+| How often may one product be quoted for freight? | Unpublished, and separate from the 350 calls a second each application gets. Code 508, `DELIVERY_RATE_LIMIT_FOR_SINGLE_PRODUCT`, came on a fifth quote in two minutes and also on the first in over an hour. Wait 1 to 2 seconds and ask once more |
 | How does freight say "not to this country"? | Code 505, `DELIVERY_NOT_AVAILABLE_TO_YOUR_ADDRESS`, seen for Qatar and Kuwait |
 
 ## Executive conclusion

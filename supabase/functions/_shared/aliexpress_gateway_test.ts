@@ -147,6 +147,7 @@ Deno.test("a refusal is recognised wherever the reply puts it", () => {
   for (
     const [reply, kind, code] of [
       [affiliate.throttled, "throttled", "ApiCallLimit"],
+      [freight.limited, "throttled", "508"],
       [affiliate.unknownMethod, "other", "InvalidApiPath"],
       // A malformed request answers with nothing at all, which read as a
       // product that had been taken down.

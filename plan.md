@@ -1399,6 +1399,23 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**1 January 2027 — the Dropshipping application is launched**
+
+- AliExpress shows the application online. The new connection lasts until
+  1 March 2027: 60 days, with an access token that renews every 30.
+- The live product's options were read again and are named Dark Gray, Navy, Smoky
+  Pink and Ivory. It went through review and is approved.
+- `ali-sync` ran once in production. It delisted nothing and raised the one price
+  alert that was expected, from the old baseline.
+- The UAE now shows free shipping, 8 to 15 days.
+- AliExpress sometimes refuses a freight quote with a limit on that one product.
+  It is now retried once, like any other limit. 144 Deno tests pass.
+
+Outstanding:
+- **The retry is not deployed.** Nine functions share the changed file. Until
+  then a refused quote shows no fee for up to an hour.
+- `ali-orders` has not been run in production.
+
 **1 January 2027 — the AliExpress callback address answers**
 
 - `https://lookta.almou.sa/auth/ali/callback` is live, as a static page on a new
@@ -1428,7 +1445,6 @@ Outstanding:
 - 144 Deno tests pass.
 
 Outstanding:
-- Option names are still the old ones until the options are refreshed.
 - A paid shipping fee has not been seen live yet, only a free one.
 
 **1 January 2027 — the new AliExpress code against the real gateway (`P0.14`)**
@@ -1446,10 +1462,6 @@ Outstanding:
   shopper. An unknown country is refused. The 17 functions called without a
   signed-in user all start and refuse; `notify` and `fx-refresh` were not called.
 - That check left one click with the placement `deploy_check`.
-
-Outstanding:
-- `ali-sync` and `ali-orders` have not been run in production. They need an
-  administrator's session.
 
 **1 January 2027 — a connection that says it is dead (`P0.13`)**
 

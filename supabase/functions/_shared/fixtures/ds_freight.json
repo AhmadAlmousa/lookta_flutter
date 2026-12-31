@@ -58,6 +58,14 @@
       "request_id": "2140d58917400193503907772"
     }
   },
+  "limited": {
+    "result": {
+      "msg": "DELIVERY_RATE_LIMIT_FOR_SINGLE_PRODUCT",
+      "code": 508,
+      "success": false
+    },
+    "request_id": "2154147317987608967414558"
+  },
   "undeliverable": {
     "result": {
       "msg": "DELIVERY_NOT_AVAILABLE_TO_YOUR_ADDRESS",

@@ -258,7 +258,11 @@ export class ProviderRefusal extends HttpError {
 /// some of them.
 function refusalKind(code: string, message: string): RefusalKind {
   const text = `${code} ${message}`.toLowerCase();
-  if (/apicalllimit|frequency exceeds/.test(text)) return "throttled";
+  // Freight also limits a single product, apart from the published calls per
+  // second. Our first quote in over an hour has met it.
+  if (/apicalllimit|frequency exceeds|rate_limit/.test(text)) {
+    return "throttled";
+  }
   if (
     /not allowed to this country|delivery_not_available_to_your_address/
       .test(text)
