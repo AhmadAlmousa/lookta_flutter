@@ -1399,17 +1399,25 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
-**1 January 2027 — the new AliExpress code against the real gateway (`P0.14`, not deployed)**
+**1 January 2027 — the new AliExpress code against the real gateway (`P0.14`)**
 
 - Run from this machine with the affiliate key: a live quote, a three-product
   sync, a product search, a buying link and the order feed all read correctly. A
   burst of four calls was throttled once and recovered by itself.
 - All 19 functions pass the frozen type check, and all 142 Deno tests pass.
 - `references/api_assessment.md` opens with what the calls showed.
+- **Deployed.** Before: every hosted file traced to a commit, and 18 of 19
+  functions were behind (`notify` was not). Migration `20270101090000` is applied
+  and those 18 are deployed. After: all 19 downloaded again and identical to the
+  repository, all 65 migrations hosted.
+- In production, a live quote, a buying link and a promotion lookup answer a
+  shopper. An unknown country is refused. The 17 functions called without a
+  signed-in user all start and refuse; `notify` and `fx-refresh` were not called.
+- That check left one click with the placement `deploy_check`.
 
 Outstanding:
-- The Supabase CLI is not signed in on this machine, so nothing is deployed: not
-  the migration, not the functions, and the hosted copies are not compared.
+- `ali-sync` and `ali-orders` have not been run in production. They need an
+  administrator's session.
 - Options, shipping and "not sold here" cannot be checked for real until the
   Dropshipping connection is restored.
 

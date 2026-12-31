@@ -217,6 +217,12 @@ touches a credential.
   to the callback registered on the application; set it only to match that
   registration exactly, since a mismatch is refused outright.
 
+**Launch the application first.** While it is in `test` status a connection
+lasts two days at most. On <https://openservice.aliexpress.com>, open **App
+Console**, choose the Dropshipping application and click **Apply Online**. Once
+AliExpress has launched it, the access token lasts 30 days and the connection
+60. Reconnect after the launch, not before it.
+
 **To connect for the first time, or reconnect after the grant lapses:**
 
 1. Open `/admin/settings` and find the Dropshipping row under provider
@@ -236,6 +242,7 @@ touches a credential.
    already exists). The client extracts `code` from a pasted URL or accepts a
    bare code either way, because the natural gesture under time pressure is to
    copy the whole address bar, not to extract one query parameter by hand.
+   Do it straight away: the code expires within 30 minutes.
 5. This posts the code to `ali-ds-grant`, which exchanges it at
    `/auth/token/create` and calls `write_provider_grant` to store both tokens
    in Vault. The response carries only `connected_account` and
@@ -259,7 +266,8 @@ schedule can outrun it (decision 27). Three things follow:
   would leave no way back but a manual grant.
 - **`process_provider_grant_alerts` watches the wall clock, not the traffic.**
   It runs on the `lookta-provider-grant-alerts` schedule and notifies every
-  administrator once when the refresh token is within a day of expiring, so a
+  administrator a day before the refresh token expires, six hours before, on
+  expiry, and then every week until somebody reconnects, so a
   quiet catalogue does not silently lose the grant over a weekend the way the
   FX rates once did (decision 17).
 - **`/admin/health` (`system_health()`) carries its own `provider_grant`
