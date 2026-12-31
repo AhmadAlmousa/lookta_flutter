@@ -341,3 +341,28 @@ export async function callDs(
     accessToken: token,
   });
 }
+
+/// Reads one product from the Dropshipping catalogue, for one market.
+///
+/// The single place this request is built, because the shopper's quote, the
+/// curator's import and the option refresh must describe the same offer.
+/// `remove_personal_benefit` keeps out promotions aimed at the account that
+/// granted access: a price only the operations account could pay is not a
+/// price to publish.
+export function readDsProduct(
+  client: SupabaseClient<Database>,
+  market: {
+    productId: string;
+    country: string;
+    currency: string;
+    language: string;
+  },
+): Promise<Record<string, unknown> | null> {
+  return callDs(client, "aliexpress.ds.product.get", {
+    product_id: market.productId,
+    ship_to_country: market.country,
+    target_currency: market.currency,
+    target_language: market.language.toLowerCase(),
+    remove_personal_benefit: "true",
+  });
+}

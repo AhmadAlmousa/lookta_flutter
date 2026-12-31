@@ -1399,6 +1399,27 @@ failure; it now opens the screen that reads the table it counts.
 
 ### Latest verification
 
+**1 January 2027 — what shoppers see from AliExpress (`P0.11`)**
+
+- **Options carry the seller's own names.** The live product offered "Red",
+  "green", "Blue" and "WHITE" for headphones that are Dark Gray, Smoky Pink, Navy
+  and Ivory, each followed by "China Mainland". The warehouse is now named only
+  when options differ by it. Stored options change when somebody refreshes them,
+  which needs the Dropshipping connection.
+- **Shipping is the fee AliExpress shows a buyer.** We divided `shipping_fee_cent`
+  by 100, but the published samples carry whole units. The fee is now read from
+  `shipping_fee_format` and shown only when the raw amount agrees with it. The
+  0.19 recorded on 28 July was wrong by a hundred.
+- A product nobody has rated answers `0.0`. The documented scale starts at 1, so
+  that is now stored as no rating.
+- `ali-live` keeps a quote without shipping for one hour, not a day, and no longer
+  caches a fault as "unavailable".
+- `ali-live`, `affiliate-link` and `ali-promotion` accept only the eight countries
+  and eight currencies the app offers. A Dart test holds the two lists together.
+- An import accepts any `aliexpress.com` site, as the share sheet already did.
+- 118 Deno tests pass. The new label, fee and rating tests fail on the old code.
+  Not deployed yet.
+
 **1 January 2027 — the AliExpress code follows the official SDK (`P0.10`)**
 
 A review of the backend against `aliexpress_open_platform_reference/` found that

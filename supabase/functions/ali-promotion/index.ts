@@ -12,9 +12,9 @@ import {
 } from "../_shared/http.ts";
 import {
   arrayValue,
-  countryCode,
-  currencyCode,
   optionalString,
+  shopperCountry,
+  shopperCurrency,
 } from "../_shared/validation.ts";
 
 /// Destinations `aliexpress.affiliate.promotion.info.get` will quote for.
@@ -136,8 +136,8 @@ export default {
       try {
         requirePost(request);
         const body = await readJsonObject(request);
-        const country = countryCode(body);
-        const currency = currencyCode(body);
+        const country = shopperCountry(body);
+        const currency = shopperCurrency(body);
         const language = (optionalString(body, "language_code", 5) ?? "en")
           .slice(0, 2)
           .toUpperCase();

@@ -1153,7 +1153,7 @@ owner has not started (1 January 2027).
 
 - [x] **P0.10** One AliExpress client that behaves like the SDK: signing, reply
       shape, every form of refusal, and one retry when throttled.
-- [ ] **P0.11** What shoppers see: real option names, a trustworthy shipping fee,
+- [x] **P0.11** What shoppers see: real option names, a trustworthy shipping fee,
       "not sold here", and no fault cached as an answer.
 - [ ] **P0.12** Order and product sync that are safe to run by hand.
 - [ ] **P0.13** The Dropshipping connection: no lost refresh, and a reminder that

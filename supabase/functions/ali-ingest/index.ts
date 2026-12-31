@@ -11,7 +11,7 @@ import {
   findProviderValue,
   ProviderRefusal,
 } from "../_shared/aliexpress_gateway.ts";
-import { callDs } from "../_shared/aliexpress_ds.ts";
+import { readDsProduct } from "../_shared/aliexpress_ds.ts";
 import {
   type DsCatalog,
   noDsCatalog,
@@ -74,14 +74,14 @@ async function dsCatalog(
   productId: string,
 ): Promise<DsCatalog> {
   try {
-    const reply = await callDs(client, "aliexpress.ds.product.get", {
-      product_id: productId,
+    const reply = await readDsProduct(client, {
+      productId,
       // The import market, not a shopper's. A curator imports one catalogue
       // entry; which country a shopper later reads it from is decided per
       // view by `ali-live`, and nothing here is stored per country.
-      ship_to_country: "SA",
-      target_currency: "USD",
-      target_language: "en",
+      country: "SA",
+      currency: "USD",
+      language: "en",
     });
     if (reply === null) return noDsCatalog;
     const catalog = normalizeDsCatalog(reply);

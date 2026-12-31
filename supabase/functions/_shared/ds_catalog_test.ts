@@ -1,3 +1,4 @@
+import live from "./fixtures/ds_product.json" with { type: "json" };
 import { normalizeDsCatalog } from "./ds_catalog.ts";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
@@ -107,6 +108,40 @@ Deno.test("a sku without an identifier cannot take the import down", () => {
   assertEqual(variants[0].price_amount, 1, "the first of the duplicates wins");
 });
 
+Deno.test("an option is called what the seller calls it", () => {
+  // AliExpress files these under its stock colours "Blue", "green" and "Red".
+  for (const reply of [live.simplified, live.wrapped]) {
+    assertEqual(
+      normalizeDsCatalog(reply).variants.map((each) => each.default_label),
+      ["Navy", "Smoky Pink", "Dark Gray"],
+      "labels",
+    );
+  }
+});
+
+Deno.test("the warehouse is named only when it tells options apart", () => {
+  const option = (id: string, warehouse: string) => ({
+    sku_id: id,
+    ae_sku_property_dtos: [
+      { sku_property_id: 14, sku_property_value: "Navy" },
+      { sku_property_id: 200007763, sku_property_value: warehouse },
+    ],
+  });
+  const labels = (skus: unknown[]) =>
+    normalizeDsCatalog({ ae_item_sku_info_dtos: skus }).variants
+      .map((each) => each.default_label);
+  assertEqual(
+    labels([option("1", "China Mainland"), option("2", "China Mainland")]),
+    ["Navy", "Navy"],
+    "one warehouse",
+  );
+  assertEqual(
+    labels([option("1", "China Mainland"), option("2", "Spain")]),
+    ["Navy / China Mainland", "Navy / Spain"],
+    "two warehouses",
+  );
+});
+
 Deno.test("a label always exists, because the column cannot be null", () => {
   const bare = normalizeDsCatalog({
     ae_item_sku_info_dtos: [{ sku_id: "77" }],
@@ -167,12 +202,18 @@ Deno.test("a rating off the scale is dropped rather than clamped", () => {
     null,
     "above the scale",
   );
-  // Zero is inside the scale, so it is a rating and not an absence.
   assertEqual(
-    normalizeDsCatalog({ avg_evaluation_rating: "0" }).avgEvaluationRating,
-    0,
-    "zero survives",
+    normalizeDsCatalog({ avg_evaluation_rating: "1" }).avgEvaluationRating,
+    1,
+    "the lowest rating there is survives",
   );
+});
+
+Deno.test("an unrated product is not the worst-rated one", () => {
+  // What the provider answers for a product nobody has reviewed.
+  const catalog = normalizeDsCatalog(live.simplified);
+  assertEqual(catalog.avgEvaluationRating, null, "rating");
+  assertEqual(catalog.evaluationCount, 0, "count");
 });
 
 Deno.test("a negative evaluation count floors at none", () => {

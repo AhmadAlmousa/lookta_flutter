@@ -79,33 +79,66 @@ function httpsFrom(value: unknown): string | null {
   return normalized.startsWith("https://") ? normalized : null;
 }
 
-/// Builds the label a curator sees for one option.
+/// AliExpress's own "Ships From" property, which describes the warehouse and
+/// not the thing for sale.
+const shipsFromPropertyId = "200007763";
+
+function propertiesOf(sku: unknown): unknown[] {
+  return listFrom(findProviderValue(sku, ["ae_sku_property_dtos"])).slice(0, 6);
+}
+
+/// Reads what one property of an option is called.
 ///
-/// The provider names each property separately ("Color", "Red"), so the label
-/// is assembled rather than read. `sku_attr` is the fallback because it is
-/// machine-shaped (`14:200000827#Red`) and reads badly, and the identifier is
-/// the last resort only because the column cannot be null.
-function variantLabel(sku: Record<string, unknown>, skuId: string): string {
-  const properties = listFrom(
-    findProviderValue(sku, ["ae_sku_property_dtos"]),
-  );
-  const parts: string[] = [];
-  for (const property of properties.slice(0, 6)) {
-    const value = stringFrom(
-      findProviderValue(property, ["sku_property_value", "property_value"]),
-    );
-    if (value !== null) parts.push(value);
-  }
-  if (parts.length > 0) return parts.join(" / ").slice(0, 200);
-  return (stringFrom(findProviderValue(sku, ["sku_attr"])) ?? skuId).slice(
-    0,
-    200,
+/// The seller's own wording comes first, as the documentation asks: sellers
+/// reuse AliExpress's stock colours as slots, so the plain value says "Red"
+/// for an option sold, photographed and delivered as "Dark Gray".
+function propertyValue(property: unknown): string | null {
+  return stringFrom(
+    findProviderValue(property, ["property_value_definition_name"]),
+  ) ?? stringFrom(
+    findProviderValue(property, ["sku_property_value", "property_value"]),
   );
 }
 
+/// Whether the options differ in where they ship from.
+///
+/// Only then does the warehouse help choose between them. Otherwise every
+/// label ends in the same "China Mainland".
+function variesByWarehouse(skus: readonly unknown[]): boolean {
+  const warehouses = new Set(
+    skus.flatMap(propertiesOf).filter(isShipsFrom).map(propertyValue),
+  );
+  return warehouses.size > 1;
+}
+
+function isShipsFrom(property: unknown): boolean {
+  return stringFrom(findProviderValue(property, ["sku_property_id"])) ===
+    shipsFromPropertyId;
+}
+
+/// Builds the label for one option.
+///
+/// The provider names each property separately ("Color", "Dark Gray"), so the
+/// label is assembled rather than read. `sku_attr` is the fallback because it
+/// is machine-shaped (`14:200000827#Red`) and reads badly, and the identifier
+/// is the last resort only because the column cannot be null.
+function variantLabel(
+  sku: Record<string, unknown>,
+  skuId: string,
+  includeWarehouse: boolean,
+): string {
+  const parts = propertiesOf(sku)
+    .filter((property) => includeWarehouse || !isShipsFrom(property))
+    .map(propertyValue)
+    .filter((value): value is string => value !== null);
+  const label = parts.length > 0
+    ? parts.join(" / ")
+    : stringFrom(findProviderValue(sku, ["sku_attr"])) ?? skuId;
+  return label.slice(0, 200);
+}
+
 function variantImage(sku: Record<string, unknown>): string | null {
-  const properties = listFrom(findProviderValue(sku, ["ae_sku_property_dtos"]));
-  for (const property of properties.slice(0, 6)) {
+  for (const property of propertiesOf(sku)) {
     const image = httpsFrom(
       findProviderValue(property, ["sku_image", "property_value_image"]),
     );
@@ -116,6 +149,7 @@ function variantImage(sku: Record<string, unknown>): string | null {
 
 function variantsFrom(result: Record<string, unknown>): DsVariant[] {
   const skus = listFrom(findProviderValue(result, ["ae_item_sku_info_dtos"]));
+  const includeWarehouse = variesByWarehouse(skus);
   const variants: DsVariant[] = [];
   const seen = new Set<string>();
   for (const entry of skus) {
@@ -132,7 +166,7 @@ function variantsFrom(result: Record<string, unknown>): DsVariant[] {
     );
     variants.push({
       source_variant_id: skuId,
-      default_label: variantLabel(sku, skuId),
+      default_label: variantLabel(sku, skuId, includeWarehouse),
       image_url: variantImage(sku),
       price_amount: numberFrom(
         findProviderValue(sku, ["offer_sale_price", "sku_price"]),
@@ -245,12 +279,12 @@ export function normalizeDsCatalog(result: Record<string, unknown>): DsCatalog {
     orders30d: numberFrom(
       findProviderValue(result, ["sales_count", "lastest_volume"]),
     ),
-    // Dropped, not clamped. The scale is 0 to 5, so a 9 says the field was
-    // misread — a different key, a percentage, a count — and clamping it to 5
-    // would publish "perfect" on a product nobody has vouched for. Zero is
-    // inside the scale and survives: a badly rated product is not an absent
-    // one.
-    avgEvaluationRating: rating === null || rating < 0 || rating > 5
+    // Dropped, not clamped. The documented scale is 1 to 5, so a 9 says the
+    // field was misread, and clamping it to 5 would publish "perfect" on a
+    // product nobody has vouched for. Below the scale is the provider's way of
+    // saying nobody has rated it: an unrated product answers "0.0" beside a
+    // count of "0", which must not read as the worst score there is.
+    avgEvaluationRating: rating === null || rating < 1 || rating > 5
       ? null
       : rating,
     // Floored rather than dropped, because the count is only ever a tally:

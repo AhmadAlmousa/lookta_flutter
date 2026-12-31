@@ -12,13 +12,13 @@ import {
   requirePost,
 } from "../_shared/http.ts";
 import {
-  countryCode,
-  currencyCode,
   optionalString,
   requiredUuid,
+  shopperCountry,
+  shopperCurrency,
 } from "../_shared/validation.ts";
 
-import { normalizeMarket } from "./market.ts";
+import { cacheLifetimeMs, normalizeMarket } from "./market.ts";
 
 /// Currencies `aliexpress.affiliate.productdetail.get` can quote in.
 ///
@@ -68,8 +68,6 @@ const providerLanguages = new Set([
 /// wrong quotes rather than a rename that needs no deploy.
 const liveMethod = "aliexpress.affiliate.productdetail.get";
 
-const cacheLifetimeMs = 24 * 60 * 60 * 1_000;
-
 function convert(value: number | null, rate: number): number | null {
   return value === null ? null : Math.round(value * rate * 100) / 100;
 }
@@ -106,8 +104,8 @@ export default {
         requirePost(request);
         const body = await readJsonObject(request);
         const productId = requiredUuid(body, "product_id");
-        const country = countryCode(body);
-        const currency = currencyCode(body);
+        const country = shopperCountry(body);
+        const currency = shopperCurrency(body);
         const language = (optionalString(body, "language_code", 5) ?? "en")
           .slice(0, 2)
           .toUpperCase();
@@ -179,8 +177,8 @@ export default {
         // application, which is the only one entitled to them. It augments
         // rather than replaces: if it is not connected, refuses, or fails, all
         // four fields stay null and this function behaves exactly as it did
-        // before. Both calls sit behind the same 24-hour cache as the price,
-        // so a product/country/currency costs them once a day, not once a view.
+        // before. Both calls sit behind the same cache as the price, so a
+        // complete quote costs them once a day, not once a view.
         if (displayed.is_available) {
           const { logistics, isSoldHere } = await readLogistics(
             context.supabaseAdmin,
@@ -260,7 +258,9 @@ export default {
           currency_code: currency,
           payload,
           observed_at: observedAt.toISOString(),
-          expires_at: new Date(observedAt.getTime() + cacheLifetimeMs)
+          expires_at: new Date(
+            observedAt.getTime() + cacheLifetimeMs(displayed),
+          )
             .toISOString(),
         }, { onConflict: "product_id,country_code,currency_code" });
 

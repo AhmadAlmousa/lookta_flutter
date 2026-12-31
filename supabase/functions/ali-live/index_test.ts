@@ -1,4 +1,7 @@
-import { normalizeMarket } from "./market.ts";
+import affiliate from "../_shared/fixtures/affiliate_product.json" with {
+  type: "json",
+};
+import { cacheLifetimeMs, normalizeMarket } from "./market.ts";
 
 // The `aliexpress.affiliate.productdetail.get` envelope, trimmed to the fields
 // `ali-live` reads. The record nests under `products.product[0]` on the live
@@ -81,4 +84,36 @@ Deno.test("a product filtered out for the country reads as unavailable", () => {
   assertEqual(market.is_available, false, "availability");
   assertEqual(market.price_amount, null, "price");
   assertEqual(market.currency_code, "SAR", "currency");
+});
+
+Deno.test("a live reply reads the same in both shapes", () => {
+  for (const reply of [affiliate.simplified, affiliate.wrapped]) {
+    const market = normalizeMarket(reply, "SAR");
+    assertEqual(market.price_amount, 46.17, "price");
+    assertEqual(market.currency_code, "USD", "currency");
+    assertEqual(market.is_available, true, "availability");
+  }
+  for (const reply of [affiliate.emptySimplified, affiliate.emptyWrapped]) {
+    assertEqual(normalizeMarket(reply, "SAR").is_available, false, "unknown");
+  }
+});
+
+Deno.test("only a complete quote is kept for the day", () => {
+  const hours = (market: Parameters<typeof cacheLifetimeMs>[0]) =>
+    cacheLifetimeMs(market) / 3_600_000;
+  assertEqual(
+    hours({ is_available: true, shipping_amount: 0 }),
+    24,
+    "free shipping is an answer",
+  );
+  assertEqual(
+    hours({ is_available: true, shipping_amount: null }),
+    1,
+    "no shipping answer",
+  );
+  assertEqual(
+    hours({ is_available: false, shipping_amount: null }),
+    24,
+    "not sold here is an answer",
+  );
 });

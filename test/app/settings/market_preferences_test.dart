@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:checks/checks.dart';
@@ -31,6 +32,29 @@ void main() {
       check(
         MarketPreferences.currencyForLocale(const Locale('en')),
       ).equals('SAR');
+    });
+
+    test('offers exactly the markets the public functions accept', () {
+      // The functions refuse any other market, so a country added here and
+      // not there would leave its shoppers with no price and no buying link.
+      final source = File(
+        'supabase/functions/_shared/validation.ts',
+      ).readAsStringSync();
+      List<String> listNamed(String name) {
+        final body = RegExp(
+          'const $name = \\[([^\\]]*)\\]',
+        ).firstMatch(source)!.group(1)!;
+        return RegExp(
+          '"([A-Z]+)"',
+        ).allMatches(body).map((match) => match.group(1)!).toList();
+      }
+
+      check(
+        listNamed('shopperCountries'),
+      ).deepEquals(MarketPreferences.countries);
+      check(
+        listNamed('shopperCurrencies'),
+      ).deepEquals(MarketPreferences.currencies);
     });
 
     test('offers Kuwait as a destination but not as a currency', () {

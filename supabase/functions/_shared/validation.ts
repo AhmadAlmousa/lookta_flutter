@@ -80,6 +80,61 @@ export function currencyCode(
   return value;
 }
 
+/// Destinations and currencies Lookta offers shoppers.
+///
+/// Mirrors `MarketPreferences` in `lib/app/settings/market_preferences.dart`,
+/// and `test/app/settings/market_preferences_test.dart` holds the two
+/// together. The public functions accept nothing else: each new pair is a
+/// cache miss that costs signed provider calls, so accepting every ISO code
+/// would let anyone multiply them by tens of thousands.
+const shopperCountries = [
+  "SA",
+  "AE",
+  "QA",
+  "OM",
+  "BH",
+  "KW",
+  "US",
+  "GB",
+];
+
+const shopperCurrencies = [
+  "SAR",
+  "AED",
+  "QAR",
+  "OMR",
+  "BHD",
+  "USD",
+  "EUR",
+  "GBP",
+];
+
+/// Reads a destination Lookta offers shoppers.
+export function shopperCountry(input: Record<string, unknown>): string {
+  const value = countryCode(input);
+  if (!shopperCountries.includes(value)) {
+    throw new HttpError(
+      400,
+      "unsupported_market",
+      "This shipping country is not supported.",
+    );
+  }
+  return value;
+}
+
+/// Reads a display currency Lookta offers shoppers.
+export function shopperCurrency(input: Record<string, unknown>): string {
+  const value = currencyCode(input);
+  if (!shopperCurrencies.includes(value)) {
+    throw new HttpError(
+      400,
+      "unsupported_market",
+      "This display currency is not supported.",
+    );
+  }
+  return value;
+}
+
 export function objectValue(
   input: Record<string, unknown>,
   key: string,

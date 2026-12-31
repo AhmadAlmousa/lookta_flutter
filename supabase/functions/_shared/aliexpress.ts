@@ -1,7 +1,8 @@
 import { approvedGateway, callBusiness } from "./aliexpress_gateway.ts";
 import { HttpError } from "./http.ts";
 
-const sourceHosts = new Set([
+/// Hosts a shopper may be sent to.
+const destinationHosts = new Set([
   "aliexpress.com",
   "www.aliexpress.com",
   "m.aliexpress.com",
@@ -9,7 +10,21 @@ const sourceHosts = new Set([
   "a.aliexpress.com",
 ]);
 
-function approvedSourceUrl(value: string): URL {
+function isDestinationHost(hostname: string): boolean {
+  return destinationHosts.has(hostname.toLowerCase());
+}
+
+/// Hosts a curator may import from: AliExpress and its regional sites, such as
+/// `ar.aliexpress.com`. The app's share sheet accepts the same set.
+function isImportHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return host === "aliexpress.com" || host.endsWith(".aliexpress.com");
+}
+
+function approvedUrl(
+  value: string,
+  isApprovedHost: (hostname: string) => boolean,
+): URL {
   let url: URL;
   try {
     url = new URL(value);
@@ -22,7 +37,7 @@ function approvedSourceUrl(value: string): URL {
     url.username ||
     url.password ||
     url.port ||
-    !sourceHosts.has(url.hostname.toLowerCase())
+    !isApprovedHost(url.hostname)
   ) {
     throw new HttpError(
       400,
@@ -38,7 +53,7 @@ function approvedSourceUrl(value: string): URL {
 ///
 /// `aliexpress.affiliate.link.generate` returns its promotion links over
 /// `http://s.click.aliexpress.com/...`. The scheme is upgraded to https before
-/// validation, but only once the hostname is already on the source allowlist,
+/// validation, but only once the hostname is already on the allowlist,
 /// so this never widens which hosts are accepted — it only refuses to hand an
 /// approved host to the shopper over cleartext.
 export function approvedDestination(value: string): URL {
@@ -51,15 +66,15 @@ export function approvedDestination(value: string): URL {
   if (
     parsed.protocol === "http:" &&
     !parsed.port &&
-    sourceHosts.has(parsed.hostname.toLowerCase())
+    isDestinationHost(parsed.hostname)
   ) {
     parsed.protocol = "https:";
   }
-  return approvedSourceUrl(parsed.toString());
+  return approvedUrl(parsed.toString(), isDestinationHost);
 }
 
 export async function resolveAliExpressUrl(value: string): Promise<URL> {
-  let current = approvedSourceUrl(value);
+  let current = approvedUrl(value, isImportHost);
 
   for (let redirect = 0; redirect < 4; redirect += 1) {
     if (
@@ -82,7 +97,10 @@ export async function resolveAliExpressUrl(value: string): Promise<URL> {
         "The shared AliExpress link could not be resolved.",
       );
     }
-    current = approvedSourceUrl(new URL(location, current).toString());
+    current = approvedUrl(
+      new URL(location, current).toString(),
+      isImportHost,
+    );
   }
 
   throw new HttpError(

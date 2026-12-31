@@ -15,11 +15,11 @@ import {
 } from "../_shared/http.ts";
 import { userIdFromClaims } from "../_shared/roles.ts";
 import {
-  countryCode,
-  currencyCode,
   optionalUuid,
   requiredString,
   requiredUuid,
+  shopperCountry,
+  shopperCurrency,
 } from "../_shared/validation.ts";
 
 /// Reads the documented `resp_result.result.promotion_links[].promotion_link`
@@ -82,8 +82,8 @@ export default {
         const idempotencyKey = requiredUuid(body, "idempotency_key");
         const campaignId = optionalUuid(body, "campaign_id");
         const anonymousSessionId = optionalUuid(body, "anonymous_session_id");
-        const country = countryCode(body);
-        const currency = currencyCode(body);
+        const country = shopperCountry(body);
+        const currency = shopperCurrency(body);
         const placement = requiredString(body, "placement", 80);
         const userId = context.authMode === "user"
           ? userIdFromClaims(context.userClaims)

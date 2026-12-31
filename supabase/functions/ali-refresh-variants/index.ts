@@ -1,6 +1,6 @@
 import { withSupabase } from "@supabase/server";
 
-import { callDs } from "../_shared/aliexpress_ds.ts";
+import { readDsProduct } from "../_shared/aliexpress_ds.ts";
 import { ProviderRefusal } from "../_shared/aliexpress_gateway.ts";
 import { normalizeDsCatalog } from "../_shared/ds_catalog.ts";
 import type { Database } from "../_shared/database.types.ts";
@@ -64,19 +64,15 @@ export default {
 
       let reply: Record<string, unknown> | null;
       try {
-        reply = await callDs(
-          context.supabaseAdmin,
-          "aliexpress.ds.product.get",
-          {
-            product_id: product.ali_product_id,
-            // The import market, matching `ali-ingest`: a curator refreshes one
-            // catalogue entry, and which country a shopper reads it from is
-            // decided per view by `ali-live`.
-            ship_to_country: "SA",
-            target_currency: "USD",
-            target_language: "en",
-          },
-        );
+        reply = await readDsProduct(context.supabaseAdmin, {
+          productId: product.ali_product_id,
+          // The import market, matching `ali-ingest`: a curator refreshes one
+          // catalogue entry, and which country a shopper reads it from is
+          // decided per view by `ali-live`.
+          country: "SA",
+          currency: "USD",
+          language: "en",
+        });
       } catch (error) {
         if (!(error instanceof ProviderRefusal)) throw error;
         // Each refusal needs a different next step, and only a dead token is

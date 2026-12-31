@@ -78,3 +78,18 @@ export function normalizeMarket(
     is_available: true,
   };
 }
+
+const hourMs = 60 * 60 * 1_000;
+
+/// How long a quote may be served again before AliExpress is asked anew.
+///
+/// A full day for a complete answer. An available product with no shipping fee
+/// is an incomplete one, because the Dropshipping half was refused, failed or
+/// is not connected, so it is asked again within the hour instead of leaving
+/// the page without delivery details until tomorrow.
+export function cacheLifetimeMs(
+  market: Pick<LiveMarket, "is_available" | "shipping_amount">,
+): number {
+  const isComplete = !market.is_available || market.shipping_amount !== null;
+  return isComplete ? 24 * hourMs : hourMs;
+}
