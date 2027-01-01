@@ -1413,9 +1413,11 @@ failure; it now opens the screen that reads the table it counts.
   the nine functions that share the file, and all nine match the repository.
 - Three fresh quotes afterwards, two for Saudi Arabia and one for the UAE, all
   showed free shipping.
+- `ali-orders` ran once in production. All four order statuses answered, with no
+  orders and no errors.
 
 Outstanding:
-- `ali-orders` has not been run in production.
+- The first real order has to show what unit AliExpress states amounts in.
 
 **1 January 2027 — the AliExpress callback address answers**
 
